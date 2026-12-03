@@ -35,7 +35,7 @@ export default function Index() {
             </Pressable>
           </Link>
           <Link href="/coach" asChild>
-            <Pressable accessibilityRole="button" style={[styles.aiButton, styles.coachButton]}>
+            <Pressable accessibilityRole="button" style={styles.coachButton}>
               <Text style={styles.aiButtonText}>{da.coach.openButton}</Text>
             </Pressable>
           </Link>
@@ -70,6 +70,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  coachButton: { backgroundColor: colors.accent },
+  // Én samlet stil: <Link asChild> (expo-router Slot) tillader ikke style-arrays.
+  coachButton: {
+    minHeight: 52,
+    borderRadius: 16,
+    backgroundColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   aiButtonText: { fontSize: 16, fontWeight: '600', color: '#FFFFFF' },
 });
