@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, MIN_TOUCH, spacing } from '@/constants/theme';
+import { useDetailLevel } from '@/context/DetailLevelContext';
 import { da } from '@/i18n/da';
 import { ACTIVITY_FACTORS, calculateBmr, calculateTdee, type ActivityLevel, type BodyInput } from '@/lib/energy';
 import { formatNumber, roundKcal } from '@/lib/format';
@@ -13,11 +14,16 @@ interface Props {
 
 /**
  * Viser ligevægtsindtaget i enkle ord (US-05).
- * Beregningen er gemt bag et tryk – progressive disclosure.
+ * Detaljeniveau (US-08):
+ *   Enkel      – kun tallet og forklaringen
+ *   Mellem     – beregningen bag et tryk (progressive disclosure)
+ *   Detaljeret – beregningen vises altid
  */
 export function TdeeCard({ body, activity }: Props) {
-  const [showCalculation, setShowCalculation] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const { level } = useDetailLevel();
   const t = da.tdee;
+  const showCalculation = level === 'detailed' || (level === 'medium' && expanded);
 
   const tdee = formatNumber(roundKcal(calculateTdee(body, activity)));
   const bmr = formatNumber(roundKcal(calculateBmr(body)));
@@ -34,16 +40,18 @@ export function TdeeCard({ body, activity }: Props) {
 
       <Text style={styles.body}>{t.explanation}</Text>
 
-      <Pressable
-        onPress={() => setShowCalculation((v) => !v)}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: showCalculation }}
-        style={styles.toggle}
-      >
-        <Text style={styles.toggleText}>
-          {showCalculation ? t.hideCalculation : t.showCalculation}
-        </Text>
-      </Pressable>
+      {level === 'medium' && (
+        <Pressable
+          onPress={() => setExpanded((v) => !v)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showCalculation }}
+          style={styles.toggle}
+        >
+          <Text style={styles.toggleText}>
+            {showCalculation ? t.hideCalculation : t.showCalculation}
+          </Text>
+        </Pressable>
+      )}
 
       {showCalculation && (
         <View style={styles.calculation}>

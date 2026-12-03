@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from 'react-native';
 
+import { DetailLevelPicker } from '@/components/DetailLevelPicker';
 import { ProfileForm } from '@/components/ProfileForm';
 import { TdeeCard } from '@/components/TdeeCard';
 import { colors, spacing } from '@/constants/theme';
@@ -31,6 +32,7 @@ export default function Index() {
           // iOS: skub indholdet ned under titellinjen, så intet gemmer sig bag den
           contentInsetAdjustmentBehavior="automatic"
         >
+          <DetailLevelPicker />
           <ProfileForm
             values={values}
             onChange={setValues}
