@@ -134,6 +134,8 @@ export const da = {
     all: 'Alle',
     swap: 'Skift ret',
     closeSwap: 'Luk',
+    showAmounts: 'Se mængder',
+    hideAmounts: 'Skjul mængder',
     talkToCoach: 'Lav planen sammen med coachen',
     orQuick: 'eller',
     slots: {
