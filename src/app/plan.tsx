@@ -93,6 +93,13 @@ export default function PlanScreen() {
         contentContainerStyle={styles.content}
         contentInsetAdjustmentBehavior="automatic"
       >
+        <Link href={{ pathname: '/coach', params: { mode: 'plan' } }} asChild>
+          <Pressable accessibilityRole="button" style={styles.secondaryButton}>
+            <Text style={styles.secondaryText}>💬 {t.talkToCoach}</Text>
+          </Pressable>
+        </Link>
+        <Text style={styles.hint}>{t.orQuick}</Text>
+
         <View style={styles.trainRow}>
           <Text style={styles.label}>{t.trainsToday}</Text>
           <View style={styles.chipRow} accessibilityRole="radiogroup">
