@@ -134,7 +134,7 @@ export function FoodLogView({ header }: { header: ReactNode }) {
 
       <View style={styles.actions}>
         <Link href={{ pathname: '/coach', params: { mode: 'log' } }} asChild>
-          <Pressable accessibilityRole="button" accessibilityLabel={t.tellCoach} style={[styles.action, styles.actionDark]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t.tellCoach} style={StyleSheet.flatten([styles.action, styles.actionDark])}>
             <Text style={styles.actionIcon}>💬</Text>
             <Text style={[styles.actionText, styles.actionTextDark]}>{t.actions.coach}</Text>
           </Pressable>
