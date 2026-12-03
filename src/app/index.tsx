@@ -1,27 +1,56 @@
 import { Stack } from 'expo-router';
-import { ScrollView, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from 'react-native';
 
+import { ProfileForm } from '@/components/ProfileForm';
 import { TdeeCard } from '@/components/TdeeCard';
 import { colors, spacing } from '@/constants/theme';
 import { da } from '@/i18n/da';
-import type { BodyInput } from '@/lib/energy';
+import type { ActivityLevel } from '@/lib/energy';
+import { validateProfile, type ProfileFormValues } from '@/lib/profile-validation';
 
-// Midlertidig eksempelprofil (kvinden fra produktdokumentationen).
-// Erstattes af brugerens rigtige profil, når opstarten (#3, #8) er bygget.
-const demoBody: BodyInput = { sex: 'female', weightKg: 70, heightCm: 165, ageYears: 50 };
+const emptyProfile: ProfileFormValues = { sex: null, age: '', height: '', weight: '' };
 
 export default function Index() {
+  const [values, setValues] = useState<ProfileFormValues>(emptyProfile);
+  const [activity, setActivity] = useState<ActivityLevel>('light');
+
+  // Valideres ved hver ændring, så tallet opdaterer sig, mens man skriver.
+  const result = validateProfile(values);
+
   return (
     <>
       <Stack.Screen options={{ title: da.tdee.screenTitle }} />
-      <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-        <TdeeCard body={demoBody} activity="light" />
-      </ScrollView>
+      <KeyboardAvoidingView
+        style={styles.screen}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          // iOS: skub indholdet ned under titellinjen, så intet gemmer sig bag den
+          contentInsetAdjustmentBehavior="automatic"
+        >
+          <ProfileForm
+            values={values}
+            onChange={setValues}
+            activity={activity}
+            onActivityChange={setActivity}
+            errors={result.ok ? {} : result.errors}
+          />
+          {result.ok ? (
+            <TdeeCard body={result.body} activity={activity} />
+          ) : (
+            <Text style={styles.hint}>{da.profile.fillInHint}</Text>
+          )}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.md },
+  content: { padding: spacing.md, gap: spacing.lg, paddingBottom: 48 },
+  hint: { fontSize: 16, color: colors.textMuted },
 });
