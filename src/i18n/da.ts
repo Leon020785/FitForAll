@@ -73,6 +73,39 @@ export const da = {
     disconnect: 'Fjern forbindelse',
     done: 'Færdig',
     skipNote: 'Du kan bruge appen uden AI – beregninger og planer virker stadig.',
+    guideTitle: 'Sådan forbinder du din AI',
+    guideTime: 'Tager ca. 5 minutter – du gør det kun én gang.',
+    step: (n: number) => `Trin ${n}`,
+    step1: 'Vælg din AI',
+    subscriptionTitle: 'Vigtigt at vide',
+    subscriptionText: (label: string, site: string) =>
+      `Et ${label}-abonnement (fx Plus eller Pro) virker ikke her. Du skal bruge en udviklerkonto på ${site} – det er en anden konto end din chat. Du betaler kun for det, du bruger.`,
+    step2: 'Opret konto og sæt penge ind',
+    step2Text: {
+      openai:
+        'Log ind eller opret en konto. Under "Billing" tilføjer du et betalingskort og sætter et lille beløb ind. Du kan blive bedt om at bekræfte dit telefonnummer.',
+      anthropic:
+        'Log ind eller opret en konto. Gå til "Settings" → "Billing", tilføj et betalingskort og køb et lille beløb kreditter.',
+    },
+    limitTip: 'Tip: Sæt en månedlig forbrugsgrænse, så du altid har styr på prisen.',
+    open: (site: string) => `Åbn ${site}`,
+    step3: 'Lav din nøgle',
+    step3Text: (button: string) =>
+      `Tryk på "${button}", giv den et navn (fx FitForAll), og kopiér nøglen med det samme. Den vises kun én gang.`,
+    openKeys: 'Åbn siden med nøgler',
+    step4: 'Indsæt nøglen her',
+    paste: 'Indsæt fra udklipsholder',
+    pasteEmpty: 'Der er ingen tekst at indsætte. Kopiér nøglen først.',
+    stuckTitle: 'Sidder du fast?',
+    stuckText: 'Kopiér spørgsmålet herunder, og indsæt det i din ChatGPT- eller Claude-app. Så forklarer den det trin for trin.',
+    stuckQuestion: (label: string, site: string) =>
+      `Jeg vil bruge min egen ${label}-nøgle (API-nøgle) i en app. Forklar mig trin for trin, som til en helt nybegynder, hvordan jeg opretter en konto på ${site}, sætter penge ind og laver en API-nøgle. Vis mig IKKE en eksempel-nøgle.`,
+    copyQuestion: 'Kopiér spørgsmålet',
+    copied: 'Kopieret ✓',
+    fakeKeyWarning: 'Brug aldrig en nøgle, som en chat skriver til dig – den er ikke ægte. Nøglen skal komme fra siden i trin 3.',
+    homeTitle: 'Få din egen AI-coach',
+    homeText: 'Forbind ChatGPT eller Claude, så kan du tale med coachen, sende billeder af din mad og få planer. Tager ca. 5 min.',
+    homeButton: 'Vis mig hvordan',
     errors: {
       invalid: 'Nøglen virker ikke. Tjek, at du har kopieret hele nøglen og valgt den rigtige udbyder.',
       'network-error': 'Ingen forbindelse til internettet. Prøv igen om lidt.',
@@ -126,6 +159,7 @@ export const da = {
     notConnected: 'Forbind din egen ChatGPT eller Claude for at chatte med coachen.',
     errors: {
       'invalid-key': 'Din AI-nøgle virker ikke længere. Forbind din AI igen.',
+      'no-credit': 'Der er ingen penge på din AI-konto. Sæt et lille beløb ind hos udbyderen – se guiden under Profil → Forbind din AI.',
       'rate-limit': 'Din AI-konto har nået sin grænse lige nu. Prøv igen om lidt, eller tjek din konto hos udbyderen.',
       network: 'Ingen forbindelse til internettet. Prøv igen.',
       unknown: 'Noget gik galt. Prøv igen om lidt.',
@@ -206,6 +240,7 @@ export const da = {
     errors: {
       'no-ai': 'Forbind din AI for at få lavet en kostplan.',
       'invalid-key': 'Din AI-nøgle virker ikke længere. Forbind din AI igen.',
+      'no-credit': 'Der er ingen penge på din AI-konto. Sæt et lille beløb ind hos udbyderen – se guiden under Profil → Forbind din AI.',
       'rate-limit': 'Din AI-konto har nået sin grænse lige nu. Prøv igen om lidt.',
       network: 'Ingen forbindelse til internettet. Prøv igen.',
       'bad-plan': 'Coachen svarede i et format, vi ikke kunne læse. Prøv igen.',

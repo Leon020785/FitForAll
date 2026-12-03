@@ -1,4 +1,4 @@
-import { buildChatRequest, ChatError, parseChatResponse, selectModel, sendChat } from './chat';
+import { ChatError, buildChatRequest, errorFromStatus, parseChatResponse, selectModel, sendChat } from './chat';
 import { buildCoachSystemPrompt, GUARDRAILS } from './coach-prompt';
 
 describe('selectModel', () => {
@@ -144,5 +144,17 @@ describe('coachen kender kostplanen', () => {
       detailLevel: 'simple',
     });
     expect(prompt).toContain('ingen kostplan for i dag');
+  });
+});
+
+describe('errorFromStatus', () => {
+  it('genkender manglende penge på kontoen hos begge udbydere', () => {
+    expect(errorFromStatus(429, '{"error":{"code":"insufficient_quota"}}').code).toBe('no-credit');
+    expect(errorFromStatus(400, '{"error":{"message":"Your credit balance is too low"}}').code).toBe('no-credit');
+  });
+  it('skelner mellem forkert nøgle og for mange kald', () => {
+    expect(errorFromStatus(401).code).toBe('invalid-key');
+    expect(errorFromStatus(429, '{"error":{"code":"rate_limit_exceeded"}}').code).toBe('rate-limit');
+    expect(errorFromStatus(500).code).toBe('unknown');
   });
 });

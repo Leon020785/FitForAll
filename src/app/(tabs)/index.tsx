@@ -1,4 +1,5 @@
-import { Link } from 'expo-router';
+import { Link, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
@@ -10,6 +11,7 @@ import { colors, MIN_TOUCH, pastels, radius, shadow, spacing } from '@/constants
 import { useMealPlan } from '@/context/MealPlanContext';
 import { useProfile } from '@/context/ProfileContext';
 import { da } from '@/i18n/da';
+import { getAiConnection } from '@/lib/ai/key-store';
 import { calculateTdee } from '@/lib/energy';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { sumSelected } from '@/lib/meal-plan/parse';
@@ -28,6 +30,23 @@ export default function HomeScreen() {
   const { plan, selected } = useMealPlan();
   const profile = validateProfile(values);
 
+  // Er der ingen AI forbundet, viser vi et kort med guiden (appen virker stadig uden).
+  const [hasAi, setHasAi] = useState(true);
+  useFocusEffect(
+    useCallback(() => {
+      getAiConnection().then((c) => setHasAi(c !== null));
+    }, []),
+  );
+  const aiCard = hasAi ? null : (
+    <View style={styles.aiCard}>
+      <Text style={styles.cardTitleLeft}>✦ {da.ai.homeTitle}</Text>
+      <Text style={styles.cardTextLeft}>{da.ai.homeText}</Text>
+      <Link href="/ai" asChild>
+        <Button label={da.ai.homeButton} variant="dark" />
+      </Link>
+    </View>
+  );
+
   if (!profile.ok) {
     return (
       <Screen subtitle={t.greeting(timeOfDay())} title={t.title}>
@@ -39,6 +58,7 @@ export default function HomeScreen() {
             <Button label={t.getStarted} style={styles.full} />
           </Link>
         </View>
+        {aiCard}
       </Screen>
     );
   }
@@ -67,6 +87,8 @@ export default function HomeScreen() {
           <Stat value={plan ? String(plan.meals.length) : '–'} label={t.meals} color={pastels[2]} />
         </View>
       </View>
+
+      {aiCard}
 
       <View style={styles.coachCard}>
         <View style={styles.coachTop}>
@@ -134,6 +156,9 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 18, fontWeight: '700', textAlign: 'center' },
   cardText: { fontSize: 14, color: colors.textMuted, textAlign: 'center', lineHeight: 21 },
   full: { alignSelf: 'stretch' },
+  aiCard: { backgroundColor: colors.lavender, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm },
+  cardTitleLeft: { fontSize: 17, fontWeight: '700' },
+  cardTextLeft: { fontSize: 14, color: colors.textMuted, lineHeight: 21 },
   stats: { flexDirection: 'row', gap: spacing.sm, alignSelf: 'stretch' },
   stat: { flex: 1, borderRadius: radius.sm, paddingVertical: spacing.sm, alignItems: 'center' },
   statValue: { fontSize: 15, fontWeight: '600' },
