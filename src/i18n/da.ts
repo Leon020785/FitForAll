@@ -86,6 +86,10 @@ export const da = {
     placeholder: 'Skriv til din coach…',
     send: 'Send',
     thinking: 'Coachen tænker',
+    speakToggle: 'Læs svar højt',
+    speakOn: '🔊 Oplæsning til',
+    speakOff: '🔇 Oplæsning fra',
+    readAloud: 'Læs op',
     notConnected: 'Forbind din egen ChatGPT eller Claude for at chatte med coachen.',
     errors: {
       'invalid-key': 'Din AI-nøgle virker ikke længere. Forbind din AI igen.',
