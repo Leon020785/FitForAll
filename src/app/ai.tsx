@@ -1,16 +1,10 @@
-import { Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { colors, MIN_TOUCH, spacing } from '@/constants/theme';
+import { Screen } from '@/components/ui/Screen';
+import { Text } from '@/components/ui/Text';
+
+import { colors, MIN_TOUCH, spacing, fonts } from '@/constants/theme';
 import { da } from '@/i18n/da';
 import {
   deleteAiConnection,
@@ -71,14 +65,7 @@ export default function AiScreen() {
   }
 
   return (
-    <>
-      <Stack.Screen options={{ title: t.title }} />
-      <ScrollView
-        style={styles.screen}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        contentInsetAdjustmentBehavior="automatic"
-      >
+    <Screen title={t.title} back withTabBar={false}>
         <Text style={styles.intro}>{t.intro}</Text>
 
         <View style={styles.securityBox}>
@@ -154,8 +141,7 @@ export default function AiScreen() {
             <Text style={styles.note}>{t.skipNote}</Text>
           </>
         )}
-      </ScrollView>
-    </>
+    </Screen>
   );
 }
 
@@ -197,6 +183,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingHorizontal: spacing.md,
     fontSize: 16,
+    fontFamily: fonts.regular,
     color: colors.text,
     backgroundColor: colors.card,
   },

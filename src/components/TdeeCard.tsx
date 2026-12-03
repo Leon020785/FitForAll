@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Text } from '@/components/ui/Text';
 
 import { colors, MIN_TOUCH, spacing } from '@/constants/theme';
 import { useDetailLevel } from '@/context/DetailLevelContext';

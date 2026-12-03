@@ -1,4 +1,4 @@
-import { buildPlanChatInstruction, parsePlanChatReply } from './plan-chat';
+import { buildPlanChatInstruction, parsePlanChatReply, parseProfileSuggestion } from './plan-chat';
 
 const diet = { diet: 'omnivore' as const, excludedFoods: ['fisk'] };
 
@@ -14,7 +14,7 @@ describe('buildPlanChatInstruction', () => {
 describe('parsePlanChatReply', () => {
   it('læser kun tekst, når der ingen plan er', () => {
     const r = parsePlanChatReply('{"reply":"Hvad kan du lide til morgenmad?","plan":null}', 1800, diet);
-    expect(r).toEqual({ reply: 'Hvad kan du lide til morgenmad?', parsed: null });
+    expect(r).toEqual({ reply: 'Hvad kan du lide til morgenmad?', parsed: null, profile: null });
   });
 
   it('læser tekst og en gyldig plan', () => {
@@ -36,10 +36,46 @@ describe('parsePlanChatReply', () => {
 
   it('beholder teksten men dropper en ugyldig plan', () => {
     const r = parsePlanChatReply('{"reply":"Klar","plan":{"meals":[]}}', 1800, diet);
-    expect(r).toEqual({ reply: 'Klar', parsed: null });
+    expect(r).toEqual({ reply: 'Klar', parsed: null, profile: null });
   });
 
   it('bruger almindelig tekst, hvis AI\'en ikke svarer med JSON', () => {
     expect(parsePlanChatReply('Hej! Hvad kan du lide?', 1800, diet).reply).toBe('Hej! Hvad kan du lide?');
+  });
+});
+
+describe('profil fra chatten', () => {
+  it('beder om profilen, når den mangler', () => {
+    const text = buildPlanChatInstruction(null, diet);
+    expect(text).toContain('profil mangler');
+    expect(text).toContain('Lav IKKE en plan endnu');
+  });
+
+  it('læser et gyldigt profilforslag', () => {
+    const reply = JSON.stringify({
+      reply: 'Skal jeg gemme dette?',
+      profile: {
+        sex: 'female', ageYears: 50, heightCm: 165, weightKg: 70,
+        activity: 'light', diet: 'vegetarian', excludedFoods: ['nødder'],
+      },
+      plan: null,
+    });
+    expect(parsePlanChatReply(reply, null, diet).profile).toEqual({
+      sex: 'female', ageYears: 50, heightCm: 165, weightKg: 70,
+      activity: 'light', diet: 'vegetarian', excludedFoods: ['nødder'],
+    });
+  });
+
+  it('afviser et ufuldstændigt profilforslag', () => {
+    expect(parseProfileSuggestion({ sex: 'female', ageYears: 50 })).toBeNull();
+    expect(parseProfileSuggestion({ sex: 'x', ageYears: 50, heightCm: 1, weightKg: 1, activity: 'light' })).toBeNull();
+  });
+
+  it('ignorerer en plan, så længe profilen mangler', () => {
+    const reply = JSON.stringify({
+      reply: 'ok',
+      plan: { meals: [{ slot: 'breakfast', options: [{ name: 'Æg', kcal: 300 }] }] },
+    });
+    expect(parsePlanChatReply(reply, null, diet).parsed).toBeNull();
   });
 });

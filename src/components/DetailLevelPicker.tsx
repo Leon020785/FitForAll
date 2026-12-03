@@ -1,4 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Text } from '@/components/ui/Text';
 
 import { colors, MIN_TOUCH, spacing } from '@/constants/theme';
 import { useDetailLevel, type DetailLevel } from '@/context/DetailLevelContext';
@@ -42,10 +44,10 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     padding: spacing.xs,
     borderRadius: 14,
-    backgroundColor: colors.border,
+    backgroundColor: colors.card,
   },
   option: { flex: 1, minHeight: MIN_TOUCH, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  optionSelected: { backgroundColor: colors.card },
+  optionSelected: { backgroundColor: colors.ink },
   text: { fontSize: 15, color: colors.textMuted },
-  textSelected: { fontWeight: '700', color: colors.text },
+  textSelected: { fontWeight: '600', color: '#FFFFFF' },
 });

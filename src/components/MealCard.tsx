@@ -1,6 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, MIN_TOUCH, spacing } from '@/constants/theme';
+import { Pill } from '@/components/ui/Pill';
+import { Text } from '@/components/ui/Text';
+import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
 import type { DetailLevel } from '@/context/DetailLevelContext';
 import { da } from '@/i18n/da';
 import { formatNumber } from '@/lib/format';
@@ -8,6 +11,7 @@ import type { Meal } from '@/lib/meal-plan/types';
 
 interface Props {
   meal: Meal;
+  color: string;
   selectedIndex: number;
   onSelect: (optionIndex: number) => void;
   detailLevel: DetailLevel;
@@ -15,96 +19,111 @@ interface Props {
 
 const t = da.plan;
 
-/** Ét måltid med dets 3 valgmuligheder som kort (US-11). */
-export function MealCard({ meal, selectedIndex, onSelect, detailLevel }: Props) {
+/**
+ * Ét måltid som pastelkort (US-11): den valgte ret står stort,
+ * "Skift ret" folder de andre valg ud.
+ */
+export function MealCard({ meal, color, selectedIndex, onSelect, detailLevel }: Props) {
+  const [open, setOpen] = useState(false);
+  const chosen = meal.options[selectedIndex] ?? meal.options[0];
+
   return (
-    <View style={styles.card}>
-      <View style={styles.header}>
-        <Text style={styles.title}>{t.slots[meal.slot]}</Text>
-        {meal.time && <Text style={styles.time}>{meal.time}</Text>}
+    <View style={[styles.card, { backgroundColor: color }]}>
+      <View style={styles.top}>
+        <Text style={styles.slot}>{t.slots[meal.slot]}</Text>
+        <Text style={styles.count}>
+          {selectedIndex + 1} / {meal.options.length}
+        </Text>
       </View>
-      <Text style={styles.subtitle}>{t.chooseOne(meal.options.length)}</Text>
 
-      <View style={styles.options} accessibilityRole="radiogroup">
-        {meal.options.map((option, i) => {
-          const selected = i === selectedIndex;
-          return (
-            <Pressable
-              key={option.name}
-              onPress={() => onSelect(i)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              style={[styles.option, selected && styles.optionSelected]}
-            >
-              <View style={styles.optionTop}>
+      <Text style={styles.name}>{chosen.name}</Text>
+
+      <View style={styles.pills}>
+        {meal.time && <Pill label={meal.time} />}
+        <Pill label={`${formatNumber(chosen.kcal)} kcal`} />
+        {detailLevel !== 'simple' && <Pill label={`Protein ${chosen.proteinG} g`} />}
+        {detailLevel === 'detailed' && <Pill label={`K ${chosen.carbsG} g · F ${chosen.fatG} g`} />}
+      </View>
+
+      {detailLevel === 'detailed' && chosen.ingredients.length > 0 && (
+        <View style={styles.ingredients}>
+          {chosen.ingredients.map((ing) => (
+            <Text key={ing} style={styles.ingredient}>
+              • {ing}
+            </Text>
+          ))}
+        </View>
+      )}
+
+      {meal.options.length > 1 && (
+        <Pressable
+          onPress={() => setOpen((v) => !v)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          style={styles.swap}
+        >
+          <Text style={styles.swapText}>{open ? t.closeSwap : t.swap}</Text>
+        </Pressable>
+      )}
+
+      {open && (
+        <View style={styles.options} accessibilityRole="radiogroup">
+          {meal.options.map((option, i) => {
+            const selected = i === selectedIndex;
+            return (
+              <Pressable
+                key={option.name}
+                onPress={() => {
+                  onSelect(i);
+                  setOpen(false);
+                }}
+                accessibilityRole="radio"
+                accessibilityState={{ selected }}
+                style={StyleSheet.flatten([styles.option, selected && styles.optionSelected])}
+              >
                 <Text style={styles.optionName}>{option.name}</Text>
-                <View style={[styles.radio, selected && styles.radioSelected]}>
-                  {selected && <View style={styles.radioDot} />}
-                </View>
-              </View>
-              <Text style={styles.kcal}>ca. {formatNumber(option.kcal)} kcal</Text>
-
-              {detailLevel !== 'simple' && (
-                <Text style={styles.macros}>
-                  {t.macros(option.proteinG, option.carbsG, option.fatG)}
-                </Text>
-              )}
-
-              {detailLevel === 'detailed' && option.ingredients.length > 0 && (
-                <View style={styles.ingredients}>
-                  {option.ingredients.map((ing) => (
-                    <Text key={ing} style={styles.ingredient}>
-                      • {ing}
-                    </Text>
-                  ))}
-                </View>
-              )}
-            </Pressable>
-          );
-        })}
-      </View>
+                <Text style={styles.optionKcal}>{formatNumber(option.kcal)} kcal</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    gap: spacing.sm,
-  },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  title: { fontSize: 20, fontWeight: '700', color: colors.text },
-  time: { fontSize: 15, color: colors.textMuted },
-  subtitle: { fontSize: 14, color: colors.textMuted },
-  options: { gap: spacing.sm },
-  option: {
+  card: { borderRadius: radius.lg, padding: 18, gap: spacing.sm },
+  top: { flexDirection: 'row', justifyContent: 'space-between' },
+  slot: { fontSize: 13, color: colors.textMuted },
+  count: { fontSize: 12, fontWeight: '600', color: colors.textMuted },
+  name: { fontSize: 20, fontWeight: '700', lineHeight: 26 },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  ingredients: { gap: 2 },
+  ingredient: { fontSize: 14 },
+  swap: {
+    alignSelf: 'flex-start',
     minHeight: MIN_TOUCH,
-    borderRadius: 16,
+    paddingHorizontal: 14,
+    borderRadius: radius.sm,
     borderWidth: 1.5,
-    borderColor: colors.border,
-    padding: spacing.md,
-    gap: 4,
-  },
-  optionSelected: { borderColor: colors.accent, borderWidth: 2, backgroundColor: colors.accentTint },
-  optionTop: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
-  optionName: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.text },
-  radio: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: '#9AA09A',
-    alignItems: 'center',
+    borderColor: colors.ink,
     justifyContent: 'center',
   },
-  radioSelected: { borderColor: colors.accent },
-  radioDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.accent },
-  kcal: { fontSize: 15, color: colors.textMuted },
-  macros: { fontSize: 14, color: colors.textMuted },
-  ingredients: { marginTop: 4, gap: 2 },
-  ingredient: { fontSize: 14, color: colors.text },
+  swapText: { fontSize: 13, fontWeight: '600' },
+  options: { gap: 6 },
+  option: {
+    minHeight: MIN_TOUCH + 8,
+    borderRadius: radius.sm,
+    backgroundColor: colors.card,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  optionSelected: { borderWidth: 2, borderColor: colors.ink },
+  optionName: { flex: 1, fontSize: 15, fontWeight: '600' },
+  optionKcal: { fontSize: 13, color: colors.textMuted },
 });
