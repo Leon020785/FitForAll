@@ -118,26 +118,29 @@ export default function CoachScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
       >
-        <View style={styles.topRow}>
-          <Text style={styles.via}>{t.via(providerLabel)}</Text>
-          <Pressable
-            onPress={toggleSpeech}
-            accessibilityRole="switch"
-            accessibilityState={{ checked: speakReplies }}
-            accessibilityLabel={t.speakToggle}
-            style={[styles.speakToggle, speakReplies && styles.speakToggleOn]}
-          >
-            <Text style={[styles.speakToggleText, speakReplies && styles.speakToggleTextOn]}>
-              {speakReplies ? t.speakOn : t.speakOff}
-            </Text>
-          </Pressable>
-        </View>
-
         <FlatList
           ref={listRef}
           data={messages}
           keyExtractor={(_, i) => String(i)}
           contentContainerStyle={styles.list}
+          // iOS: skub indholdet ned under titellinjen, ligesom på forsiden
+          contentInsetAdjustmentBehavior="automatic"
+          ListHeaderComponent={
+            <View style={styles.topRow}>
+              <Text style={styles.via}>{t.via(providerLabel)}</Text>
+              <Pressable
+                onPress={toggleSpeech}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: speakReplies }}
+                accessibilityLabel={t.speakToggle}
+                style={[styles.speakToggle, speakReplies && styles.speakToggleOn]}
+              >
+                <Text style={[styles.speakToggleText, speakReplies && styles.speakToggleTextOn]}>
+                  {speakReplies ? t.speakOn : t.speakOff}
+                </Text>
+              </Pressable>
+            </View>
+          }
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
           ListEmptyComponent={<Text style={styles.emptyText}>{t.welcome}</Text>}
           renderItem={({ item }) => (
@@ -203,7 +206,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    marginTop: spacing.sm,
+    marginBottom: spacing.sm,
   },
   speakToggle: {
     minHeight: MIN_TOUCH,
