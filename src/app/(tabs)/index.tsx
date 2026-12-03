@@ -128,7 +128,8 @@ export default function HomeScreen() {
         />
       ) : next ? (
         <PhotoCard
-          photoIndex={next.index}
+          // +1, så Din dag ikke viser samme foto som kortet i Træning.
+          photoIndex={next.index + 1}
           href={{ pathname: '/workout', params: { day: next.day.id } }}
           eyebrow={t.nextSession}
           title={next.day.name}
