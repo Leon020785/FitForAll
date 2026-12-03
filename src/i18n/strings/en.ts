@@ -3,6 +3,17 @@ import type { Strings } from './da';
 /** English texts. Also used for every phone language we don't support yet. */
 export const en: Strings = {
   meta: { locale: 'en-GB', aiLanguage: 'English' },
+  onboarding: {
+    skip: 'Skip',
+    next: 'Next',
+    start: 'Get started',
+    page: (n: number, total: number) => `Page ${n} of ${total}`,
+    pages: [
+      { tag: 'YOUR OWN AI COACH', title: 'Your body. Your plan.\nYour own AI.', text: 'Food and training that fit you – talk or write with your coach.', alt: 'Man lifting a barbell' },
+      { tag: 'FOR EVERYONE', title: 'Beginner, senior\nor athlete.', text: 'A walk, a run or heavy lifts – the app adapts to your level and your goal.', alt: 'Woman running up a hill' },
+      { tag: 'FOOD MADE EASY', title: 'Eat normally.\nWe keep track.', text: 'Tell us what you ate, or take a photo – the coach works it out.', alt: 'Bread with egg, avocado and spinach' },
+    ],
+  },
   common: { back: 'Back' },
   language: {
     title: 'Language',

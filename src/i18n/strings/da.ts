@@ -9,6 +9,17 @@ export const da = {
     /** Sproget, AI-coachen skal svare på (indsættes i "Svar altid på …"). */
     aiLanguage: 'dansk',
   },
+  onboarding: {
+    skip: 'Spring over',
+    next: 'Næste',
+    start: 'Kom i gang',
+    page: (n: number, total: number) => `Side ${n} af ${total}`,
+    pages: [
+      { tag: 'DIN EGEN AI-COACH', title: 'Din krop. Din plan.\nDin egen AI.', text: 'Kost og træning, der passer til dig – tal eller skriv med din coach.', alt: 'Mand løfter en vægtstang' },
+      { tag: 'FOR ALLE', title: 'Begynder, senior\neller atlet.', text: 'Gåtur, løb eller tunge løft – appen tilpasser sig dit niveau og dit mål.', alt: 'Kvinde løber op ad en bakke' },
+      { tag: 'MAD UDEN BESVÆR', title: 'Spis normalt.\nVi holder styr på det.', text: 'Fortæl, hvad du har spist, eller tag et billede – coachen regner det ud.', alt: 'Rugbrød med æg, avocado og spinat' },
+    ],
+  },
   common: { back: 'Tilbage' },
   language: {
     title: 'Sprog',
