@@ -18,7 +18,7 @@ export default function ProfileEditScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen title={da.profileEdit.title} back withTabBar={false}>
+      <Screen title={da.profileEdit.title} back backFallback="/plan" withTabBar={false}>
         <ProfileForm
           values={values}
           onChange={setValues}

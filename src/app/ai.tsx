@@ -1,6 +1,8 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 
@@ -65,7 +67,7 @@ export default function AiScreen() {
   }
 
   return (
-    <Screen title={t.title} back withTabBar={false}>
+    <Screen title={t.title} back backFallback="/profile" withTabBar={false}>
         <Text style={styles.intro}>{t.intro}</Text>
 
         <View style={styles.securityBox}>
@@ -82,6 +84,10 @@ export default function AiScreen() {
             <Pressable onPress={disconnect} accessibilityRole="button" style={styles.secondaryButton}>
               <Text style={styles.secondaryButtonText}>{t.disconnect}</Text>
             </Pressable>
+            <Button
+              label={t.done}
+              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+            />
           </View>
         ) : (
           <>
