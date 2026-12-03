@@ -3,10 +3,12 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { DetailLevelPicker } from '@/components/DetailLevelPicker';
+import { DietPreferencesForm } from '@/components/DietPreferencesForm';
 import { ProfileForm } from '@/components/ProfileForm';
 import { TdeeCard } from '@/components/TdeeCard';
 import { colors, spacing } from '@/constants/theme';
 import { da } from '@/i18n/da';
+import type { DietPreferences } from '@/lib/diet';
 import type { ActivityLevel } from '@/lib/energy';
 import { validateProfile, type ProfileFormValues } from '@/lib/profile-validation';
 
@@ -15,6 +17,7 @@ const emptyProfile: ProfileFormValues = { sex: null, age: '', height: '', weight
 export default function Index() {
   const [values, setValues] = useState<ProfileFormValues>(emptyProfile);
   const [activity, setActivity] = useState<ActivityLevel>('light');
+  const [diet, setDiet] = useState<DietPreferences>({ diet: 'omnivore', excludedFoods: [] });
 
   // Valideres ved hver ændring, så tallet opdaterer sig, mens man skriver.
   const result = validateProfile(values);
@@ -40,6 +43,7 @@ export default function Index() {
             onActivityChange={setActivity}
             errors={result.ok ? {} : result.errors}
           />
+          <DietPreferencesForm value={diet} onChange={setDiet} />
           {result.ok ? (
             <TdeeCard body={result.body} activity={activity} />
           ) : (

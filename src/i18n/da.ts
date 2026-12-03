@@ -42,4 +42,20 @@ export const da = {
     question: 'Hvor mange detaljer vil du se?',
     levels: { simple: 'Enkel', medium: 'Mellem', detailed: 'Detaljeret' },
   },
+  diet: {
+    question: 'Hvordan spiser du?',
+    types: {
+      omnivore: 'Altædende',
+      vegetarian: 'Vegetar',
+      vegan: 'Veganer',
+      pescetarian: 'Pescetar',
+      carnivore: 'Carnivore',
+      keto: 'Keto',
+      other: 'Andet',
+    },
+    excludeQuestion: 'Mad du ikke tåler eller ikke kan lide',
+    excludePlaceholder: 'Fx fisk eller nødder',
+    add: 'Tilføj',
+    removeLabel: (food: string) => `Fjern ${food}`,
+  },
 } as const;
