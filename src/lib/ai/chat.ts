@@ -1,0 +1,134 @@
+import { PROVIDERS, type AiProvider } from './providers';
+
+/**
+ * Chat med brugerens egen AI (US-10). Kaldet går direkte fra telefonen
+ * til OpenAI eller Anthropic med brugerens nøgle (NFK-01).
+ */
+
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export type ChatErrorCode = 'invalid-key' | 'rate-limit' | 'network' | 'unknown';
+
+export class ChatError extends Error {
+  constructor(public code: ChatErrorCode) {
+    super(code);
+  }
+}
+
+/**
+ * Foretrukne modeller, nyeste først. Modelnavne skifter tit, så vi vælger ud fra
+ * den liste, udbyderen selv returnerer – og falder tilbage til et mønster.
+ */
+const PREFERRED_MODELS: Record<AiProvider, string[]> = {
+  openai: ['gpt-5.6-sol', 'gpt-5.5', 'chat-latest'],
+  anthropic: ['claude-sonnet-5-5', 'claude-haiku-5-5'],
+};
+
+/** Ord, der afslører en model til noget andet end almindelig tekst-chat. */
+const NON_CHAT_WORDS = ['audio', 'realtime', 'transcribe', 'search', 'image', 'tts', 'embedding'];
+
+function isFallbackChatModel(provider: AiProvider, id: string): boolean {
+  if (NON_CHAT_WORDS.some((word) => id.includes(word))) return false;
+  return provider === 'openai' ? /^gpt-\d/.test(id) : /^claude-.*sonnet/.test(id);
+}
+
+/** Vælger den bedste tilgængelige model ud fra udbyderens modelliste. */
+export function selectModel(provider: AiProvider, availableIds: string[]): string | null {
+  const preferred = PREFERRED_MODELS[provider].find((id) => availableIds.includes(id));
+  if (preferred) return preferred;
+  const matches = availableIds.filter((id) => isFallbackChatModel(provider, id)).sort().reverse();
+  return matches[0] ?? null;
+}
+
+function errorFromStatus(status: number): ChatError {
+  if (status === 401 || status === 403) return new ChatError('invalid-key');
+  if (status === 429) return new ChatError('rate-limit');
+  return new ChatError('unknown');
+}
+
+async function safeFetch(fetchFn: typeof fetch, url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetchFn(url, init);
+  } catch {
+    throw new ChatError('network');
+  }
+}
+
+/** Henter udbyderens modelliste og vælger en model. */
+export async function pickModel(
+  provider: AiProvider,
+  apiKey: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<string> {
+  const config = PROVIDERS[provider];
+  const response = await safeFetch(fetchFn, config.verifyUrl, { headers: config.headers(apiKey) });
+  if (!response.ok) throw errorFromStatus(response.status);
+  const json = (await response.json()) as { data?: { id: string }[] };
+  const model = selectModel(provider, (json.data ?? []).map((m) => m.id));
+  if (!model) throw new ChatError('unknown');
+  return model;
+}
+
+/** Bygger selve HTTP-kaldet – adskilt, så det kan testes uden netværk. */
+export function buildChatRequest(
+  provider: AiProvider,
+  apiKey: string,
+  model: string,
+  system: string,
+  messages: ChatMessage[],
+): { url: string; init: RequestInit } {
+  const headers = { ...PROVIDERS[provider].headers(apiKey), 'Content-Type': 'application/json' };
+
+  if (provider === 'openai') {
+    return {
+      url: 'https://api.openai.com/v1/chat/completions',
+      init: {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, ...messages] }),
+      },
+    };
+  }
+  return {
+    url: 'https://api.anthropic.com/v1/messages',
+    init: {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ model, max_tokens: 1024, system, messages }),
+    },
+  };
+}
+
+/** Læser svarteksten ud af de to udbyderes forskellige svarformater. */
+export function parseChatResponse(provider: AiProvider, json: unknown): string {
+  if (provider === 'openai') {
+    const text = (json as { choices?: { message?: { content?: string } }[] }).choices?.[0]?.message
+      ?.content;
+    if (typeof text === 'string') return text;
+  } else {
+    const blocks = (json as { content?: { type: string; text?: string }[] }).content ?? [];
+    const text = blocks
+      .filter((b) => b.type === 'text' && b.text)
+      .map((b) => b.text)
+      .join('\n');
+    if (text) return text;
+  }
+  throw new ChatError('unknown');
+}
+
+export async function sendChat(
+  provider: AiProvider,
+  apiKey: string,
+  model: string,
+  system: string,
+  messages: ChatMessage[],
+  fetchFn: typeof fetch = fetch,
+): Promise<string> {
+  const { url, init } = buildChatRequest(provider, apiKey, model, system, messages);
+  const response = await safeFetch(fetchFn, url, init);
+  if (!response.ok) throw errorFromStatus(response.status);
+  return parseChatResponse(provider, await response.json());
+}
