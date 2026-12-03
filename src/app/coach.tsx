@@ -99,13 +99,14 @@ export default function CoachScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
       >
-        <Text style={styles.via}>{t.via(providerLabel)}</Text>
-
         <FlatList
           ref={listRef}
           data={messages}
           keyExtractor={(_, i) => String(i)}
           contentContainerStyle={styles.list}
+          // iOS: skub indholdet ned under titellinjen, ligesom på forsiden
+          contentInsetAdjustmentBehavior="automatic"
+          ListHeaderComponent={<Text style={styles.via}>{t.via(providerLabel)}</Text>}
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
           ListEmptyComponent={<Text style={styles.emptyText}>{t.welcome}</Text>}
           renderItem={({ item }) => (
@@ -158,7 +159,7 @@ const styles = StyleSheet.create({
   emptyText: { fontSize: 16, lineHeight: 23, color: colors.textMuted, textAlign: 'center' },
   via: {
     alignSelf: 'center',
-    marginTop: spacing.sm,
+    marginBottom: spacing.sm,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
