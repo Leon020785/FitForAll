@@ -26,7 +26,7 @@ import { validateProfile } from '@/lib/profile-validation';
 
 const t = da.plan;
 const s = da.start;
-type PlanError = 'no-ai' | 'invalid-key' | 'rate-limit' | 'network' | 'bad-plan' | 'unknown';
+type PlanError = 'no-ai' | 'invalid-key' | 'no-credit' | 'rate-limit' | 'network' | 'bad-plan' | 'unknown';
 
 /**
  * Kostplan-fanen med en vælger øverst:

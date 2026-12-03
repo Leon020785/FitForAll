@@ -1,5 +1,7 @@
+import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import * as WebBrowser from 'expo-web-browser';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
@@ -26,7 +28,27 @@ import {
 const t = da.ai;
 const PROVIDER_LIST = Object.keys(PROVIDERS) as AiProvider[];
 
-/** Forbind egen ChatGPT eller Claude (US-09). */
+/** Ét nummereret trin i guiden. */
+function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+  return (
+    <View style={styles.step} accessibilityLabel={`${t.step(n)}: ${title}`}>
+      <View style={styles.stepHead}>
+        <View style={styles.stepNumber}>
+          <Text style={styles.stepNumberText}>{n}</Text>
+        </View>
+        <Text style={styles.stepTitle} accessibilityRole="header">
+          {title}
+        </Text>
+      </View>
+      {children}
+    </View>
+  );
+}
+
+/**
+ * Forbind egen ChatGPT eller Claude (US-09) som en trin-for-trin-guide,
+ * så også folk uden teknisk erfaring kan finde og indsætte deres nøgle.
+ */
 export default function AiScreen() {
   const [connection, setConnection] = useState<AiConnection | null>(null);
   const [loading, setLoading] = useState(true);
@@ -34,6 +56,22 @@ export default function AiScreen() {
   const [keyInput, setKeyInput] = useState('');
   const [checking, setChecking] = useState(false);
   const [result, setResult] = useState<VerifyResult | null>(null);
+  const [showStuck, setShowStuck] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [pasteEmpty, setPasteEmpty] = useState(false);
+
+  const p = PROVIDERS[provider];
+
+  const paste = async () => {
+    const text = await Clipboard.getStringAsync();
+    setPasteEmpty(text.trim() === '');
+    if (text.trim() !== '') setKeyInput(cleanApiKey(text));
+  };
+
+  const copyQuestion = async () => {
+    await Clipboard.setStringAsync(t.stuckQuestion(p.label, p.guide.site));
+    setCopied(true);
+  };
 
   useEffect(() => {
     getAiConnection()
@@ -91,58 +129,120 @@ export default function AiScreen() {
           </View>
         ) : (
           <>
-            <View style={styles.providerRow} accessibilityRole="radiogroup">
-              {PROVIDER_LIST.map((p) => {
-                const selected = p === provider;
-                return (
-                  <Pressable
-                    key={p}
-                    onPress={() => setProvider(p)}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected }}
-                    style={[styles.providerCard, selected && styles.providerSelected]}
-                  >
-                    <Text style={styles.providerName}>{PROVIDERS[p].label}</Text>
-                    <Text style={styles.providerCompany}>{PROVIDERS[p].company}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <Text style={styles.guideTitle} accessibilityRole="header">
+              {t.guideTitle}
+            </Text>
+            <Text style={styles.body}>{t.guideTime}</Text>
 
-            <View style={styles.field}>
-              <Text style={styles.label} nativeID="key-label">
-                {t.keyLabel}
-              </Text>
-              <TextInput
-                value={keyInput}
-                onChangeText={setKeyInput}
-                placeholder={`${PROVIDERS[provider].keyPrefix}…`}
-                secureTextEntry
-                autoCapitalize="none"
-                autoCorrect={false}
-                accessibilityLabelledBy="key-label"
-                style={styles.input}
+            <Step n={1} title={t.step1}>
+              <View style={styles.providerRow} accessibilityRole="radiogroup">
+                {PROVIDER_LIST.map((id) => {
+                  const selected = id === provider;
+                  return (
+                    <Pressable
+                      key={id}
+                      onPress={() => {
+                        setProvider(id);
+                        setCopied(false);
+                      }}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected }}
+                      style={[styles.providerCard, selected && styles.providerSelected]}
+                    >
+                      <Text style={styles.providerName}>{PROVIDERS[id].label}</Text>
+                      <Text style={styles.providerCompany}>{PROVIDERS[id].company}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <View style={styles.infoBox}>
+                <Text style={styles.securityTitle}>{t.subscriptionTitle}</Text>
+                <Text style={styles.body}>{t.subscriptionText(p.label, p.guide.site)}</Text>
+              </View>
+            </Step>
+
+            <Step n={2} title={t.step2}>
+              <Text style={styles.body}>{t.step2Text[provider]}</Text>
+              <Button
+                label={t.open(p.guide.site)}
+                variant="outline"
+                onPress={() => WebBrowser.openBrowserAsync(p.guide.accountUrl)}
               />
-            </View>
+              <Text style={styles.tip}>{t.limitTip}</Text>
+            </Step>
 
-            {result && result !== 'valid' && (
-              <Text style={styles.error} accessibilityLiveRegion="polite">
-                {t.errors[result]}
-              </Text>
-            )}
+            <Step n={3} title={t.step3}>
+              <Text style={styles.body}>{t.step3Text(p.guide.createButton)}</Text>
+              <Button
+                label={t.openKeys}
+                variant="outline"
+                onPress={() => WebBrowser.openBrowserAsync(p.guide.keysUrl)}
+              />
+            </Step>
 
-            <Pressable
-              onPress={connect}
-              disabled={checking || keyInput.trim() === ''}
-              accessibilityRole="button"
-              style={[styles.primaryButton, (checking || keyInput.trim() === '') && styles.disabled]}
-            >
-              {checking ? (
-                <ActivityIndicator color="#FFFFFF" accessibilityLabel={t.checking} />
-              ) : (
-                <Text style={styles.primaryButtonText}>{t.connect}</Text>
+            <Step n={4} title={t.step4}>
+              <View style={styles.field}>
+                <Text style={styles.label} nativeID="key-label">
+                  {t.keyLabel}
+                </Text>
+                <TextInput
+                  value={keyInput}
+                  onChangeText={setKeyInput}
+                  placeholder={`${p.keyPrefix}…`}
+                  placeholderTextColor={colors.textMuted}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  accessibilityLabelledBy="key-label"
+                  style={styles.input}
+                />
+              </View>
+              <Button label={t.paste} variant="light" onPress={paste} />
+              {pasteEmpty && <Text style={styles.error}>{t.pasteEmpty}</Text>}
+
+              {result && result !== 'valid' && (
+                <Text style={styles.error} accessibilityLiveRegion="polite">
+                  {t.errors[result]}
+                </Text>
               )}
-            </Pressable>
+
+              <Pressable
+                onPress={connect}
+                disabled={checking || keyInput.trim() === ''}
+                accessibilityRole="button"
+                style={[styles.primaryButton, (checking || keyInput.trim() === '') && styles.disabled]}
+              >
+                {checking ? (
+                  <ActivityIndicator color="#FFFFFF" accessibilityLabel={t.checking} />
+                ) : (
+                  <Text style={styles.primaryButtonText}>{t.connect}</Text>
+                )}
+              </Pressable>
+            </Step>
+
+            <View style={styles.stuck}>
+              <Pressable
+                onPress={() => setShowStuck((v) => !v)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: showStuck }}
+                style={styles.stuckHead}
+              >
+                <Text style={styles.stepTitle}>{t.stuckTitle}</Text>
+                <Text style={styles.stepTitle}>{showStuck ? '−' : '+'}</Text>
+              </Pressable>
+              {showStuck && (
+                <>
+                  <Text style={styles.body}>{t.stuckText}</Text>
+                  <View style={styles.questionBox}>
+                    <Text style={styles.body} selectable>
+                      {t.stuckQuestion(p.label, p.guide.site)}
+                    </Text>
+                  </View>
+                  <Button label={copied ? t.copied : t.copyQuestion} variant="dark" onPress={copyQuestion} />
+                  <Text style={styles.tip}>{t.fakeKeyWarning}</Text>
+                </>
+              )}
+            </View>
 
             <Text style={styles.note}>{t.skipNote}</Text>
           </>
@@ -222,4 +322,22 @@ const styles = StyleSheet.create({
   },
   secondaryButtonText: { fontSize: 15, fontWeight: '600', color: colors.text },
   note: { fontSize: 14, color: colors.textMuted, textAlign: 'center' },
+  guideTitle: { fontSize: 22, fontWeight: '700', color: colors.text, marginTop: spacing.sm },
+  step: { padding: spacing.md, borderRadius: 20, backgroundColor: colors.card, gap: spacing.sm },
+  stepHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  stepNumber: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepNumberText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
+  stepTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
+  infoBox: { padding: spacing.md, borderRadius: 16, backgroundColor: colors.lavender, gap: spacing.xs },
+  tip: { fontSize: 13, lineHeight: 19, color: colors.textMuted },
+  stuck: { padding: spacing.md, borderRadius: 20, backgroundColor: colors.mint, gap: spacing.sm },
+  stuckHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: MIN_TOUCH },
+  questionBox: { padding: spacing.md, borderRadius: 14, backgroundColor: colors.card },
 });

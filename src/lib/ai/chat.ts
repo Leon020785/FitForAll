@@ -33,7 +33,7 @@ function toProviderMessage(provider: AiProvider, m: ChatMessage): unknown {
   };
 }
 
-export type ChatErrorCode = 'invalid-key' | 'rate-limit' | 'network' | 'unknown';
+export type ChatErrorCode = 'invalid-key' | 'no-credit' | 'rate-limit' | 'network' | 'unknown';
 
 export class ChatError extends Error {
   constructor(public code: ChatErrorCode) {
@@ -66,10 +66,27 @@ export function selectModel(provider: AiProvider, availableIds: string[]): strin
   return matches[0] ?? null;
 }
 
-function errorFromStatus(status: number): ChatError {
+/**
+ * Oversætter udbyderens fejl. "Ingen penge på kontoen" er den mest almindelige fejl
+ * for nye brugere, så den får sin egen besked:
+ * OpenAI svarer 429 med "insufficient_quota", Anthropic svarer 400 med "credit balance".
+ */
+export function errorFromStatus(status: number, body = ''): ChatError {
+  const text = body.toLowerCase();
   if (status === 401 || status === 403) return new ChatError('invalid-key');
+  if (text.includes('insufficient_quota') || text.includes('credit balance')) return new ChatError('no-credit');
   if (status === 429) return new ChatError('rate-limit');
   return new ChatError('unknown');
+}
+
+async function errorFromResponse(response: Response): Promise<ChatError> {
+  let body = '';
+  try {
+    body = await response.text();
+  } catch {
+    // Uden svartekst bruger vi bare statuskoden.
+  }
+  return errorFromStatus(response.status, body);
 }
 
 async function safeFetch(fetchFn: typeof fetch, url: string, init: RequestInit): Promise<Response> {
@@ -88,7 +105,7 @@ export async function pickModel(
 ): Promise<string> {
   const config = PROVIDERS[provider];
   const response = await safeFetch(fetchFn, config.verifyUrl, { headers: config.headers(apiKey) });
-  if (!response.ok) throw errorFromStatus(response.status);
+  if (!response.ok) throw await errorFromResponse(response);
   const json = (await response.json()) as { data?: { id: string }[] };
   const model = selectModel(provider, (json.data ?? []).map((m) => m.id));
   if (!model) throw new ChatError('unknown');
@@ -173,6 +190,6 @@ export async function sendChat(
 ): Promise<string> {
   const { url, init } = buildChatRequest(provider, apiKey, model, system, messages, options);
   const response = await safeFetch(fetchFn, url, init);
-  if (!response.ok) throw errorFromStatus(response.status);
+  if (!response.ok) throw await errorFromResponse(response);
   return parseChatResponse(provider, await response.json());
 }

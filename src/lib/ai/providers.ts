@@ -15,6 +15,17 @@ interface ProviderConfig {
   /** Endpoint, der kræver en gyldig nøgle men ikke koster tokens. */
   verifyUrl: string;
   headers: (apiKey: string) => Record<string, string>;
+  /** Til guiden "Sådan får du en nøgle". Links tjekket mod udbydernes egne sider. */
+  guide: {
+    /** Udviklersiden – en anden konto end chat-abonnementet. */
+    site: string;
+    /** Hvor man opretter konto og sætter penge ind. */
+    accountUrl: string;
+    /** Siden, hvor man laver nøglen. */
+    keysUrl: string;
+    /** Knappen, brugeren skal trykke på for at lave en nøgle. */
+    createButton: string;
+  };
 }
 
 export const PROVIDERS: Record<AiProvider, ProviderConfig> = {
@@ -24,6 +35,12 @@ export const PROVIDERS: Record<AiProvider, ProviderConfig> = {
     keyPrefix: 'sk-',
     verifyUrl: 'https://api.openai.com/v1/models',
     headers: (apiKey) => ({ Authorization: `Bearer ${apiKey}` }),
+    guide: {
+      site: 'platform.openai.com',
+      accountUrl: 'https://platform.openai.com/settings/organization/billing',
+      keysUrl: 'https://platform.openai.com/api-keys',
+      createButton: 'Create new secret key',
+    },
   },
   anthropic: {
     label: 'Claude',
@@ -31,6 +48,12 @@ export const PROVIDERS: Record<AiProvider, ProviderConfig> = {
     keyPrefix: 'sk-ant-',
     verifyUrl: 'https://api.anthropic.com/v1/models',
     headers: (apiKey) => ({ 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' }),
+    guide: {
+      site: 'platform.claude.com',
+      accountUrl: 'https://platform.claude.com',
+      keysUrl: 'https://platform.claude.com/settings/keys',
+      createButton: 'Create key',
+    },
   },
 };
 
