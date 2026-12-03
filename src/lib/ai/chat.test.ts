@@ -80,3 +80,41 @@ describe('buildCoachSystemPrompt', () => {
     GUARDRAILS.forEach((rule) => expect(prompt).toContain(rule));
   });
 });
+
+describe('coachen kender kostplanen', () => {
+  const plan = {
+    targetKcal: 1800,
+    meals: [
+      {
+        slot: 'breakfast' as const,
+        time: '07:00',
+        options: [
+          { name: 'Havregrød', kcal: 420, proteinG: 18, carbsG: 60, fatG: 10, ingredients: [], tags: [] },
+          { name: 'Rugbrød med æg', kcal: 450, proteinG: 22, carbsG: 40, fatG: 18, ingredients: [], tags: [] },
+        ],
+      },
+    ],
+  };
+
+  it('nævner den valgte ret og alternativerne', () => {
+    const prompt = buildCoachSystemPrompt({
+      body: null,
+      activity: 'light',
+      diet: { diet: 'omnivore', excludedFoods: [] },
+      detailLevel: 'simple',
+      mealPlan: { plan, selected: [1] },
+    });
+    expect(prompt).toContain('Morgenmad (07:00): Rugbrød med æg, ca. 450 kcal');
+    expect(prompt).toContain('Alternativer: Havregrød');
+  });
+
+  it('fortæller, når der ingen plan er', () => {
+    const prompt = buildCoachSystemPrompt({
+      body: null,
+      activity: 'light',
+      diet: { diet: 'omnivore', excludedFoods: [] },
+      detailLevel: 'simple',
+    });
+    expect(prompt).toContain('ingen kostplan for i dag');
+  });
+});

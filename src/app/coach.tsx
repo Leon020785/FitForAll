@@ -14,6 +14,7 @@ import {
 
 import { colors, MIN_TOUCH, spacing } from '@/constants/theme';
 import { useDetailLevel } from '@/context/DetailLevelContext';
+import { useMealPlan } from '@/context/MealPlanContext';
 import { useProfile } from '@/context/ProfileContext';
 import { da } from '@/i18n/da';
 import { ChatError, pickModel, sendChat, type ChatErrorCode, type ChatMessage } from '@/lib/ai/chat';
@@ -28,6 +29,7 @@ const t = da.coach;
 export default function CoachScreen() {
   const { values, activity, diet } = useProfile();
   const { level } = useDetailLevel();
+  const { plan, selected } = useMealPlan();
 
   const [connection, setConnection] = useState<AiConnection | null | undefined>(undefined);
   const [model, setModel] = useState<string | null>(null);
@@ -61,6 +63,7 @@ export default function CoachScreen() {
         activity,
         diet,
         detailLevel: level,
+        mealPlan: plan ? { plan, selected } : null,
       });
       const reply = await sendChat(connection.provider, connection.apiKey, chosenModel, system, history);
       setMessages([...history, { role: 'assistant', content: reply }]);

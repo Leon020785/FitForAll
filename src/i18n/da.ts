@@ -82,7 +82,7 @@ export const da = {
     title: 'Din AI-coach',
     openButton: 'Chat med din coach',
     via: (provider: string) => `via ${provider}`,
-    welcome: 'Spørg om kost, træning eller sundhed. Coachen kender din profil og din kostform.',
+    welcome: 'Spørg om kost, træning eller sundhed. Coachen kender din profil, din kostform og dagens kostplan.',
     placeholder: 'Skriv til din coach…',
     send: 'Send',
     thinking: 'Coachen tænker',
@@ -114,6 +114,7 @@ export const da = {
     chooseOne: (n: number) => `Vælg 1 af ${n}`,
     removed: (n: number) => `${n} forslag blev fjernet, fordi de ikke passede til din kostform eller dine fravalg.`,
     estimateNote: 'Kcal og makroer er estimater fra din AI-coach.',
+    askCoach: 'Spørg coachen om din plan',
     slots: {
       breakfast: 'Morgenmad',
       lunch: 'Frokost',

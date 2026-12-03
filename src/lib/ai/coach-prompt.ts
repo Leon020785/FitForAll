@@ -1,6 +1,7 @@
 import type { DietPreferences } from '../diet';
 import { calculateBmr, calculateTdee, type ActivityLevel, type BodyInput } from '../energy';
 import { roundKcal } from '../format';
+import type { MealPlan, MealSlot } from '../meal-plan/types';
 
 export type CoachDetailLevel = 'simple' | 'medium' | 'detailed';
 
@@ -9,6 +10,31 @@ export interface CoachContext {
   activity: ActivityLevel;
   diet: DietPreferences;
   detailLevel: CoachDetailLevel;
+  /** Dagens kostplan og brugerens valg, så coachen kender planen. */
+  mealPlan?: { plan: MealPlan; selected: number[] } | null;
+}
+
+const SLOT_NAMES: Record<MealSlot, string> = {
+  breakfast: 'Morgenmad',
+  lunch: 'Frokost',
+  preWorkout: 'Før træning',
+  postWorkout: 'Efter træning',
+  snack: 'Mellemmåltid',
+  dinner: 'Aftensmad',
+};
+
+/** Beskriver dagens plan i tekst til AI'en: valgt ret + alternativer pr. måltid. */
+export function describeMealPlan(plan: MealPlan, selected: number[]): string[] {
+  const lines = [`Dagens kostplan (mål ca. ${plan.targetKcal} kcal):`];
+  plan.meals.forEach((meal, i) => {
+    const chosen = meal.options[selected[i] ?? 0] ?? meal.options[0];
+    const others = meal.options.filter((o) => o !== chosen).map((o) => o.name);
+    lines.push(
+      `- ${SLOT_NAMES[meal.slot]}${meal.time ? ` (${meal.time})` : ''}: ${chosen.name}, ca. ${chosen.kcal} kcal, protein ${chosen.proteinG} g` +
+        (others.length > 0 ? `. Alternativer: ${others.join(', ')}` : ''),
+    );
+  });
+  return lines;
 }
 
 const DETAIL_STYLE: Record<CoachDetailLevel, string> = {
@@ -53,6 +79,13 @@ export function buildCoachSystemPrompt(ctx: CoachContext): string {
   lines.push(`- Kostform: ${ctx.diet.diet}`);
   if (ctx.diet.excludedFoods.length > 0) {
     lines.push(`- Fravalgt mad (må aldrig foreslås): ${ctx.diet.excludedFoods.join(', ')}`);
+  }
+
+  if (ctx.mealPlan) {
+    lines.push('', ...describeMealPlan(ctx.mealPlan.plan, ctx.mealPlan.selected));
+    lines.push('Brug planen, når brugeren spørger om dagens mad, og hold forslag inden for dagens kcal-mål.');
+  } else {
+    lines.push('', 'Brugeren har ingen kostplan for i dag endnu. Den kan laves under "Min kostplan".');
   }
 
   lines.push('', 'Regler, du altid skal følge:', ...GUARDRAILS.map((rule) => `- ${rule}`));
