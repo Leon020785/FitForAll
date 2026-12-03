@@ -4,7 +4,7 @@
  */
 import { addDays, weeksIn } from './calendar';
 import type { TrainingPlan } from './plan';
-import { totalVolume, type WorkoutEntry } from './training';
+import { totalVolume, type Workout, type WorkoutEntry } from './training';
 
 export interface ExerciseProgress {
   name: string;
@@ -75,4 +75,33 @@ export function buildReport(entries: WorkoutEntry[], plan: TrainingPlan | null, 
     lastSevenDays,
     progress,
   };
+}
+
+export interface PersonalRecord {
+  name: string;
+  kg: number;
+  previousKg: number;
+}
+
+/**
+ * Nye rekorder i et pas: tungeste sæt pr. øvelse, der slår det tidligere bedste.
+ * Første gang en øvelse laves, tæller ikke som rekord (der er intet at slå).
+ */
+export function findRecords(workout: Workout, history: WorkoutEntry[]): PersonalRecord[] {
+  const best = new Map<string, number>();
+  for (const e of history) {
+    for (const ex of e.exercises) {
+      const k = ex.name.trim().toLowerCase();
+      const max = Math.max(0, ...ex.sets.map((s) => s.kg));
+      best.set(k, Math.max(best.get(k) ?? 0, max));
+    }
+  }
+  const records: PersonalRecord[] = [];
+  for (const ex of workout.exercises) {
+    const k = ex.name.trim().toLowerCase();
+    const kg = Math.max(0, ...ex.sets.map((s) => s.kg));
+    const previous = best.get(k);
+    if (previous !== undefined && previous > 0 && kg > previous) records.push({ name: ex.name, kg, previousKg: previous });
+  }
+  return records.sort((a, b) => b.kg - b.previousKg - (a.kg - a.previousKg));
 }

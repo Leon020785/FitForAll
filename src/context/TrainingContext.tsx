@@ -4,6 +4,7 @@ import {
   deleteWorkout,
   getValue,
   insertWorkouts,
+  markActiveDay,
   recentWorkoutsWithExercises,
   setValue,
   workoutsBetween,
@@ -90,6 +91,7 @@ export function TrainingProvider({ children }: { children: ReactNode }) {
     setRecent((prev) => [...prev, ...newEntries]);
     setRevision((r) => r + 1);
     await insertWorkouts(newEntries).catch(() => undefined);
+    await markActiveDay(todayKey()).catch(() => undefined);
   }, []);
 
   const removeWorkout = useCallback(async (id: string) => {

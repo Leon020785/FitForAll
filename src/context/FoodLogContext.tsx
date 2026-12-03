@@ -9,6 +9,7 @@ import {
   type FoodEntry,
   type FoodItem,
 } from '@/lib/food-log/food-log';
+import { markActiveDay } from '@/lib/db';
 import { loadChunked, saveChunked } from '@/lib/secure-chunks';
 
 const KEY = 'foodlog_v1';
@@ -58,12 +59,14 @@ export function FoodLogProvider({ children }: { children: ReactNode }) {
     const entries = log.date === today ? log.entries : [];
     return {
       entries,
-      addItems: (items, source) =>
+      addItems: (items, source) => {
+        markActiveDay(todayKey()).catch(() => undefined);
         setLog((prev) => {
           const now = todayKey();
           const base = prev.date === now ? prev.entries : [];
           return { date: now, entries: [...base, ...toEntries(items, source)] };
-        }),
+        });
+      },
       removeEntry: (id) => setLog((prev) => ({ ...prev, entries: prev.entries.filter((e) => e.id !== id) })),
     };
   }, [log]);

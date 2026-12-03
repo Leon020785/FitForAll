@@ -1,4 +1,5 @@
-import { Link, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Link, router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -14,6 +15,7 @@ import {
   type TextInputInstance,
 } from 'react-native';
 
+import { ThinkingDots } from '@/components/ThinkingDots';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
@@ -47,8 +49,8 @@ import {
 import { calculateTdee } from '@/lib/energy';
 import { sumEntries, type FoodItem } from '@/lib/food-log/food-log';
 import { pickFoodPhoto, type FoodPhoto } from '@/lib/food-photo';
-import type { TrainingPlan } from '@/lib/training/plan';
-import { totalVolume, workoutKcal, type Workout } from '@/lib/training/training';
+import { nextPlanDay, type PlanDay, type TrainingPlan } from '@/lib/training/plan';
+import { sumBurned, totalVolume, workoutKcal, type Workout } from '@/lib/training/training';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { validateProfile, type ProfileFormValues } from '@/lib/profile-validation';
 
@@ -71,6 +73,16 @@ type UiMessage = ChatMessage & {
 
 const LOG_HREF = { pathname: '/plan', params: { view: 'log' } } as const;
 const TRAINING_HREF = '/training';
+
+/** Forslag i den almindelige chat. Nogle sendes som besked, andre åbner den rette chat. */
+const SUGGESTIONS: { key: keyof typeof tr.coach.suggestions; href?: Href }[] = [
+  { key: 'dinner' },
+  { key: 'logFood', href: { pathname: '/coach', params: { mode: 'log' } } },
+  { key: 'warmup' },
+  { key: 'notGaining' },
+  { key: 'makePlan', href: { pathname: '/coach', params: { mode: 'trainingplan' } } },
+];
+const CHIP_COLORS = [colors.lavender, colors.mint, colors.peach, colors.rose, colors.card];
 const TRAINING_PLAN_HREF = { pathname: '/training', params: { view: 'plan' } } as const;
 
 /**
@@ -88,7 +100,33 @@ export default function CoachScreen() {
   const { level } = useDetailLevel();
   const { plan, selected, setPlan } = useMealPlan();
   const { entries: foodToday, addItems } = useFoodLog();
-  const { entries: trainingToday, addWorkouts, plan: trainingPlan, setPlan: setTrainingPlan } = useTraining();
+  const {
+    entries: trainingToday,
+    addWorkouts,
+    plan: trainingPlan,
+    setPlan: setTrainingPlan,
+    loadRecentStrength,
+  } = useTraining();
+  const normalMode = !planMode && !logMode && !trainingMode && !trainingPlanMode;
+
+  // Personlig velkomst: dagens pas og hvor mange kcal der mangler.
+  const [nextDay, setNextDay] = useState<PlanDay | null>(null);
+  useEffect(() => {
+    if (trainingPlan) loadRecentStrength().then((h) => setNextDay(nextPlanDay(trainingPlan, h)));
+    else setNextDay(null);
+  }, [trainingPlan, loadRecentStrength]);
+  const welcomeText = (() => {
+    const p = validateProfile(values);
+    const parts: string[] = [t.welcomeHello];
+    if (nextDay) parts.push(t.welcomeTraining(nextDay.name));
+    if (p.ok) {
+      const target = roundKcal(calculateTdee(p.body, activity) + sumBurned(trainingToday).kcal);
+      const left = target - sumEntries(foodToday).kcal;
+      if (left > 0) parts.push(t.welcomeKcal(formatNumber(roundKcal(left))));
+    }
+    parts.push(t.welcomeAsk);
+    return parts.join(' ');
+  })();
   const weightKg = (() => {
     const p = validateProfile(values);
     return p.ok ? p.body.weightKg : null;
@@ -347,6 +385,40 @@ export default function CoachScreen() {
           contentContainerStyle={styles.list}
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
           ListEmptyComponent={
+            normalMode ? (
+              <View style={styles.messageGroup}>
+                <View style={styles.coachHead}>
+                  <LinearGradient colors={[colors.ringStart, colors.ringEnd]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.avatar}>
+                    <Text style={styles.avatarText}>✦</Text>
+                  </LinearGradient>
+                  <View style={styles.flex}>
+                    <Text style={styles.cardTitle}>{t.title}</Text>
+                    <View style={styles.statusRow}>
+                      <View style={styles.statusDot} />
+                      <Text style={styles.statusText}>
+                        {t.ready} · {t.via(providerLabel)}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+                <View style={styles.bubbleCoach}>
+                  <Text style={styles.bubbleText}>{welcomeText}</Text>
+                </View>
+                <Text style={styles.suggestTitle}>{t.suggestionsTitle}</Text>
+                <View style={styles.chips}>
+                  {SUGGESTIONS.map((sug, i) => (
+                    <Pressable
+                      key={sug.key}
+                      onPress={() => (sug.href ? router.push(sug.href) : send(t.suggestions[sug.key]))}
+                      accessibilityRole="button"
+                      style={[styles.chip, { backgroundColor: CHIP_COLORS[i % CHIP_COLORS.length] }]}
+                    >
+                      <Text style={styles.chipText}>{t.suggestions[sug.key]}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            ) : (
             <View style={styles.bubbleCoach}>
               <Text style={styles.bubbleText}>{planMode
                   ? t.planWelcome
@@ -358,6 +430,7 @@ export default function CoachScreen() {
                         ? t.planChatWelcome
                         : t.welcome}</Text>
             </View>
+            )
           }
           renderItem={({ item, index }) => (
             <View style={styles.messageGroup}>
@@ -448,7 +521,7 @@ export default function CoachScreen() {
           )}
           ListFooterComponent={
             <>
-              {sending && <ActivityIndicator style={styles.thinking} accessibilityLabel={t.thinking} />}
+              {sending && <ThinkingDots label={t.thinking} />}
               {error && (
                 <Text style={styles.error} accessibilityLiveRegion="polite">
                   {t.errors[error]}
@@ -760,8 +833,17 @@ const styles = StyleSheet.create({
   foodMeta: { fontSize: 13, color: colors.textMuted },
   foodKcal: { fontSize: 15, fontWeight: '600' },
   foodTotal: { fontSize: 15, fontWeight: '700', marginTop: 4 },
+  coachHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  avatar: { width: 52, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontSize: 24, color: '#FFFFFF' },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  statusDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.ringEnd },
+  statusText: { fontSize: 13, color: colors.accentDark },
+  suggestTitle: { fontSize: 13, fontWeight: '600', color: colors.textMuted, marginTop: 4 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center' },
+  chipText: { fontSize: 14, fontWeight: '500' },
   planLink: { fontSize: 15, fontWeight: '600', color: colors.accentDark },
-  thinking: { alignSelf: 'flex-start', margin: spacing.sm },
   error: { fontSize: 15, color: colors.error, marginTop: spacing.sm },
   micHint: { fontSize: 13, color: colors.textMuted, textAlign: 'center', paddingHorizontal: spacing.lg },
   inputBar: {

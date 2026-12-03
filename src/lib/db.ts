@@ -10,7 +10,7 @@ import { rowToEntry, type WorkoutEntry, type WorkoutRow } from './training/train
 
 const DB_NAME = 'fitforall.db';
 /** Hæv tallet og tilføj et trin i migrate(), når tabellerne ændres. */
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
@@ -36,6 +36,13 @@ async function migrate(db: SQLite.SQLiteDatabase): Promise<void> {
       );
       CREATE INDEX IF NOT EXISTS idx_workouts_date ON workouts(date);
       CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
+    `);
+  }
+  if (version < 2) {
+    // Dage med aktivitet (mad eller træning) – til "dage i træk".
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS active_days (date TEXT PRIMARY KEY NOT NULL);
+      INSERT OR IGNORE INTO active_days (date) SELECT DISTINCT date FROM workouts;
     `);
   }
   await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
@@ -114,4 +121,18 @@ export async function setValue(key: string, value: string | null): Promise<void>
   const db = await getDb();
   if (value === null) await db.runAsync('DELETE FROM kv WHERE key = ?', key);
   else await db.runAsync('INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)', key, value);
+}
+
+/* ---------- Aktive dage (stime) ---------- */
+
+export async function markActiveDay(date: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('INSERT OR IGNORE INTO active_days (date) VALUES (?)', date);
+}
+
+/** De seneste aktive dage, nyeste først. */
+export async function activeDays(limit = 400): Promise<string[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<{ date: string }>('SELECT date FROM active_days ORDER BY date DESC LIMIT ?', limit);
+  return rows.map((r) => r.date);
 }
