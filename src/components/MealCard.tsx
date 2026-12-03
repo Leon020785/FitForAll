@@ -25,6 +25,9 @@ const t = da.plan;
  */
 export function MealCard({ meal, color, selectedIndex, onSelect, detailLevel }: Props) {
   const [open, setOpen] = useState(false);
+  // Enkel: mængderne er skjult bag en knap. Mellem/Detaljeret: altid synlige.
+  const [showAmounts, setShowAmounts] = useState(false);
+  const amountsVisible = detailLevel !== 'simple' || showAmounts;
   const chosen = meal.options[selectedIndex] ?? meal.options[0];
 
   return (
@@ -45,7 +48,18 @@ export function MealCard({ meal, color, selectedIndex, onSelect, detailLevel }: 
         {detailLevel === 'detailed' && <Pill label={`K ${chosen.carbsG} g · F ${chosen.fatG} g`} />}
       </View>
 
-      {detailLevel === 'detailed' && chosen.ingredients.length > 0 && (
+      {detailLevel === 'simple' && chosen.ingredients.length > 0 && (
+        <Pressable
+          onPress={() => setShowAmounts((v) => !v)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showAmounts }}
+          style={styles.swap}
+        >
+          <Text style={styles.swapText}>{showAmounts ? t.hideAmounts : t.showAmounts}</Text>
+        </Pressable>
+      )}
+
+      {amountsVisible && chosen.ingredients.length > 0 && (
         <View style={styles.ingredients}>
           {chosen.ingredients.map((ing) => (
             <Text key={ing} style={styles.ingredient}>
