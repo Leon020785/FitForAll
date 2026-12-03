@@ -38,4 +38,8 @@ export const da = {
     },
     fillInHint: 'Udfyld felterne, så beregner vi dit ligevægtsindtag.',
   },
+  detailLevel: {
+    question: 'Hvor mange detaljer vil du se?',
+    levels: { simple: 'Enkel', medium: 'Mellem', detailed: 'Detaljeret' },
+  },
 } as const;

@@ -1,5 +1,11 @@
-import { Stack } from "expo-router";
+import { Stack } from 'expo-router';
+
+import { DetailLevelProvider } from '@/context/DetailLevelContext';
 
 export default function RootLayout() {
-  return <Stack />;
+  return (
+    <DetailLevelProvider>
+      <Stack />
+    </DetailLevelProvider>
+  );
 }
