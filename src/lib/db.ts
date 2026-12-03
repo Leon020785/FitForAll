@@ -1,0 +1,117 @@
+import * as SQLite from 'expo-sqlite';
+
+import { rowToEntry, type WorkoutEntry, type WorkoutRow } from './training/training';
+
+/**
+ * Lokal database til træningshistorik, træningsplan og igangværende træning.
+ * SQLite, fordi historikken vokser over tid – det krypterede nøglelager (SecureStore)
+ * er kun til små værdier som nøglen og profilen.
+ */
+
+const DB_NAME = 'fitforall.db';
+/** Hæv tallet og tilføj et trin i migrate(), når tabellerne ændres. */
+const SCHEMA_VERSION = 1;
+
+let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
+
+async function migrate(db: SQLite.SQLiteDatabase): Promise<void> {
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  const version = row?.user_version ?? 0;
+  if (version >= SCHEMA_VERSION) return;
+  if (version < 1) {
+    await db.execAsync(`
+      PRAGMA journal_mode = WAL;
+      CREATE TABLE IF NOT EXISTS workouts (
+        id TEXT PRIMARY KEY NOT NULL,
+        date TEXT NOT NULL,
+        time TEXT NOT NULL,
+        name TEXT NOT NULL,
+        type TEXT NOT NULL,
+        minutes INTEGER NOT NULL,
+        met REAL NOT NULL,
+        kcal INTEGER,
+        source TEXT NOT NULL,
+        exercises TEXT NOT NULL,
+        plan_day TEXT
+      );
+      CREATE INDEX IF NOT EXISTS idx_workouts_date ON workouts(date);
+      CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
+    `);
+  }
+  await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+}
+
+export function getDb(): Promise<SQLite.SQLiteDatabase> {
+  if (!dbPromise) {
+    dbPromise = SQLite.openDatabaseAsync(DB_NAME).then(async (db) => {
+      await migrate(db);
+      return db;
+    });
+  }
+  return dbPromise;
+}
+
+/* ---------- Træning ---------- */
+
+export async function insertWorkouts(entries: WorkoutEntry[]): Promise<void> {
+  const db = await getDb();
+  await db.withTransactionAsync(async () => {
+    for (const e of entries) {
+      await db.runAsync(
+        `INSERT OR REPLACE INTO workouts (id, date, time, name, type, minutes, met, kcal, source, exercises, plan_day)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        e.id,
+        e.date,
+        e.time,
+        e.name,
+        e.type,
+        e.minutes,
+        e.met,
+        e.kcal,
+        e.source,
+        JSON.stringify(e.exercises),
+        e.planDayId,
+      );
+    }
+  });
+}
+
+export async function deleteWorkout(id: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('DELETE FROM workouts WHERE id = ?', id);
+}
+
+/** Alle træninger fra og med `from` til og med `to` ("YYYY-MM-DD"), ældste først. */
+export async function workoutsBetween(from: string, to: string): Promise<WorkoutEntry[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<WorkoutRow>(
+    'SELECT * FROM workouts WHERE date >= ? AND date <= ? ORDER BY date, time',
+    from,
+    to,
+  );
+  return rows.map(rowToEntry).filter((e): e is WorkoutEntry => e !== null);
+}
+
+/** Seneste træninger med en bestemt øvelse – til "Sidst: 3×8 @ 80 kg". */
+export async function recentWorkoutsWithExercises(limit = 60): Promise<WorkoutEntry[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<WorkoutRow>(
+    "SELECT * FROM workouts WHERE exercises != '[]' ORDER BY date DESC, time DESC LIMIT ?",
+    limit,
+  );
+  return rows.map(rowToEntry).filter((e): e is WorkoutEntry => e !== null);
+}
+
+/* ---------- Små værdier (plan, igangværende træning) ---------- */
+
+export async function getValue(key: string): Promise<string | null> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM kv WHERE key = ?', key);
+  return row?.value ?? null;
+}
+
+export async function setValue(key: string, value: string | null): Promise<void> {
+  const db = await getDb();
+  if (value === null) await db.runAsync('DELETE FROM kv WHERE key = ?', key);
+  else await db.runAsync('INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)', key, value);
+}

@@ -1,5 +1,6 @@
 import { buildTrainingInstruction, describeTraining, parseTrainingReply } from '../ai/training-chat';
 import {
+  rowToEntry,
   parseStoredTraining,
   parseWorkouts,
   serializeTraining,
@@ -63,6 +64,7 @@ describe('gem og indlæs', () => {
 
   it('giver samme dag tilbage', () => {
     expect(parseStoredTraining(serializeTraining(day), '2026-12-03')).toEqual(day);
+    expect(entries[0].date).toBe('2026-12-03');
     expect(sumBurned(entries)).toEqual({ kcal: 352, minutes: 30 });
   });
   it('starter tom næste dag og tåler ødelagte data', () => {
@@ -86,5 +88,21 @@ describe('træningschat', () => {
   });
   it('opsummerer dagens træning', () => {
     expect(describeTraining([])).toContain('ikke logget');
+  });
+});
+
+describe('rowToEntry', () => {
+  const row = {
+    id: '1', date: '2026-12-03', time: '07:00', name: 'Bryst', type: 'strength', minutes: 45, met: 5,
+    kcal: 240, source: 'plan', exercises: '[{"name":"Bænkpres","sets":[{"reps":8,"kg":80}]}]', plan_day: 'push',
+  };
+  it('læser en række fra databasen', () => {
+    const e = rowToEntry(row)!;
+    expect(e.planDayId).toBe('push');
+    expect(e.exercises[0].sets[0]).toEqual({ reps: 8, kg: 80 });
+  });
+  it('tåler ødelagt JSON og ukendt kilde', () => {
+    expect(rowToEntry({ ...row, exercises: '{x' })!.exercises).toEqual([]);
+    expect(rowToEntry({ ...row, source: 'hack' })).toBeNull();
   });
 });

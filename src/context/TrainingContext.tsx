@@ -1,69 +1,132 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import {
+  deleteWorkout,
+  getValue,
+  insertWorkouts,
+  recentWorkoutsWithExercises,
+  setValue,
+  workoutsBetween,
+} from '@/lib/db';
 import { todayKey } from '@/lib/food-log/food-log';
-import { loadChunked, saveChunked } from '@/lib/secure-chunks';
+import { clearChunked, loadChunked } from '@/lib/secure-chunks';
+import { parseActive, type ActiveWorkout } from '@/lib/training/active';
+import { parsePlan, type TrainingPlan } from '@/lib/training/plan';
 import {
   parseStoredTraining,
-  serializeTraining,
   toWorkoutEntries,
-  type TrainingDay,
   type Workout,
   type WorkoutEntry,
 } from '@/lib/training/training';
 
-const KEY = 'training_v1';
+const LEGACY_KEY = 'training_v1';
+const PLAN_KEY = 'training_plan';
+const ACTIVE_KEY = 'active_workout';
 
 interface TrainingValue {
+  ready: boolean;
   /** Kun dagens træning. */
   entries: WorkoutEntry[];
-  /** weightKg bruges til at regne forbrændingen ud; null = vægt mangler. */
-  addWorkouts: (workouts: Workout[], weightKg: number | null, source: WorkoutEntry['source']) => void;
-  removeWorkout: (id: string) => void;
+  /** Tæller op ved hver ændring, så kalender og rapport ved, at de skal hente igen. */
+  revision: number;
+  /** weightKg bruges til forbrændingen; null = vægt mangler. */
+  addWorkouts: (
+    workouts: Workout[],
+    weightKg: number | null,
+    source: WorkoutEntry['source'],
+    planDayId?: string | null,
+  ) => Promise<void>;
+  removeWorkout: (id: string) => Promise<void>;
+  /** Historik fra og med `from` til og med `to`, ældste først. */
+  loadRange: (from: string, to: string) => Promise<WorkoutEntry[]>;
+  /** Seneste styrketræninger (ældste først) – til "Sidst: …" og forslag til kg. */
+  loadRecentStrength: () => Promise<WorkoutEntry[]>;
+  plan: TrainingPlan | null;
+  setPlan: (plan: TrainingPlan | null) => void;
+  active: ActiveWorkout | null;
+  setActive: (active: ActiveWorkout | null) => void;
 }
 
 const TrainingContext = createContext<TrainingValue | null>(null);
 
-/** Dagens træning – gemt krypteret på telefonen, ny dag starter tom. */
+/** Gamle data (før databasen) flyttes over én gang og slettes derefter. */
+async function migrateLegacy(): Promise<void> {
+  const raw = await loadChunked(LEGACY_KEY);
+  if (raw === null) return;
+  const legacy = parseStoredTraining(raw, todayKey());
+  if (legacy && legacy.entries.length > 0) await insertWorkouts(legacy.entries);
+  await clearChunked(LEGACY_KEY);
+}
+
+/**
+ * Træning: historik i databasen (SQLite), træningsplan og igangværende pas.
+ * Data ligger kun på telefonen.
+ */
 export function TrainingProvider({ children }: { children: ReactNode }) {
-  const [day, setDay] = useState<TrainingDay>({ date: todayKey(), entries: [] });
-  const [loaded, setLoaded] = useState(false);
-  const [chunkCount, setChunkCount] = useState(0);
+  const [ready, setReady] = useState(false);
+  const [recent, setRecent] = useState<WorkoutEntry[]>([]);
+  const [revision, setRevision] = useState(0);
+  const [plan, setPlanState] = useState<TrainingPlan | null>(null);
+  const [active, setActiveState] = useState<ActiveWorkout | null>(null);
 
   useEffect(() => {
-    loadChunked(KEY)
-      .then((raw) => {
-        const stored = parseStoredTraining(raw, todayKey());
-        if (stored) setDay(stored);
-      })
-      .catch(() => {
-        // Kan loggen ikke læses, starter dagen bare tom.
-      })
-      .finally(() => setLoaded(true));
+    (async () => {
+      try {
+        await migrateLegacy().catch(() => undefined);
+        const today = todayKey();
+        setRecent(await workoutsBetween(today, today));
+        setPlanState(parsePlan(JSON.parse((await getValue(PLAN_KEY)) ?? 'null')));
+        setActiveState(parseActive(await getValue(ACTIVE_KEY)));
+      } catch {
+        // Kan databasen ikke åbnes, kører appen videre uden historik.
+      } finally {
+        setReady(true);
+      }
+    })();
   }, []);
 
-  useEffect(() => {
-    if (!loaded) return;
-    saveChunked(KEY, serializeTraining(day), chunkCount)
-      .then(setChunkCount)
-      .catch(() => {
-        // Fejl ved gem må ikke vælte appen; næste ændring prøver igen.
-      });
-    // chunkCount med vilje udeladt: den ændres kun af selve gemningen.
-  }, [loaded, day]);
+  const addWorkouts = useCallback<TrainingValue['addWorkouts']>(async (workouts, weightKg, source, planDayId = null) => {
+    const newEntries = toWorkoutEntries(workouts, weightKg, source, new Date(), planDayId);
+    setRecent((prev) => [...prev, ...newEntries]);
+    setRevision((r) => r + 1);
+    await insertWorkouts(newEntries).catch(() => undefined);
+  }, []);
+
+  const removeWorkout = useCallback(async (id: string) => {
+    setRecent((prev) => prev.filter((e) => e.id !== id));
+    setRevision((r) => r + 1);
+    await deleteWorkout(id).catch(() => undefined);
+  }, []);
+
+  const setPlan = useCallback((p: TrainingPlan | null) => {
+    setPlanState(p);
+    setValue(PLAN_KEY, p ? JSON.stringify(p) : null).catch(() => undefined);
+  }, []);
+
+  const setActive = useCallback((a: ActiveWorkout | null) => {
+    setActiveState(a);
+    setValue(ACTIVE_KEY, a ? JSON.stringify(a) : null).catch(() => undefined);
+  }, []);
 
   const value = useMemo<TrainingValue>(() => {
-    const entries = day.date === todayKey() ? day.entries : [];
+    const today = todayKey();
     return {
-      entries,
-      addWorkouts: (workouts, weightKg, source) =>
-        setDay((prev) => {
-          const now = todayKey();
-          const base = prev.date === now ? prev.entries : [];
-          return { date: now, entries: [...base, ...toWorkoutEntries(workouts, weightKg, source)] };
-        }),
-      removeWorkout: (id) => setDay((prev) => ({ ...prev, entries: prev.entries.filter((e) => e.id !== id) })),
+      ready,
+      entries: recent.filter((e) => e.date === today),
+      revision,
+      addWorkouts,
+      removeWorkout,
+      loadRange: (from, to) => workoutsBetween(from, to).catch(() => []),
+      loadRecentStrength: () =>
+        recentWorkoutsWithExercises()
+          .then((list) => list.reverse())
+          .catch(() => []),
+      plan,
+      setPlan,
+      active,
+      setActive,
     };
-  }, [day]);
+  }, [ready, recent, revision, addWorkouts, removeWorkout, plan, setPlan, active, setActive]);
 
   return <TrainingContext.Provider value={value}>{children}</TrainingContext.Provider>;
 }

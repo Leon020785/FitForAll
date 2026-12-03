@@ -1,220 +1,26 @@
-import { Link } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
 
-import { Button } from '@/components/ui/Button';
-import { Pill } from '@/components/ui/Pill';
-import { Screen } from '@/components/ui/Screen';
-import { Text } from '@/components/ui/Text';
-import { colors, fonts, MIN_TOUCH, pastels, radius, shadow, spacing } from '@/constants/theme';
-import { useDetailLevel } from '@/context/DetailLevelContext';
-import { useProfile } from '@/context/ProfileContext';
-import { useTraining } from '@/context/TrainingContext';
+import { HistoryView } from '@/components/training/HistoryView';
+import { PlanView } from '@/components/training/PlanView';
+import { TodayView } from '@/components/training/TodayView';
+import { Segmented } from '@/components/ui/Segmented';
 import { da } from '@/i18n/da';
-import { formatNumber } from '@/lib/format';
-import { validateProfile } from '@/lib/profile-validation';
-import {
-  INTENSITY_MET,
-  sumBurned,
-  totalVolume,
-  validateManualWorkout,
-  type Intensity,
-} from '@/lib/training/training';
 
-const t = da.training;
-const INTENSITIES = Object.keys(INTENSITY_MET) as Intensity[];
+type View = 'today' | 'plan' | 'history';
+const VIEWS: View[] = ['today', 'plan', 'history'];
 
-/** Træning-fanen: dagens aktiviteter og forbrænding. Logges via coachen eller "Tilføj selv". */
+/** Træning-fanen: I dag · Plan · Historik (med kalender og rapport). */
 export default function TrainingScreen() {
-  const { entries, addWorkouts, removeWorkout } = useTraining();
-  const { values } = useProfile();
-  const { level } = useDetailLevel();
-  const profile = validateProfile(values);
-  const weightKg = profile.ok ? profile.body.weightKg : null;
-
-  const [adding, setAdding] = useState(false);
-  const [name, setName] = useState('');
-  const [minutes, setMinutes] = useState('');
-  const [intensity, setIntensity] = useState<Intensity>('moderate');
-  const [error, setError] = useState<'name' | 'minutes' | null>(null);
-
-  const total = sumBurned(entries);
-
-  const submit = () => {
-    const result = validateManualWorkout({ name, minutes, intensity });
-    if (!result.ok) {
-      setError(result.error);
-      return;
-    }
-    addWorkouts([result.workout], weightKg, 'manual');
-    setName('');
-    setMinutes('');
-    setError(null);
-    setAdding(false);
-  };
-
-  return (
-    <Screen subtitle={t.eyebrow} title={t.title}>
-      <View style={styles.totalCard} accessible accessibilityLabel={`${t.burned}: ${total.kcal} kcal`}>
-        <Text style={styles.small}>{t.burned}</Text>
-        <Text style={styles.totalValue}>{weightKg === null ? '–' : t.burnedValue(formatNumber(total.kcal))}</Text>
-        <Text style={styles.small}>{t.minutes(total.minutes)}</Text>
-        {weightKg === null && (
-          <>
-            <Text style={styles.small}>{t.noWeight}</Text>
-            <Link href="/profile-edit" asChild>
-              <Button label={da.foodLog.goToProfile} variant="outline" />
-            </Link>
-          </>
-        )}
-      </View>
-
-      <Link href={{ pathname: '/coach', params: { mode: 'training' } }} asChild>
-        <Button label={`💬 ${t.tellCoach}`} variant="dark" />
-      </Link>
-      <Link href={{ pathname: '/coach', params: { mode: 'training', photo: 'camera' } }} asChild>
-        <Button label={t.photoCoach} />
-      </Link>
-
-      {adding ? (
-        <View style={styles.formCard}>
-          <TextInput
-            value={name}
-            onChangeText={setName}
-            placeholder={t.form.name}
-            placeholderTextColor={colors.textMuted}
-            accessibilityLabel={t.form.name}
-            style={styles.input}
-          />
-          <TextInput
-            value={minutes}
-            onChangeText={setMinutes}
-            placeholder={t.form.minutes}
-            placeholderTextColor={colors.textMuted}
-            accessibilityLabel={t.form.minutes}
-            keyboardType="number-pad"
-            style={styles.input}
-          />
-          <Text style={styles.label}>{t.form.intensity}</Text>
-          <View style={styles.row} accessibilityRole="radiogroup">
-            {INTENSITIES.map((i) => {
-              const selected = i === intensity;
-              return (
-                <Pressable
-                  key={i}
-                  onPress={() => setIntensity(i)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  style={StyleSheet.flatten([styles.chip, selected && styles.chipSelected])}
-                >
-                  <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
-                    {t.form.intensities[i]}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          {error && (
-            <Text style={styles.error} accessibilityLiveRegion="polite">
-              {t.form.errors[error]}
-            </Text>
-          )}
-          <View style={styles.row}>
-            <Button label={t.form.add} style={styles.flex} onPress={submit} />
-            <Button
-              label={t.form.close}
-              variant="outline"
-              style={styles.flex}
-              onPress={() => {
-                setAdding(false);
-                setError(null);
-              }}
-            />
-          </View>
-        </View>
-      ) : (
-        <Button label={t.addSelf} variant="outline" onPress={() => setAdding(true)} />
-      )}
-
-      {entries.length === 0 ? (
-        <Text style={styles.empty}>{t.empty}</Text>
-      ) : (
-        entries.map((e, index) => (
-          <View key={e.id} style={[styles.entry, { backgroundColor: pastels[index % pastels.length] }]}>
-            <View style={styles.entryTop}>
-              <View style={styles.flex}>
-                <Text style={styles.entryName}>{e.name}</Text>
-                <Text style={styles.small}>
-                  {e.time} · {t.minutes(e.minutes)}
-                  {level === 'detailed' ? ` · MET ${String(e.met).replace('.', ',')}` : ''}
-                </Text>
-              </View>
-              {e.kcal !== null && <Pill label={`${formatNumber(e.kcal)} kcal`} />}
-              <Pressable
-                onPress={() => removeWorkout(e.id)}
-                accessibilityRole="button"
-                accessibilityLabel={t.remove(e.name)}
-                style={styles.remove}
-              >
-                <Text style={styles.removeText}>×</Text>
-              </Pressable>
-            </View>
-            {e.exercises.map((x) => (
-              <Text key={x.name} style={styles.exercise}>
-                • {x.name}
-                {x.sets.length > 0 ? `: ${x.sets.map((s) => `${s.reps}×${formatNumber(s.kg)} kg`).join(', ')}` : ''}
-              </Text>
-            ))}
-            {level !== 'simple' && totalVolume(e.exercises) > 0 && (
-              <Text style={styles.small}>{t.volume(formatNumber(totalVolume(e.exercises)))}</Text>
-            )}
-          </View>
-        ))
-      )}
-
-      <Text style={styles.note}>{t.hverdagNote}</Text>
-      <Text style={styles.note}>{t.note}</Text>
-    </Screen>
+  const params = useLocalSearchParams<{ view?: string }>();
+  const view: View = VIEWS.includes(params.view as View) ? (params.view as View) : 'today';
+  const header = (
+    <Segmented
+      options={VIEWS.map((v) => ({ value: v, label: da.trainingViews[v] }))}
+      value={view}
+      onChange={(v) => router.setParams({ view: v })}
+    />
   );
+  if (view === 'plan') return <PlanView header={header} />;
+  if (view === 'history') return <HistoryView header={header} />;
+  return <TodayView header={header} />;
 }
-
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  small: { fontSize: 13, color: colors.textMuted },
-  label: { fontSize: 15, fontWeight: '600' },
-  totalCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: 4, ...shadow },
-  totalValue: { fontSize: 28, fontWeight: '700' },
-  formCard: { backgroundColor: colors.mint, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
-  input: {
-    minHeight: 48,
-    borderWidth: 1.5,
-    borderColor: '#C9CEC6',
-    borderRadius: 14,
-    paddingHorizontal: spacing.md,
-    fontSize: 16,
-    fontFamily: fonts.regular,
-    color: colors.text,
-    backgroundColor: colors.card,
-  },
-  row: { flexDirection: 'row', gap: spacing.sm },
-  chip: {
-    flex: 1,
-    minHeight: MIN_TOUCH,
-    borderRadius: radius.sm,
-    backgroundColor: colors.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  chipSelected: { backgroundColor: colors.ink },
-  chipText: { fontSize: 14, fontWeight: '600', color: colors.textMuted },
-  chipTextSelected: { color: '#FFFFFF' },
-  error: { fontSize: 14, color: colors.error },
-  empty: { fontSize: 15, lineHeight: 22, color: colors.textMuted, textAlign: 'center' },
-  entry: { borderRadius: radius.md, padding: 14, gap: 6 },
-  entryTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  entryName: { fontSize: 16, fontWeight: '600' },
-  exercise: { fontSize: 14, lineHeight: 20 },
-  remove: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
-  removeText: { fontSize: 22, color: colors.textMuted },
-  note: { fontSize: 13, lineHeight: 19, color: colors.textMuted, textAlign: 'center' },
-});
