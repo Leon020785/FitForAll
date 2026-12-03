@@ -8,6 +8,9 @@ interface MealPlanValue {
   selected: number[];
   setPlan: (plan: MealPlan | null) => void;
   select: (mealIndex: number, optionIndex: number) => void;
+  /** eaten[i] = id på linjen i "Spist i dag", hvis måltid i er krydset af som spist. */
+  eaten: (string | null)[];
+  setEaten: (mealIndex: number, entryId: string | null) => void;
 }
 
 const MealPlanContext = createContext<MealPlanValue | null>(null);
@@ -16,6 +19,7 @@ const MealPlanContext = createContext<MealPlanValue | null>(null);
 export function MealPlanProvider({ children }: { children: ReactNode }) {
   const [plan, setPlanState] = useState<MealPlan | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
+  const [eaten, setEatenState] = useState<(string | null)[]>([]);
 
   const value = useMemo<MealPlanValue>(
     () => ({
@@ -24,11 +28,14 @@ export function MealPlanProvider({ children }: { children: ReactNode }) {
       setPlan: (p) => {
         setPlanState(p);
         setSelected(p ? p.meals.map(() => 0) : []);
+        setEatenState(p ? p.meals.map(() => null) : []);
       },
       select: (mealIndex, optionIndex) =>
         setSelected((prev) => prev.map((v, i) => (i === mealIndex ? optionIndex : v))),
+      eaten,
+      setEaten: (mealIndex, entryId) => setEatenState((prev) => prev.map((v, i) => (i === mealIndex ? entryId : v))),
     }),
-    [plan, selected],
+    [plan, selected, eaten],
   );
   return <MealPlanContext.Provider value={value}>{children}</MealPlanContext.Provider>;
 }

@@ -3,17 +3,20 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
+import { CalorieRing } from '@/components/ui/CalorieRing';
 import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { colors, fonts, MIN_TOUCH, radius, shadow, spacing } from '@/constants/theme';
 import { useDetailLevel } from '@/context/DetailLevelContext';
 import { useFoodLog } from '@/context/FoodLogContext';
+import { useMealPlan } from '@/context/MealPlanContext';
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
+import { useMealEating } from '@/hooks/useMealEating';
 import { tr } from '@/i18n';
 import { calculateTdee } from '@/lib/energy';
-import { sumEntries, validateManualEntry, type ManualInput } from '@/lib/food-log/food-log';
+import { groupByDayPart, sumEntries, validateManualEntry, type ManualInput } from '@/lib/food-log/food-log';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { validateProfile } from '@/lib/profile-validation';
 import { sumBurned } from '@/lib/training/training';
@@ -44,6 +47,19 @@ export function FoodLogView({ header }: { header: ReactNode }) {
   const diff = target === null ? 0 : total.kcal - target;
   // Inden for ±5 % tæller som "nået".
   const reached = target !== null && Math.abs(diff) <= target * 0.05;
+
+  // Forslag: det første måltid i kostplanen, der ikke er krydset af endnu.
+  const { plan, selected } = useMealPlan();
+  const { isEaten, toggle } = useMealEating();
+  const nextIndex = plan ? plan.meals.findIndex((_, i) => !isEaten(i)) : -1;
+  const suggestion =
+    plan && nextIndex >= 0
+      ? (() => {
+          const meal = plan.meals[nextIndex];
+          const option = meal.options[selected[nextIndex] ?? 0] ?? meal.options[0];
+          return { index: nextIndex, text: t.suggestion(tr.plan.slots[meal.slot], option.name, formatNumber(option.kcal)) };
+        })()
+      : null;
 
   const submit = () => {
     const result = validateManualEntry(form);
@@ -78,27 +94,28 @@ export function FoodLogView({ header }: { header: ReactNode }) {
         accessible
         accessibilityLabel={target ? t.a11yOf(total.kcal, target) : `${total.kcal} kcal`}
       >
-        <View style={styles.totalRow}>
-          <Text style={styles.small}>{t.eaten}</Text>
-          <Text style={styles.totalValue}>
-            {formatNumber(total.kcal)}{' '}
-            <Text style={styles.small}>{target ? t.of(formatNumber(target)) : 'kcal'}</Text>
-          </Text>
-        </View>
-        {target !== null && (
-          <>
-            <View style={styles.track}>
-              <View style={[styles.fill, { width: `${Math.min(total.kcal / target, 1) * 100}%` }]} />
-            </View>
-            {burned > 0 && baseTarget !== null && (
-              <Text style={styles.small}>
-                {t.targetBreakdown(formatNumber(baseTarget), formatNumber(roundKcal(burned)))}
+        <View style={styles.ringRow}>
+          <CalorieRing
+            size={120}
+            progress={target ? total.kcal / target : 0}
+            value={target ? `${Math.round((total.kcal / target) * 100)}%` : formatNumber(total.kcal)}
+            caption={target ? `${formatNumber(total.kcal)} kcal` : 'kcal'}
+            accessibilityLabel={target ? t.a11yOf(total.kcal, target) : `${total.kcal} kcal`}
+          />
+          <View style={styles.ringText}>
+            <Text style={styles.small}>{t.eaten}</Text>
+            <Text style={styles.totalValue}>
+              {formatNumber(total.kcal)} <Text style={styles.small}>{target ? t.of(formatNumber(target)) : 'kcal'}</Text>
+            </Text>
+            {target !== null && (
+              <Text style={[styles.status, !reached && diff > 0 && styles.statusOver]}>
+                {reached ? t.reached : diff < 0 ? t.missing(formatNumber(-diff)) : t.over(formatNumber(diff))}
               </Text>
             )}
-            <Text style={[styles.status, !reached && diff > 0 && styles.statusOver]}>
-              {reached ? t.reached : diff < 0 ? t.missing(formatNumber(-diff)) : t.over(formatNumber(diff))}
-            </Text>
-          </>
+          </View>
+        </View>
+        {target !== null && burned > 0 && baseTarget !== null && (
+          <Text style={styles.small}>{t.targetBreakdown(formatNumber(baseTarget), formatNumber(roundKcal(burned)))}</Text>
         )}
         {level !== 'simple' && (
           <Text style={styles.small}>
@@ -115,15 +132,32 @@ export function FoodLogView({ header }: { header: ReactNode }) {
         )}
       </View>
 
-      <Link href={{ pathname: '/coach', params: { mode: 'log' } }} asChild>
-        <Button label={`💬 ${t.tellCoach}`} variant="dark" />
-      </Link>
+      <View style={styles.actions}>
+        <Link href={{ pathname: '/coach', params: { mode: 'log' } }} asChild>
+          <Pressable accessibilityRole="button" accessibilityLabel={t.tellCoach} style={[styles.action, styles.actionDark]}>
+            <Text style={styles.actionIcon}>💬</Text>
+            <Text style={[styles.actionText, styles.actionTextDark]}>{t.actions.coach}</Text>
+          </Pressable>
+        </Link>
+        <Link href={{ pathname: '/coach', params: { mode: 'log', photo: 'camera' } }} asChild>
+          <Pressable accessibilityRole="button" accessibilityLabel={t.photoCoach} style={styles.action}>
+            <Text style={styles.actionIcon}>📷</Text>
+            <Text style={styles.actionText}>{t.actions.photo}</Text>
+          </Pressable>
+        </Link>
+        <Pressable
+          onPress={() => setAdding((a) => !a)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: adding }}
+          accessibilityLabel={t.addSelf}
+          style={[styles.action, adding && styles.actionOn]}
+        >
+          <Text style={styles.actionIcon}>＋</Text>
+          <Text style={styles.actionText}>{t.actions.self}</Text>
+        </Pressable>
+      </View>
 
-      <Link href={{ pathname: '/coach', params: { mode: 'log', photo: 'camera' } }} asChild>
-        <Button label={t.photoCoach} />
-      </Link>
-
-      {adding ? (
+      {adding && (
         <View style={styles.formCard}>
           {field('name', t.form.name, false)}
           <View style={styles.formRow}>
@@ -154,40 +188,48 @@ export function FoodLogView({ header }: { header: ReactNode }) {
             />
           </View>
         </View>
-      ) : (
-        <Button label={t.addSelf} variant="outline" onPress={() => setAdding(true)} />
+      )}
+
+      {suggestion && (
+        <View style={styles.suggestion}>
+          <Text style={styles.suggestionText}>{suggestion.text}</Text>
+          <Button label={tr.meal.markEaten} variant="dark" onPress={() => toggle(suggestion.index)} />
+        </View>
       )}
 
       {entries.length === 0 ? (
         <Text style={styles.empty}>{t.empty}</Text>
       ) : (
-        <View style={styles.list}>
-          {entries.map((e) => (
-            <View key={e.id} style={styles.entry}>
-              <View style={styles.flex}>
-                <Text style={styles.entryName}>{e.name}</Text>
-                <Text style={styles.small}>
-                  {e.time}
-                  {e.amount ? ` · ${e.amount}` : ''}
-                </Text>
-                {level === 'detailed' && <Text style={styles.small}>{t.macros(e.proteinG, e.carbsG, e.fatG)}</Text>}
-                {level === 'medium' && <Text style={styles.small}>{t.protein(e.proteinG)}</Text>}
+        groupByDayPart(entries).map(({ part, entries: rows }) => (
+          <View key={part} style={styles.list}>
+            <Text style={styles.part}>{t.parts[part]}</Text>
+            {rows.map((e) => (
+              <View key={e.id} style={styles.entry}>
+                <View style={styles.flex}>
+                  <Text style={styles.entryName}>{e.name}</Text>
+                  <Text style={styles.small}>
+                    {e.time}
+                    {e.amount ? ` · ${e.amount}` : ''}
+                  </Text>
+                  {level === 'detailed' && <Text style={styles.small}>{t.macros(e.proteinG, e.carbsG, e.fatG)}</Text>}
+                  {level === 'medium' && <Text style={styles.small}>{t.protein(e.proteinG)}</Text>}
+                </View>
+                <View style={styles.entryRight}>
+                  <Text style={styles.entryKcal}>{formatNumber(e.kcal)} kcal</Text>
+                  <Pill label={e.source === 'ai' ? t.estimated : e.source === 'plan' ? t.fromPlan : t.manualTag} />
+                </View>
+                <Pressable
+                  onPress={() => removeEntry(e.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t.remove(e.name)}
+                  style={styles.remove}
+                >
+                  <Text style={styles.removeText}>×</Text>
+                </Pressable>
               </View>
-              <View style={styles.entryRight}>
-                <Text style={styles.entryKcal}>{formatNumber(e.kcal)} kcal</Text>
-                {e.source === 'ai' && <Pill label={t.estimated} />}
-              </View>
-              <Pressable
-                onPress={() => removeEntry(e.id)}
-                accessibilityRole="button"
-                accessibilityLabel={t.remove(e.name)}
-                style={styles.remove}
-              >
-                <Text style={styles.removeText}>×</Text>
-              </Pressable>
-            </View>
-          ))}
-        </View>
+            ))}
+          </View>
+        ))
       )}
 
       <Text style={styles.note}>{t.note}</Text>
@@ -199,10 +241,19 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   small: { fontSize: 13, color: colors.textMuted },
   totalCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm, ...shadow },
-  totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  ringRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  ringText: { flex: 1, gap: 4 },
+  actions: { flexDirection: 'row', gap: spacing.sm },
+  action: { flex: 1, minHeight: 72, borderRadius: radius.md, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', gap: 4, padding: spacing.sm },
+  actionDark: { backgroundColor: colors.ink },
+  actionOn: { backgroundColor: colors.mint },
+  actionIcon: { fontSize: 20 },
+  actionText: { fontSize: 13, fontWeight: '600', textAlign: 'center' },
+  actionTextDark: { color: '#FFFFFF' },
+  suggestion: { backgroundColor: colors.lavender, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
+  suggestionText: { fontSize: 15, lineHeight: 21 },
+  part: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: colors.textMuted, marginTop: spacing.sm },
   totalValue: { fontSize: 18, fontWeight: '700' },
-  track: { height: 10, borderRadius: 5, backgroundColor: colors.ringTrack, overflow: 'hidden' },
-  fill: { height: 10, borderRadius: 5, backgroundColor: colors.ringEnd },
   status: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
   statusOver: { color: '#9A3412' },
   formCard: { backgroundColor: colors.mint, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
