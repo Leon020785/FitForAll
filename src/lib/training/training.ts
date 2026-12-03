@@ -3,7 +3,7 @@
  * Forbrænding = MET × kropsvægt (kg) × timer. 1 MET ≈ 1 kcal pr. kg pr. time (hvile).
  * MET-værdier: Compendium of Physical Activities.
  */
-import { timeOfDay } from '../food-log/food-log';
+import { timeOfDay, todayKey } from '../food-log/food-log';
 
 export const WORKOUT_TYPES = ['cardio', 'strength', 'sport', 'other'] as const;
 export type WorkoutType = (typeof WORKOUT_TYPES)[number];
@@ -30,11 +30,18 @@ export interface Workout {
 
 export interface WorkoutEntry extends Workout {
   id: string;
+  /** "YYYY-MM-DD" */
+  date: string;
   time: string;
   /** Forbrænding beregnet ved gem med brugerens vægt. null = vægt mangler. */
   kcal: number | null;
-  source: 'ai' | 'manual';
+  /** ai = via coachen, manual = "Tilføj selv", plan = gennemført pas fra træningsplanen. */
+  source: 'ai' | 'manual' | 'plan';
+  /** Hvilket pas i træningsplanen det var, ellers null. */
+  planDayId: string | null;
 }
+
+const SOURCES: WorkoutEntry['source'][] = ['ai', 'manual', 'plan'];
 
 export interface TrainingDay {
   date: string;
@@ -118,15 +125,55 @@ export function toWorkoutEntries(
   weightKg: number | null,
   source: WorkoutEntry['source'],
   now: Date = new Date(),
+  planDayId: string | null = null,
 ): WorkoutEntry[] {
   const time = timeOfDay(now);
+  const date = todayKey(now);
   return workouts.map((w, i) => ({
     ...w,
     id: `${now.getTime()}-${i}`,
+    date,
     time,
     source,
+    planDayId,
     kcal: weightKg === null ? null : workoutKcal(w.met, weightKg, w.minutes),
   }));
+}
+
+/** Sådan ligger en træning i databasen. */
+export interface WorkoutRow {
+  id: string;
+  date: string;
+  time: string;
+  name: string;
+  type: string;
+  minutes: number;
+  met: number;
+  kcal: number | null;
+  source: string;
+  exercises: string;
+  plan_day: string | null;
+}
+
+/** Database-række → træning. Ødelagte rækker giver null i stedet for at vælte appen. */
+export function rowToEntry(row: WorkoutRow): WorkoutEntry | null {
+  let exercises: unknown = [];
+  try {
+    exercises = JSON.parse(row.exercises);
+  } catch {
+    exercises = [];
+  }
+  const [w] = parseWorkouts([{ ...row, exercises }]) ?? [];
+  if (!w || !SOURCES.includes(row.source as WorkoutEntry['source'])) return null;
+  return {
+    ...w,
+    id: row.id,
+    date: row.date,
+    time: row.time,
+    kcal: row.kcal,
+    source: row.source as WorkoutEntry['source'],
+    planDayId: row.plan_day,
+  };
 }
 
 export interface ManualWorkoutInput {
@@ -156,7 +203,7 @@ export function serializeTraining(day: TrainingDay): string {
   return JSON.stringify({ v: 1, ...day });
 }
 
-/** Ugyldige data giver null; en anden dag giver en tom dag for i dag. */
+/** Kun til at flytte gamle data (før databasen) over. Ugyldige data giver null; en anden dag giver en tom dag. */
 export function parseStoredTraining(raw: string | null, today: string): TrainingDay | null {
   if (!raw) return null;
   let data: unknown;
@@ -179,7 +226,15 @@ export function parseStoredTraining(raw: string | null, today: string): Training
     if (o.source !== 'ai' && o.source !== 'manual') continue;
     const kcal = o.kcal === null ? null : num(o.kcal, 0, 10000);
     if (kcal === null && o.kcal !== null) continue;
-    entries.push({ ...w, id: o.id, time: o.time, source: o.source, kcal: kcal === null ? null : Math.round(kcal) });
+    entries.push({
+      ...w,
+      id: o.id,
+      date: today,
+      time: o.time,
+      source: o.source,
+      planDayId: null,
+      kcal: kcal === null ? null : Math.round(kcal),
+    });
   }
   return { date: today, entries };
 }
