@@ -73,13 +73,22 @@ export async function pickModel(
 }
 
 /** Bygger selve HTTP-kaldet – adskilt, så det kan testes uden netværk. */
+export interface ChatOptions {
+  /** Maks. længde på svaret. Kostplaner kræver mere end almindelig chat. */
+  maxTokens?: number;
+  /** Bed om et svar i ren JSON (bruges til kostplaner). */
+  json?: boolean;
+}
+
 export function buildChatRequest(
   provider: AiProvider,
   apiKey: string,
   model: string,
   system: string,
   messages: ChatMessage[],
+  options: ChatOptions = {},
 ): { url: string; init: RequestInit } {
+  const maxTokens = options.maxTokens ?? 1024;
   const headers = { ...PROVIDERS[provider].headers(apiKey), 'Content-Type': 'application/json' };
 
   if (provider === 'openai') {
@@ -88,7 +97,13 @@ export function buildChatRequest(
       init: {
         method: 'POST',
         headers,
-        body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, ...messages] }),
+        body: JSON.stringify({
+          model,
+          messages: [{ role: 'system', content: system }, ...messages],
+          // Kun ved eksplicit ønske: tænkende modeller bruger en del af grænsen på at tænke.
+          ...(options.maxTokens ? { max_completion_tokens: options.maxTokens } : {}),
+          ...(options.json ? { response_format: { type: 'json_object' } } : {}),
+        }),
       },
     };
   }
@@ -97,7 +112,7 @@ export function buildChatRequest(
     init: {
       method: 'POST',
       headers,
-      body: JSON.stringify({ model, max_tokens: 1024, system, messages }),
+      body: JSON.stringify({ model, max_tokens: maxTokens, system, messages }),
     },
   };
 }
@@ -125,9 +140,10 @@ export async function sendChat(
   model: string,
   system: string,
   messages: ChatMessage[],
+  options: ChatOptions = {},
   fetchFn: typeof fetch = fetch,
 ): Promise<string> {
-  const { url, init } = buildChatRequest(provider, apiKey, model, system, messages);
+  const { url, init } = buildChatRequest(provider, apiKey, model, system, messages, options);
   const response = await safeFetch(fetchFn, url, init);
   if (!response.ok) throw errorFromStatus(response.status);
   return parseChatResponse(provider, await response.json());

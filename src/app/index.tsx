@@ -34,6 +34,11 @@ export default function Index() {
               <Text style={styles.aiButtonText}>{da.ai.openButton}</Text>
             </Pressable>
           </Link>
+          <Link href="/plan" asChild>
+            <Pressable accessibilityRole="button" style={styles.coachButton}>
+              <Text style={styles.aiButtonText}>{da.plan.openButton}</Text>
+            </Pressable>
+          </Link>
           <Link href="/coach" asChild>
             <Pressable accessibilityRole="button" style={styles.coachButton}>
               <Text style={styles.aiButtonText}>{da.coach.openButton}</Text>

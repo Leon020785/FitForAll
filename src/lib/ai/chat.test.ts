@@ -31,6 +31,19 @@ describe('buildChatRequest', () => {
   });
 });
 
+describe('ChatOptions', () => {
+  it('OpenAI: beder om JSON og sætter maks. længde', () => {
+    const { init } = buildChatRequest('openai', 'k', 'm', 'S', [], { json: true, maxTokens: 4000 });
+    const body = JSON.parse(init.body as string);
+    expect(body.response_format).toEqual({ type: 'json_object' });
+    expect(body.max_completion_tokens).toBe(4000);
+  });
+  it('Anthropic: bruger max_tokens', () => {
+    const { init } = buildChatRequest('anthropic', 'k', 'm', 'S', [], { maxTokens: 4000 });
+    expect(JSON.parse(init.body as string).max_tokens).toBe(4000);
+  });
+});
+
 describe('parseChatResponse', () => {
   it('læser OpenAI-svar', () => {
     expect(parseChatResponse('openai', { choices: [{ message: { content: 'Hej!' } }] })).toBe('Hej!');
@@ -44,7 +57,7 @@ describe('parseChatResponse', () => {
 describe('sendChat', () => {
   it('kaster invalid-key ved 401', async () => {
     const f = jest.fn(async () => ({ ok: false, status: 401 }) as Response);
-    await expect(sendChat('openai', 'sk-x', 'gpt-5.5', 'SYS', [], f)).rejects.toEqual(
+    await expect(sendChat('openai', 'sk-x', 'gpt-5.5', 'SYS', [], {}, f)).rejects.toEqual(
       new ChatError('invalid-key'),
     );
   });
