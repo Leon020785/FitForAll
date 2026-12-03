@@ -1,6 +1,6 @@
-import { Stack } from 'expo-router';
+import { Link, Stack } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { DetailLevelPicker } from '@/components/DetailLevelPicker';
 import { DietPreferencesForm } from '@/components/DietPreferencesForm';
@@ -35,6 +35,11 @@ export default function Index() {
           // iOS: skub indholdet ned under titellinjen, så intet gemmer sig bag den
           contentInsetAdjustmentBehavior="automatic"
         >
+          <Link href="/ai" asChild>
+            <Pressable accessibilityRole="button" style={styles.aiButton}>
+              <Text style={styles.aiButtonText}>{da.ai.openButton}</Text>
+            </Pressable>
+          </Link>
           <DetailLevelPicker />
           <ProfileForm
             values={values}
@@ -59,4 +64,12 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md, gap: spacing.lg, paddingBottom: 48 },
   hint: { fontSize: 16, color: colors.textMuted },
+  aiButton: {
+    minHeight: 52,
+    borderRadius: 16,
+    backgroundColor: colors.text,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  aiButtonText: { fontSize: 16, fontWeight: '600', color: '#FFFFFF' },
 });
