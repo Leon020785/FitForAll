@@ -71,6 +71,7 @@ export const da = {
     connectedTo: (name: string) => `Forbundet til ${name} ✓`,
     keyEnding: (masked: string) => `Nøgle: ${masked}`,
     disconnect: 'Fjern forbindelse',
+    done: 'Færdig',
     skipNote: 'Du kan bruge appen uden AI – beregninger og planer virker stadig.',
     errors: {
       invalid: 'Nøglen virker ikke. Tjek, at du har kopieret hele nøglen og valgt den rigtige udbyder.',

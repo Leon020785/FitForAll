@@ -157,7 +157,7 @@ export default function CoachScreen() {
 
   if (connection === null) {
     return (
-      <Screen title={t.title}>
+      <Screen title={t.title} back={planMode} backTo="/plan">
         <Text style={styles.emptyText}>{t.notConnected}</Text>
         <Link href="/ai" asChild>
           <Button label={da.ai.openButton} variant="dark" />
@@ -172,6 +172,9 @@ export default function CoachScreen() {
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen
         title={planMode ? t.planTitle : t.title}
+        // I plan-tilstand kommer man fra Kostplan – så er der en vej tilbage dertil.
+        back={planMode}
+        backTo="/plan"
         right={<Pill label={t.via(providerLabel)} strong />}
         scroll={false}
       >

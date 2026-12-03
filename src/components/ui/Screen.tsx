@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +13,13 @@ interface Props {
   subtitle?: string;
   /** Viser en tilbage-knap (til skærme uden for bundmenuen). */
   back?: boolean;
+  /** Hvor tilbage-knappen skal hen, hvis der ikke er en forrige skærm. Standard: forsiden. */
+  backFallback?: Href;
+  /**
+   * Fast mål for tilbage-knappen. Bruges inde i bundmenuen, hvor "tilbage"
+   * ellers ville hoppe til forsiden i stedet for den fane, man kom fra.
+   */
+  backTo?: Href;
   /** Ekstra element til højre i toppen, fx et "via ChatGPT"-mærke. */
   right?: ReactNode;
   /** false = indholdet styrer selv scroll (fx chat-lister). */
@@ -26,7 +33,17 @@ interface Props {
  * Fælles ramme for alle skærme: blød baggrund, plads til iPhone-notch øverst
  * og til bundmenuen nederst. Løser "indhold under titellinjen" ét sted.
  */
-export function Screen({ title, subtitle, back, right, scroll = true, withTabBar = true, children }: Props) {
+export function Screen({
+  title,
+  subtitle,
+  back,
+  backFallback = '/',
+  backTo,
+  right,
+  scroll = true,
+  withTabBar = true,
+  children,
+}: Props) {
   const insets = useSafeAreaInsets();
   const bottom = withTabBar ? TAB_BAR_SPACE : insets.bottom + spacing.lg;
 
@@ -35,7 +52,11 @@ export function Screen({ title, subtitle, back, right, scroll = true, withTabBar
       <View style={styles.header}>
         {back && (
           <Pressable
-            onPress={() => router.back()}
+            onPress={() => {
+              if (backTo) router.navigate(backTo);
+              else if (router.canGoBack()) router.back();
+              else router.replace(backFallback);
+            }}
             accessibilityRole="button"
             accessibilityLabel="Tilbage"
             style={styles.back}
