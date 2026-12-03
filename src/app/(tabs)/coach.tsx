@@ -18,11 +18,13 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { colors, fonts, MIN_TOUCH, radius, shadow, spacing } from '@/constants/theme';
 import { useDetailLevel } from '@/context/DetailLevelContext';
+import { useFoodLog } from '@/context/FoodLogContext';
 import { useMealPlan } from '@/context/MealPlanContext';
 import { useProfile } from '@/context/ProfileContext';
 import { da } from '@/i18n/da';
 import { ChatError, pickModel, sendChat, type ChatErrorCode, type ChatMessage } from '@/lib/ai/chat';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
+import { buildFoodLogInstruction, describeFoodLog, parseFoodLogReply } from '@/lib/ai/food-log-chat';
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
 import {
   buildPlanChatInstruction,
@@ -32,6 +34,7 @@ import {
 } from '@/lib/ai/plan-chat';
 import { PROVIDERS } from '@/lib/ai/providers';
 import { calculateTdee } from '@/lib/energy';
+import { sumEntries, type FoodItem } from '@/lib/food-log/food-log';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { validateProfile, type ProfileFormValues } from '@/lib/profile-validation';
 
@@ -42,18 +45,25 @@ type UiMessage = ChatMessage & {
   planUpdated?: boolean;
   profileSuggestion?: ProfileSuggestion;
   profileSaved?: boolean;
+  foodSuggestion?: FoodItem[];
+  foodSaved?: boolean;
 };
+
+const LOG_HREF = { pathname: '/plan', params: { view: 'log' } } as const;
 
 /**
  * Coach-fanen (US-10). Med ?mode=plan spørger coachen ind, udfylder profilen
  * (efter brugerens "Gem") og bygger/ændrer kostplanen (US-03, US-11, US-12).
+ * Med ?mode=log fortæller brugeren, hvad de har spist, og gemmer det i "Spist i dag" (US-14).
  */
 export default function CoachScreen() {
   const { mode } = useLocalSearchParams<{ mode?: string }>();
   const planMode = mode === 'plan';
+  const logMode = mode === 'log';
   const { values, setValues, activity, setActivity, diet, setDiet } = useProfile();
   const { level } = useDetailLevel();
   const { plan, selected, setPlan } = useMealPlan();
+  const { entries: foodToday, addItems } = useFoodLog();
 
   const [connection, setConnection] = useState<AiConnection | null | undefined>(undefined);
   const [model, setModel] = useState<string | null>(null);
@@ -100,7 +110,9 @@ export default function CoachScreen() {
         detailLevel: level,
         mealPlan: plan ? { plan, selected } : null,
       });
-      system += '\n' + (planMode ? buildPlanChatInstruction(targetKcal, dietNow) : NO_PLAN_EDIT_NOTE);
+      if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow);
+      else if (logMode) system += '\n' + buildFoodLogInstruction(foodToday, targetKcal);
+      else system += '\n' + NO_PLAN_EDIT_NOTE + '\n' + describeFoodLog(foodToday);
 
       const apiMessages: ChatMessage[] = history.map(({ role, content }) => ({ role, content }));
       const reply = await sendChat(
@@ -109,7 +121,7 @@ export default function CoachScreen() {
         chosenModel,
         system,
         apiMessages,
-        planMode ? { json: true, maxTokens: 6000 } : {},
+        planMode ? { json: true, maxTokens: 6000 } : logMode ? { json: true, maxTokens: 3000 } : {},
       );
 
       if (planMode) {
@@ -123,6 +135,12 @@ export default function CoachScreen() {
             planUpdated: result.parsed !== null,
             profileSuggestion: result.profile ?? undefined,
           },
+        ]);
+      } else if (logMode) {
+        const result = parseFoodLogReply(reply);
+        setMessages([
+          ...history,
+          { role: 'assistant', content: result.reply, foodSuggestion: result.foods ?? undefined },
         ]);
       } else {
         setMessages([...history, { role: 'assistant', content: reply }]);
@@ -156,13 +174,22 @@ export default function CoachScreen() {
     send(t.profileSavedContinue, { values: newValues, activity: s.activity, diet: newDiet });
   };
 
+  /** Brugeren trykker "Gem" på coachens madliste. */
+  const saveFoods = (index: number, foods: FoodItem[]) => {
+    addItems(foods, 'ai');
+    setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, foodSaved: true } : m)));
+  };
+
+  const showBack = planMode || logMode;
+  const backTo = logMode ? LOG_HREF : '/plan';
+
   if (connection === undefined) {
     return <ActivityIndicator style={styles.center} accessibilityLabel={da.ai.loading} />;
   }
 
   if (connection === null) {
     return (
-      <Screen title={t.title} back={planMode} backTo="/plan">
+      <Screen title={t.title} back={showBack} backTo={backTo}>
         <Text style={styles.emptyText}>{t.notConnected}</Text>
         <Link href="/ai" asChild>
           <Button label={da.ai.openButton} variant="dark" />
@@ -176,10 +203,10 @@ export default function CoachScreen() {
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen
-        title={planMode ? t.planTitle : t.title}
-        // I plan-tilstand kommer man fra Kostplan – så er der en vej tilbage dertil.
-        back={planMode}
-        backTo="/plan"
+        title={planMode ? t.planTitle : logMode ? t.logTitle : t.title}
+        // Fra Kostplan eller "Spist i dag" er der en vej tilbage dertil.
+        back={showBack}
+        backTo={backTo}
         right={<Pill label={t.via(providerLabel)} strong />}
         scroll={false}
       >
@@ -191,7 +218,7 @@ export default function CoachScreen() {
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
           ListEmptyComponent={
             <View style={styles.bubbleCoach}>
-              <Text style={styles.bubbleText}>{planMode ? t.planWelcome : t.welcome}</Text>
+              <Text style={styles.bubbleText}>{planMode ? t.planWelcome : logMode ? t.logWelcome : t.welcome}</Text>
             </View>
           }
           renderItem={({ item, index }) => (
@@ -235,6 +262,17 @@ export default function CoachScreen() {
                     </View>
                   )}
                 </View>
+              )}
+
+              {item.foodSuggestion && (
+                <FoodCard
+                  foods={item.foodSuggestion}
+                  saved={item.foodSaved === true}
+                  detailed={level === 'detailed'}
+                  showProtein={level !== 'simple'}
+                  onSave={() => saveFoods(index, item.foodSuggestion!)}
+                  onEdit={() => inputRef.current?.focus()}
+                />
               )}
 
               {item.planUpdated && (
@@ -300,6 +338,63 @@ export default function CoachScreen() {
   );
 }
 
+/** Coachens madliste som kort: brugeren bekræfter med "Gem", før noget logges. */
+function FoodCard({
+  foods,
+  saved,
+  detailed,
+  showProtein,
+  onSave,
+  onEdit,
+}: {
+  foods: FoodItem[];
+  saved: boolean;
+  detailed: boolean;
+  showProtein: boolean;
+  onSave: () => void;
+  onEdit: () => void;
+}) {
+  const total = sumEntries(foods);
+  return (
+    <View style={styles.foodCard}>
+      <Text style={styles.cardTitle}>{saved ? t.foodSaved : t.saveFoodQuestion}</Text>
+      {foods.map((f, i) => (
+        <View key={`${f.name}-${i}`} style={styles.foodRow}>
+          <View style={styles.flex}>
+            <Text style={styles.foodName}>{f.name}</Text>
+            {f.amount !== '' && <Text style={styles.foodMeta}>{f.amount}</Text>}
+            {detailed && (
+              <Text style={styles.foodMeta}>{da.foodLog.macros(f.proteinG, f.carbsG, f.fatG)}</Text>
+            )}
+          </View>
+          <Text style={styles.foodKcal}>{formatNumber(f.kcal)} kcal</Text>
+        </View>
+      ))}
+      <Text style={styles.foodTotal}>{t.total(formatNumber(total.kcal))}</Text>
+      {showProtein && (
+        <Text style={styles.foodMeta}>
+          {detailed ? da.foodLog.macros(total.proteinG, total.carbsG, total.fatG) : da.foodLog.protein(total.proteinG)}
+        </Text>
+      )}
+      {saved ? (
+        <Link href={LOG_HREF} asChild>
+          <Pressable accessibilityRole="button">
+            <Text style={styles.planLink}>{t.seeFoodLog} →</Text>
+          </Pressable>
+        </Link>
+      ) : (
+        <>
+          <View style={styles.cardButtons}>
+            <Button label={t.save} variant="dark" style={styles.flex} onPress={onSave} />
+            <Button label={t.edit} variant="outline" style={styles.flex} onPress={onEdit} />
+          </View>
+          <Text style={styles.foodMeta}>{t.editFoodHint}</Text>
+        </>
+      )}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   flex: { flex: 1 },
@@ -344,6 +439,19 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 2,
   },
+  foodCard: {
+    alignSelf: 'flex-start',
+    width: '92%',
+    backgroundColor: colors.mint,
+    borderRadius: radius.md,
+    padding: 14,
+    gap: 8,
+  },
+  foodRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  foodName: { fontSize: 15, fontWeight: '600' },
+  foodMeta: { fontSize: 13, color: colors.textMuted },
+  foodKcal: { fontSize: 15, fontWeight: '600' },
+  foodTotal: { fontSize: 15, fontWeight: '700', marginTop: 4 },
   planLink: { fontSize: 15, fontWeight: '600', color: colors.accentDark },
   thinking: { alignSelf: 'flex-start', margin: spacing.sm },
   error: { fontSize: 15, color: colors.error, marginTop: spacing.sm },
