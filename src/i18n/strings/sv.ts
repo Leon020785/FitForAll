@@ -3,6 +3,17 @@ import type { Strings } from './da';
 /** Svenska texter. Bör läsas igenom av en svensktalande före lansering. */
 export const sv: Strings = {
   meta: { locale: 'sv-SE', aiLanguage: 'svenska' },
+  onboarding: {
+    skip: 'Hoppa över',
+    next: 'Nästa',
+    start: 'Kom igång',
+    page: (n: number, total: number) => `Sida ${n} av ${total}`,
+    pages: [
+      { tag: 'DIN EGEN AI-COACH', title: 'Din kropp. Din plan.\nDin egen AI.', text: 'Kost och träning som passar dig – prata eller skriv med din coach.', alt: 'Man lyfter en skivstång' },
+      { tag: 'FÖR ALLA', title: 'Nybörjare, senior\neller atlet.', text: 'Promenad, löpning eller tunga lyft – appen anpassar sig efter din nivå och ditt mål.', alt: 'Kvinna springer uppför en backe' },
+      { tag: 'MAT UTAN KRÅNGEL', title: 'Ät som vanligt.\nVi håller koll.', text: 'Berätta vad du har ätit, eller ta en bild – coachen räknar ut det.', alt: 'Bröd med ägg, avokado och spenat' },
+    ],
+  },
   common: { back: 'Tillbaka' },
   language: {
     title: 'Språk',
