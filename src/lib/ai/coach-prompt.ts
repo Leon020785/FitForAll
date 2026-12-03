@@ -2,6 +2,7 @@ import type { DietPreferences } from '../diet';
 import { calculateBmr, calculateTdee, type ActivityLevel, type BodyInput } from '../energy';
 import { roundKcal } from '../format';
 import type { MealPlan, MealSlot } from '../meal-plan/types';
+import { getReplyLanguage } from './language';
 
 export type CoachDetailLevel = 'simple' | 'medium' | 'detailed';
 
@@ -59,7 +60,7 @@ export const GUARDRAILS = [
 export function buildCoachSystemPrompt(ctx: CoachContext): string {
   const lines: string[] = [
     'Du er FitForAll-coachen: en venlig, kyndig personlig coach i kost, træning og sundhed.',
-    'Svar altid på dansk.',
+    `Svar altid på ${getReplyLanguage()}.`,
     DETAIL_STYLE[ctx.detailLevel],
     '',
     'Brugerens profil:',

@@ -4,19 +4,20 @@ import { StyleSheet, View } from 'react-native';
 
 import { DetailLevelPicker } from '@/components/DetailLevelPicker';
 import { DietPreferencesForm } from '@/components/DietPreferencesForm';
+import { LanguagePicker } from '@/components/LanguagePicker';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { colors, radius, shadow, spacing } from '@/constants/theme';
 import { useProfile } from '@/context/ProfileContext';
-import { da } from '@/i18n/da';
+import { tr } from '@/i18n';
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
 import { PROVIDERS } from '@/lib/ai/providers';
 import { calculateTdee } from '@/lib/energy';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { validateProfile } from '@/lib/profile-validation';
 
-const t = da.profileScreen;
+const t = tr.profileScreen;
 
 /** Profil-fanen: dine tal, detaljeniveau, kostform og din AI. */
 export default function ProfileTab() {
@@ -41,7 +42,7 @@ export default function ProfileTab() {
               <Stat value={String(profile.body.ageYears)} label={t.years} />
               <Stat value={formatNumber(profile.body.heightCm)} label={t.cm} />
               <Stat value={formatNumber(profile.body.weightKg)} label={t.kg} />
-              <Stat value={da.profile.activityShort[activity]} label="" />
+              <Stat value={tr.profile.activityShort[activity]} label="" />
             </View>
           </>
         ) : (
@@ -52,6 +53,7 @@ export default function ProfileTab() {
         </Link>
       </View>
 
+      <LanguagePicker />
       <DetailLevelPicker />
       <DietPreferencesForm value={diet} onChange={setDiet} />
 

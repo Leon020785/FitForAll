@@ -12,7 +12,7 @@ import { colors, MIN_TOUCH, pastels, radius, shadow, spacing } from '@/constants
 import { useDetailLevel } from '@/context/DetailLevelContext';
 import { useMealPlan } from '@/context/MealPlanContext';
 import { useProfile } from '@/context/ProfileContext';
-import { da } from '@/i18n/da';
+import { tr } from '@/i18n';
 import { ChatError, pickModel, sendChat } from '@/lib/ai/chat';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { getAiConnection } from '@/lib/ai/key-store';
@@ -24,8 +24,8 @@ import { MealPlanParseError, parseMealPlan, sumSelected } from '@/lib/meal-plan/
 import type { MealSlot } from '@/lib/meal-plan/types';
 import { validateProfile } from '@/lib/profile-validation';
 
-const t = da.plan;
-const s = da.start;
+const t = tr.plan;
+const s = tr.start;
 type PlanError = 'no-ai' | 'invalid-key' | 'no-credit' | 'rate-limit' | 'network' | 'bad-plan' | 'unknown';
 
 /**
@@ -52,8 +52,8 @@ function ViewSwitch({ log }: { log: boolean }) {
   );
   return (
     <View style={styles.switch} accessibilityRole="tablist">
-      {option(da.foodLog.switchPlan, !log, 'plan')}
-      {option(da.foodLog.switchLog, log, 'log')}
+      {option(tr.foodLog.switchPlan, !log, 'plan')}
+      {option(tr.foodLog.switchLog, log, 'log')}
     </View>
   );
 }
@@ -163,7 +163,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
   return (
     <Screen
       title={t.title}
-      right={providerLabel ? <Pill label={da.coach.via(providerLabel)} strong /> : undefined}
+      right={providerLabel ? <Pill label={tr.coach.via(providerLabel)} strong /> : undefined}
     >
       {header}
       <View style={styles.totalCard} accessible accessibilityLabel={t.summaryA11y(totals.kcal, plan.targetKcal)}>
@@ -248,7 +248,7 @@ function ErrorText({ error }: { error: PlanError | null }) {
       </Text>
       {error === 'no-ai' && (
         <Link href="/ai" asChild>
-          <Button label={da.ai.openButton} variant="dark" />
+          <Button label={tr.ai.openButton} variant="dark" />
         </Link>
       )}
     </View>

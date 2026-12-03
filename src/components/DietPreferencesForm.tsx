@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 
 import { colors, MIN_TOUCH, spacing, fonts } from '@/constants/theme';
-import { da } from '@/i18n/da';
+import { tr } from '@/i18n';
 import { DIET_TYPES, normalizeExclusions, type DietPreferences } from '@/lib/diet';
 
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
   onChange: (value: DietPreferences) => void;
 }
 
-const t = da.diet;
+const t = tr.diet;
 
 /** Kostform og fravalgt mad (US-07). Brugeren kan altid ændre valget. */
 export function DietPreferencesForm({ value, onChange }: Props) {

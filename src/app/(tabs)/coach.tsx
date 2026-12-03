@@ -24,7 +24,7 @@ import { useFoodLog } from '@/context/FoodLogContext';
 import { useMealPlan } from '@/context/MealPlanContext';
 import { useTraining } from '@/context/TrainingContext';
 import { useProfile } from '@/context/ProfileContext';
-import { da } from '@/i18n/da';
+import { tr } from '@/i18n';
 import { ChatError, pickModel, sendChat, type ChatErrorCode, type ChatMessage } from '@/lib/ai/chat';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { buildFoodLogInstruction, describeFoodLog, parseFoodLogReply } from '@/lib/ai/food-log-chat';
@@ -52,7 +52,7 @@ import { totalVolume, workoutKcal, type Workout } from '@/lib/training/training'
 import { formatNumber, roundKcal } from '@/lib/format';
 import { validateProfile, type ProfileFormValues } from '@/lib/profile-validation';
 
-const t = da.coach;
+const t = tr.coach;
 
 /** En besked i chatten med appens egne kort (profilforslag og "plan klar"). */
 type UiMessage = ChatMessage & {
@@ -304,7 +304,7 @@ export default function CoachScreen() {
         : '/plan';
 
   if (connection === undefined) {
-    return <ActivityIndicator style={styles.center} accessibilityLabel={da.ai.loading} />;
+    return <ActivityIndicator style={styles.center} accessibilityLabel={tr.ai.loading} />;
   }
 
   if (connection === null) {
@@ -312,7 +312,7 @@ export default function CoachScreen() {
       <Screen title={t.title} back={showBack} backTo={backTo}>
         <Text style={styles.emptyText}>{t.notConnected}</Text>
         <Link href="/ai" asChild>
-          <Button label={da.ai.openButton} variant="dark" />
+          <Button label={tr.ai.openButton} variant="dark" />
         </Link>
       </Screen>
     );
@@ -376,12 +376,12 @@ export default function CoachScreen() {
                 <View style={styles.profileCard}>
                   <Text style={styles.cardTitle}>{item.profileSaved ? t.profileSaved : t.saveProfileQuestion}</Text>
                   <View style={styles.pills}>
-                    <Pill label={item.profileSuggestion.sex === 'female' ? da.profile.female : da.profile.male} />
-                    <Pill label={`${item.profileSuggestion.ageYears} år`} />
+                    <Pill label={item.profileSuggestion.sex === 'female' ? tr.profile.female : tr.profile.male} />
+                    <Pill label={`${item.profileSuggestion.ageYears} ${tr.profileScreen.years}`} />
                     <Pill label={`${formatNumber(item.profileSuggestion.heightCm)} cm`} />
                     <Pill label={`${formatNumber(item.profileSuggestion.weightKg)} kg`} />
-                    <Pill label={da.profile.activityLevels[item.profileSuggestion.activity]} />
-                    <Pill label={da.diet.types[item.profileSuggestion.diet]} />
+                    <Pill label={tr.profile.activityLevels[item.profileSuggestion.activity]} />
+                    <Pill label={tr.diet.types[item.profileSuggestion.diet]} />
                     {item.profileSuggestion.excludedFoods.map((f) => (
                       <Pill key={f} label={`${t.not} ${f}`} />
                     ))}
@@ -552,7 +552,7 @@ function FoodCard({
             <Text style={styles.foodName}>{f.name}</Text>
             {f.amount !== '' && <Text style={styles.foodMeta}>{f.amount}</Text>}
             {detailed && (
-              <Text style={styles.foodMeta}>{da.foodLog.macros(f.proteinG, f.carbsG, f.fatG)}</Text>
+              <Text style={styles.foodMeta}>{tr.foodLog.macros(f.proteinG, f.carbsG, f.fatG)}</Text>
             )}
           </View>
           <Text style={styles.foodKcal}>{formatNumber(f.kcal)} kcal</Text>
@@ -561,7 +561,7 @@ function FoodCard({
       <Text style={styles.foodTotal}>{t.total(formatNumber(total.kcal))}</Text>
       {showProtein && (
         <Text style={styles.foodMeta}>
-          {detailed ? da.foodLog.macros(total.proteinG, total.carbsG, total.fatG) : da.foodLog.protein(total.proteinG)}
+          {detailed ? tr.foodLog.macros(total.proteinG, total.carbsG, total.fatG) : tr.foodLog.protein(total.proteinG)}
         </Text>
       )}
       {saved ? (
@@ -611,7 +611,7 @@ function TrainingCard({
           <View key={`${w.name}-${i}`} style={styles.foodRow}>
             <View style={styles.flex}>
               <Text style={styles.foodName}>{w.name}</Text>
-              <Text style={styles.foodMeta}>{da.training.minutes(w.minutes)}</Text>
+              <Text style={styles.foodMeta}>{tr.training.minutes(w.minutes)}</Text>
               {w.exercises.map((x) => (
                 <Text key={x.name} style={styles.foodMeta}>
                   • {x.name}
@@ -619,7 +619,7 @@ function TrainingCard({
                 </Text>
               ))}
               {showVolume && volume > 0 && (
-                <Text style={styles.foodMeta}>{da.training.volume(formatNumber(volume))}</Text>
+                <Text style={styles.foodMeta}>{tr.training.volume(formatNumber(volume))}</Text>
               )}
             </View>
             {kcal !== null && <Text style={styles.foodKcal}>{formatNumber(kcal)} kcal</Text>}
@@ -629,7 +629,7 @@ function TrainingCard({
       {weightKg !== null ? (
         <Text style={styles.foodTotal}>{t.burnedTotal(formatNumber(total))}</Text>
       ) : (
-        <Text style={styles.foodMeta}>{da.training.noWeight}</Text>
+        <Text style={styles.foodMeta}>{tr.training.noWeight}</Text>
       )}
       {saved ? (
         <Link href={TRAINING_HREF} asChild>
@@ -662,7 +662,7 @@ function TrainingPlanCard({
   onSave: () => void;
   onEdit: () => void;
 }) {
-  const tp = da.trainingPlan;
+  const tp = tr.trainingPlan;
   return (
     <View style={styles.foodCard}>
       <Text style={styles.cardTitle}>{saved ? t.planSaved : t.savePlanQuestion}</Text>

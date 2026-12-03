@@ -4,7 +4,7 @@ import { HistoryView } from '@/components/training/HistoryView';
 import { PlanView } from '@/components/training/PlanView';
 import { TodayView } from '@/components/training/TodayView';
 import { Segmented } from '@/components/ui/Segmented';
-import { da } from '@/i18n/da';
+import { tr } from '@/i18n';
 
 type View = 'today' | 'plan' | 'history';
 const VIEWS: View[] = ['today', 'plan', 'history'];
@@ -15,7 +15,7 @@ export default function TrainingScreen() {
   const view: View = VIEWS.includes(params.view as View) ? (params.view as View) : 'today';
   const header = (
     <Segmented
-      options={VIEWS.map((v) => ({ value: v, label: da.trainingViews[v] }))}
+      options={VIEWS.map((v) => ({ value: v, label: tr.trainingViews[v] }))}
       value={view}
       onChange={(v) => router.setParams({ view: v })}
     />

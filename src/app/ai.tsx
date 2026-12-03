@@ -9,7 +9,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 
 import { colors, MIN_TOUCH, spacing, fonts } from '@/constants/theme';
-import { da } from '@/i18n/da';
+import { tr } from '@/i18n';
 import {
   deleteAiConnection,
   getAiConnection,
@@ -25,7 +25,7 @@ import {
   type VerifyResult,
 } from '@/lib/ai/providers';
 
-const t = da.ai;
+const t = tr.ai;
 const PROVIDER_LIST = Object.keys(PROVIDERS) as AiProvider[];
 
 /** Ét nummereret trin i guiden. */

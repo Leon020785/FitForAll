@@ -1,3 +1,4 @@
+import { da } from '../../i18n/strings/da';
 import { estimateMinutes, nextPlanDay, parsePlan, planFromTemplate, TEMPLATES } from './plan';
 import type { WorkoutEntry } from './training';
 
@@ -45,7 +46,7 @@ describe('parsePlan', () => {
 });
 
 describe('nextPlanDay', () => {
-  const plan = planFromTemplate('ppl')!;
+  const plan = planFromTemplate('ppl', da.templateText)!;
   it('starter med første pas og går videre i rækkefølge', () => {
     expect(nextPlanDay(plan, []).id).toBe('push');
     expect(nextPlanDay(plan, [entry('push'), entry(null)]).id).toBe('pull');
@@ -55,10 +56,10 @@ describe('nextPlanDay', () => {
 
 describe('skabeloner', () => {
   it('alle skabeloner er gyldige planer', () => {
-    for (const t of TEMPLATES) expect(parsePlan(planFromTemplate(t.id))).not.toBeNull();
+    for (const t of TEMPLATES) expect(parsePlan(planFromTemplate(t.id, da.templateText))).not.toBeNull();
   });
   it('anslår en realistisk varighed', () => {
-    const minutes = estimateMinutes(planFromTemplate('ppl')!.days[0]);
+    const minutes = estimateMinutes(planFromTemplate('ppl', da.templateText)!.days[0]);
     expect(minutes).toBeGreaterThan(30);
     expect(minutes).toBeLessThan(120);
   });

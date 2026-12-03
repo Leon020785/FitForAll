@@ -1,8 +1,23 @@
 /**
- * Danske tekster. Al tekst, brugeren ser, ligger her og ikke i komponenterne,
- * så flere sprog kan tilføjes senere (NFK-11).
+ * Danske tekster (grundsproget). Al tekst, brugeren ser, ligger her og ikke i komponenterne.
+ * De andre sprog (sv, en, ar) skal have præcis de samme nøgler – TypeScript tjekker det.
  */
 export const da = {
+  meta: {
+    /** Bruges til tal (1.815) og datoer. */
+    locale: 'da-DK',
+    /** Sproget, AI-coachen skal svare på (indsættes i "Svar altid på …"). */
+    aiLanguage: 'dansk',
+  },
+  common: { back: 'Tilbage' },
+  language: {
+    title: 'Sprog',
+    auto: 'Følg telefonen',
+    names: { da: 'Dansk', sv: 'Svenska', en: 'English', ar: 'العربية' },
+    restartTitle: 'Genstart appen',
+    restartText: 'Luk appen helt og åbn den igen, så bliver skærmen vendt rigtigt for det valgte sprog.',
+    ok: 'OK',
+  },
   tdee: {
     screenTitle: 'Dit ligevægtsindtag',
     label: 'Dit ligevægtsindtag',
@@ -294,6 +309,7 @@ export const da = {
     title: 'Spist i dag',
     eaten: 'Spist i dag',
     of: (kcal: string) => `/ ${kcal} kcal`,
+    a11yOf: (eaten: number, target: number) => `${eaten} af ${target} kcal`,
     targetBreakdown: (base: string, training: string) => `Dagsbehov ${base} + træning ${training} kcal`,
     missing: (kcal: string) => `Du mangler ca. ${kcal} kcal for at nå dit dagsbehov`,
     reached: 'Du har nået dit dagsbehov ✓',
@@ -341,6 +357,8 @@ export const da = {
     under: (kcal: number) => `Ca. ${Math.round(kcal)} kcal under målet`,
     summaryA11y: (total: number, target: number) => `${total} af ${target} kcal`,
     macros: (p: number, c: number, f: number) => `Protein ${p} g · Kulhydrat ${c} g · Fedt ${f} g`,
+    protein: (p: number) => `Protein ${p} g`,
+    carbsFat: (c: number, f: number) => `K ${c} g · F ${f} g`,
     chooseOne: (n: number) => `Vælg 1 af ${n}`,
     removed: (n: number) => `${n} forslag blev fjernet, fordi de ikke passede til din kostform eller dine fravalg.`,
     estimateNote: 'Kcal og makroer er estimater fra din AI-coach.',
@@ -427,4 +445,94 @@ export const da = {
     title: 'Udfyld selv',
     toPlan: 'Videre til kostplan',
   },
+  templateText: {
+    defaultPlanName: 'Min træningsplan',
+    units: { sec: 'sek', perLeg: 'pr. ben', steps: 'skridt' },
+    pushupNote: 'Evt. på knæ eller mod en bordkant',
+    exercises: {
+      squat: 'Squat',
+      bench: 'Bænkpres',
+      cableRow: 'Siddende kabelroning',
+      rdl: 'Rumænsk dødløft',
+      plank: 'Planke',
+      legPress: 'Benpres',
+      dbShoulderPress: 'Skulderpres med håndvægte',
+      latPulldown: 'Lat pulldown',
+      hipThrust: 'Hip thrust',
+      deadBug: 'Dead bug',
+      barbellRow: 'Roning med stang',
+      bicepsCurl: 'Biceps curl',
+      tricepsPushdown: 'Triceps pushdown',
+      legCurl: 'Lårcurl',
+      calfRaise: 'Lægpres',
+      hangingLegRaise: 'Hængende benløft',
+      inclineDbPress: 'Skråbænkspres med håndvægte',
+      shoulderPress: 'Skulderpres',
+      lateralRaise: 'Sidehæv',
+      overheadTriceps: 'Triceps over hovedet',
+      deadlift: 'Dødløft',
+      pullups: 'Pull-ups (eller lat pulldown)',
+      facePulls: 'Face pulls',
+      hammerCurl: 'Hammer curl',
+      bulgarianSplitSquat: 'Bulgarsk split squat',
+      bodyweightSquat: 'Squats',
+      pushups: 'Armbøjninger',
+      lunges: 'Lunges',
+      gluteBridge: 'Glute bridge',
+      superman: 'Superman',
+      chairStand: 'Rejse-sætte-sig fra stol',
+      wallPushup: 'Armbøjninger mod væg',
+      supportedCalfRaise: 'Tåhævninger med støtte',
+      singleLegStand: 'Stå på ét ben med støtte',
+      heelToeWalk: 'Gang på linje (hæl mod tå)',
+      bandRow: 'Roning med elastik',
+    },
+    templates: {
+      'beginner-fullbody': {
+        name: 'Begynder – helkrop',
+        notes: 'Skift mellem A og B, fx mandag, onsdag og fredag. Læg lidt vægt på, når du klarer alle gentagelser.',
+        days: { a: { name: 'Helkrop A', focus: 'Ben, bryst og ryg' }, b: { name: 'Helkrop B', focus: 'Ben, skuldre og ryg' } },
+      },
+      'upper-lower': {
+        name: 'Overkrop / underkrop',
+        notes: 'Fx mandag og torsdag overkrop, tirsdag og fredag underkrop.',
+        days: {
+          upper: { name: 'Overkrop', focus: 'Bryst, ryg, skuldre og arme' },
+          lower: { name: 'Underkrop', focus: 'Lår, baller, læg og mave' },
+        },
+      },
+      ppl: {
+        name: 'Push / pull / legs',
+        notes: 'Kør rækkefølgen 1–2 gange om ugen (3 eller 6 dage). Hold mindst én hviledag.',
+        days: {
+          push: { name: 'Push', focus: 'Bryst, skuldre og triceps' },
+          pull: { name: 'Pull', focus: 'Ryg og biceps' },
+          legs: { name: 'Legs', focus: 'Lår, baller og læg' },
+        },
+      },
+      home: {
+        name: 'Hjemme uden udstyr',
+        notes: 'Kan laves i stuen. Gør øvelserne lettere eller sværere efter behov.',
+        days: { home: { name: 'Helkrop hjemme', focus: 'Hele kroppen' } },
+      },
+      balance: {
+        name: 'Styrke og balance',
+        notes: 'God til seniorer og til at komme i gang. Hav altid noget stabilt at holde fast i.',
+        days: { balance: { name: 'Styrke og balance', focus: 'Ben, balance og overkrop' } },
+      },
+    },
+  },
 } as const;
+
+/** Gør tekst-typer brede, så andre sprog kan have andre ord (men samme nøgler og funktioner). */
+type Widen<T> = T extends string
+  ? string
+  : T extends (...args: infer A) => infer R
+    ? (...args: A) => Widen<R>
+    : T extends readonly (infer U)[]
+      ? readonly Widen<U>[]
+      : T extends object
+        ? { [K in keyof T]: Widen<T[K]> }
+        : T;
+
+export type Strings = Widen<typeof da>;

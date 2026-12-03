@@ -25,6 +25,7 @@
     },
     "plugins": [
       "expo-router",
+      ["expo-localization", { "supportsRTL": true }],
       [
         "expo-image-picker",
         {
