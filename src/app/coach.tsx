@@ -1,4 +1,4 @@
-import { Link, Stack } from 'expo-router';
+import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -19,25 +19,36 @@ import { useProfile } from '@/context/ProfileContext';
 import { da } from '@/i18n/da';
 import { ChatError, pickModel, sendChat, type ChatErrorCode, type ChatMessage } from '@/lib/ai/chat';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
+import { buildPlanChatInstruction, parsePlanChatReply } from '@/lib/ai/plan-chat';
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
 import { PROVIDERS } from '@/lib/ai/providers';
+import { calculateTdee } from '@/lib/energy';
+import { roundKcal } from '@/lib/format';
 import { validateProfile } from '@/lib/profile-validation';
 
 const t = da.coach;
 
-/** Chat med AI-coachen (US-10). Historikken ligger kun i hukommelsen indtil videre. */
+/** En besked i chatten. planUpdated = coachen har lavet eller ændret kostplanen. */
+type UiMessage = ChatMessage & { planUpdated?: boolean };
+
+/**
+ * Chat med AI-coachen (US-10). Med ?mode=plan bygger og ændrer coachen
+ * dagens kostplan gennem samtalen (US-11, US-12).
+ */
 export default function CoachScreen() {
+  const { mode } = useLocalSearchParams<{ mode?: string }>();
+  const planMode = mode === 'plan';
   const { values, activity, diet } = useProfile();
   const { level } = useDetailLevel();
-  const { plan, selected } = useMealPlan();
+  const { plan, selected, setPlan } = useMealPlan();
 
   const [connection, setConnection] = useState<AiConnection | null | undefined>(undefined);
   const [model, setModel] = useState<string | null>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<UiMessage[]>([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<ChatErrorCode | null>(null);
-  const listRef = useRef<FlatList<ChatMessage>>(null);
+  const listRef = useRef<FlatList<UiMessage>>(null);
 
   useEffect(() => {
     getAiConnection().then(setConnection);
@@ -47,7 +58,7 @@ export default function CoachScreen() {
     const text = input.trim();
     if (!text || !connection) return;
 
-    const history: ChatMessage[] = [...messages, { role: 'user', content: text }];
+    const history: UiMessage[] = [...messages, { role: 'user', content: text }];
     setMessages(history);
     setInput('');
     setSending(true);
@@ -58,15 +69,37 @@ export default function CoachScreen() {
       setModel(chosenModel);
 
       const profile = validateProfile(values);
-      const system = buildCoachSystemPrompt({
+      const targetKcal = profile.ok ? roundKcal(calculateTdee(profile.body, activity)) : null;
+      let system = buildCoachSystemPrompt({
         body: profile.ok ? profile.body : null,
         activity,
         diet,
         detailLevel: level,
         mealPlan: plan ? { plan, selected } : null,
       });
-      const reply = await sendChat(connection.provider, connection.apiKey, chosenModel, system, history);
-      setMessages([...history, { role: 'assistant', content: reply }]);
+      if (planMode && targetKcal) system += '\n' + buildPlanChatInstruction(targetKcal, diet);
+
+      // Kun rolle og tekst sendes til AI'en – ikke appens egne felter.
+      const apiMessages: ChatMessage[] = history.map(({ role, content }) => ({ role, content }));
+      const reply = await sendChat(
+        connection.provider,
+        connection.apiKey,
+        chosenModel,
+        system,
+        apiMessages,
+        planMode ? { json: true, maxTokens: 6000 } : {},
+      );
+
+      if (planMode && targetKcal) {
+        const { reply: text, parsed } = parsePlanChatReply(reply, targetKcal, diet);
+        if (parsed) setPlan(parsed.plan);
+        setMessages([
+          ...history,
+          { role: 'assistant', content: text || t.planUpdated, planUpdated: parsed !== null },
+        ]);
+      } else {
+        setMessages([...history, { role: 'assistant', content: reply }]);
+      }
     } catch (e) {
       setError(e instanceof ChatError ? e.code : 'unknown');
     } finally {
@@ -92,11 +125,25 @@ export default function CoachScreen() {
     );
   }
 
+  if (planMode && !validateProfile(values).ok) {
+    return (
+      <View style={[styles.screen, styles.empty]}>
+        <Stack.Screen options={{ title: t.planTitle }} />
+        <Text style={styles.emptyText}>{da.plan.needProfile}</Text>
+        <Link href="/" asChild>
+          <Pressable accessibilityRole="button" style={styles.sendButton}>
+            <Text style={styles.sendText}>{da.plan.goToProfile}</Text>
+          </Pressable>
+        </Link>
+      </View>
+    );
+  }
+
   const providerLabel = PROVIDERS[connection.provider].label;
 
   return (
     <>
-      <Stack.Screen options={{ title: t.title }} />
+      <Stack.Screen options={{ title: planMode ? t.planTitle : t.title }} />
       <KeyboardAvoidingView
         style={styles.screen}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -111,12 +158,20 @@ export default function CoachScreen() {
           contentInsetAdjustmentBehavior="automatic"
           ListHeaderComponent={<Text style={styles.via}>{t.via(providerLabel)}</Text>}
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
-          ListEmptyComponent={<Text style={styles.emptyText}>{t.welcome}</Text>}
+          ListEmptyComponent={<Text style={styles.emptyText}>{planMode ? t.planWelcome : t.welcome}</Text>}
           renderItem={({ item }) => (
             <View style={[styles.bubble, item.role === 'user' ? styles.userBubble : styles.coachBubble]}>
               <Text style={[styles.bubbleText, item.role === 'user' && styles.userText]}>
                 {item.content}
               </Text>
+              {item.planUpdated && (
+                <Link href="/plan" asChild>
+                  <Pressable accessibilityRole="button" style={styles.planCard}>
+                    <Text style={styles.planCardTitle}>{t.planReady}</Text>
+                    <Text style={styles.planCardLink}>{t.seePlan} →</Text>
+                  </Pressable>
+                </Link>
+              )}
             </View>
           )}
           ListFooterComponent={
@@ -183,6 +238,17 @@ const styles = StyleSheet.create({
   },
   bubbleText: { fontSize: 16, lineHeight: 22, color: colors.text },
   userText: { color: '#FFFFFF' },
+  planCard: {
+    marginTop: spacing.sm,
+    padding: spacing.md,
+    borderRadius: 14,
+    backgroundColor: colors.accentTint,
+    borderWidth: 1.5,
+    borderColor: colors.accent,
+    gap: 2,
+  },
+  planCardTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
+  planCardLink: { fontSize: 15, fontWeight: '600', color: '#155C3B' },
   thinking: { alignSelf: 'flex-start', margin: spacing.sm },
   error: { fontSize: 15, color: '#B42318', marginTop: spacing.sm },
   inputRow: {

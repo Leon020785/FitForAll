@@ -86,6 +86,12 @@ export const da = {
     placeholder: 'Skriv til din coach…',
     send: 'Send',
     thinking: 'Coachen tænker',
+    planTitle: 'Lav kostplan med coachen',
+    planWelcome:
+      'Fortæl mig, hvad du godt kan lide at spise, hvor mange måltider du foretrækker, og om du træner i dag. Så laver jeg din plan – og du kan altid bede mig ændre noget.',
+    planUpdated: 'Din kostplan er opdateret.',
+    planReady: 'Din kostplan er klar ✓',
+    seePlan: 'Se kostplan',
     notConnected: 'Forbind din egen ChatGPT eller Claude for at chatte med coachen.',
     errors: {
       'invalid-key': 'Din AI-nøgle virker ikke længere. Forbind din AI igen.',
@@ -115,6 +121,8 @@ export const da = {
     removed: (n: number) => `${n} forslag blev fjernet, fordi de ikke passede til din kostform eller dine fravalg.`,
     estimateNote: 'Kcal og makroer er estimater fra din AI-coach.',
     askCoach: 'Spørg coachen om din plan',
+    talkToCoach: 'Lav planen sammen med coachen',
+    orQuick: 'eller',
     slots: {
       breakfast: 'Morgenmad',
       lunch: 'Frokost',
