@@ -5,7 +5,7 @@ import { Text } from '@/components/ui/Text';
 
 import { colors, MIN_TOUCH, spacing } from '@/constants/theme';
 import { useDetailLevel } from '@/context/DetailLevelContext';
-import { da } from '@/i18n/da';
+import { tr } from '@/i18n';
 import { ACTIVITY_FACTORS, calculateBmr, calculateTdee, type ActivityLevel, type BodyInput } from '@/lib/energy';
 import { formatNumber, roundKcal } from '@/lib/format';
 
@@ -24,7 +24,7 @@ interface Props {
 export function TdeeCard({ body, activity }: Props) {
   const [expanded, setExpanded] = useState(false);
   const { level } = useDetailLevel();
-  const t = da.tdee;
+  const t = tr.tdee;
   const showCalculation = level === 'detailed' || (level === 'medium' && expanded);
 
   const tdee = formatNumber(roundKcal(calculateTdee(body, activity)));

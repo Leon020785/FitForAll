@@ -9,7 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { colors, fonts, MIN_TOUCH, pastels, radius, shadow, spacing } from '@/constants/theme';
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
-import { da } from '@/i18n/da';
+import { tr } from '@/i18n';
 import { validateProfile } from '@/lib/profile-validation';
 import {
   doneSets,
@@ -22,7 +22,7 @@ import {
   type ActiveWorkout,
 } from '@/lib/training/active';
 
-const t = da.workout;
+const t = tr.workout;
 const HISTORY_HREF = { pathname: '/training', params: { view: 'history' } } as const;
 
 /**
@@ -122,15 +122,15 @@ export default function WorkoutScreen() {
     return (
       <Screen title={t.savedTitle} back backTo="/training" withTabBar={false}>
         <Text style={styles.big}>{t.savedText(saved.minutes, saved.sets)}</Text>
-        <Button label={da.history.title} variant="dark" onPress={() => router.replace(HISTORY_HREF)} />
-        <Button label={da.ai.done} variant="outline" onPress={() => router.navigate('/training')} />
+        <Button label={tr.history.title} variant="dark" onPress={() => router.replace(HISTORY_HREF)} />
+        <Button label={tr.ai.done} variant="outline" onPress={() => router.navigate('/training')} />
       </Screen>
     );
   }
 
   if (notFound && !active) {
     return (
-      <Screen title={da.trainingPlan.title} back backTo="/training" withTabBar={false}>
+      <Screen title={tr.trainingPlan.title} back backTo="/training" withTabBar={false}>
         <Text style={styles.muted}>{t.notFound}</Text>
       </Screen>
     );
@@ -212,7 +212,7 @@ export default function WorkoutScreen() {
           {message}
         </Text>
       )}
-      <Text style={styles.muted}>{da.history.minutes(elapsedMinutes(active, now))}</Text>
+      <Text style={styles.muted}>{tr.history.minutes(elapsedMinutes(active, now))}</Text>
       <Button label={t.finish} variant="dark" onPress={finish} />
       <Button label={t.cancel} variant="outline" onPress={cancel} />
     </Screen>

@@ -11,7 +11,7 @@ import { colors, MIN_TOUCH, pastels, radius, shadow, spacing } from '@/constants
 import { useMealPlan } from '@/context/MealPlanContext';
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
-import { da } from '@/i18n/da';
+import { tr } from '@/i18n';
 import { getAiConnection } from '@/lib/ai/key-store';
 import { calculateTdee } from '@/lib/energy';
 import { formatNumber, roundKcal } from '@/lib/format';
@@ -19,7 +19,7 @@ import { sumSelected } from '@/lib/meal-plan/parse';
 import { validateProfile } from '@/lib/profile-validation';
 import { sumBurned } from '@/lib/training/training';
 
-const t = da.home;
+const t = tr.home;
 
 function timeOfDay(): 'morning' | 'day' | 'evening' {
   const h = new Date().getHours();
@@ -42,10 +42,10 @@ export default function HomeScreen() {
   );
   const aiCard = hasAi ? null : (
     <View style={styles.aiCard}>
-      <Text style={styles.cardTitleLeft}>✦ {da.ai.homeTitle}</Text>
-      <Text style={styles.cardTextLeft}>{da.ai.homeText}</Text>
+      <Text style={styles.cardTitleLeft}>✦ {tr.ai.homeTitle}</Text>
+      <Text style={styles.cardTextLeft}>{tr.ai.homeText}</Text>
       <Link href="/ai" asChild>
-        <Button label={da.ai.homeButton} variant="dark" />
+        <Button label={tr.ai.homeButton} variant="dark" />
       </Link>
     </View>
   );
@@ -80,9 +80,9 @@ export default function HomeScreen() {
         <CalorieRing
           progress={totals ? totals.kcal / target : 0}
           value={formatNumber(totals ? totals.kcal : target)}
-          caption={totals ? t.goal(formatNumber(target)) : da.tdee.unit}
+          caption={totals ? t.goal(formatNumber(target)) : tr.tdee.unit}
           accessibilityLabel={
-            totals ? `${totals.kcal} ${t.goal(String(target))} ${t.planned}` : `${target} ${da.tdee.unit}`
+            totals ? `${totals.kcal} ${t.goal(String(target))} ${t.planned}` : `${target} ${tr.tdee.unit}`
           }
         />
         <View style={styles.stats}>
@@ -101,7 +101,7 @@ export default function HomeScreen() {
         <View style={styles.coachRow}>
           <Text style={styles.coachText}>{plan ? t.coachTip : t.coachTipNoPlan}</Text>
           <Link href={plan ? '/coach' : { pathname: '/coach', params: { mode: 'plan' } }} asChild>
-            <Pressable accessibilityRole="button" accessibilityLabel={da.coach.title} style={styles.coachButton}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr.coach.title} style={styles.coachButton}>
               <Text style={styles.arrow}>→</Text>
             </Pressable>
           </Link>
@@ -126,7 +126,7 @@ export default function HomeScreen() {
               return (
                 <View key={meal.slot} style={[styles.mealCard, { backgroundColor: pastels[i % pastels.length] }]}>
                   <Text style={styles.mealSlot}>
-                    {da.plan.slots[meal.slot]}
+                    {tr.plan.slots[meal.slot]}
                     {meal.time ? ` · ${meal.time}` : ''}
                   </Text>
                   <Text style={styles.mealName} numberOfLines={3}>

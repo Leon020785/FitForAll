@@ -11,14 +11,14 @@ import { useDetailLevel } from '@/context/DetailLevelContext';
 import { useFoodLog } from '@/context/FoodLogContext';
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
-import { da } from '@/i18n/da';
+import { tr } from '@/i18n';
 import { calculateTdee } from '@/lib/energy';
 import { sumEntries, validateManualEntry, type ManualInput } from '@/lib/food-log/food-log';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { validateProfile } from '@/lib/profile-validation';
 import { sumBurned } from '@/lib/training/training';
 
-const t = da.foodLog;
+const t = tr.foodLog;
 const EMPTY_FORM: ManualInput = { name: '', kcal: '', protein: '', carbs: '', fat: '' };
 
 /**
@@ -76,7 +76,7 @@ export function FoodLogView({ header }: { header: ReactNode }) {
       <View
         style={styles.totalCard}
         accessible
-        accessibilityLabel={target ? `${total.kcal} af ${target} kcal` : `${total.kcal} kcal`}
+        accessibilityLabel={target ? t.a11yOf(total.kcal, target) : `${total.kcal} kcal`}
       >
         <View style={styles.totalRow}>
           <Text style={styles.small}>{t.eaten}</Text>

@@ -1,3 +1,4 @@
+import { da } from '../../i18n/strings/da';
 import {
   describeSets,
   doneSets,
@@ -26,7 +27,7 @@ const entry = (date: string, minutes: number, kg: number | null, planDayId: stri
 });
 
 describe('igangværende træning', () => {
-  const push = planFromTemplate('ppl')!.days[0];
+  const push = planFromTemplate('ppl', da.templateText)!.days[0];
   const last = lastSetsByExercise([entry('2026-12-01', 50, 75), entry('2026-12-03', 55, 80)]);
 
   it('foreslår kg fra sidste gang og viser "sidst"', () => {
@@ -63,7 +64,7 @@ describe('igangværende træning', () => {
 });
 
 describe('rapport', () => {
-  const plan = planFromTemplate('upper-lower')!;
+  const plan = planFromTemplate('upper-lower', da.templateText)!;
   const entries = [
     entry('2026-12-01', 50, 75, 'upper'),
     entry('2026-12-02', 40, null),

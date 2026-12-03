@@ -8,7 +8,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/theme';
 import { useProfile } from '@/context/ProfileContext';
-import { da } from '@/i18n/da';
+import { tr } from '@/i18n';
 import { validateProfile } from '@/lib/profile-validation';
 
 /** "Udfyld selv": formularen med live-beregning af ligevægt (US-03a, US-04, US-05). */
@@ -18,7 +18,7 @@ export default function ProfileEditScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen title={da.profileEdit.title} back backFallback="/plan" withTabBar={false}>
+      <Screen title={tr.profileEdit.title} back backFallback="/plan" withTabBar={false}>
         <ProfileForm
           values={values}
           onChange={setValues}
@@ -29,10 +29,10 @@ export default function ProfileEditScreen() {
         {result.ok ? (
           <>
             <TdeeCard body={result.body} activity={activity} />
-            <Button label={da.profileEdit.toPlan} onPress={() => router.navigate('/plan')} />
+            <Button label={tr.profileEdit.toPlan} onPress={() => router.navigate('/plan')} />
           </>
         ) : (
-          <Text style={styles.hint}>{da.profile.fillInHint}</Text>
+          <Text style={styles.hint}>{tr.profile.fillInHint}</Text>
         )}
       </Screen>
     </KeyboardAvoidingView>

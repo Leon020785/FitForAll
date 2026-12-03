@@ -5,7 +5,7 @@ import { Pill } from '@/components/ui/Pill';
 import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
 import type { DetailLevel } from '@/context/DetailLevelContext';
-import { da } from '@/i18n/da';
+import { tr } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 import type { Meal } from '@/lib/meal-plan/types';
 
@@ -17,7 +17,7 @@ interface Props {
   detailLevel: DetailLevel;
 }
 
-const t = da.plan;
+const t = tr.plan;
 
 /**
  * Ét måltid som pastelkort (US-11): den valgte ret står stort,
@@ -44,8 +44,8 @@ export function MealCard({ meal, color, selectedIndex, onSelect, detailLevel }: 
       <View style={styles.pills}>
         {meal.time && <Pill label={meal.time} />}
         <Pill label={`${formatNumber(chosen.kcal)} kcal`} />
-        {detailLevel !== 'simple' && <Pill label={`Protein ${chosen.proteinG} g`} />}
-        {detailLevel === 'detailed' && <Pill label={`K ${chosen.carbsG} g · F ${chosen.fatG} g`} />}
+        {detailLevel !== 'simple' && <Pill label={t.protein(chosen.proteinG)} />}
+        {detailLevel === 'detailed' && <Pill label={t.carbsFat(chosen.carbsG, chosen.fatG)} />}
       </View>
 
       {detailLevel === 'simple' && chosen.ingredients.length > 0 && (

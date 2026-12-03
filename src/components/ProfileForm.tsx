@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 
 import { colors, MIN_TOUCH, spacing, fonts } from '@/constants/theme';
-import { da } from '@/i18n/da';
+import { tr } from '@/i18n';
 import { ACTIVITY_FACTORS, type ActivityLevel, type Sex } from '@/lib/energy';
 import {
   PROFILE_LIMITS,
@@ -21,7 +21,7 @@ interface Props {
   errors: Partial<Record<ProfileField, ProfileErrorCode>>;
 }
 
-const t = da.profile;
+const t = tr.profile;
 const ACTIVITY_LEVELS = Object.keys(ACTIVITY_FACTORS) as ActivityLevel[];
 
 /** Profilformular med skrift (US-03a). Validering sker i lib/profile-validation. */

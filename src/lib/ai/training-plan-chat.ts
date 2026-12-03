@@ -1,5 +1,6 @@
 import { extractJson } from '../meal-plan/parse';
 import { parsePlan, type TrainingPlan } from '../training/plan';
+import { getReplyLanguage } from './language';
 
 /** Kort beskrivelse af den nuværende plan til coachen. */
 export function describeTrainingPlan(plan: TrainingPlan | null): string {
@@ -28,11 +29,11 @@ export function buildTrainingPlanInstruction(current: TrainingPlan | null): stri
     describeTrainingPlan(current),
     '',
     'Svar ALTID med JSON (ingen anden tekst) i dette format:',
-    '{"reply":"din korte besked til brugeren på dansk","plan":null}',
+    `{"reply":"din korte besked til brugeren på ${getReplyLanguage()}","plan":null}`,
     '"plan" er enten null eller:',
     '{"name":"Push / pull / legs","level":"intermediate","goal":"muscle","daysPerWeek":3,"equipment":"gym","notes":"kort råd om rækkefølge og hviledage","days":[{"id":"push","name":"Push","focus":"Bryst, skuldre og triceps","exercises":[{"name":"Bænkpres","sets":4,"reps":"6–8","restSec":150,"note":"valgfri kort teknik-tip"}]}]}',
     'level er én af: beginner, intermediate, advanced. goal er én af: muscle, strength, weightloss, fitness, health. equipment er én af: gym, home, none.',
-    'Øvelsesnavne på dansk, eller det navn man bruger i et dansk fitnesscenter. 4–7 øvelser pr. pas.',
+    `Øvelsesnavne på ${getReplyLanguage()}, eller det navn man normalt bruger i et fitnesscenter. 4–7 øvelser pr. pas.`,
   ].join('\n');
 }
 

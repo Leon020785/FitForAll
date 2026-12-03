@@ -1,3 +1,4 @@
+import { da } from '../../i18n/strings/da';
 import { planFromTemplate } from '../training/plan';
 import { buildTrainingPlanInstruction, describeTrainingPlan, parseTrainingPlanReply } from './training-plan-chat';
 
@@ -11,7 +12,7 @@ describe('træningsplan-chat', () => {
   });
 
   it('beskriver den nuværende plan', () => {
-    expect(describeTrainingPlan(planFromTemplate('ppl'))).toContain('Bænkpres 4×6–8');
+    expect(describeTrainingPlan(planFromTemplate('ppl', da.templateText))).toContain('Bænkpres 4×6–8');
   });
 
   it('læser svar med og uden plan', () => {

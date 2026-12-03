@@ -10,7 +10,7 @@ import { colors, fonts, MIN_TOUCH, pastels, radius, shadow, spacing } from '@/co
 import { useDetailLevel } from '@/context/DetailLevelContext';
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
-import { da } from '@/i18n/da';
+import { tr } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 import { validateProfile } from '@/lib/profile-validation';
 import { estimateMinutes, nextPlanDay, type PlanDay } from '@/lib/training/plan';
@@ -22,7 +22,7 @@ import {
   type Intensity,
 } from '@/lib/training/training';
 
-const t = da.training;
+const t = tr.training;
 const INTENSITIES = Object.keys(INTENSITY_MET) as Intensity[];
 
 /** "I dag": dagens aktiviteter og forbrænding. Logges via coachen, "Tilføj selv" eller et pas fra planen. */
@@ -68,20 +68,20 @@ export function TodayView({ header }: { header: ReactNode }) {
 
       {active ? (
         <View style={styles.banner}>
-          <Text style={styles.bannerText}>⏱ {da.trainingPlan.activeBanner(active.dayName)}</Text>
+          <Text style={styles.bannerText}>⏱ {tr.trainingPlan.activeBanner(active.dayName)}</Text>
           <Link href="/workout" asChild>
-            <Button label={da.trainingPlan.continue} variant="dark" />
+            <Button label={tr.trainingPlan.continue} variant="dark" />
           </Link>
         </View>
       ) : (
         next && (
           <View style={styles.banner}>
-            <Text style={styles.small}>{da.trainingPlan.next}</Text>
+            <Text style={styles.small}>{tr.trainingPlan.next}</Text>
             <Text style={styles.bannerText}>
-              {next.name} · {da.trainingPlan.about(estimateMinutes(next))}
+              {next.name} · {tr.trainingPlan.about(estimateMinutes(next))}
             </Text>
             <Link href={{ pathname: '/workout', params: { day: next.id } }} asChild>
-              <Button label={da.trainingPlan.startNext(next.name)} variant="dark" />
+              <Button label={tr.trainingPlan.startNext(next.name)} variant="dark" />
             </Link>
           </View>
         )
@@ -94,7 +94,7 @@ export function TodayView({ header }: { header: ReactNode }) {
           <>
             <Text style={styles.small}>{t.noWeight}</Text>
             <Link href="/profile-edit" asChild>
-              <Button label={da.foodLog.goToProfile} variant="outline" />
+              <Button label={tr.foodLog.goToProfile} variant="outline" />
             </Link>
           </>
         )}

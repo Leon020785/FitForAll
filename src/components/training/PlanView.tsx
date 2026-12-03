@@ -8,10 +8,10 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { colors, pastels, radius, spacing } from '@/constants/theme';
 import { useTraining } from '@/context/TrainingContext';
-import { da } from '@/i18n/da';
-import { estimateMinutes, nextPlanDay, planFromTemplate, TEMPLATES, type PlanDay } from '@/lib/training/plan';
+import { tr } from '@/i18n';
+import { estimateMinutes, nextPlanDay, planFromTemplate, TEMPLATES, templateInfo, type PlanDay } from '@/lib/training/plan';
 
-const t = da.trainingPlan;
+const t = tr.trainingPlan;
 const COACH_HREF = { pathname: '/coach', params: { mode: 'trainingplan' } } as const;
 
 /** "Plan": træningsplanen som kort pr. pas – eller valg af plan, hvis der ingen er. */
@@ -26,7 +26,7 @@ export function PlanView({ header }: { header: ReactNode }) {
 
   if (!plan) {
     return (
-      <Screen subtitle={da.training.title} title={t.title}>
+      <Screen subtitle={tr.training.title} title={t.title}>
         {header}
         <View style={styles.hero}>
           <Text style={styles.heroTitle}>{t.emptyTitle}</Text>
@@ -41,14 +41,14 @@ export function PlanView({ header }: { header: ReactNode }) {
         </Text>
         {TEMPLATES.map((tpl, i) => (
           <View key={tpl.id} style={[styles.card, { backgroundColor: pastels[i % pastels.length] }]}>
-            <Text style={styles.cardTitle}>{tpl.name}</Text>
+            <Text style={styles.cardTitle}>{templateInfo(tpl.id, tr.templateText).name}</Text>
             <View style={styles.pills}>
               <Pill label={t.levels[tpl.level]} />
               <Pill label={t.perWeek(tpl.daysPerWeek)} />
               <Pill label={t.equipment[tpl.equipment]} />
             </View>
-            <Text style={styles.muted}>{tpl.notes}</Text>
-            <Button label={t.use} variant="light" onPress={() => setPlan(planFromTemplate(tpl.id))} />
+            <Text style={styles.muted}>{templateInfo(tpl.id, tr.templateText).notes}</Text>
+            <Button label={t.use} variant="light" onPress={() => setPlan(planFromTemplate(tpl.id, tr.templateText))} />
           </View>
         ))}
       </Screen>
@@ -62,7 +62,7 @@ export function PlanView({ header }: { header: ReactNode }) {
     ]);
 
   return (
-    <Screen subtitle={da.training.title} title={plan.name}>
+    <Screen subtitle={tr.training.title} title={plan.name}>
       {header}
       <View style={styles.pills}>
         <Pill label={t.levels[plan.level]} />

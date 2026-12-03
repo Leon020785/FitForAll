@@ -1,6 +1,7 @@
 import { DIET_EXCLUDES, DIET_TYPES, type DietPreferences, type DietType } from '../diet';
 import { ACTIVITY_FACTORS, type ActivityLevel, type Sex } from '../energy';
 import { extractJson, parseMealPlan, type ParsedPlan } from '../meal-plan/parse';
+import { getReplyLanguage } from './language';
 
 /**
  * Kostplan-chat: brugeren fortæller, hvad de kan lide, og coachen bygger eller
@@ -39,7 +40,7 @@ export function buildPlanChatInstruction(targetKcal: number | null, diet: DietPr
   lines.push(
     '',
     'Svar ALTID med JSON (ingen anden tekst) i dette format:',
-    '{"reply":"din korte besked til brugeren på dansk","profile":null,"plan":null}',
+    `{"reply":"din korte besked til brugeren på ${getReplyLanguage()}","profile":null,"plan":null}`,
     `"profile" er enten null eller: ${PROFILE_FORMAT}`,
     'activity beskriver hverdagen uden træning og er én af: sedentary, light, moderate, active, veryActive. diet er én af: omnivore, vegetarian, vegan, pescetarian, carnivore, keto, other.',
     '"plan" er enten null eller:',

@@ -1,5 +1,6 @@
 import { parseFoodItems, sumEntries, type FoodItem } from '../food-log/food-log';
 import { extractJson } from '../meal-plan/parse';
+import { getReplyLanguage } from './language';
 
 /** Kort opsummering af dagens madlog til coachen. */
 export function describeFoodLog(items: FoodItem[]): string {
@@ -33,7 +34,7 @@ export function buildFoodLogInstruction(loggedToday: FoodItem[], targetKcal: num
     'Ingen skam eller dømmende ord om mad.',
     '',
     'Svar ALTID med JSON (ingen anden tekst) i dette format:',
-    '{"reply":"din korte besked til brugeren på dansk","foods":null}',
+    `{"reply":"din korte besked til brugeren på ${getReplyLanguage()}","foods":null}`,
     '"foods" er enten null eller:',
     '[{"name":"Havregryn med mælk","amount":"60 g havregryn + 200 ml mælk","kcal":330,"proteinG":14,"carbsG":46,"fatG":9}]',
     'amount skal altid have en mængde i gram, ml eller stk.',

@@ -1,5 +1,6 @@
 import { extractJson } from '../meal-plan/parse';
 import { parseWorkouts, sumBurned, type Workout, type WorkoutEntry } from '../training/training';
+import { getReplyLanguage } from './language';
 
 /** Kort opsummering af dagens træning til coachen. */
 export function describeTraining(entries: WorkoutEntry[]): string {
@@ -33,7 +34,7 @@ export function buildTrainingInstruction(today: WorkoutEntry[], weightKg: number
     'Ros indsatsen. Anbefal aldrig træning som straf for mad, og aldrig at spise mindre for at "tjene" kalorier ind.',
     '',
     'Svar ALTID med JSON (ingen anden tekst) i dette format:',
-    '{"reply":"din korte besked til brugeren på dansk","workouts":null}',
+    `{"reply":"din korte besked til brugeren på ${getReplyLanguage()}","workouts":null}`,
     '"workouts" er enten null eller:',
     '[{"name":"Løb","type":"cardio","minutes":30,"met":9.8,"exercises":[]},{"name":"Styrketræning – bryst","type":"strength","minutes":45,"met":5,"exercises":[{"name":"Bænkpres","sets":[{"reps":8,"kg":80}]}]}]',
     'type er én af: cardio, strength, sport, other.',

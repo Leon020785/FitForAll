@@ -4,14 +4,14 @@ import { Text } from '@/components/ui/Text';
 
 import { colors, MIN_TOUCH, spacing } from '@/constants/theme';
 import { useDetailLevel, type DetailLevel } from '@/context/DetailLevelContext';
-import { da } from '@/i18n/da';
+import { tr } from '@/i18n';
 
 const LEVELS: DetailLevel[] = ['simple', 'medium', 'detailed'];
 
 /** Segmenteret vælger: Enkel / Mellem / Detaljeret. */
 export function DetailLevelPicker() {
   const { level, setLevel } = useDetailLevel();
-  const t = da.detailLevel;
+  const t = tr.detailLevel;
 
   return (
     <View style={styles.wrapper}>

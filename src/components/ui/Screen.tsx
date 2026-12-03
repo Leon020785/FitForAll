@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, MIN_TOUCH, radius, spacing, TAB_BAR_SPACE } from '@/constants/theme';
 
+import { tr } from '@/i18n';
+
 import { Text } from './Text';
 
 interface Props {
@@ -58,7 +60,7 @@ export function Screen({
               else router.replace(backFallback);
             }}
             accessibilityRole="button"
-            accessibilityLabel="Tilbage"
+            accessibilityLabel={tr.common.back}
             style={styles.back}
           >
             <Text style={styles.backText}>←</Text>

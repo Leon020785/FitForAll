@@ -8,14 +8,14 @@ import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, pastels, radius, shadow, spacing } from '@/constants/theme';
 import { useDetailLevel } from '@/context/DetailLevelContext';
 import { useTraining } from '@/context/TrainingContext';
-import { da } from '@/i18n/da';
+import { tr } from '@/i18n';
 import { todayKey } from '@/lib/food-log/food-log';
 import { formatNumber } from '@/lib/format';
 import { addDays, monthGrid, monthRange } from '@/lib/training/calendar';
 import { buildReport } from '@/lib/training/report';
 import type { WorkoutEntry } from '@/lib/training/training';
 
-const t = da.history;
+const t = tr.history;
 type Period = 'week' | 'month';
 
 /** "Historik": månedskalender med træningsdage og en rapport for de sidste 7 eller 30 dage. */
@@ -60,7 +60,7 @@ export function HistoryView({ header }: { header: ReactNode }) {
   const dayEntries = byDate.get(selected) ?? [];
 
   return (
-    <Screen subtitle={da.training.title} title={t.title}>
+    <Screen subtitle={tr.training.title} title={t.title}>
       {header}
 
       {/* Kalender */}

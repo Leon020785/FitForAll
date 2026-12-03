@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, MIN_TOUCH, radius, shadow } from '@/constants/theme';
-import { da } from '@/i18n/da';
+import { tr } from '@/i18n';
 
 import { Text } from './Text';
 
@@ -12,13 +12,17 @@ interface TabBarProps {
   navigateToTab: (routeKey: string) => void;
 }
 
-const LABELS: Record<string, string> = {
-  index: da.tabs.today,
-  plan: da.tabs.plan,
-  training: da.tabs.training,
-  coach: da.tabs.coach,
-  profile: da.tabs.profile,
-};
+/** Læses ved hver tegning, så navnene skifter med sproget. */
+function label(name: string): string {
+  const labels: Record<string, string> = {
+    index: tr.tabs.today,
+    plan: tr.tabs.plan,
+    training: tr.tabs.training,
+    coach: tr.tabs.coach,
+    profile: tr.tabs.profile,
+  };
+  return labels[name] ?? name;
+}
 
 /** Flydende bundmenu: valgt fane er en mørk pille. */
 export function TabBar({ state, navigateToTab }: TabBarProps) {
@@ -36,7 +40,7 @@ export function TabBar({ state, navigateToTab }: TabBarProps) {
             style={StyleSheet.flatten([styles.tab, selected && styles.tabSelected])}
           >
             <Text style={[styles.label, selected && styles.labelSelected]}>
-              {LABELS[route.name] ?? route.name}
+              {label(route.name)}
             </Text>
           </Pressable>
         );
