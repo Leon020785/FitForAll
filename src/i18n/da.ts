@@ -78,4 +78,20 @@ export const da = {
       'unknown-error': 'Noget gik galt hos udbyderen. Prøv igen om lidt.',
     },
   },
+  coach: {
+    title: 'Din AI-coach',
+    openButton: 'Chat med din coach',
+    via: (provider: string) => `via ${provider}`,
+    welcome: 'Spørg om kost, træning eller sundhed. Coachen kender din profil og din kostform.',
+    placeholder: 'Skriv til din coach…',
+    send: 'Send',
+    thinking: 'Coachen tænker',
+    notConnected: 'Forbind din egen ChatGPT eller Claude for at chatte med coachen.',
+    errors: {
+      'invalid-key': 'Din AI-nøgle virker ikke længere. Forbind din AI igen.',
+      'rate-limit': 'Din AI-konto har nået sin grænse lige nu. Prøv igen om lidt, eller tjek din konto hos udbyderen.',
+      network: 'Ingen forbindelse til internettet. Prøv igen.',
+      unknown: 'Noget gik galt. Prøv igen om lidt.',
+    },
+  },
 } as const;

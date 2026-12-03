@@ -1,0 +1,69 @@
+import { buildChatRequest, ChatError, parseChatResponse, selectModel, sendChat } from './chat';
+import { buildCoachSystemPrompt, GUARDRAILS } from './coach-prompt';
+
+describe('selectModel', () => {
+  it('vælger en foretrukken model, når den findes', () => {
+    expect(selectModel('anthropic', ['claude-haiku-5-5', 'claude-sonnet-5-5'])).toBe('claude-sonnet-5-5');
+  });
+  it('falder tilbage til et mønster og springer lyd- og søgemodeller over', () => {
+    expect(selectModel('openai', ['gpt-4o-search-preview', 'gpt-audio', 'gpt-9'])).toBe('gpt-9');
+  });
+  it('giver null, når intet passer', () => {
+    expect(selectModel('openai', ['whisper-1'])).toBeNull();
+  });
+});
+
+describe('buildChatRequest', () => {
+  const messages = [{ role: 'user' as const, content: 'Hej' }];
+
+  it('OpenAI: systembeskeden er første besked', () => {
+    const { url, init } = buildChatRequest('openai', 'sk-x', 'gpt-5.5', 'SYS', messages);
+    expect(url).toBe('https://api.openai.com/v1/chat/completions');
+    expect(JSON.parse(init.body as string).messages[0]).toEqual({ role: 'system', content: 'SYS' });
+  });
+
+  it('Anthropic: systembeskeden sendes som eget felt', () => {
+    const { url, init } = buildChatRequest('anthropic', 'sk-ant-x', 'claude-sonnet-5-5', 'SYS', messages);
+    expect(url).toBe('https://api.anthropic.com/v1/messages');
+    const body = JSON.parse(init.body as string);
+    expect(body.system).toBe('SYS');
+    expect(body.messages).toEqual(messages);
+  });
+});
+
+describe('parseChatResponse', () => {
+  it('læser OpenAI-svar', () => {
+    expect(parseChatResponse('openai', { choices: [{ message: { content: 'Hej!' } }] })).toBe('Hej!');
+  });
+  it('læser Anthropic-svar og samler tekstblokke', () => {
+    const json = { content: [{ type: 'text', text: 'Del 1' }, { type: 'text', text: 'Del 2' }] };
+    expect(parseChatResponse('anthropic', json)).toBe('Del 1\nDel 2');
+  });
+});
+
+describe('sendChat', () => {
+  it('kaster invalid-key ved 401', async () => {
+    const f = jest.fn(async () => ({ ok: false, status: 401 }) as Response);
+    await expect(sendChat('openai', 'sk-x', 'gpt-5.5', 'SYS', [], f)).rejects.toEqual(
+      new ChatError('invalid-key'),
+    );
+  });
+});
+
+describe('buildCoachSystemPrompt', () => {
+  const prompt = buildCoachSystemPrompt({
+    body: { sex: 'female', ageYears: 50, heightCm: 165, weightKg: 70 },
+    activity: 'light',
+    diet: { diet: 'omnivore', excludedFoods: ['fisk'] },
+    detailLevel: 'simple',
+  });
+
+  it('indeholder profil og ligevægtsindtag', () => {
+    expect(prompt).toContain('Kvinde, 50 år, 165 cm, 70 kg');
+    expect(prompt).toContain('ca. 1815 kcal/dag');
+  });
+  it('indeholder fravalg og alle sikkerhedsregler', () => {
+    expect(prompt).toContain('fisk');
+    GUARDRAILS.forEach((rule) => expect(prompt).toContain(rule));
+  });
+});
