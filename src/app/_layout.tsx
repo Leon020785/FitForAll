@@ -12,6 +12,7 @@ import { useEffect } from 'react';
 import { DetailLevelProvider } from '@/context/DetailLevelContext';
 import { FoodLogProvider } from '@/context/FoodLogContext';
 import { MealPlanProvider } from '@/context/MealPlanContext';
+import { TrainingProvider } from '@/context/TrainingContext';
 import { ProfilePersistence } from '@/context/ProfilePersistence';
 import { ProfileProvider } from '@/context/ProfileContext';
 
@@ -32,8 +33,10 @@ export default function RootLayout() {
         <ProfilePersistence>
           <MealPlanProvider>
             <FoodLogProvider>
-              {/* Vi tegner selv toppen på hver skærm (Screen), så standard-headeren er slået fra. */}
-              <Stack screenOptions={{ headerShown: false }} />
+              <TrainingProvider>
+                {/* Vi tegner selv toppen på hver skærm (Screen), så standard-headeren er slået fra. */}
+                <Stack screenOptions={{ headerShown: false }} />
+              </TrainingProvider>
             </FoodLogProvider>
           </MealPlanProvider>
         </ProfilePersistence>

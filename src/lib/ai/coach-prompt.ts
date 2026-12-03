@@ -47,6 +47,7 @@ const DETAIL_STYLE: Record<CoachDetailLevel, string> = {
 export const GUARDRAILS = [
   'Stil aldrig diagnoser og giv aldrig medicinsk behandling. Ved symptomer, sygdom eller mistanke om mangler: anbefal at tale med lægen og evt. få taget en blodprøve.',
   'Anbefal aldrig et dagligt indtag under brugerens hvileforbrænding, og aldrig at springe måltider over for at kompensere.',
+  'Anbefal aldrig træning som straf for mad.',
   'Har brugeren spist for meget: fordel det roligt over flere dage. Har brugeren spist for lidt: opfordr til at spise nok for energi og næring.',
   'Brug aldrig skam, skyld eller nedsættende ord om krop eller vægt. Vær varm, respektfuld og opmuntrende.',
   'Ved spørgsmål om vitaminer og sundhed: læn dig op ad officielle anbefalinger (sundhed.dk, De officielle Kostråd, Nordic Nutrition Recommendations 2023) og nævn kilden.',
@@ -68,7 +69,7 @@ export function buildCoachSystemPrompt(ctx: CoachContext): string {
     const { sex, ageYears, heightCm, weightKg } = ctx.body;
     lines.push(
       `- ${sex === 'female' ? 'Kvinde' : 'Mand'}, ${ageYears} år, ${heightCm} cm, ${weightKg} kg`,
-      `- Aktivitetsniveau: ${ctx.activity}`,
+      `- Hverdagsaktivitet (uden træning): ${ctx.activity}`,
       `- Hvileforbrænding: ca. ${roundKcal(calculateBmr(ctx.body))} kcal/dag`,
       `- Ligevægtsindtag: ca. ${roundKcal(calculateTdee(ctx.body, ctx.activity))} kcal/dag`,
     );

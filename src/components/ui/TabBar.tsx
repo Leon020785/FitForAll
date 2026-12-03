@@ -15,6 +15,7 @@ interface TabBarProps {
 const LABELS: Record<string, string> = {
   index: da.tabs.today,
   plan: da.tabs.plan,
+  training: da.tabs.training,
   coach: da.tabs.coach,
   profile: da.tabs.profile,
 };

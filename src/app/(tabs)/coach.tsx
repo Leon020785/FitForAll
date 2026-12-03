@@ -22,6 +22,7 @@ import { colors, fonts, MIN_TOUCH, radius, shadow, spacing } from '@/constants/t
 import { useDetailLevel } from '@/context/DetailLevelContext';
 import { useFoodLog } from '@/context/FoodLogContext';
 import { useMealPlan } from '@/context/MealPlanContext';
+import { useTraining } from '@/context/TrainingContext';
 import { useProfile } from '@/context/ProfileContext';
 import { da } from '@/i18n/da';
 import { ChatError, pickModel, sendChat, type ChatErrorCode, type ChatMessage } from '@/lib/ai/chat';
@@ -37,9 +38,11 @@ import {
   type ProfileSuggestion,
 } from '@/lib/ai/plan-chat';
 import { PROVIDERS } from '@/lib/ai/providers';
+import { buildTrainingInstruction, describeTraining, parseTrainingReply } from '@/lib/ai/training-chat';
 import { calculateTdee } from '@/lib/energy';
 import { sumEntries, type FoodItem } from '@/lib/food-log/food-log';
 import { pickFoodPhoto, type FoodPhoto } from '@/lib/food-photo';
+import { totalVolume, workoutKcal, type Workout } from '@/lib/training/training';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { validateProfile, type ProfileFormValues } from '@/lib/profile-validation';
 
@@ -52,11 +55,14 @@ type UiMessage = ChatMessage & {
   profileSaved?: boolean;
   foodSuggestion?: FoodItem[];
   foodSaved?: boolean;
+  trainingSuggestion?: Workout[];
+  trainingSaved?: boolean;
   /** Lokal sti til et madfoto, der blev sendt med (kun til visning). */
   imageUri?: string;
 };
 
 const LOG_HREF = { pathname: '/plan', params: { view: 'log' } } as const;
+const TRAINING_HREF = '/training';
 
 /**
  * Coach-fanen (US-10). Med ?mode=plan spørger coachen ind, udfylder profilen
@@ -67,10 +73,16 @@ export default function CoachScreen() {
   const { mode, photo: photoParam } = useLocalSearchParams<{ mode?: string; photo?: string }>();
   const planMode = mode === 'plan';
   const logMode = mode === 'log';
+  const trainingMode = mode === 'training';
   const { values, setValues, activity, setActivity, diet, setDiet } = useProfile();
   const { level } = useDetailLevel();
   const { plan, selected, setPlan } = useMealPlan();
   const { entries: foodToday, addItems } = useFoodLog();
+  const { entries: trainingToday, addWorkouts } = useTraining();
+  const weightKg = (() => {
+    const p = validateProfile(values);
+    return p.ok ? p.body.weightKg : null;
+  })();
 
   const [connection, setConnection] = useState<AiConnection | null | undefined>(undefined);
   const [model, setModel] = useState<string | null>(null);
@@ -97,7 +109,13 @@ export default function CoachScreen() {
     override?: { values: ProfileFormValues; activity: typeof activity; diet: typeof diet },
   ) => {
     const attached = photo;
-    const defaultPhotoText = logMode ? t.photoDefaultText : planMode ? t.photoDefaultPlan : t.photoDefaultChat;
+    const defaultPhotoText = logMode
+      ? t.photoDefaultText
+      : trainingMode
+        ? t.photoDefaultTraining
+        : planMode
+          ? t.photoDefaultPlan
+          : t.photoDefaultChat;
     const content = text.trim() || (attached ? defaultPhotoText : '');
     if (!content || !connection) return;
     const history: UiMessage[] = [...messages, { role: 'user', content, imageUri: attached?.uri }];
@@ -126,8 +144,11 @@ export default function CoachScreen() {
         mealPlan: plan ? { plan, selected } : null,
       });
       if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow) + '\n' + PLAN_PHOTO_NOTE;
-      else if (logMode) system += '\n' + buildFoodLogInstruction(foodToday, targetKcal);
-      else system += '\n' + NO_PLAN_EDIT_NOTE + '\n' + describeFoodLog(foodToday) + '\n' + CHAT_PHOTO_NOTE;
+      else if (logMode) system += '\n' + buildFoodLogInstruction(foodToday, targetKcal) + '\n' + describeTraining(trainingToday);
+      else if (trainingMode) system += '\n' + buildTrainingInstruction(trainingToday, weightKg);
+      else
+        system +=
+          '\n' + [NO_PLAN_EDIT_NOTE, describeFoodLog(foodToday), describeTraining(trainingToday), CHAT_PHOTO_NOTE].join('\n');
 
       // Billedet sendes kun med den nye besked – ikke igen ved hver besked (sparer data og tokens).
       const apiMessages: ChatMessage[] = history.map(({ role, content: c }, i) =>
@@ -139,7 +160,7 @@ export default function CoachScreen() {
         chosenModel,
         system,
         apiMessages,
-        planMode ? { json: true, maxTokens: 6000 } : logMode ? { json: true, maxTokens: 3000 } : {},
+        planMode ? { json: true, maxTokens: 6000 } : logMode || trainingMode ? { json: true, maxTokens: 3000 } : {},
       );
 
       if (planMode) {
@@ -159,6 +180,12 @@ export default function CoachScreen() {
         setMessages([
           ...history,
           { role: 'assistant', content: result.reply, foodSuggestion: result.foods ?? undefined },
+        ]);
+      } else if (trainingMode) {
+        const result = parseTrainingReply(reply);
+        setMessages([
+          ...history,
+          { role: 'assistant', content: result.reply, trainingSuggestion: result.workouts ?? undefined },
         ]);
       } else {
         setMessages([...history, { role: 'assistant', content: reply }]);
@@ -215,12 +242,12 @@ export default function CoachScreen() {
 
   // Kommer man fra "Tag et billede af maden", åbner kameraet med det samme (én gang).
   useEffect(() => {
-    if (!logMode || photoParam !== 'camera' || !connection || cameraOpened.current) return;
+    if (!(logMode || trainingMode) || photoParam !== 'camera' || !connection || cameraOpened.current) return;
     cameraOpened.current = true;
     router.setParams({ photo: undefined });
     choosePhoto('camera');
     // choosePhoto er stabil nok her; vi vil kun reagere på parametre og forbindelse.
-  }, [logMode, photoParam, connection]);
+  }, [logMode, trainingMode, photoParam, connection]);
 
   /** Brugeren trykker "Gem" på coachens madliste. */
   const saveFoods = (index: number, foods: FoodItem[]) => {
@@ -228,8 +255,14 @@ export default function CoachScreen() {
     setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, foodSaved: true } : m)));
   };
 
-  const showBack = planMode || logMode;
-  const backTo = logMode ? LOG_HREF : '/plan';
+  /** Brugeren trykker "Gem" på coachens træningsliste. */
+  const saveTraining = (index: number, workouts: Workout[]) => {
+    addWorkouts(workouts, weightKg, 'ai');
+    setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, trainingSaved: true } : m)));
+  };
+
+  const showBack = planMode || logMode || trainingMode;
+  const backTo = logMode ? LOG_HREF : trainingMode ? TRAINING_HREF : '/plan';
 
   if (connection === undefined) {
     return <ActivityIndicator style={styles.center} accessibilityLabel={da.ai.loading} />;
@@ -251,7 +284,7 @@ export default function CoachScreen() {
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen
-        title={planMode ? t.planTitle : logMode ? t.logTitle : t.title}
+        title={planMode ? t.planTitle : logMode ? t.logTitle : trainingMode ? t.trainingTitle : t.title}
         // Fra Kostplan eller "Spist i dag" er der en vej tilbage dertil.
         back={showBack}
         backTo={backTo}
@@ -266,7 +299,7 @@ export default function CoachScreen() {
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
           ListEmptyComponent={
             <View style={styles.bubbleCoach}>
-              <Text style={styles.bubbleText}>{planMode ? t.planWelcome : logMode ? t.logWelcome : t.welcome}</Text>
+              <Text style={styles.bubbleText}>{planMode ? t.planWelcome : logMode ? t.logWelcome : trainingMode ? t.trainingWelcome : t.welcome}</Text>
             </View>
           }
           renderItem={({ item, index }) => (
@@ -322,6 +355,17 @@ export default function CoachScreen() {
                   detailed={level === 'detailed'}
                   showProtein={level !== 'simple'}
                   onSave={() => saveFoods(index, item.foodSuggestion!)}
+                  onEdit={() => inputRef.current?.focus()}
+                />
+              )}
+
+              {item.trainingSuggestion && (
+                <TrainingCard
+                  workouts={item.trainingSuggestion}
+                  weightKg={weightKg}
+                  saved={item.trainingSaved === true}
+                  showVolume={level !== 'simple'}
+                  onSave={() => saveTraining(index, item.trainingSuggestion!)}
                   onEdit={() => inputRef.current?.focus()}
                 />
               )}
@@ -467,6 +511,73 @@ function FoodCard({
             <Button label={t.edit} variant="outline" style={styles.flex} onPress={onEdit} />
           </View>
           <Text style={styles.foodMeta}>{t.editFoodHint}</Text>
+        </>
+      )}
+    </View>
+  );
+}
+
+/** Coachens træningsliste som kort: brugeren bekræfter med "Gem". */
+function TrainingCard({
+  workouts,
+  weightKg,
+  saved,
+  showVolume,
+  onSave,
+  onEdit,
+}: {
+  workouts: Workout[];
+  weightKg: number | null;
+  saved: boolean;
+  showVolume: boolean;
+  onSave: () => void;
+  onEdit: () => void;
+}) {
+  const kcalOf = (w: Workout) => (weightKg === null ? null : workoutKcal(w.met, weightKg, w.minutes));
+  const total = workouts.reduce((sum, w) => sum + (kcalOf(w) ?? 0), 0);
+  return (
+    <View style={styles.foodCard}>
+      <Text style={styles.cardTitle}>{saved ? t.trainingSaved : t.saveTrainingQuestion}</Text>
+      {workouts.map((w, i) => {
+        const kcal = kcalOf(w);
+        const volume = totalVolume(w.exercises);
+        return (
+          <View key={`${w.name}-${i}`} style={styles.foodRow}>
+            <View style={styles.flex}>
+              <Text style={styles.foodName}>{w.name}</Text>
+              <Text style={styles.foodMeta}>{da.training.minutes(w.minutes)}</Text>
+              {w.exercises.map((x) => (
+                <Text key={x.name} style={styles.foodMeta}>
+                  • {x.name}
+                  {x.sets.length > 0 ? `: ${x.sets.map((s) => `${s.reps}×${formatNumber(s.kg)} kg`).join(', ')}` : ''}
+                </Text>
+              ))}
+              {showVolume && volume > 0 && (
+                <Text style={styles.foodMeta}>{da.training.volume(formatNumber(volume))}</Text>
+              )}
+            </View>
+            {kcal !== null && <Text style={styles.foodKcal}>{formatNumber(kcal)} kcal</Text>}
+          </View>
+        );
+      })}
+      {weightKg !== null ? (
+        <Text style={styles.foodTotal}>{t.burnedTotal(formatNumber(total))}</Text>
+      ) : (
+        <Text style={styles.foodMeta}>{da.training.noWeight}</Text>
+      )}
+      {saved ? (
+        <Link href={TRAINING_HREF} asChild>
+          <Pressable accessibilityRole="button">
+            <Text style={styles.planLink}>{t.seeTraining} →</Text>
+          </Pressable>
+        </Link>
+      ) : (
+        <>
+          <View style={styles.cardButtons}>
+            <Button label={t.save} variant="dark" style={styles.flex} onPress={onSave} />
+            <Button label={t.edit} variant="outline" style={styles.flex} onPress={onEdit} />
+          </View>
+          <Text style={styles.foodMeta}>{t.editTrainingHint}</Text>
         </>
       )}
     </View>

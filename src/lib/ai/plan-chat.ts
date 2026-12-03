@@ -23,7 +23,7 @@ export function buildPlanChatInstruction(targetKcal: number | null, diet: DietPr
 
   if (targetKcal === null) {
     lines.push(
-      'Brugerens profil mangler. Spørg kort efter: køn, alder, højde, vægt, hvor aktiv de er, kostform og mad de ikke tåler eller ikke kan lide. Spørg gerne om flere ting i samme besked.',
+      'Brugerens profil mangler. Spørg kort efter: køn, alder, højde, vægt, hvor aktiv deres hverdag er (job og daglig gang – IKKE træning), kostform og mad de ikke tåler eller ikke kan lide. Spørg gerne om flere ting i samme besked.',
       'Når du har det hele, så opsummér kort og returnér det i "profile". Lav IKKE en plan endnu – vent til brugeren har gemt profilen.',
     );
   } else {
@@ -41,7 +41,7 @@ export function buildPlanChatInstruction(targetKcal: number | null, diet: DietPr
     'Svar ALTID med JSON (ingen anden tekst) i dette format:',
     '{"reply":"din korte besked til brugeren på dansk","profile":null,"plan":null}',
     `"profile" er enten null eller: ${PROFILE_FORMAT}`,
-    'activity er én af: sedentary, light, moderate, active, veryActive. diet er én af: omnivore, vegetarian, vegan, pescetarian, carnivore, keto, other.',
+    'activity beskriver hverdagen uden træning og er én af: sedentary, light, moderate, active, veryActive. diet er én af: omnivore, vegetarian, vegan, pescetarian, carnivore, keto, other.',
     '"plan" er enten null eller:',
     '{"meals":[{"slot":"breakfast","time":"07:00","options":[{"name":"...","kcal":420,"proteinG":20,"carbsG":55,"fatG":12,"ingredients":["60 g havregryn"],"tags":["dairy","plant","highCarb"]}]}]}',
     'ingredients SKAL altid have en mængde i gram (eller ml), fx "60 g havregryn", "2 æg (ca. 120 g)", "250 ml mælk".',

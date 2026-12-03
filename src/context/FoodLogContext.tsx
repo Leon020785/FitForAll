@@ -1,16 +1,15 @@
-import * as SecureStore from 'expo-secure-store';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import {
   parseStoredLog,
   serializeLog,
-  splitIntoChunks,
   toEntries,
   todayKey,
   type DayLog,
   type FoodEntry,
   type FoodItem,
 } from '@/lib/food-log/food-log';
+import { loadChunked, saveChunked } from '@/lib/secure-chunks';
 
 const KEY = 'foodlog_v1';
 
@@ -23,23 +22,6 @@ interface FoodLogValue {
 
 const FoodLogContext = createContext<FoodLogValue | null>(null);
 
-/** Læser en tekst, der er gemt i flere stykker. Mangler et stykke, giver det null. */
-async function loadChunked(): Promise<string | null> {
-  const count = Number(await SecureStore.getItemAsync(`${KEY}_n`));
-  if (!Number.isInteger(count) || count < 1) return null;
-  const parts = await Promise.all(Array.from({ length: count }, (_, i) => SecureStore.getItemAsync(`${KEY}_${i}`)));
-  return parts.every((p) => p !== null) ? parts.join('') : null;
-}
-
-async function saveChunked(text: string, previousCount: number): Promise<number> {
-  const chunks = splitIntoChunks(text);
-  await Promise.all(chunks.map((c, i) => SecureStore.setItemAsync(`${KEY}_${i}`, c)));
-  await SecureStore.setItemAsync(`${KEY}_n`, String(chunks.length));
-  // Ryd stykker, der er tilovers fra en længere log.
-  for (let i = chunks.length; i < previousCount; i++) await SecureStore.deleteItemAsync(`${KEY}_${i}`);
-  return chunks.length;
-}
-
 /**
  * Dagens madlog. Gemmes krypteret på telefonen (sundhedsdata), ligesom profilen.
  */
@@ -49,7 +31,7 @@ export function FoodLogProvider({ children }: { children: ReactNode }) {
   const [chunkCount, setChunkCount] = useState(0);
 
   useEffect(() => {
-    loadChunked()
+    loadChunked(KEY)
       .then((raw) => {
         const stored = parseStoredLog(raw, todayKey());
         if (stored) setLog(stored);
@@ -62,7 +44,7 @@ export function FoodLogProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!loaded) return;
-    saveChunked(serializeLog(log), chunkCount)
+    saveChunked(KEY, serializeLog(log), chunkCount)
       .then(setChunkCount)
       .catch(() => {
         // Fejl ved gem må ikke vælte appen; næste ændring prøver igen.
