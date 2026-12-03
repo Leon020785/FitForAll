@@ -44,6 +44,7 @@ export function buildPlanChatInstruction(targetKcal: number | null, diet: DietPr
     'activity er én af: sedentary, light, moderate, active, veryActive. diet er én af: omnivore, vegetarian, vegan, pescetarian, carnivore, keto, other.',
     '"plan" er enten null eller:',
     '{"meals":[{"slot":"breakfast","time":"07:00","options":[{"name":"...","kcal":420,"proteinG":20,"carbsG":55,"fatG":12,"ingredients":["60 g havregryn"],"tags":["dairy","plant","highCarb"]}]}]}',
+    'ingredients SKAL altid have en mængde i gram (eller ml), fx "60 g havregryn", "2 æg (ca. 120 g)", "250 ml mælk".',
     'slot er én af: breakfast, lunch, preWorkout, postWorkout, snack, dinner.',
     'tags er dem af disse, der passer: meat, fish, dairy, egg, honey, plant, highCarb.',
   );
@@ -122,3 +123,11 @@ export function parsePlanChatReply(
   }
   return { reply, parsed, profile: parseProfileSuggestion(envelope.profile) };
 }
+
+/**
+ * Til den almindelige coach-chat, hvor planen ikke kan ændres.
+ * Uden denne linje kan AI'en finde på at sige "jeg har rettet planen", selvom intet er sket.
+ */
+export const NO_PLAN_EDIT_NOTE =
+  'Du kan IKKE ændre kostplanen i denne samtale. Sig aldrig, at du har ændret eller tilføjet noget til planen. ' +
+  'Vil brugeren ændre planen (fx tilføje gram), så henvis til knappen "Ret planen med coachen" under Kostplan.';

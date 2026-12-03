@@ -24,7 +24,12 @@ import { da } from '@/i18n/da';
 import { ChatError, pickModel, sendChat, type ChatErrorCode, type ChatMessage } from '@/lib/ai/chat';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
-import { buildPlanChatInstruction, parsePlanChatReply, type ProfileSuggestion } from '@/lib/ai/plan-chat';
+import {
+  buildPlanChatInstruction,
+  NO_PLAN_EDIT_NOTE,
+  parsePlanChatReply,
+  type ProfileSuggestion,
+} from '@/lib/ai/plan-chat';
 import { PROVIDERS } from '@/lib/ai/providers';
 import { calculateTdee } from '@/lib/energy';
 import { formatNumber, roundKcal } from '@/lib/format';
@@ -95,7 +100,7 @@ export default function CoachScreen() {
         detailLevel: level,
         mealPlan: plan ? { plan, selected } : null,
       });
-      if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow);
+      system += '\n' + (planMode ? buildPlanChatInstruction(targetKcal, dietNow) : NO_PLAN_EDIT_NOTE);
 
       const apiMessages: ChatMessage[] = history.map(({ role, content }) => ({ role, content }));
       const reply = await sendChat(
