@@ -10,12 +10,14 @@ import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, pastels, radius, shadow, spacing } from '@/constants/theme';
 import { useMealPlan } from '@/context/MealPlanContext';
 import { useProfile } from '@/context/ProfileContext';
+import { useTraining } from '@/context/TrainingContext';
 import { da } from '@/i18n/da';
 import { getAiConnection } from '@/lib/ai/key-store';
 import { calculateTdee } from '@/lib/energy';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { sumSelected } from '@/lib/meal-plan/parse';
 import { validateProfile } from '@/lib/profile-validation';
+import { sumBurned } from '@/lib/training/training';
 
 const t = da.home;
 
@@ -28,6 +30,7 @@ function timeOfDay(): 'morning' | 'day' | 'evening' {
 export default function HomeScreen() {
   const { values, activity } = useProfile();
   const { plan, selected } = useMealPlan();
+  const { entries: workouts } = useTraining();
   const profile = validateProfile(values);
 
   // Er der ingen AI forbundet, viser vi et kort med guiden (appen virker stadig uden).
@@ -63,7 +66,8 @@ export default function HomeScreen() {
     );
   }
 
-  const target = roundKcal(calculateTdee(profile.body, activity));
+  // Dagsbehov for hverdagen + dagens loggede træning.
+  const target = roundKcal(calculateTdee(profile.body, activity) + sumBurned(workouts).kcal);
   const totals = plan ? sumSelected(plan, selected) : null;
 
   return (

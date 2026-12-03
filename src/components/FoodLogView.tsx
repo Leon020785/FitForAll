@@ -10,11 +10,13 @@ import { colors, fonts, MIN_TOUCH, radius, shadow, spacing } from '@/constants/t
 import { useDetailLevel } from '@/context/DetailLevelContext';
 import { useFoodLog } from '@/context/FoodLogContext';
 import { useProfile } from '@/context/ProfileContext';
+import { useTraining } from '@/context/TrainingContext';
 import { da } from '@/i18n/da';
 import { calculateTdee } from '@/lib/energy';
 import { sumEntries, validateManualEntry, type ManualInput } from '@/lib/food-log/food-log';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { validateProfile } from '@/lib/profile-validation';
+import { sumBurned } from '@/lib/training/training';
 
 const t = da.foodLog;
 const EMPTY_FORM: ManualInput = { name: '', kcal: '', protein: '', carbs: '', fat: '' };
@@ -33,7 +35,11 @@ export function FoodLogView({ header }: { header: ReactNode }) {
   const [formError, setFormError] = useState<keyof typeof t.form.errors | null>(null);
 
   const profile = validateProfile(values);
-  const target = profile.ok ? roundKcal(calculateTdee(profile.body, activity)) : null;
+  const { entries: workouts } = useTraining();
+  const burned = sumBurned(workouts).kcal;
+  const baseTarget = profile.ok ? roundKcal(calculateTdee(profile.body, activity)) : null;
+  // Valgmulighed A: dagsbehov (hverdag) + dagens loggede træning.
+  const target = baseTarget === null ? null : baseTarget + roundKcal(burned);
   const total = sumEntries(entries);
   const diff = target === null ? 0 : total.kcal - target;
   // Inden for ±5 % tæller som "nået".
@@ -84,6 +90,11 @@ export function FoodLogView({ header }: { header: ReactNode }) {
             <View style={styles.track}>
               <View style={[styles.fill, { width: `${Math.min(total.kcal / target, 1) * 100}%` }]} />
             </View>
+            {burned > 0 && baseTarget !== null && (
+              <Text style={styles.small}>
+                {t.targetBreakdown(formatNumber(baseTarget), formatNumber(roundKcal(burned)))}
+              </Text>
+            )}
             <Text style={[styles.status, !reached && diff > 0 && styles.statusOver]}>
               {reached ? t.reached : diff < 0 ? t.missing(formatNumber(-diff)) : t.over(formatNumber(diff))}
             </Text>

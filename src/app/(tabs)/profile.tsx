@@ -41,7 +41,7 @@ export default function ProfileTab() {
               <Stat value={String(profile.body.ageYears)} label={t.years} />
               <Stat value={formatNumber(profile.body.heightCm)} label={t.cm} />
               <Stat value={formatNumber(profile.body.weightKg)} label={t.kg} />
-              <Stat value={da.profile.activityLevels[activity].split(' ')[0]} label="" />
+              <Stat value={da.profile.activityShort[activity]} label="" />
             </View>
           </>
         ) : (
