@@ -40,7 +40,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "jest"
+    "test": "jest",
+    "check": "tsc --noEmit && jest --ci"
   },
   "private": true,
   "jest": {
