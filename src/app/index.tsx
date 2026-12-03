@@ -25,7 +25,12 @@ export default function Index() {
         style={styles.screen}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          // iOS: skub indholdet ned under titellinjen, så intet gemmer sig bag den
+          contentInsetAdjustmentBehavior="automatic"
+        >
           <ProfileForm
             values={values}
             onChange={setValues}
