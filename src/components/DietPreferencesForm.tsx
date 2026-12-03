@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { colors, MIN_TOUCH, spacing } from '@/constants/theme';
+import { Text } from '@/components/ui/Text';
+
+import { colors, MIN_TOUCH, spacing, fonts } from '@/constants/theme';
 import { da } from '@/i18n/da';
 import { DIET_TYPES, normalizeExclusions, type DietPreferences } from '@/lib/diet';
 
@@ -102,9 +104,9 @@ const styles = StyleSheet.create({
     borderColor: '#C9CEC6',
     backgroundColor: colors.card,
   },
-  chipSelected: { borderColor: colors.accent, borderWidth: 2, backgroundColor: colors.accentTint },
+  chipSelected: { borderColor: colors.ink, borderWidth: 2, backgroundColor: colors.ink },
   chipText: { fontSize: 15, color: colors.text },
-  chipTextSelected: { fontWeight: '600', color: '#155C3B' },
+  chipTextSelected: { fontWeight: '600', color: '#FFFFFF' },
   excludedChip: { borderStyle: 'dashed' },
   addRow: { flexDirection: 'row', gap: spacing.sm },
   input: {
@@ -115,6 +117,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingHorizontal: spacing.md,
     fontSize: 17,
+    fontFamily: fonts.regular,
     color: colors.text,
     backgroundColor: colors.card,
   },

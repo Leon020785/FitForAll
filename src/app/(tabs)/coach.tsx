@@ -1,0 +1,374 @@
+import { Link, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+  type TextInputInstance,
+} from 'react-native';
+
+import { Button } from '@/components/ui/Button';
+import { Pill } from '@/components/ui/Pill';
+import { Screen } from '@/components/ui/Screen';
+import { Text } from '@/components/ui/Text';
+import { colors, fonts, MIN_TOUCH, radius, shadow, spacing } from '@/constants/theme';
+import { useDetailLevel } from '@/context/DetailLevelContext';
+import { useMealPlan } from '@/context/MealPlanContext';
+import { useProfile } from '@/context/ProfileContext';
+import { da } from '@/i18n/da';
+import { ChatError, pickModel, sendChat, type ChatErrorCode, type ChatMessage } from '@/lib/ai/chat';
+import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
+import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
+import { buildPlanChatInstruction, parsePlanChatReply, type ProfileSuggestion } from '@/lib/ai/plan-chat';
+import { PROVIDERS } from '@/lib/ai/providers';
+import { calculateTdee } from '@/lib/energy';
+import { formatNumber, roundKcal } from '@/lib/format';
+import { validateProfile, type ProfileFormValues } from '@/lib/profile-validation';
+
+const t = da.coach;
+
+/** En besked i chatten med appens egne kort (profilforslag og "plan klar"). */
+type UiMessage = ChatMessage & {
+  planUpdated?: boolean;
+  profileSuggestion?: ProfileSuggestion;
+  profileSaved?: boolean;
+};
+
+/**
+ * Coach-fanen (US-10). Med ?mode=plan spørger coachen ind, udfylder profilen
+ * (efter brugerens "Gem") og bygger/ændrer kostplanen (US-03, US-11, US-12).
+ */
+export default function CoachScreen() {
+  const { mode } = useLocalSearchParams<{ mode?: string }>();
+  const planMode = mode === 'plan';
+  const { values, setValues, activity, setActivity, diet, setDiet } = useProfile();
+  const { level } = useDetailLevel();
+  const { plan, selected, setPlan } = useMealPlan();
+
+  const [connection, setConnection] = useState<AiConnection | null | undefined>(undefined);
+  const [model, setModel] = useState<string | null>(null);
+  const [messages, setMessages] = useState<UiMessage[]>([]);
+  const [input, setInput] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<ChatErrorCode | null>(null);
+  const [showMicHint, setShowMicHint] = useState(false);
+  const listRef = useRef<FlatList<UiMessage>>(null);
+  const inputRef = useRef<TextInputInstance>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      getAiConnection().then(setConnection);
+    }, []),
+  );
+
+  /** Sender en besked. Profil/aktivitet/kost kan gives med, når de lige er gemt (state er ikke opdateret endnu). */
+  const send = async (
+    text: string,
+    override?: { values: ProfileFormValues; activity: typeof activity; diet: typeof diet },
+  ) => {
+    if (!text.trim() || !connection) return;
+    const history: UiMessage[] = [...messages, { role: 'user', content: text.trim() }];
+    setMessages(history);
+    setInput('');
+    setSending(true);
+    setError(null);
+
+    const v = override?.values ?? values;
+    const act = override?.activity ?? activity;
+    const dietNow = override?.diet ?? diet;
+
+    try {
+      const chosenModel = model ?? (await pickModel(connection.provider, connection.apiKey));
+      setModel(chosenModel);
+
+      const profile = validateProfile(v);
+      const targetKcal = profile.ok ? roundKcal(calculateTdee(profile.body, act)) : null;
+      let system = buildCoachSystemPrompt({
+        body: profile.ok ? profile.body : null,
+        activity: act,
+        diet: dietNow,
+        detailLevel: level,
+        mealPlan: plan ? { plan, selected } : null,
+      });
+      if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow);
+
+      const apiMessages: ChatMessage[] = history.map(({ role, content }) => ({ role, content }));
+      const reply = await sendChat(
+        connection.provider,
+        connection.apiKey,
+        chosenModel,
+        system,
+        apiMessages,
+        planMode ? { json: true, maxTokens: 6000 } : {},
+      );
+
+      if (planMode) {
+        const result = parsePlanChatReply(reply, targetKcal, dietNow);
+        if (result.parsed) setPlan(result.parsed.plan);
+        setMessages([
+          ...history,
+          {
+            role: 'assistant',
+            content: result.reply || (result.parsed ? t.planUpdated : ''),
+            planUpdated: result.parsed !== null,
+            profileSuggestion: result.profile ?? undefined,
+          },
+        ]);
+      } else {
+        setMessages([...history, { role: 'assistant', content: reply }]);
+      }
+    } catch (e) {
+      setError(e instanceof ChatError ? e.code : 'unknown');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  /** Brugeren trykker "Gem" på coachens profilforslag. */
+  const saveProfile = (index: number, s: ProfileSuggestion) => {
+    const newValues: ProfileFormValues = {
+      sex: s.sex,
+      age: String(s.ageYears),
+      height: String(s.heightCm),
+      weight: String(s.weightKg),
+    };
+    // Samme validering som formularen: urealistiske tal gemmes ikke.
+    if (!validateProfile(newValues).ok) {
+      router.push('/profile-edit');
+      return;
+    }
+    const newDiet = { diet: s.diet, excludedFoods: s.excludedFoods };
+    setValues(newValues);
+    setActivity(s.activity);
+    setDiet(newDiet);
+    setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, profileSaved: true } : m)));
+    // Fortsæt samtalen automatisk, så coachen laver planen.
+    send(t.profileSavedContinue, { values: newValues, activity: s.activity, diet: newDiet });
+  };
+
+  if (connection === undefined) {
+    return <ActivityIndicator style={styles.center} accessibilityLabel={da.ai.loading} />;
+  }
+
+  if (connection === null) {
+    return (
+      <Screen title={t.title}>
+        <Text style={styles.emptyText}>{t.notConnected}</Text>
+        <Link href="/ai" asChild>
+          <Button label={da.ai.openButton} variant="dark" />
+        </Link>
+      </Screen>
+    );
+  }
+
+  const providerLabel = PROVIDERS[connection.provider].label;
+
+  return (
+    <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <Screen
+        title={planMode ? t.planTitle : t.title}
+        right={<Pill label={t.via(providerLabel)} strong />}
+        scroll={false}
+      >
+        <FlatList
+          ref={listRef}
+          data={messages}
+          keyExtractor={(_, i) => String(i)}
+          contentContainerStyle={styles.list}
+          onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
+          ListEmptyComponent={
+            <View style={styles.bubbleCoach}>
+              <Text style={styles.bubbleText}>{planMode ? t.planWelcome : t.welcome}</Text>
+            </View>
+          }
+          renderItem={({ item, index }) => (
+            <View style={styles.messageGroup}>
+              {item.content !== '' && (
+                <View style={item.role === 'user' ? styles.bubbleUser : styles.bubbleCoach}>
+                  <Text style={[styles.bubbleText, item.role === 'user' && styles.userText]}>
+                    {item.content}
+                  </Text>
+                </View>
+              )}
+
+              {item.profileSuggestion && (
+                <View style={styles.profileCard}>
+                  <Text style={styles.cardTitle}>{item.profileSaved ? t.profileSaved : t.saveProfileQuestion}</Text>
+                  <View style={styles.pills}>
+                    <Pill label={item.profileSuggestion.sex === 'female' ? da.profile.female : da.profile.male} />
+                    <Pill label={`${item.profileSuggestion.ageYears} år`} />
+                    <Pill label={`${formatNumber(item.profileSuggestion.heightCm)} cm`} />
+                    <Pill label={`${formatNumber(item.profileSuggestion.weightKg)} kg`} />
+                    <Pill label={da.profile.activityLevels[item.profileSuggestion.activity]} />
+                    <Pill label={da.diet.types[item.profileSuggestion.diet]} />
+                    {item.profileSuggestion.excludedFoods.map((f) => (
+                      <Pill key={f} label={`${t.not} ${f}`} />
+                    ))}
+                  </View>
+                  {!item.profileSaved && (
+                    <View style={styles.cardButtons}>
+                      <Button
+                        label={t.save}
+                        variant="dark"
+                        style={styles.flex}
+                        onPress={() => saveProfile(index, item.profileSuggestion!)}
+                      />
+                      <Button
+                        label={t.edit}
+                        variant="outline"
+                        style={styles.flex}
+                        onPress={() => router.push('/profile-edit')}
+                      />
+                    </View>
+                  )}
+                </View>
+              )}
+
+              {item.planUpdated && (
+                <Link href="/plan" asChild>
+                  <Pressable accessibilityRole="button" style={styles.planCard}>
+                    <Text style={styles.cardTitle}>{t.planReady}</Text>
+                    <Text style={styles.planLink}>{t.seePlan} →</Text>
+                  </Pressable>
+                </Link>
+              )}
+            </View>
+          )}
+          ListFooterComponent={
+            <>
+              {sending && <ActivityIndicator style={styles.thinking} accessibilityLabel={t.thinking} />}
+              {error && (
+                <Text style={styles.error} accessibilityLiveRegion="polite">
+                  {t.errors[error]}
+                </Text>
+              )}
+            </>
+          }
+        />
+
+        {showMicHint && <Text style={styles.micHint}>{t.micHint}</Text>}
+        <View style={styles.inputBar}>
+          <TextInput
+            ref={inputRef}
+            value={input}
+            onChangeText={setInput}
+            placeholder={t.placeholder}
+            placeholderTextColor={colors.textMuted}
+            multiline
+            accessibilityLabel={t.placeholder}
+            style={styles.input}
+          />
+          {input.trim() === '' ? (
+            <Pressable
+              onPress={() => {
+                setShowMicHint(true);
+                inputRef.current?.focus();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={t.speak}
+              style={styles.roundButton}
+            >
+              <Text style={styles.roundButtonText}>🎙</Text>
+            </Pressable>
+          ) : (
+            <Pressable
+              onPress={() => send(input)}
+              disabled={sending}
+              accessibilityRole="button"
+              accessibilityLabel={t.send}
+              style={StyleSheet.flatten([styles.roundButton, sending && styles.disabled])}
+            >
+              <Text style={styles.roundButtonText}>↑</Text>
+            </Pressable>
+          )}
+        </View>
+      </Screen>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  flex: { flex: 1 },
+  center: { flex: 1 },
+  emptyText: { fontSize: 16, lineHeight: 24, color: colors.textMuted },
+  list: { padding: spacing.md, gap: spacing.sm, flexGrow: 1 },
+  messageGroup: { gap: spacing.sm },
+  bubbleUser: {
+    alignSelf: 'flex-end',
+    maxWidth: '85%',
+    backgroundColor: colors.ink,
+    borderRadius: 20,
+    borderBottomRightRadius: 6,
+    padding: 12,
+  },
+  bubbleCoach: {
+    alignSelf: 'flex-start',
+    maxWidth: '88%',
+    backgroundColor: colors.card,
+    borderRadius: 20,
+    borderBottomLeftRadius: 6,
+    padding: 12,
+  },
+  bubbleText: { fontSize: 15, lineHeight: 22 },
+  userText: { color: '#FFFFFF' },
+  profileCard: {
+    alignSelf: 'flex-start',
+    width: '92%',
+    backgroundColor: colors.lavender,
+    borderRadius: radius.md,
+    padding: 14,
+    gap: 10,
+  },
+  cardTitle: { fontSize: 15, fontWeight: '600' },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  cardButtons: { flexDirection: 'row', gap: spacing.sm },
+  planCard: {
+    alignSelf: 'flex-start',
+    width: '92%',
+    backgroundColor: colors.mint,
+    borderRadius: radius.md,
+    padding: 14,
+    gap: 2,
+  },
+  planLink: { fontSize: 15, fontWeight: '600', color: colors.accentDark },
+  thinking: { alignSelf: 'flex-start', margin: spacing.sm },
+  error: { fontSize: 15, color: colors.error, marginTop: spacing.sm },
+  micHint: { fontSize: 13, color: colors.textMuted, textAlign: 'center', paddingHorizontal: spacing.lg },
+  inputBar: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: spacing.sm,
+    marginHorizontal: spacing.md,
+    marginTop: spacing.sm,
+    padding: spacing.sm,
+    backgroundColor: colors.card,
+    borderRadius: 24,
+    ...shadow,
+  },
+  input: {
+    flex: 1,
+    minHeight: 48,
+    maxHeight: 120,
+    paddingHorizontal: 10,
+    paddingTop: 13,
+    fontSize: 15,
+    fontFamily: fonts.regular,
+    color: colors.text,
+  },
+  roundButton: {
+    width: MIN_TOUCH + 8,
+    height: MIN_TOUCH + 8,
+    borderRadius: 18,
+    backgroundColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  roundButtonText: { fontSize: 20, color: '#FFFFFF', fontWeight: '600' },
+  disabled: { opacity: 0.5 },
+});

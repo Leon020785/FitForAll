@@ -1,0 +1,101 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
+import type { ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { colors, MIN_TOUCH, radius, spacing, TAB_BAR_SPACE } from '@/constants/theme';
+
+import { Text } from './Text';
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  /** Viser en tilbage-knap (til skærme uden for bundmenuen). */
+  back?: boolean;
+  /** Ekstra element til højre i toppen, fx et "via ChatGPT"-mærke. */
+  right?: ReactNode;
+  /** false = indholdet styrer selv scroll (fx chat-lister). */
+  scroll?: boolean;
+  /** Plads i bunden til bundmenuen. */
+  withTabBar?: boolean;
+  children: ReactNode;
+}
+
+/**
+ * Fælles ramme for alle skærme: blød baggrund, plads til iPhone-notch øverst
+ * og til bundmenuen nederst. Løser "indhold under titellinjen" ét sted.
+ */
+export function Screen({ title, subtitle, back, right, scroll = true, withTabBar = true, children }: Props) {
+  const insets = useSafeAreaInsets();
+  const bottom = withTabBar ? TAB_BAR_SPACE : insets.bottom + spacing.lg;
+
+  const header =
+    title || back ? (
+      <View style={styles.header}>
+        {back && (
+          <Pressable
+            onPress={() => router.back()}
+            accessibilityRole="button"
+            accessibilityLabel="Tilbage"
+            style={styles.back}
+          >
+            <Text style={styles.backText}>←</Text>
+          </Pressable>
+        )}
+        <View style={styles.titles}>
+          {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+          {title && (
+            <Text style={styles.title} accessibilityRole="header">
+              {title}
+            </Text>
+          )}
+        </View>
+        {right}
+      </View>
+    ) : null;
+
+  return (
+    <LinearGradient
+      colors={[colors.bgTop, colors.bgMid, colors.bgBottom]}
+      locations={[0, 0.48, 1]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={styles.fill}
+    >
+      {scroll ? (
+        <ScrollView
+          contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.md, paddingBottom: bottom }]}
+          keyboardShouldPersistTaps="handled"
+        >
+          {header}
+          {children}
+        </ScrollView>
+      ) : (
+        <View style={[styles.fill, { paddingTop: insets.top + spacing.md, paddingBottom: bottom }]}>
+          <View style={styles.fixedHeader}>{header}</View>
+          {children}
+        </View>
+      )}
+    </LinearGradient>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  content: { paddingHorizontal: 22, gap: spacing.md },
+  fixedHeader: { paddingHorizontal: 22 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xs },
+  back: {
+    width: MIN_TOUCH,
+    height: MIN_TOUCH,
+    borderRadius: radius.sm,
+    backgroundColor: colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  backText: { fontSize: 20, fontWeight: '600' },
+  titles: { flex: 1 },
+  subtitle: { fontSize: 14, color: colors.textMuted },
+  title: { fontSize: 26, fontWeight: '700', lineHeight: 32 },
+});

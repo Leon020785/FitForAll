@@ -1,58 +1,124 @@
-import { DIET_EXCLUDES, type DietPreferences } from '../diet';
+import { DIET_EXCLUDES, DIET_TYPES, type DietPreferences, type DietType } from '../diet';
+import { ACTIVITY_FACTORS, type ActivityLevel, type Sex } from '../energy';
 import { extractJson, parseMealPlan, type ParsedPlan } from '../meal-plan/parse';
 
 /**
  * Kostplan-chat: brugeren fortæller, hvad de kan lide, og coachen bygger eller
  * ændrer planen. AI'en svarer altid med en "kuvert": tekst til brugeren + evt. en ny plan.
  */
-export function buildPlanChatInstruction(targetKcal: number, diet: DietPreferences): string {
+const PROFILE_FORMAT =
+  '{"sex":"female","ageYears":50,"heightCm":165,"weightKg":70,"activity":"light","diet":"omnivore","excludedFoods":["fisk"]}';
+
+/**
+ * targetKcal = null betyder, at profilen mangler: så skal coachen først spørge ind
+ * og returnere profilen, som brugeren gemmer med ét tryk, før planen laves.
+ */
+export function buildPlanChatInstruction(targetKcal: number | null, diet: DietPreferences): string {
   const avoid = [...DIET_EXCLUDES[diet.diet], ...diet.excludedFoods];
-  return [
+  const lines = [
     '',
     'DU ER I KOSTPLAN-TILSTAND.',
-    'Hjælp brugeren med at sammensætte eller ændre dagens kostplan gennem en kort samtale.',
-    'Spørg kort ind til, hvad brugeren kan lide, hvor mange måltider de foretrækker, og om de træner i dag – men højst 2–3 spørgsmål, før du laver planen.',
-    `Planen skal samlet ramme ca. ${targetKcal} kcal, med 3 valgmuligheder pr. måltid.`,
-    avoid.length > 0 ? `Planen må IKKE indeholde: ${avoid.join(', ')}.` : '',
-    'Ønsker brugeren en ændring, så returnér HELE den opdaterede plan med ændringen.',
+    'Hjælp brugeren med at sammensætte eller ændre dagens kostplan gennem en kort, venlig samtale.',
+  ];
+
+  if (targetKcal === null) {
+    lines.push(
+      'Brugerens profil mangler. Spørg kort efter: køn, alder, højde, vægt, hvor aktiv de er, kostform og mad de ikke tåler eller ikke kan lide. Spørg gerne om flere ting i samme besked.',
+      'Når du har det hele, så opsummér kort og returnér det i "profile". Lav IKKE en plan endnu – vent til brugeren har gemt profilen.',
+    );
+  } else {
+    lines.push(
+      'Spørg kort ind til, hvad brugeren kan lide, hvor mange måltider de foretrækker, og om de træner i dag – højst 2–3 spørgsmål, før du laver planen.',
+      `Planen skal samlet ramme ca. ${targetKcal} kcal, med 3 valgmuligheder pr. måltid.`,
+      avoid.length > 0 ? `Planen må IKKE indeholde: ${avoid.join(', ')}.` : '',
+      'Ønsker brugeren en ændring, så returnér HELE den opdaterede plan med ændringen.',
+      'Fortæller brugeren noget nyt om sig selv (fx ny vægt eller kostform), så returnér den opdaterede profil i "profile".',
+    );
+  }
+
+  lines.push(
     '',
     'Svar ALTID med JSON (ingen anden tekst) i dette format:',
-    '{"reply":"din korte besked til brugeren på dansk","plan":null}',
-    'Når du laver eller ændrer planen, er "plan" et objekt i præcis dette format:',
+    '{"reply":"din korte besked til brugeren på dansk","profile":null,"plan":null}',
+    `"profile" er enten null eller: ${PROFILE_FORMAT}`,
+    'activity er én af: sedentary, light, moderate, active, veryActive. diet er én af: omnivore, vegetarian, vegan, pescetarian, carnivore, keto, other.',
+    '"plan" er enten null eller:',
     '{"meals":[{"slot":"breakfast","time":"07:00","options":[{"name":"...","kcal":420,"proteinG":20,"carbsG":55,"fatG":12,"ingredients":["60 g havregryn"],"tags":["dairy","plant","highCarb"]}]}]}',
     'slot er én af: breakfast, lunch, preWorkout, postWorkout, snack, dinner.',
     'tags er dem af disse, der passer: meat, fish, dairy, egg, honey, plant, highCarb.',
-  ]
-    .filter((line, i, all) => line !== '' || all[i - 1] !== '')
-    .join('\n');
+  );
+  return lines.filter((line, i, all) => line !== '' || all[i - 1] !== '').join('\n');
+}
+
+/** En profil foreslået af coachen – vises som "Gem i profil?"-kort, før den gemmes. */
+export interface ProfileSuggestion {
+  sex: Sex;
+  ageYears: number;
+  heightCm: number;
+  weightKg: number;
+  activity: ActivityLevel;
+  diet: DietType;
+  excludedFoods: string[];
+}
+
+/** Læser og validerer coachens profilforslag. Ugyldige eller ufuldstændige forslag giver null. */
+export function parseProfileSuggestion(raw: unknown): ProfileSuggestion | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const p = raw as Record<string, unknown>;
+  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  const age = num(p.ageYears);
+  const height = num(p.heightCm);
+  const weight = num(p.weightKg);
+  if (p.sex !== 'male' && p.sex !== 'female') return null;
+  if (age === null || height === null || weight === null) return null;
+  if (typeof p.activity !== 'string' || !(p.activity in ACTIVITY_FACTORS)) return null;
+  const diet = DIET_TYPES.includes(p.diet as DietType) ? (p.diet as DietType) : 'omnivore';
+  const excludedFoods = Array.isArray(p.excludedFoods)
+    ? p.excludedFoods.filter((f): f is string => typeof f === 'string' && f.trim() !== '')
+    : [];
+  return {
+    sex: p.sex,
+    ageYears: age,
+    heightCm: height,
+    weightKg: weight,
+    activity: p.activity as ActivityLevel,
+    diet,
+    excludedFoods,
+  };
 }
 
 export interface PlanChatReply {
   reply: string;
   /** Ny eller ændret plan, valideret og filtreret – eller null. */
   parsed: ParsedPlan | null;
+  /** Profilforslag, som brugeren skal bekræfte – eller null. */
+  profile: ProfileSuggestion | null;
 }
 
 /**
  * Læser kuverten. Er planen ugyldig, viser vi stadig AI'ens tekst, men gemmer ikke planen.
  * Svarer AI'en med almindelig tekst i stedet for JSON, bruges teksten som den er.
  */
-export function parsePlanChatReply(text: string, targetKcal: number, diet: DietPreferences): PlanChatReply {
-  let envelope: { reply?: unknown; plan?: unknown };
+export function parsePlanChatReply(
+  text: string,
+  targetKcal: number | null,
+  diet: DietPreferences,
+): PlanChatReply {
+  let envelope: { reply?: unknown; plan?: unknown; profile?: unknown };
   try {
-    envelope = extractJson(text) as { reply?: unknown; plan?: unknown };
+    envelope = extractJson(text) as { reply?: unknown; plan?: unknown; profile?: unknown };
   } catch {
-    return { reply: text.trim(), parsed: null };
+    return { reply: text.trim(), parsed: null, profile: null };
   }
 
   const reply = typeof envelope.reply === 'string' ? envelope.reply.trim() : '';
   let parsed: ParsedPlan | null = null;
-  if (envelope.plan && typeof envelope.plan === 'object') {
+  if (targetKcal !== null && envelope.plan && typeof envelope.plan === 'object') {
     try {
       parsed = parseMealPlan(JSON.stringify(envelope.plan), targetKcal, diet);
     } catch {
       parsed = null;
     }
   }
-  return { reply, parsed };
+  return { reply, parsed, profile: parseProfileSuggestion(envelope.profile) };
 }
