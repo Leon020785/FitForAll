@@ -132,3 +132,14 @@ export const NO_PLAN_EDIT_NOTE =
   'Du kan IKKE ændre kostplanen i denne samtale. Sig aldrig, at du har ændret eller tilføjet noget til planen. ' +
   'Vil brugeren ændre planen (fx tilføje gram), så henvis til knappen "Ret planen med coachen" under Kostplan. ' +
   'Du kan heller ikke gemme mad, brugeren har spist. Vil de logge mad, så henvis til "Spist i dag" under Kostplan.';
+
+/** Billeder i kostplan-chatten: fx køleskabet, indkøb eller en ret. */
+export const PLAN_PHOTO_NOTE =
+  'Sender brugeren et billede (fx af køleskabet, indkøbte varer eller en ret), så brug det: ' +
+  'byg eller ret planen med det, der er på billedet, og hold dig stadig til kcal-målet og fravalgene.';
+
+/** Billeder i den almindelige coach-chat. */
+export const CHAT_PHOTO_NOTE =
+  'Sender brugeren et billede (fx en næringsdeklaration, en ret, et kosttilskud eller en træningsmaskine), ' +
+  'så forklar kort, hvad du ser, og hvad det betyder for brugeren. Vær ærlig, når du er usikker. ' +
+  'Vurdér aldrig kroppe på billeder og stil aldrig diagnoser ud fra billeder – henvis til lægen ved tvivl om helbred.';

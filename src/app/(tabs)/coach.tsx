@@ -30,7 +30,9 @@ import { buildFoodLogInstruction, describeFoodLog, parseFoodLogReply } from '@/l
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
 import {
   buildPlanChatInstruction,
+  CHAT_PHOTO_NOTE,
   NO_PLAN_EDIT_NOTE,
+  PLAN_PHOTO_NOTE,
   parsePlanChatReply,
   type ProfileSuggestion,
 } from '@/lib/ai/plan-chat';
@@ -94,8 +96,9 @@ export default function CoachScreen() {
     text: string,
     override?: { values: ProfileFormValues; activity: typeof activity; diet: typeof diet },
   ) => {
-    const attached = logMode ? photo : null;
-    const content = text.trim() || (attached ? t.photoDefaultText : '');
+    const attached = photo;
+    const defaultPhotoText = logMode ? t.photoDefaultText : planMode ? t.photoDefaultPlan : t.photoDefaultChat;
+    const content = text.trim() || (attached ? defaultPhotoText : '');
     if (!content || !connection) return;
     const history: UiMessage[] = [...messages, { role: 'user', content, imageUri: attached?.uri }];
     setMessages(history);
@@ -122,9 +125,9 @@ export default function CoachScreen() {
         detailLevel: level,
         mealPlan: plan ? { plan, selected } : null,
       });
-      if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow);
+      if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow) + '\n' + PLAN_PHOTO_NOTE;
       else if (logMode) system += '\n' + buildFoodLogInstruction(foodToday, targetKcal);
-      else system += '\n' + NO_PLAN_EDIT_NOTE + '\n' + describeFoodLog(foodToday);
+      else system += '\n' + NO_PLAN_EDIT_NOTE + '\n' + describeFoodLog(foodToday) + '\n' + CHAT_PHOTO_NOTE;
 
       // Billedet sendes kun med den nye besked – ikke igen ved hver besked (sparer data og tokens).
       const apiMessages: ChatMessage[] = history.map(({ role, content: c }, i) =>
@@ -204,7 +207,7 @@ export default function CoachScreen() {
   };
 
   const askPhotoSource = () =>
-    Alert.alert(t.photoTitle, t.photoNote, [
+    Alert.alert(logMode ? t.photoTitle : t.photoTitleAny, t.photoNote, [
       { text: t.takePhoto, onPress: () => choosePhoto('camera') },
       { text: t.choosePhoto, onPress: () => choosePhoto('library') },
       { text: t.cancel, style: 'cancel' },
@@ -366,16 +369,14 @@ export default function CoachScreen() {
           </View>
         )}
         <View style={styles.inputBar}>
-          {logMode && (
-            <Pressable
-              onPress={askPhotoSource}
-              accessibilityRole="button"
-              accessibilityLabel={t.photoTitle}
-              style={styles.photoButton}
-            >
-              <Text style={styles.roundButtonText}>📷</Text>
-            </Pressable>
-          )}
+          <Pressable
+            onPress={askPhotoSource}
+            accessibilityRole="button"
+            accessibilityLabel={logMode ? t.photoTitle : t.photoTitleAny}
+            style={styles.photoButton}
+          >
+            <Text style={styles.roundButtonText}>📷</Text>
+          </Pressable>
           <TextInput
             ref={inputRef}
             value={input}

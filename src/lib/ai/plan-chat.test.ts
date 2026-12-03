@@ -1,4 +1,10 @@
-import { buildPlanChatInstruction, parsePlanChatReply, parseProfileSuggestion } from './plan-chat';
+import {
+  buildPlanChatInstruction,
+  CHAT_PHOTO_NOTE,
+  parsePlanChatReply,
+  parseProfileSuggestion,
+  PLAN_PHOTO_NOTE,
+} from './plan-chat';
 
 const diet = { diet: 'omnivore' as const, excludedFoods: ['fisk'] };
 
@@ -77,5 +83,16 @@ describe('profil fra chatten', () => {
       plan: { meals: [{ slot: 'breakfast', options: [{ name: 'Æg', kcal: 300 }] }] },
     });
     expect(parsePlanChatReply(reply, null, diet).parsed).toBeNull();
+  });
+});
+
+describe('billed-regler', () => {
+  it('kostplan bruger billedet, men holder kcal-mål og fravalg', () => {
+    expect(PLAN_PHOTO_NOTE).toContain('køleskabet');
+    expect(PLAN_PHOTO_NOTE).toContain('fravalgene');
+  });
+  it('almindelig chat vurderer aldrig kroppe og stiller ingen diagnoser', () => {
+    expect(CHAT_PHOTO_NOTE).toContain('aldrig kroppe');
+    expect(CHAT_PHOTO_NOTE).toContain('diagnoser');
   });
 });
