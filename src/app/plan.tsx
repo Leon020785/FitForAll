@@ -161,6 +161,11 @@ export default function PlanScreen() {
               />
             ))}
             <Text style={styles.hint}>{t.estimateNote}</Text>
+            <Link href="/coach" asChild>
+              <Pressable accessibilityRole="button" style={styles.secondaryButton}>
+                <Text style={styles.secondaryText}>{t.askCoach}</Text>
+              </Pressable>
+            </Link>
           </>
         )}
       </ScrollView>
