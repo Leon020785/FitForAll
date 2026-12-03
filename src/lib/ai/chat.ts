@@ -8,6 +8,29 @@ import { PROVIDERS, type AiProvider } from './providers';
 export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
+  /** Valgfrit billede (JPEG som base64), fx et foto af maden. */
+  imageBase64?: string;
+}
+
+/** Omsætter vores besked til hver udbyders format – med billede, hvis der er et. */
+function toProviderMessage(provider: AiProvider, m: ChatMessage): unknown {
+  if (!m.imageBase64 || m.role !== 'user') return { role: m.role, content: m.content };
+  if (provider === 'openai') {
+    return {
+      role: 'user',
+      content: [
+        { type: 'text', text: m.content },
+        { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${m.imageBase64}` } },
+      ],
+    };
+  }
+  return {
+    role: 'user',
+    content: [
+      { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: m.imageBase64 } },
+      { type: 'text', text: m.content },
+    ],
+  };
 }
 
 export type ChatErrorCode = 'invalid-key' | 'rate-limit' | 'network' | 'unknown';
@@ -99,7 +122,7 @@ export function buildChatRequest(
         headers,
         body: JSON.stringify({
           model,
-          messages: [{ role: 'system', content: system }, ...messages],
+          messages: [{ role: 'system', content: system }, ...messages.map((m) => toProviderMessage(provider, m))],
           // Kun ved eksplicit ønske: tænkende modeller bruger en del af grænsen på at tænke.
           ...(options.maxTokens ? { max_completion_tokens: options.maxTokens } : {}),
           ...(options.json ? { response_format: { type: 'json_object' } } : {}),
@@ -112,7 +135,12 @@ export function buildChatRequest(
     init: {
       method: 'POST',
       headers,
-      body: JSON.stringify({ model, max_tokens: maxTokens, system, messages }),
+      body: JSON.stringify({
+        model,
+        max_tokens: maxTokens,
+        system,
+        messages: messages.map((m) => toProviderMessage(provider, m)),
+      }),
     },
   };
 }

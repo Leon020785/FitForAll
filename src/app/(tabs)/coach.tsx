@@ -1,8 +1,10 @@
 import { Link, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -35,6 +37,7 @@ import {
 import { PROVIDERS } from '@/lib/ai/providers';
 import { calculateTdee } from '@/lib/energy';
 import { sumEntries, type FoodItem } from '@/lib/food-log/food-log';
+import { pickFoodPhoto, type FoodPhoto } from '@/lib/food-photo';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { validateProfile, type ProfileFormValues } from '@/lib/profile-validation';
 
@@ -47,6 +50,8 @@ type UiMessage = ChatMessage & {
   profileSaved?: boolean;
   foodSuggestion?: FoodItem[];
   foodSaved?: boolean;
+  /** Lokal sti til et madfoto, der blev sendt med (kun til visning). */
+  imageUri?: string;
 };
 
 const LOG_HREF = { pathname: '/plan', params: { view: 'log' } } as const;
@@ -57,7 +62,7 @@ const LOG_HREF = { pathname: '/plan', params: { view: 'log' } } as const;
  * Med ?mode=log fortæller brugeren, hvad de har spist, og gemmer det i "Spist i dag" (US-14).
  */
 export default function CoachScreen() {
-  const { mode } = useLocalSearchParams<{ mode?: string }>();
+  const { mode, photo: photoParam } = useLocalSearchParams<{ mode?: string; photo?: string }>();
   const planMode = mode === 'plan';
   const logMode = mode === 'log';
   const { values, setValues, activity, setActivity, diet, setDiet } = useProfile();
@@ -72,6 +77,9 @@ export default function CoachScreen() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<ChatErrorCode | null>(null);
   const [showMicHint, setShowMicHint] = useState(false);
+  const [photo, setPhoto] = useState<FoodPhoto | null>(null);
+  const [photoMessage, setPhotoMessage] = useState<string | null>(null);
+  const cameraOpened = useRef(false);
   const listRef = useRef<FlatList<UiMessage>>(null);
   const inputRef = useRef<TextInputInstance>(null);
 
@@ -86,10 +94,14 @@ export default function CoachScreen() {
     text: string,
     override?: { values: ProfileFormValues; activity: typeof activity; diet: typeof diet },
   ) => {
-    if (!text.trim() || !connection) return;
-    const history: UiMessage[] = [...messages, { role: 'user', content: text.trim() }];
+    const attached = logMode ? photo : null;
+    const content = text.trim() || (attached ? t.photoDefaultText : '');
+    if (!content || !connection) return;
+    const history: UiMessage[] = [...messages, { role: 'user', content, imageUri: attached?.uri }];
     setMessages(history);
     setInput('');
+    setPhoto(null);
+    setPhotoMessage(null);
     setSending(true);
     setError(null);
 
@@ -114,7 +126,10 @@ export default function CoachScreen() {
       else if (logMode) system += '\n' + buildFoodLogInstruction(foodToday, targetKcal);
       else system += '\n' + NO_PLAN_EDIT_NOTE + '\n' + describeFoodLog(foodToday);
 
-      const apiMessages: ChatMessage[] = history.map(({ role, content }) => ({ role, content }));
+      // Billedet sendes kun med den nye besked – ikke igen ved hver besked (sparer data og tokens).
+      const apiMessages: ChatMessage[] = history.map(({ role, content: c }, i) =>
+        i === history.length - 1 && attached ? { role, content: c, imageBase64: attached.base64 } : { role, content: c },
+      );
       const reply = await sendChat(
         connection.provider,
         connection.apiKey,
@@ -174,6 +189,36 @@ export default function CoachScreen() {
     send(t.profileSavedContinue, { values: newValues, activity: s.activity, diet: newDiet });
   };
 
+  /** Tag eller vælg et madfoto. Det vises over skrivefeltet, indtil beskeden sendes. */
+  const choosePhoto = async (source: 'camera' | 'library') => {
+    try {
+      const result = await pickFoodPhoto(source);
+      if (result === 'denied') setPhotoMessage(t.photoDenied);
+      else if (result) {
+        setPhoto(result);
+        setPhotoMessage(null);
+      }
+    } catch {
+      setPhotoMessage(t.photoFailed);
+    }
+  };
+
+  const askPhotoSource = () =>
+    Alert.alert(t.photoTitle, t.photoNote, [
+      { text: t.takePhoto, onPress: () => choosePhoto('camera') },
+      { text: t.choosePhoto, onPress: () => choosePhoto('library') },
+      { text: t.cancel, style: 'cancel' },
+    ]);
+
+  // Kommer man fra "Tag et billede af maden", åbner kameraet med det samme (én gang).
+  useEffect(() => {
+    if (!logMode || photoParam !== 'camera' || !connection || cameraOpened.current) return;
+    cameraOpened.current = true;
+    router.setParams({ photo: undefined });
+    choosePhoto('camera');
+    // choosePhoto er stabil nok her; vi vil kun reagere på parametre og forbindelse.
+  }, [logMode, photoParam, connection]);
+
   /** Brugeren trykker "Gem" på coachens madliste. */
   const saveFoods = (index: number, foods: FoodItem[]) => {
     addItems(foods, 'ai');
@@ -225,6 +270,9 @@ export default function CoachScreen() {
             <View style={styles.messageGroup}>
               {item.content !== '' && (
                 <View style={item.role === 'user' ? styles.bubbleUser : styles.bubbleCoach}>
+                  {item.imageUri && (
+                    <Image source={{ uri: item.imageUri }} style={styles.bubbleImage} accessibilityLabel={t.photo} />
+                  )}
                   <Text style={[styles.bubbleText, item.role === 'user' && styles.userText]}>
                     {item.content}
                   </Text>
@@ -298,7 +346,36 @@ export default function CoachScreen() {
         />
 
         {showMicHint && <Text style={styles.micHint}>{t.micHint}</Text>}
+        {photoMessage && (
+          <Text style={styles.micHint} accessibilityLiveRegion="polite">
+            {photoMessage}
+          </Text>
+        )}
+        {photo && (
+          <View style={styles.preview}>
+            <Image source={{ uri: photo.uri }} style={styles.previewImage} accessibilityLabel={t.photo} />
+            <Text style={[styles.micHint, styles.flex]}>{t.photoNote}</Text>
+            <Pressable
+              onPress={() => setPhoto(null)}
+              accessibilityRole="button"
+              accessibilityLabel={t.removePhoto}
+              style={styles.previewRemove}
+            >
+              <Text style={styles.previewRemoveText}>×</Text>
+            </Pressable>
+          </View>
+        )}
         <View style={styles.inputBar}>
+          {logMode && (
+            <Pressable
+              onPress={askPhotoSource}
+              accessibilityRole="button"
+              accessibilityLabel={t.photoTitle}
+              style={styles.photoButton}
+            >
+              <Text style={styles.roundButtonText}>📷</Text>
+            </Pressable>
+          )}
           <TextInput
             ref={inputRef}
             value={input}
@@ -309,7 +386,7 @@ export default function CoachScreen() {
             accessibilityLabel={t.placeholder}
             style={styles.input}
           />
-          {input.trim() === '' ? (
+          {input.trim() === '' && !photo ? (
             <Pressable
               onPress={() => {
                 setShowMicHint(true);
@@ -476,6 +553,28 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: fonts.regular,
     color: colors.text,
+  },
+  bubbleImage: { width: 200, height: 200, borderRadius: 14, marginBottom: 8 },
+  preview: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginHorizontal: spacing.md,
+    marginTop: spacing.sm,
+    padding: spacing.sm,
+    backgroundColor: colors.card,
+    borderRadius: radius.md,
+  },
+  previewImage: { width: 56, height: 56, borderRadius: 12 },
+  previewRemove: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
+  previewRemoveText: { fontSize: 22, color: colors.textMuted },
+  photoButton: {
+    width: MIN_TOUCH + 8,
+    height: MIN_TOUCH + 8,
+    borderRadius: 18,
+    backgroundColor: colors.lavender,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   roundButton: {
     width: MIN_TOUCH + 8,

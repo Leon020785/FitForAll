@@ -108,6 +108,10 @@ export function FoodLogView({ header }: { header: ReactNode }) {
         <Button label={`💬 ${t.tellCoach}`} variant="dark" />
       </Link>
 
+      <Link href={{ pathname: '/coach', params: { mode: 'log', photo: 'camera' } }} asChild>
+        <Button label={t.photoCoach} />
+      </Link>
+
       {adding ? (
         <View style={styles.formCard}>
           {field('name', t.form.name, false)}

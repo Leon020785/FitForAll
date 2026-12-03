@@ -26,6 +26,13 @@
     "plugins": [
       "expo-router",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "FitForAll bruger dine billeder, så din AI-coach kan vurdere, hvor meget du har spist.",
+          "cameraPermission": "FitForAll bruger kameraet, så du kan tage et billede af din mad til din AI-coach."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#208AEF",

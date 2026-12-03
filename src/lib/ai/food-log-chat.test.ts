@@ -19,6 +19,7 @@ describe('buildFoodLogInstruction', () => {
     expect(text).toContain('ca. 2400 kcal');
     expect(text).toContain('"foods"');
     expect(text).toContain('Æg');
+    expect(text).toContain('billede');
   });
   it('beder om profil, når dagsbehovet mangler', () => {
     expect(buildFoodLogInstruction([], null)).toContain('profilen');
