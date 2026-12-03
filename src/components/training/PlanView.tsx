@@ -171,7 +171,7 @@ function DayPhotoCard({ day, index, big = false, label }: { day: PlanDay; index:
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${t.start} ${day.name}`}
-        style={[styles.photoCard, big ? styles.photoBig : styles.photoSmall]}
+        style={StyleSheet.flatten([styles.photoCard, big ? styles.photoBig : styles.photoSmall])}
       >
         <Image source={photo.source} contentFit="cover" contentPosition={photo.position} style={StyleSheet.absoluteFill} />
         <LinearGradient
