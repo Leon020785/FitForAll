@@ -1,7 +1,8 @@
-import { Link } from 'expo-router';
-import { useState } from 'react';
+import { Link, router, useLocalSearchParams } from 'expo-router';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { FoodLogView } from '@/components/FoodLogView';
 import { MealCard } from '@/components/MealCard';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
@@ -27,8 +28,37 @@ const t = da.plan;
 const s = da.start;
 type PlanError = 'no-ai' | 'invalid-key' | 'rate-limit' | 'network' | 'bad-plan' | 'unknown';
 
-/** Kostplan-fanen: "Kom i gang"-valg uden plan, ellers dagens plan som kort (US-11). */
+/**
+ * Kostplan-fanen med en vælger øverst:
+ * "Min plan" (dagens plan som kort, US-11) | "Spist i dag" (madlog uden plan, US-14).
+ */
 export default function PlanScreen() {
+  const { view } = useLocalSearchParams<{ view?: string }>();
+  const showLog = view === 'log';
+  const header = <ViewSwitch log={showLog} />;
+  return showLog ? <FoodLogView header={header} /> : <MealPlanView header={header} />;
+}
+
+function ViewSwitch({ log }: { log: boolean }) {
+  const option = (label: string, selected: boolean, value: 'plan' | 'log') => (
+    <Pressable
+      onPress={() => router.setParams({ view: value })}
+      accessibilityRole="tab"
+      accessibilityState={{ selected }}
+      style={StyleSheet.flatten([styles.switchOption, selected && styles.switchSelected])}
+    >
+      <Text style={[styles.switchText, selected && styles.switchTextSelected]}>{label}</Text>
+    </Pressable>
+  );
+  return (
+    <View style={styles.switch} accessibilityRole="tablist">
+      {option(da.foodLog.switchPlan, !log, 'plan')}
+      {option(da.foodLog.switchLog, log, 'log')}
+    </View>
+  );
+}
+
+function MealPlanView({ header }: { header: ReactNode }) {
   const { values, activity, diet } = useProfile();
   const { level } = useDetailLevel();
   const { plan, selected, setPlan, select } = useMealPlan();
@@ -80,6 +110,7 @@ export default function PlanScreen() {
   if (!plan) {
     return (
       <Screen subtitle={s.eyebrow} title={s.title}>
+        {header}
         <Text style={styles.intro}>{s.intro}</Text>
 
         <Link href={{ pathname: '/coach', params: { mode: 'plan' } }} asChild>
@@ -134,6 +165,7 @@ export default function PlanScreen() {
       title={t.title}
       right={providerLabel ? <Pill label={da.coach.via(providerLabel)} strong /> : undefined}
     >
+      {header}
       <View style={styles.totalCard} accessible accessibilityLabel={t.summaryA11y(totals.kcal, plan.targetKcal)}>
         <View style={styles.totalRow}>
           <Text style={styles.small}>{t.todayTotal}</Text>
@@ -224,6 +256,17 @@ function ErrorText({ error }: { error: PlanError | null }) {
 }
 
 const styles = StyleSheet.create({
+  switch: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: radius.pill, padding: 4, ...shadow },
+  switchOption: {
+    flex: 1,
+    minHeight: MIN_TOUCH,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  switchSelected: { backgroundColor: colors.ink },
+  switchText: { fontSize: 14, fontWeight: '600', color: colors.textMuted },
+  switchTextSelected: { color: '#FFFFFF' },
   intro: { fontSize: 15, lineHeight: 23, color: colors.textMuted },
   choiceMain: {
     backgroundColor: colors.lavender,

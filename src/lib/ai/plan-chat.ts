@@ -130,4 +130,5 @@ export function parsePlanChatReply(
  */
 export const NO_PLAN_EDIT_NOTE =
   'Du kan IKKE ændre kostplanen i denne samtale. Sig aldrig, at du har ændret eller tilføjet noget til planen. ' +
-  'Vil brugeren ændre planen (fx tilføje gram), så henvis til knappen "Ret planen med coachen" under Kostplan.';
+  'Vil brugeren ændre planen (fx tilføje gram), så henvis til knappen "Ret planen med coachen" under Kostplan. ' +
+  'Du kan heller ikke gemme mad, brugeren har spist. Vil de logge mad, så henvis til "Spist i dag" under Kostplan.';

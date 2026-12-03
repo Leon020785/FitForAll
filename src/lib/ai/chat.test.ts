@@ -31,6 +31,34 @@ describe('buildChatRequest', () => {
   });
 });
 
+describe('billeder', () => {
+  const withImage = [{ role: 'user' as const, content: 'Hvor meget?', imageBase64: 'QUJD' }];
+
+  it('OpenAI: billede som data-URL ved siden af teksten', () => {
+    const { init } = buildChatRequest('openai', 'k', 'm', 'S', withImage);
+    expect(JSON.parse(init.body as string).messages[1]).toEqual({
+      role: 'user',
+      content: [
+        { type: 'text', text: 'Hvor meget?' },
+        { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,QUJD' } },
+      ],
+    });
+  });
+
+  it('Anthropic: billede som base64-blok før teksten', () => {
+    const { init } = buildChatRequest('anthropic', 'k', 'm', 'S', withImage);
+    expect(JSON.parse(init.body as string).messages[0].content).toEqual([
+      { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'QUJD' } },
+      { type: 'text', text: 'Hvor meget?' },
+    ]);
+  });
+
+  it('sender aldrig billedfeltet videre som det er', () => {
+    const { init } = buildChatRequest('anthropic', 'k', 'm', 'S', [{ role: 'user', content: 'Hej' }]);
+    expect(JSON.parse(init.body as string).messages[0]).toEqual({ role: 'user', content: 'Hej' });
+  });
+});
+
 describe('ChatOptions', () => {
   it('OpenAI: beder om JSON og sætter maks. længde', () => {
     const { init } = buildChatRequest('openai', 'k', 'm', 'S', [], { json: true, maxTokens: 4000 });
