@@ -247,7 +247,7 @@ export const sv: Strings = {
       errors: { name: 'Skriv vad du gjorde.', minutes: 'Skriv minuter som ett tal mellan 1 och 600.' },
     },
   },
-  trainingViews: { today: 'I dag', plan: 'Schema', history: 'Historik' },
+  trainingViews: { today: 'I dag', plan: 'Schema', history: 'Historik', logOther: 'Logga annan träning', backToPlan: '‹ Till ditt program', hideOther: 'Dölj andra pass' },
   exercise: {
     tip: 'Tryck på en övning för att se bilder och en guide till hur den görs.',
     closeTip: 'Stäng tips',

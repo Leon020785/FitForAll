@@ -247,7 +247,7 @@ export const en: Strings = {
       errors: { name: 'Write what you did.', minutes: 'Enter minutes as a number between 1 and 600.' },
     },
   },
-  trainingViews: { today: 'Today', plan: 'Plan', history: 'History' },
+  trainingViews: { today: 'Today', plan: 'Plan', history: 'History', logOther: 'Log other training', backToPlan: '‹ Back to your plan', hideOther: 'Hide other sessions' },
   exercise: {
     tip: 'Tap an exercise to see pictures and a guide to how it is done.',
     closeTip: 'Close tip',

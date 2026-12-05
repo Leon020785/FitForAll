@@ -1,17 +1,13 @@
-import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Link } from 'expo-router';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Link, router, type Href } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { ExerciseRow } from '@/components/training/ExerciseRow';
-
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { trainingPhoto } from '@/constants/photos';
 import { colors, pastels, radius, spacing } from '@/constants/theme';
 import { useTraining } from '@/context/TrainingContext';
 import { tr } from '@/i18n';
@@ -27,8 +23,9 @@ const COACH_HREF = { pathname: '/coach', params: { mode: 'trainingplan' } } as c
 const TIP_KEY = 'tip_exercise_guide_closed';
 
 /** "Plan": træningsplanen som kort pr. pas – eller valg af plan, hvis der ingen er. */
-export function PlanView({ header }: { header: ReactNode }) {
-  const { plan, setPlan, loadRecentStrength, loadRange, revision } = useTraining();
+export function PlanView() {
+  const { plan, setPlan, active, loadRecentStrength, loadRange, revision } = useTraining();
+  const [showOther, setShowOther] = useState(false);
   const [next, setNext] = useState<PlanDay | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [best, setBest] = useState<ExerciseProgress | null>(null);
@@ -68,7 +65,6 @@ export function PlanView({ header }: { header: ReactNode }) {
   if (!plan) {
     return (
       <Screen subtitle={tr.training.title} title={t.title}>
-        {header}
         <View style={styles.hero}>
           <Text style={styles.heroTitle}>{t.emptyTitle}</Text>
           <Text style={styles.muted}>{t.emptyText}</Text>
@@ -102,48 +98,27 @@ export function PlanView({ header }: { header: ReactNode }) {
       { text: t.confirmNew, style: 'destructive', onPress: () => setPlan(null) },
     ]);
 
+  const nextIndex = next ? plan.days.findIndex((d) => d.id === next.id) : -1;
+
   return (
-    <Screen subtitle={tr.training.title} title={plan.name}>
-      {header}
-      <View style={styles.pills}>
-        <Pill label={t.levels[plan.level]} />
-        <Pill label={t.goals[plan.goal]} />
-        <Pill label={t.perWeek(plan.daysPerWeek)} />
-        <Pill label={t.equipment[plan.equipment]} />
-      </View>
-      {plan.notes !== '' && <Text style={styles.muted}>{plan.notes}</Text>}
-
-      {next && (
-        <DayPhotoCard day={next} index={plan.days.findIndex((d) => d.id === next.id)} big label={t.next} />
-      )}
-
-      {plan.days.length > 1 && (
-        <>
-          <Text style={styles.section} accessibilityRole="header">
-            {t.otherSessions}
-          </Text>
-          <View style={styles.grid}>
-            {plan.days
-              .map((day, i) => ({ day, i }))
-              .filter(({ day }) => day.id !== next?.id)
-              .map(({ day, i }) => (
-                <DayPhotoCard key={day.id} day={day} index={i} />
-              ))}
-          </View>
-        </>
-      )}
-
-      {best && (
-        <View style={styles.progressCard}>
-          <View style={styles.progressIcon}>
-            <Text style={styles.progressArrow}>↗</Text>
-          </View>
-          <View style={styles.flex}>
-            <Text style={styles.exerciseName}>{t.bestProgress(best.name, formatNumber(best.diff))}</Text>
-            <Text style={styles.muted}>{t.bestProgressText(formatNumber(best.firstKg), formatNumber(best.lastKg))}</Text>
-          </View>
-        </View>
-      )}
+    <Screen subtitle={plan.name} title={tr.training.title}>
+      {active ? (
+        <NextCard
+          eyebrow={tr.trainingPlan.activeBanner(active.dayName).toUpperCase()}
+          title={active.dayName}
+          meta=""
+          action={t.continue}
+          href="/workout"
+        />
+      ) : next ? (
+        <NextCard
+          eyebrow={t.next.toUpperCase()}
+          title={next.name}
+          meta={`${t.exercises(next.exercises.length)} · ${t.about(estimateMinutes(next))}`}
+          action={t.start}
+          href={{ pathname: '/workout', params: { day: next.id } }}
+        />
+      ) : null}
 
       {showTip && (
         <View style={styles.tip}>
@@ -158,38 +133,16 @@ export function PlanView({ header }: { header: ReactNode }) {
         </View>
       )}
 
-      {plan.days.map((day, i) => {
-        const expanded = open === day.id;
-        return (
-          <View key={day.id} style={[styles.card, { backgroundColor: pastels[i % pastels.length] }]}>
-            <Pressable
-              onPress={() => setOpen(expanded ? null : day.id)}
-              accessibilityRole="button"
-              accessibilityState={{ expanded }}
-              style={styles.cardHead}
-            >
-              <View style={styles.flex}>
-                <Text style={styles.cardTitle}>{day.name}</Text>
-                <Text style={styles.muted}>
-                  {day.focus ? `${day.focus} · ` : ''}
-                  {t.exercises(day.exercises.length)} · {t.about(estimateMinutes(day))}
-                </Text>
-              </View>
-              <Text style={styles.chevron}>{expanded ? '−' : '+'}</Text>
-            </Pressable>
-            {expanded &&
-              day.exercises.map((e, ei) => (
-                <ExerciseRow
-                  key={`${e.name}-${ei}`}
-                  dayId={day.id}
-                  index={ei}
-                  exercise={e}
-                  meta={`${e.sets} × ${e.reps} · ${t.rest(e.restSec)}`}
-                />
-              ))}
-          </View>
-        );
-      })}
+      {next &&
+        next.exercises.map((e, ei) => (
+          <ExerciseRow
+            key={`${e.name}-${ei}`}
+            dayId={next.id}
+            index={ei}
+            exercise={e}
+            meta={`${e.sets} × ${e.reps} · ${t.rest(e.restSec)}`}
+          />
+        ))}
 
       <Link href="/machine" asChild>
         <Pressable accessibilityRole="button" style={styles.machine}>
@@ -206,55 +159,134 @@ export function PlanView({ header }: { header: ReactNode }) {
         </Pressable>
       </Link>
 
-      <Link href={COACH_HREF} asChild>
-        <Button label={t.editWithCoach} />
-      </Link>
-      <Button label={t.newPlan} variant="outline" onPress={confirmNew} />
+      <View style={styles.navRow}>
+        <NavButton
+          label={showOther ? tr.trainingViews.hideOther : t.otherSessions}
+          onPress={() => setShowOther((v) => !v)}
+          expanded={showOther}
+        />
+        <NavButton label={tr.trainingViews.history} onPress={() => router.setParams({ view: 'history' })} />
+        <NavButton label={tr.trainingViews.logOther} onPress={() => router.setParams({ view: 'today' })} />
+      </View>
+
+      {showOther && (
+        <>
+          <View style={styles.pills}>
+            <Pill label={t.levels[plan.level]} />
+            <Pill label={t.goals[plan.goal]} />
+            <Pill label={t.perWeek(plan.daysPerWeek)} />
+            <Pill label={t.equipment[plan.equipment]} />
+          </View>
+          {plan.notes !== '' && <Text style={styles.muted}>{plan.notes}</Text>}
+
+          {plan.days.map((day, i) => {
+            if (i === nextIndex) return null;
+            const expanded = open === day.id;
+            return (
+              <View key={day.id} style={[styles.card, { backgroundColor: pastels[i % pastels.length] }]}>
+                <View style={styles.cardHead}>
+                  <Pressable
+                    onPress={() => setOpen(expanded ? null : day.id)}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded }}
+                    style={styles.cardHeadMain}
+                  >
+                    <View style={styles.flex}>
+                      <Text style={styles.cardTitle}>{day.name}</Text>
+                      <Text style={styles.muted}>
+                        {day.focus ? `${day.focus} · ` : ''}
+                        {t.exercises(day.exercises.length)} · {t.about(estimateMinutes(day))}
+                      </Text>
+                    </View>
+                    <Text style={styles.chevron}>{expanded ? '−' : '+'}</Text>
+                  </Pressable>
+                </View>
+                {expanded && (
+                  <>
+                    {day.exercises.map((e, ei) => (
+                      <ExerciseRow
+                        key={`${e.name}-${ei}`}
+                        dayId={day.id}
+                        index={ei}
+                        exercise={e}
+                        meta={`${e.sets} × ${e.reps} · ${t.rest(e.restSec)}`}
+                      />
+                    ))}
+                    <Link href={{ pathname: '/workout', params: { day: day.id } }} asChild>
+                      <Button label={`▶ ${t.start} ${day.name}`} variant="dark" />
+                    </Link>
+                  </>
+                )}
+              </View>
+            );
+          })}
+
+          {best && (
+            <View style={styles.progressCard}>
+              <View style={styles.progressIcon}>
+                <Text style={styles.progressArrow}>↗</Text>
+              </View>
+              <View style={styles.flex}>
+                <Text style={styles.exerciseName}>{t.bestProgress(best.name, formatNumber(best.diff))}</Text>
+                <Text style={styles.muted}>{t.bestProgressText(formatNumber(best.firstKg), formatNumber(best.lastKg))}</Text>
+              </View>
+            </View>
+          )}
+
+          <Link href={COACH_HREF} asChild>
+            <Button label={`💬 ${t.editWithCoach}`} variant="outline" />
+          </Link>
+          <Button label={t.newPlan} variant="light" onPress={confirmNew} />
+        </>
+      )}
     </Screen>
   );
 }
 
-/** Et pas som fotokort. Stort for næste pas, mindre i gitteret. Tryk starter passet. */
-function DayPhotoCard({ day, index, big = false, label }: { day: PlanDay; index: number; big?: boolean; label?: string }) {
-  const photo = trainingPhoto(index);
+/** Næste pas øverst: mørkt kort med en tydelig Start-knap. */
+function NextCard({ eyebrow, title, meta, action, href }: { eyebrow: string; title: string; meta: string; action: string; href: Href }) {
   return (
-    <Link href={{ pathname: '/workout', params: { day: day.id } }} asChild>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${t.start} ${day.name}`}
-        style={StyleSheet.flatten([styles.photoCard, big ? styles.photoBig : styles.photoSmall])}
-      >
-        <Image source={photo.source} contentFit="cover" contentPosition={photo.position} style={StyleSheet.absoluteFill} />
-        <LinearGradient
-          colors={['rgba(21,25,28,0.05)', 'rgba(21,25,28,0.9)']}
-          locations={[0.3, 1]}
-          style={StyleSheet.absoluteFill}
-        />
-        {label && (
-          <View style={styles.photoTag}>
-            <Text style={styles.photoTagText}>{label.toUpperCase()}</Text>
-          </View>
-        )}
-        <View style={styles.photoBottom}>
-          <View style={styles.flex}>
-            <Text style={big ? styles.photoTitleBig : styles.photoTitle}>{day.name}</Text>
-            <Text style={styles.photoMeta} numberOfLines={1}>
-              {big && day.focus ? `${day.focus} · ` : ''}
-              {t.about(estimateMinutes(day))}
-            </Text>
-          </View>
-          {big && (
-            <View style={styles.play}>
-              <Text style={styles.playText}>▶</Text>
-            </View>
-          )}
-        </View>
-      </Pressable>
-    </Link>
+    <View style={styles.nextCard}>
+      <View style={styles.flex}>
+        <Text style={styles.nextEyebrow}>{eyebrow}</Text>
+        <Text style={styles.nextTitle}>{title}</Text>
+        {meta !== '' && <Text style={styles.nextMeta}>{meta}</Text>}
+      </View>
+      <Link href={href} asChild>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${action} ${title}`} style={styles.nextButton}>
+          <Text style={styles.nextButtonText}>▶ {action}</Text>
+        </Pressable>
+      </Link>
+    </View>
+  );
+}
+
+function NavButton({ label, onPress, expanded }: { label: string; onPress: () => void; expanded?: boolean }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={expanded === undefined ? undefined : { expanded }}
+      style={[styles.navButton, expanded && styles.navButtonOn]}
+    >
+      <Text style={[styles.navText, expanded && styles.navTextOn]}>{label}</Text>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  nextCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.ink, borderRadius: radius.lg, padding: spacing.md },
+  nextEyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: '#8CC3A6' },
+  nextTitle: { fontSize: 22, fontWeight: '700', color: '#FFFFFF' },
+  nextMeta: { fontSize: 13, color: '#C9CDD1' },
+  nextButton: { minHeight: 52, paddingHorizontal: 18, borderRadius: 16, backgroundColor: '#FFFFFF', justifyContent: 'center' },
+  nextButtonText: { fontSize: 15, fontWeight: '600', color: colors.ink },
+  navRow: { flexDirection: 'row', gap: 8 },
+  navButton: { flex: 1, minHeight: 52, borderRadius: 16, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  navButtonOn: { backgroundColor: colors.ink },
+  navText: { fontSize: 13, fontWeight: '600', textAlign: 'center' },
+  navTextOn: { color: '#FFFFFF' },
+  cardHeadMain: { flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: 48 },
   flex: { flex: 1 },
   hero: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm },
   heroTitle: { fontSize: 20, fontWeight: '700' },
@@ -282,19 +314,6 @@ const styles = StyleSheet.create({
   },
   machineIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   exerciseName: { fontSize: 15, fontWeight: '600' },
-  note: { fontSize: 13, color: colors.textMuted, fontStyle: 'italic' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  photoCard: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.ink },
-  photoBig: { height: 230 },
-  photoSmall: { height: 170, flexGrow: 1, flexBasis: '45%' },
-  photoTag: { position: 'absolute', top: 14, left: 14, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: '#8CC3A6' },
-  photoTagText: { fontSize: 12, fontWeight: '700', color: colors.ink },
-  photoBottom: { position: 'absolute', left: 16, right: 16, bottom: 14, flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
-  photoTitleBig: { fontSize: 26, fontWeight: '700', color: '#FFFFFF' },
-  photoTitle: { fontSize: 18, fontWeight: '700', color: '#FFFFFF' },
-  photoMeta: { fontSize: 13, color: '#D6DAD3' },
-  play: { width: 56, height: 56, borderRadius: 18, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  playText: { fontSize: 18, color: colors.ink },
   progressCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14 },
   progressIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
   progressArrow: { fontSize: 22, fontWeight: '700', color: colors.accentDark },

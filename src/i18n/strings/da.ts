@@ -253,7 +253,7 @@ export const da = {
       errors: { name: 'Skriv hvad du lavede.', minutes: 'Skriv minutter som et tal mellem 1 og 600.' },
     },
   },
-  trainingViews: { today: 'I dag', plan: 'Plan', history: 'Historik' },
+  trainingViews: { today: 'I dag', plan: 'Plan', history: 'Historik', logOther: 'Log anden træning', backToPlan: '‹ Til din plan', hideOther: 'Skjul andre pas' },
   exercise: {
     tip: 'Tryk på en øvelse for at se billeder og en guide til, hvordan den laves.',
     closeTip: 'Luk tip',

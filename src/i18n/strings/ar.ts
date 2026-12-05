@@ -251,7 +251,7 @@ export const ar: Strings = {
       errors: { name: 'اكتب ماذا فعلت.', minutes: 'اكتب الدقائق كرقم بين 1 و600.' },
     },
   },
-  trainingViews: { today: 'اليوم', plan: 'الخطة', history: 'السجل' },
+  trainingViews: { today: 'اليوم', plan: 'الخطة', history: 'السجل', logOther: 'سجّل تمرينًا آخر', backToPlan: '› العودة إلى خطتك', hideOther: 'إخفاء الحصص الأخرى' },
   exercise: {
     tip: 'اضغط على تمرين لترى صورًا ودليلًا لطريقة أدائه.',
     closeTip: 'إغلاق النصيحة',
