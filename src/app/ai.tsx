@@ -111,6 +111,14 @@ export default function AiScreen() {
         <View style={styles.securityBox}>
           <Text style={styles.securityTitle}>{t.securityTitle}</Text>
           <Text style={styles.body}>{t.securityText}</Text>
+          <Pressable
+            onPress={() => router.push('/privacy')}
+            accessibilityRole="link"
+            hitSlop={8}
+            style={styles.readMore}
+          >
+            <Text style={styles.readMoreText}>{tr.privacy.readMore}</Text>
+          </Pressable>
         </View>
 
         {connection ? (
@@ -266,6 +274,8 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   securityTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
+  readMore: { minHeight: MIN_TOUCH, justifyContent: 'center' },
+  readMoreText: { fontSize: 14, fontWeight: '600', color: colors.accentDark, textDecorationLine: 'underline' },
   providerRow: { flexDirection: 'row', gap: spacing.sm },
   providerCard: {
     flex: 1,

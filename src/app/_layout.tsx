@@ -16,6 +16,7 @@ import { TrainingProvider } from '@/context/TrainingContext';
 import { ProfilePersistence } from '@/context/ProfilePersistence';
 import { ProfileProvider } from '@/context/ProfileContext';
 import { subscribeLanguage } from '@/i18n';
+import { subscribeDataReset } from '@/lib/privacy';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -24,6 +25,9 @@ export default function RootLayout() {
   // Tegn alle skærme forfra, når sproget skifter (data i providers bevares).
   const [languageVersion, setLanguageVersion] = useState(0);
   useEffect(() => subscribeLanguage(() => setLanguageVersion((v) => v + 1)), []);
+  // Efter "Slet alle mine data" starter alle providers forfra med tomme data.
+  const [dataVersion, setDataVersion] = useState(0);
+  useEffect(() => subscribeDataReset(() => setDataVersion((v) => v + 1)), []);
 
   useEffect(() => {
     if (fontsLoaded) SplashScreen.hideAsync();
@@ -32,7 +36,7 @@ export default function RootLayout() {
   if (!fontsLoaded) return null;
 
   return (
-    <DetailLevelProvider>
+    <DetailLevelProvider key={dataVersion}>
       <ProfileProvider>
         <ProfilePersistence>
           <MealPlanProvider>

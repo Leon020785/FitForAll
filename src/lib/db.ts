@@ -58,6 +58,16 @@ export function getDb(): Promise<SQLite.SQLiteDatabase> {
   return dbPromise;
 }
 
+/** Sletter hele databasen (bruges af "Slet alle mine data"). Næste getDb() laver en ny, tom. */
+export async function deleteDatabase(): Promise<void> {
+  if (dbPromise) {
+    const db = await dbPromise.catch(() => null);
+    dbPromise = null;
+    await db?.closeAsync().catch(() => {});
+  }
+  await SQLite.deleteDatabaseAsync(DB_NAME);
+}
+
 /* ---------- Træning ---------- */
 
 export async function insertWorkouts(entries: WorkoutEntry[]): Promise<void> {

@@ -132,6 +132,17 @@ export default function ProfileTab() {
           <Button label={connection ? t.change : t.connect} variant="light" />
         </Link>
       </View>
+
+      <Link href="/privacy" asChild>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr.privacy.openButton} style={styles.privacyCard}>
+          <Text style={styles.privacyIcon}>🔒</Text>
+          <View style={styles.flex}>
+            <Text style={styles.aiTitle}>{tr.privacy.openButton}</Text>
+            <Text style={styles.muted}>{tr.privacy.openHint}</Text>
+          </View>
+          <Text style={styles.chevron}>›</Text>
+        </Pressable>
+      </Link>
     </Screen>
   );
 }
@@ -202,4 +213,15 @@ const styles = StyleSheet.create({
   aiText: { flex: 1 },
   aiTitle: { fontSize: 15, fontWeight: '600' },
   aiOn: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
+  privacyCard: {
+    backgroundColor: colors.lavender,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 64,
+  },
+  privacyIcon: { fontSize: 24 },
+  chevron: { fontSize: 24, fontWeight: '600', color: colors.accentDark },
 });
