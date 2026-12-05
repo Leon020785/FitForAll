@@ -15,6 +15,7 @@ import {
   type TextInputInstance,
 } from 'react-native';
 
+import { LinkText } from '@/components/LinkText';
 import { ThinkingDots } from '@/components/ThinkingDots';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
@@ -446,9 +447,11 @@ export default function CoachScreen() {
                   {item.imageUri && (
                     <Image source={{ uri: item.imageUri }} style={styles.bubbleImage} accessibilityLabel={t.photo} />
                   )}
-                  <Text style={[styles.bubbleText, item.role === 'user' && styles.userText]}>
-                    {item.content}
-                  </Text>
+                  <LinkText
+                    text={item.content}
+                    style={[styles.bubbleText, item.role === 'user' && styles.userText]}
+                    linkStyle={item.role === 'user' ? styles.userText : undefined}
+                  />
                 </View>
               )}
 

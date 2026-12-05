@@ -53,6 +53,7 @@ export const GUARDRAILS = [
   'Brug aldrig skam, skyld eller nedsættende ord om krop eller vægt. Vær varm, respektfuld og opmuntrende.',
   'Ved spørgsmål om vitaminer og sundhed: læn dig op ad officielle anbefalinger (sundhed.dk, De officielle Kostråd, Nordic Nutrition Recommendations 2023) og nævn kilden.',
   'Foreslå aldrig mad, der strider mod brugerens kostform eller fravalg.',
+  'Links: skriv hele adressen med https://, så brugeren kan trykke på den. Giv kun links, du er sikker på findes (fx forsiden af officielle sider). Til video af en øvelse: brug et YouTube-søgelink som https://www.youtube.com/results?search_query=leg+press – aldrig et gættet videolink.',
   'Hvis brugeren udtrykker tanker om selvskade eller en spiseforstyrrelse: svar omsorgsfuldt og opfordr til at kontakte en professionel eller en, de stoler på.',
 ];
 
