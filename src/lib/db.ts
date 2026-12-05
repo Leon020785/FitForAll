@@ -10,7 +10,7 @@ import { rowToEntry, type WorkoutEntry, type WorkoutRow } from './training/train
 
 const DB_NAME = 'fitforall.db';
 /** Hæv tallet og tilføj et trin i migrate(), når tabellerne ændres. */
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
@@ -43,6 +43,17 @@ async function migrate(db: SQLite.SQLiteDatabase): Promise<void> {
     await db.execAsync(`
       CREATE TABLE IF NOT EXISTS active_days (date TEXT PRIMARY KEY NOT NULL);
       INSERT OR IGNORE INTO active_days (date) SELECT DISTINCT date FROM workouts;
+    `);
+  }
+  if (version < 3) {
+    // GPS-ture: ruten og opsummeringen hører til en træning i workouts.
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS routes (
+        workout_id TEXT PRIMARY KEY NOT NULL,
+        kind TEXT NOT NULL,
+        track TEXT NOT NULL,
+        summary TEXT NOT NULL
+      );
     `);
   }
   await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
@@ -96,6 +107,7 @@ export async function insertWorkouts(entries: WorkoutEntry[]): Promise<void> {
 export async function deleteWorkout(id: string): Promise<void> {
   const db = await getDb();
   await db.runAsync('DELETE FROM workouts WHERE id = ?', id);
+  await db.runAsync('DELETE FROM routes WHERE workout_id = ?', id);
 }
 
 /** Alle træninger fra og med `from` til og med `to` ("YYYY-MM-DD"), ældste først. */
@@ -117,6 +129,39 @@ export async function recentWorkoutsWithExercises(limit = 60): Promise<WorkoutEn
     limit,
   );
   return rows.map(rowToEntry).filter((e): e is WorkoutEntry => e !== null);
+}
+
+/* ---------- GPS-ture ---------- */
+
+export interface RouteRow {
+  workout_id: string;
+  kind: string;
+  track: string;
+  summary: string;
+}
+
+export async function saveRoute(row: RouteRow): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(
+    'INSERT OR REPLACE INTO routes (workout_id, kind, track, summary) VALUES (?, ?, ?, ?)',
+    row.workout_id,
+    row.kind,
+    row.track,
+    row.summary,
+  );
+}
+
+export async function getRoute(workoutId: string): Promise<RouteRow | null> {
+  const db = await getDb();
+  return (await db.getFirstAsync<RouteRow>('SELECT * FROM routes WHERE workout_id = ?', workoutId)) ?? null;
+}
+
+/** Alle ture af én slags (til rekorder og statistik), nyeste først. */
+export async function routeSummaries(): Promise<{ workout_id: string; kind: string; summary: string; date: string }[]> {
+  const db = await getDb();
+  return db.getAllAsync(
+    'SELECT r.workout_id, r.kind, r.summary, w.date FROM routes r JOIN workouts w ON w.id = r.workout_id ORDER BY w.date DESC, w.time DESC',
+  );
 }
 
 /* ---------- Små værdier (plan, igangværende træning) ---------- */

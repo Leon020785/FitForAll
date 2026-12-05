@@ -36,7 +36,7 @@ interface TrainingValue {
     weightKg: number | null,
     source: WorkoutEntry['source'],
     planDayId?: string | null,
-  ) => Promise<void>;
+  ) => Promise<WorkoutEntry[]>;
   removeWorkout: (id: string) => Promise<void>;
   /** Historik fra og med `from` til og med `to`, ældste først. */
   loadRange: (from: string, to: string) => Promise<WorkoutEntry[]>;
@@ -92,6 +92,7 @@ export function TrainingProvider({ children }: { children: ReactNode }) {
     setRevision((r) => r + 1);
     await insertWorkouts(newEntries).catch(() => undefined);
     await markActiveDay(todayKey()).catch(() => undefined);
+    return newEntries;
   }, []);
 
   const removeWorkout = useCallback(async (id: string) => {

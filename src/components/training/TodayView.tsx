@@ -1,4 +1,5 @@
 import { BurnStatus } from '@/components/BurnStatus';
+import { RecordCard } from '@/components/RecordCard';
 import { Link } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -66,6 +67,7 @@ export function TodayView({ header }: { header: ReactNode }) {
   return (
     <Screen subtitle={t.eyebrow} title={t.title}>
       {header}
+      <RecordCard />
       <BurnStatus />
 
       {active ? (
@@ -220,6 +222,13 @@ export function TodayView({ header }: { header: ReactNode }) {
                 <Text style={styles.removeText}>×</Text>
               </Pressable>
             </View>
+            {e.source === 'gps' && (
+              <Link href={{ pathname: '/activity', params: { id: e.id } }} asChild>
+                <Pressable accessibilityRole="link" style={styles.tripLink}>
+                  <Text style={styles.tripLinkText}>{tr.gps.seeTrip}</Text>
+                </Pressable>
+              </Link>
+            )}
             {e.exercises.map((x) => (
               <Text key={x.name} style={styles.exercise}>
                 • {x.name}
@@ -240,6 +249,8 @@ export function TodayView({ header }: { header: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
+  tripLink: { alignSelf: 'flex-start', minHeight: 40, justifyContent: 'center' },
+  tripLinkText: { fontSize: 14, fontWeight: '600', color: colors.accentDark, textDecorationLine: 'underline' },
   flex: { flex: 1 },
   small: { fontSize: 13, color: colors.textMuted },
   label: { fontSize: 15, fontWeight: '600' },

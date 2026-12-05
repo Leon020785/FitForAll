@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -122,6 +123,13 @@ export function HistoryView({ header }: { header: ReactNode }) {
               <Pill label={t.minutes(e.minutes)} />
               {e.kcal !== null && <Pill label={`${formatNumber(e.kcal)} kcal`} />}
             </View>
+            {e.source === 'gps' && (
+              <Link href={{ pathname: '/activity', params: { id: e.id } }} asChild>
+                <Pressable accessibilityRole="link" style={styles.tripLink}>
+                  <Text style={styles.tripLinkText}>{tr.gps.seeTrip}</Text>
+                </Pressable>
+              </Link>
+            )}
             {e.exercises.map((x) => (
               <Text key={x.name} style={styles.exercise}>
                 • {x.name}: {x.sets.map((s) => `${s.reps}×${formatNumber(s.kg)} kg`).join(', ')}
@@ -220,6 +228,8 @@ function Stat({ label, value, color }: { label: string; value: string; color: st
 }
 
 const styles = StyleSheet.create({
+  tripLink: { alignSelf: 'flex-start', minHeight: 40, justifyContent: 'center' },
+  tripLinkText: { fontSize: 14, fontWeight: '600', color: colors.accentDark, textDecorationLine: 'underline' },
   flex: { flex: 1 },
   muted: { fontSize: 14, lineHeight: 20, color: colors.textMuted },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm, ...shadow },

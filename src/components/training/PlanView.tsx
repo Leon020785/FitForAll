@@ -4,6 +4,7 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { BurnStatus } from '@/components/BurnStatus';
+import { RecordCard } from '@/components/RecordCard';
 import { TipCard } from '@/components/TipCard';
 import { ExerciseRow } from '@/components/training/ExerciseRow';
 import { Button } from '@/components/ui/Button';
@@ -84,6 +85,7 @@ export function PlanView() {
           </Link>
         </View>
 
+        <RecordCard />
         <TipCard ids={trainingTips(null, sports)} />
 
         {planSports.length > 0 ? (
@@ -166,6 +168,7 @@ export function PlanView() {
         />
       ) : null}
 
+      <RecordCard />
       <BurnStatus />
       <TipCard ids={trainingTips(plan.goal, sports)} />
 

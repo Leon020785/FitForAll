@@ -47,7 +47,13 @@
           "imageWidth": 76
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "FitForAll bruger din position, mens du optager en tur, så den kan måle distance og tempo. Ruten gemmes kun på din telefon."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
