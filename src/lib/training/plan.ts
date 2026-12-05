@@ -3,7 +3,8 @@
  * Laves af coachen eller vælges blandt færdige skabeloner (virker uden AI).
  */
 import { TEMPLATE_REFS } from '../exercises/library';
-import type { WorkoutEntry } from './training';
+import { SPORTS, type Sport } from '../sports';
+import { WORKOUT_TYPES, type WorkoutEntry, type WorkoutType } from './training';
 
 export const LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
 export const GOALS = ['muscle', 'strength', 'weightloss', 'fitness', 'health'] as const;
@@ -24,6 +25,8 @@ export interface PlanExercise {
   ref?: string;
   /** Øvelsens engelske navn – bruges til at finde den i biblioteket. */
   en?: string;
+  /** Minutter pr. sæt for tidsbaserede punkter (fx løbetur), så tiden for passet passer. */
+  minutes?: number;
 }
 
 export interface PlanDay {
@@ -31,6 +34,10 @@ export interface PlanDay {
   name: string;
   focus: string;
   exercises: PlanExercise[];
+  /** Forbrænding for passet (MET). Mangler = styrketræning. */
+  met?: number;
+  /** Hvilken slags træning passet logges som. Mangler = styrke. */
+  type?: WorkoutType;
 }
 
 export interface TrainingPlan {
@@ -42,6 +49,8 @@ export interface TrainingPlan {
   days: PlanDay[];
   notes: string;
   createdAt: string;
+  /** Sporten planen er lavet til (mangler = styrketræning). */
+  sport?: Sport;
 }
 
 const str = (v: unknown, max: number): string => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -58,6 +67,7 @@ function parseExercise(raw: unknown): PlanExercise | null {
   const note = str(o.note, 120);
   const ref = str(o.ref, 80);
   const en = str(o.en, 80);
+  const minutes = int(o.minutes, 1, 300);
   return {
     name,
     sets,
@@ -66,6 +76,7 @@ function parseExercise(raw: unknown): PlanExercise | null {
     ...(note ? { note } : {}),
     ...(ref ? { ref } : {}),
     ...(en ? { en } : {}),
+    ...(minutes !== null ? { minutes } : {}),
   };
 }
 
@@ -87,7 +98,9 @@ export function parsePlan(raw: unknown, now: Date = new Date(), defaultName = 'M
     let id = str(day.id, 30) || `day${i + 1}`;
     if (usedIds.has(id)) id = `${id}-${i + 1}`;
     usedIds.add(id);
-    days.push({ id, name, focus: str(day.focus, 80), exercises });
+    const met = typeof day.met === 'number' && day.met >= 1 && day.met <= 20 ? day.met : null;
+    const type = WORKOUT_TYPES.includes(day.type as WorkoutType) ? (day.type as WorkoutType) : null;
+    days.push({ id, name, focus: str(day.focus, 80), exercises, ...(met !== null ? { met } : {}), ...(type ? { type } : {}) });
   });
   if (days.length === 0) return null;
   return {
@@ -99,6 +112,7 @@ export function parsePlan(raw: unknown, now: Date = new Date(), defaultName = 'M
     days,
     notes: str(o.notes, 400),
     createdAt: typeof o.createdAt === 'string' ? o.createdAt : now.toISOString(),
+    ...(SPORTS.includes(o.sport as Sport) ? { sport: o.sport as Sport } : {}),
   };
 }
 
@@ -112,7 +126,8 @@ export function nextPlanDay(plan: TrainingPlan, history: WorkoutEntry[]): PlanDa
 
 /** Anslået varighed: sæt × (ca. 45 sek arbejde + pause) + 10 min opvarmning. */
 export function estimateMinutes(day: PlanDay): number {
-  const seconds = day.exercises.reduce((sum, e) => sum + e.sets * (45 + e.restSec), 0);
+  // Tidsbaserede punkter (løbetur, runder) bruger deres egne minutter; ellers ca. 45 sek pr. sæt.
+  const seconds = day.exercises.reduce((sum, e) => sum + e.sets * ((e.minutes ? e.minutes * 60 : 45) + e.restSec), 0);
   return Math.round(seconds / 60 + 10);
 }
 
@@ -123,7 +138,7 @@ export interface TemplateText {
   defaultPlanName: string;
   exercises: Record<ExerciseId, string>;
   /** Enheder i gentagelser, fx "sek", "pr. ben", "skridt". */
-  units: { sec: string; perLeg: string; steps: string };
+  units: { sec: string; perLeg: string; steps: string; min: string; m: string };
   pushupNote: string;
   templates: Record<TemplateId, { name: string; notes: string; days: Record<string, { name: string; focus: string }> }>;
 }
@@ -134,19 +149,33 @@ export const EXERCISE_IDS = [
   'inclineDbPress', 'shoulderPress', 'lateralRaise', 'overheadTriceps', 'deadlift', 'pullups', 'facePulls',
   'hammerCurl', 'bulgarianSplitSquat', 'bodyweightSquat', 'pushups', 'lunges', 'gluteBridge', 'superman',
   'chairStand', 'wallPushup', 'supportedCalfRaise', 'singleLegStand', 'heelToeWalk', 'bandRow',
+  // Sportsgrene
+  'easyRun', 'warmupJog', 'intervalRun', 'cooldownJog', 'strides', 'sideBridge',
+  'singleLegBridge', 'stepUps', 'easyRide', 'warmupRide', 'intervalRide', 'warmupSwim',
+  'swimDrills', 'steadySwim', 'intervalSwim', 'externalRotation', 'ropeJumping', 'shadowBoxing',
+  'bagWork', 'mountainClimbers', 'russianTwist', 'jumpSquat', 'medBallSlam', 'sprints',
+  'lateralBound', 'fastSkipping', 'nordicCurl', 'gobletSquat', 'catStretch', 'childsPose',
+  'downwardDog', 'worldsGreatest', 'hipFlexorStretch', 'hamstringStretch', 'briskWalk', 'kbSwing',
+  'boxJump', 'burpees', 'kbThruster', 'rowing', 'pushPress', 'frontSquat',
+  'sitUps',
 ] as const;
 export type ExerciseId = (typeof EXERCISE_IDS)[number];
 
-export const TEMPLATE_IDS = ['beginner-fullbody', 'upper-lower', 'ppl', 'home', 'balance'] as const;
+export const TEMPLATE_IDS = [
+  'beginner-fullbody', 'upper-lower', 'ppl', 'home', 'balance',
+  'running', 'cycling', 'swimming', 'boxing', 'football', 'yoga', 'walking', 'crossfit',
+] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
-/** Gentagelser kan indeholde {sec}, {perLeg} og {steps}, som oversættes. */
+/** Gentagelser kan indeholde {sec}, {perLeg}, {steps}, {min} og {m}, som oversættes. */
 interface TemplateExercise {
   id: ExerciseId;
   sets: number;
   reps: string;
   restSec: number;
   pushupNote?: boolean;
+  /** Minutter pr. sæt for tidsbaserede punkter. */
+  minutes?: number;
 }
 
 interface TemplateShape {
@@ -155,7 +184,9 @@ interface TemplateShape {
   goal: Goal;
   daysPerWeek: number;
   equipment: Equipment;
-  days: { id: string; exercises: TemplateExercise[] }[];
+  /** Sat for sportsplaner; mangler for styrkeplaner. */
+  sport?: Sport;
+  days: { id: string; met?: number; type?: WorkoutType; exercises: TemplateExercise[] }[];
 }
 
 const ex = (id: ExerciseId, sets: number, reps: string, restSec: number, pushupNote = false): TemplateExercise => ({
@@ -164,6 +195,12 @@ const ex = (id: ExerciseId, sets: number, reps: string, restSec: number, pushupN
   reps,
   restSec,
   ...(pushupNote ? { pushupNote } : {}),
+});
+
+/** Tidsbaseret punkt, fx "30 {min}" løb: minutes = minutter pr. sæt. */
+const timed = (id: ExerciseId, sets: number, reps: string, restSec: number, minutes: number): TemplateExercise => ({
+  ...ex(id, sets, reps, restSec),
+  minutes,
 });
 
 export const TEMPLATES: TemplateShape[] = [
@@ -248,10 +285,120 @@ export const TEMPLATES: TemplateShape[] = [
       },
     ],
   },
+  /* ---------- Sportsgrene (MET-skøn fra Compendium of Physical Activities) ---------- */
+  {
+    id: 'running',
+    level: 'beginner',
+    goal: 'fitness',
+    daysPerWeek: 3,
+    equipment: 'none',
+    sport: 'running',
+    days: [
+      { id: 'easy', met: 8, type: 'cardio', exercises: [timed('easyRun', 1, '30–40 {min}', 0, 35), ex('strides', 4, '20 {sec}', 60)] },
+      { id: 'intervals', met: 9, type: 'cardio', exercises: [timed('warmupJog', 1, '10 {min}', 0, 10), timed('intervalRun', 6, '2 {min}', 90, 2), timed('cooldownJog', 1, '10 {min}', 0, 10)] },
+      { id: 'strength', met: 5, type: 'strength', exercises: [ex('bulgarianSplitSquat', 3, '10 {perLeg}', 90), ex('singleLegBridge', 3, '12 {perLeg}', 60), ex('calfRaise', 3, '15', 60), ex('stepUps', 3, '10 {perLeg}', 60), ex('sideBridge', 3, '30 {sec}', 45), ex('deadBug', 3, '10', 45)] },
+    ],
+  },
+  {
+    id: 'cycling',
+    level: 'beginner',
+    goal: 'fitness',
+    daysPerWeek: 3,
+    equipment: 'gym',
+    sport: 'cycling',
+    days: [
+      { id: 'endurance', met: 7, type: 'cardio', exercises: [timed('easyRide', 1, '60–90 {min}', 0, 60)] },
+      { id: 'intervals', met: 9, type: 'cardio', exercises: [timed('warmupRide', 1, '10 {min}', 0, 10), timed('intervalRide', 5, '4 {min}', 120, 4), timed('easyRide', 1, '10 {min}', 0, 10)] },
+      { id: 'strength', met: 5, type: 'strength', exercises: [ex('squat', 3, '8', 120), ex('rdl', 3, '10', 90), ex('lunges', 3, '10 {perLeg}', 60), ex('hipThrust', 3, '10', 90), ex('superman', 3, '12', 45), ex('plank', 3, '45 {sec}', 45)] },
+    ],
+  },
+  {
+    id: 'swimming',
+    level: 'beginner',
+    goal: 'fitness',
+    daysPerWeek: 3,
+    equipment: 'gym',
+    sport: 'swimming',
+    days: [
+      { id: 'technique', met: 6, type: 'cardio', exercises: [timed('warmupSwim', 1, '200 {m}', 0, 6), timed('swimDrills', 4, '50 {m}', 30, 2), timed('steadySwim', 1, '600–800 {m}', 0, 20)] },
+      { id: 'intervals', met: 8, type: 'cardio', exercises: [timed('warmupSwim', 1, '200 {m}', 0, 6), timed('intervalSwim', 8, '100 {m}', 20, 2), timed('steadySwim', 1, '200 {m}', 0, 6)] },
+      { id: 'dryland', met: 5, type: 'strength', exercises: [ex('latPulldown', 3, '10', 90), ex('externalRotation', 3, '15', 45), ex('facePulls', 3, '15', 60), ex('pushups', 3, '8–12', 60, true), ex('superman', 3, '12', 45), ex('plank', 3, '45 {sec}', 45)] },
+    ],
+  },
+  {
+    id: 'boxing',
+    level: 'beginner',
+    goal: 'fitness',
+    daysPerWeek: 3,
+    equipment: 'home',
+    sport: 'boxing',
+    days: [
+      { id: 'rounds', met: 7, type: 'sport', exercises: [timed('ropeJumping', 3, '3 {min}', 60, 3), timed('shadowBoxing', 3, '3 {min}', 60, 3), timed('bagWork', 4, '3 {min}', 60, 3)] },
+      { id: 'conditioning', met: 8, type: 'cardio', exercises: [ex('jumpSquat', 4, '10', 60), ex('mountainClimbers', 4, '30 {sec}', 30), ex('burpees', 4, '10', 60), ex('russianTwist', 3, '20', 45)] },
+      { id: 'strength', met: 5, type: 'strength', exercises: [ex('pushups', 3, '10–15', 60, true), ex('pullups', 3, '6–10', 90), ex('medBallSlam', 3, '10', 60), ex('lunges', 3, '10 {perLeg}', 60), ex('sideBridge', 3, '30 {sec}', 45)] },
+    ],
+  },
+  {
+    id: 'football',
+    level: 'beginner',
+    goal: 'fitness',
+    daysPerWeek: 3,
+    equipment: 'none',
+    sport: 'football',
+    days: [
+      { id: 'speed', met: 7, type: 'sport', exercises: [ex('fastSkipping', 3, '20 {m}', 45), ex('sprints', 8, '20 {m}', 60), ex('lateralBound', 3, '8 {perLeg}', 60)] },
+      { id: 'strength', met: 5, type: 'strength', exercises: [ex('gobletSquat', 3, '10', 90), ex('nordicCurl', 3, '5', 120), ex('bulgarianSplitSquat', 3, '8 {perLeg}', 90), ex('calfRaise', 3, '15', 60), ex('sideBridge', 3, '30 {sec}', 45)] },
+      { id: 'conditioning', met: 8, type: 'cardio', exercises: [timed('warmupJog', 1, '10 {min}', 0, 10), timed('intervalRun', 8, '1 {min}', 60, 1), timed('cooldownJog', 1, '5 {min}', 0, 5)] },
+    ],
+  },
+  {
+    id: 'yoga',
+    level: 'beginner',
+    goal: 'health',
+    daysPerWeek: 3,
+    equipment: 'none',
+    sport: 'yoga',
+    days: [
+      { id: 'flow', met: 3, type: 'other', exercises: [ex('catStretch', 2, '10', 15), ex('downwardDog', 3, '30 {sec}', 15), ex('worldsGreatest', 2, '5 {perLeg}', 15), ex('childsPose', 2, '60 {sec}', 0)] },
+      { id: 'strength', met: 3.5, type: 'strength', exercises: [ex('gluteBridge', 3, '12', 30), ex('plank', 3, '30 {sec}', 30), ex('sideBridge', 2, '20 {sec}', 30), ex('superman', 3, '10', 30), ex('bodyweightSquat', 3, '12', 45)] },
+      { id: 'stretch', met: 2.5, type: 'other', exercises: [ex('hipFlexorStretch', 2, '45 {sec} {perLeg}', 15), ex('hamstringStretch', 2, '45 {sec} {perLeg}', 15), ex('childsPose', 2, '60 {sec}', 0), ex('catStretch', 2, '10', 15)] },
+    ],
+  },
+  {
+    id: 'walking',
+    level: 'beginner',
+    goal: 'health',
+    daysPerWeek: 3,
+    equipment: 'none',
+    sport: 'walking',
+    days: [
+      { id: 'walk', met: 4, type: 'cardio', exercises: [timed('briskWalk', 1, '30 {min}', 0, 30)] },
+      { id: 'strength', met: 3.5, type: 'strength', exercises: [ex('chairStand', 3, '10', 60), ex('supportedCalfRaise', 3, '12', 45), ex('wallPushup', 3, '10', 60), ex('singleLegStand', 3, '20 {sec} {perLeg}', 30)] },
+      { id: 'long', met: 4, type: 'cardio', exercises: [timed('briskWalk', 1, '45–60 {min}', 0, 45)] },
+    ],
+  },
+  {
+    id: 'crossfit',
+    level: 'intermediate',
+    goal: 'fitness',
+    daysPerWeek: 3,
+    equipment: 'gym',
+    sport: 'crossfit',
+    days: [
+      { id: 'wodA', met: 8, type: 'sport', exercises: [timed('rowing', 1, '5 {min}', 0, 5), ex('kbSwing', 5, '15', 60), ex('boxJump', 5, '10', 60), ex('pushups', 5, '10', 60, true), ex('burpees', 5, '8', 60)] },
+      { id: 'wodB', met: 8, type: 'sport', exercises: [timed('ropeJumping', 1, '3 {min}', 0, 3), ex('kbThruster', 4, '12', 90), ex('pullups', 4, '8', 90), ex('sitUps', 4, '15', 45), timed('rowing', 4, '250 {m}', 90, 1)] },
+      { id: 'strength', met: 6, type: 'strength', exercises: [ex('frontSquat', 5, '5', 150), ex('deadlift', 3, '5', 180), ex('pushPress', 4, '6', 120), ex('hangingLegRaise', 3, '10', 60)] },
+    ],
+  },
 ];
 
 function fillUnits(reps: string, units: TemplateText['units']): string {
-  return reps.replace('{sec}', units.sec).replace('{perLeg}', units.perLeg).replace('{steps}', units.steps);
+  return reps.replace(/\{(sec|perLeg|steps|min|m)\}/g, (_, k: keyof TemplateText['units']) => units[k]);
+}
+
+/** Skabeloner til en bestemt sport (tom liste for styrke). */
+export function templatesForSport(sport: Sport): TemplateShape[] {
+  return TEMPLATES.filter((t) => t.sport === sport);
 }
 
 /** Navn og noter for en skabelon på brugerens sprog – til listen "Vælg en færdig plan". */
@@ -272,10 +419,13 @@ export function planFromTemplate(id: string, text: TemplateText, now: Date = new
     equipment: shape.equipment,
     notes: info.notes,
     createdAt: now.toISOString(),
+    ...(shape.sport ? { sport: shape.sport } : {}),
     days: shape.days.map((d) => ({
       id: d.id,
       name: info.days[d.id]?.name ?? d.id,
       focus: info.days[d.id]?.focus ?? '',
+      ...(d.met ? { met: d.met } : {}),
+      ...(d.type ? { type: d.type } : {}),
       exercises: d.exercises.map((e) => ({
         name: text.exercises[e.id],
         sets: e.sets,
@@ -283,6 +433,7 @@ export function planFromTemplate(id: string, text: TemplateText, now: Date = new
         restSec: e.restSec,
         ...(e.pushupNote ? { note: text.pushupNote } : {}),
         ...(TEMPLATE_REFS[e.id] ? { ref: TEMPLATE_REFS[e.id] as string } : {}),
+        ...(e.minutes ? { minutes: e.minutes } : {}),
       })),
     })),
   };

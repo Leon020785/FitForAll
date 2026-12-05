@@ -187,7 +187,23 @@ export default function WorkoutScreen() {
           </Text>
           {e.note && <Text style={styles.note}>{e.note}</Text>}
 
-          {e.sets.map((s, si) => (
+          {e.sets.map((s, si) =>
+            e.timed ? (
+              // Tidsbaseret (fx løbetur): ingen kg – bare kryds af, når du er færdig.
+              <View key={si} style={styles.setRow}>
+                <Text style={styles.setLabel}>{si + 1}</Text>
+                <Text style={[styles.fill, styles.timedText]}>{e.targetReps}</Text>
+                <Pressable
+                  onPress={() => toggle(ei, si)}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: s.done }}
+                  accessibilityLabel={t.markDone(si + 1)}
+                  style={[styles.check, s.done && styles.checkDone]}
+                >
+                  <Text style={[styles.checkText, s.done && styles.checkTextDone]}>✓</Text>
+                </Pressable>
+              </View>
+            ) : (
             <View key={si} style={styles.setRow}>
               <Text style={styles.setLabel}>{si + 1}</Text>
               <TextInput
@@ -220,7 +236,8 @@ export default function WorkoutScreen() {
                 <Text style={[styles.checkText, s.done && styles.checkTextDone]}>✓</Text>
               </Pressable>
             </View>
-          ))}
+            ),
+          )}
           <Pressable onPress={() => addSet(ei)} accessibilityRole="button" style={styles.addSet}>
             <Text style={styles.addSetText}>{t.addSet}</Text>
           </Pressable>
@@ -292,6 +309,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkDone: { backgroundColor: colors.accent, borderColor: colors.accent },
+  timedText: { fontSize: 15, fontWeight: '600', color: colors.text },
   checkText: { fontSize: 20, fontWeight: '700', color: colors.accentDark },
   checkTextDone: { color: '#FFFFFF' },
   addSet: { minHeight: MIN_TOUCH, justifyContent: 'center' },

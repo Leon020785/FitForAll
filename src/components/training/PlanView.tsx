@@ -16,8 +16,8 @@ import { getValue, setValue } from '@/lib/db';
 import { todayKey } from '@/lib/food-log/food-log';
 import { formatNumber } from '@/lib/format';
 import { addDays } from '@/lib/training/calendar';
-import { estimateMinutes, nextPlanDay, planFromTemplate, TEMPLATES, templateInfo, type PlanDay } from '@/lib/training/plan';
-import { sportsForPlan } from '@/lib/sports';
+import { estimateMinutes, nextPlanDay, planFromTemplate, TEMPLATES, templateInfo, templatesForSport, type PlanDay } from '@/lib/training/plan';
+import { SPORTS, sportsForPlan, type Sport } from '@/lib/sports';
 import { buildReport, type ExerciseProgress } from '@/lib/training/report';
 
 const t = tr.trainingPlan;
@@ -31,6 +31,9 @@ export function PlanView() {
   const planSports = sportsForPlan(sports);
   const sportNames = planSports.map((x) => tr.sports.names[x].toLowerCase()).join(` ${tr.common.and} `);
   const [showOther, setShowOther] = useState(false);
+  // Sportsplaner: brugerens egne sportsgrene først, derefter resten.
+  const sportChoices = [...planSports, ...SPORTS.filter((x) => x !== 'strength' && !planSports.includes(x))];
+  const [pickSport, setPickSport] = useState<Sport>(sportChoices[0]);
   const [next, setNext] = useState<PlanDay | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [best, setBest] = useState<ExerciseProgress | null>(null);
@@ -92,19 +95,39 @@ export function PlanView() {
         ) : null}
 
         <Text style={styles.section} accessibilityRole="header">
-          {t.templatesTitle}
+          {planSports.length > 0 ? t.sportPlansTitle : t.otherSportsTitle}
         </Text>
-        {TEMPLATES.map((tpl, i) => (
-          <View key={tpl.id} style={[styles.card, { backgroundColor: pastels[i % pastels.length] }]}>
-            <Text style={styles.cardTitle}>{templateInfo(tpl.id, tr.templateText).name}</Text>
-            <View style={styles.pills}>
-              <Pill label={t.levels[tpl.level]} />
-              <Pill label={t.perWeek(tpl.daysPerWeek)} />
-              <Pill label={t.equipment[tpl.equipment]} />
-            </View>
-            <Text style={styles.muted}>{templateInfo(tpl.id, tr.templateText).notes}</Text>
-            <Button label={t.use} variant="light" onPress={() => setPlan(planFromTemplate(tpl.id, tr.templateText))} />
-          </View>
+        <Text style={styles.muted}>{t.sportPlanHint}</Text>
+        <View style={styles.sportChips} accessibilityRole="tablist">
+          {sportChoices.map((sport) => {
+            const on = sport === pickSport;
+            return (
+              <Pressable
+                key={sport}
+                onPress={() => setPickSport(sport)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                style={[styles.sportChip, on && styles.sportChipOn]}
+              >
+                <Text style={[styles.sportChipText, on && styles.sportChipTextOn]}>{tr.sports.names[sport]}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        {templatesForSport(pickSport).map((tpl) => (
+          <TemplateCard key={tpl.id} tpl={tpl} color={colors.lavender} onUse={() => setPlan(planFromTemplate(tpl.id, tr.templateText))} />
+        ))}
+
+        <Text style={styles.section} accessibilityRole="header">
+          {t.strengthPlansTitle}
+        </Text>
+        {TEMPLATES.filter((tpl) => !tpl.sport).map((tpl, i) => (
+          <TemplateCard
+            key={tpl.id}
+            tpl={tpl}
+            color={pastels[i % pastels.length]}
+            onUse={() => setPlan(planFromTemplate(tpl.id, tr.templateText))}
+          />
         ))}
       </Screen>
     );
@@ -297,7 +320,37 @@ function NavButton({ label, onPress, expanded }: { label: string; onPress: () =>
   );
 }
 
+/** Kort med en færdig plan: navn, niveau, dage, udstyr, pas og "Brug planen". */
+function TemplateCard({ tpl, color, onUse }: { tpl: (typeof TEMPLATES)[number]; color: string; onUse: () => void }) {
+  const info = templateInfo(tpl.id, tr.templateText);
+  const days = tr.templateText.templates[tpl.id].days as Record<string, { name: string; focus: string }>;
+  return (
+    <View style={[styles.card, { backgroundColor: color }]}>
+      <Text style={styles.cardTitle}>{info.name}</Text>
+      <View style={styles.pills}>
+        <Pill label={t.levels[tpl.level]} />
+        <Pill label={t.perWeek(tpl.daysPerWeek)} />
+        <Pill label={t.equipment[tpl.equipment]} />
+      </View>
+      <Text style={styles.muted}>{info.notes}</Text>
+      {tpl.sport &&
+        tpl.days.map((d) => (
+          <Text key={d.id} style={styles.dayLine}>
+            • {days[d.id]?.name ?? d.id}: {days[d.id]?.focus ?? ''}
+          </Text>
+        ))}
+      <Button label={t.use} variant="light" onPress={onUse} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  sportChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  sportChip: { minHeight: 44, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.border, justifyContent: 'center' },
+  sportChipOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+  sportChipText: { fontSize: 14, fontWeight: '600', color: colors.text },
+  sportChipTextOn: { color: '#FFFFFF' },
+  dayLine: { fontSize: 14, lineHeight: 20, color: colors.text },
   sportCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   nextCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.accent, borderRadius: radius.lg, padding: spacing.md },
   nextEyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: '#8CC3A6' },

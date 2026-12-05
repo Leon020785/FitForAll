@@ -2,7 +2,7 @@
  * Brugerens sport(er). Coachen bruger dem til at lave planer, der passer til sporten,
  * og Træning viser genveje til at logge dem.
  */
-export const SPORTS = ['strength', 'running', 'cycling', 'swimming', 'boxing', 'football', 'yoga', 'walking'] as const;
+export const SPORTS = ['strength', 'running', 'cycling', 'swimming', 'boxing', 'football', 'yoga', 'walking', 'crossfit'] as const;
 export type Sport = (typeof SPORTS)[number];
 
 export const MAX_SPORTS = 3;
@@ -34,6 +34,7 @@ const COACH_HINTS: Record<Sport, string> = {
   football: 'Fodbold/holdsport: sprint, retningsskift, ben- og hoftestyrke, baglår (nordic hamstrings) og balance.',
   yoga: 'Yoga: bevægelighed og balance; suppler gerne med let styrke.',
   walking: 'Gåture: skridt og tempo; styrk ben og balance; godt for alle aldre.',
+  crossfit: 'CrossFit: korte, intense WODs med tunge løft, gymnastik og kondition; prioritér teknik og skadesforebyggelse (skuldre, lænd).',
 };
 
 /** Linjer til coachens systembesked. Tom liste, hvis brugeren ikke har valgt nogen sport. */
