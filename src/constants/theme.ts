@@ -30,6 +30,11 @@ export const colors = {
   ringStart: '#A78BDA',
   ringEnd: '#4FB3A0',
   ringTrack: '#EEEAF5',
+  /** Forbrænding ved træning (indre ring). */
+  burn: '#F0A36B',
+  burnTrack: '#FBEBDD',
+  peach: '#FBEBDD',
+  gold: '#F0C36B',
 
   error: '#B42318',
 } as const;

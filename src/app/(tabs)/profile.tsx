@@ -1,6 +1,8 @@
 import { Link, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useCallback, useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Path, Rect } from 'react-native-svg';
 
 import { DetailLevelPicker } from '@/components/DetailLevelPicker';
 import { DietPreferencesForm } from '@/components/DietPreferencesForm';
@@ -8,14 +10,20 @@ import { LanguagePicker } from '@/components/LanguagePicker';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { colors, radius, shadow, spacing } from '@/constants/theme';
+import { colors, radius, spacing } from '@/constants/theme';
 import { useProfile } from '@/context/ProfileContext';
+import { useTraining } from '@/context/TrainingContext';
+import { useStreak } from '@/hooks/useStreak';
 import { tr } from '@/i18n';
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
 import { PROVIDERS } from '@/lib/ai/providers';
 import { calculateTdee } from '@/lib/energy';
 import { formatNumber, roundKcal } from '@/lib/format';
+import { todayKey } from '@/lib/food-log/food-log';
 import { validateProfile } from '@/lib/profile-validation';
+import { computeBadges, type Badge } from '@/lib/streak';
+import { addDays } from '@/lib/training/calendar';
+import { buildReport } from '@/lib/training/report';
 
 const t = tr.profileScreen;
 
@@ -32,25 +40,76 @@ export default function ProfileTab() {
     }, []),
   );
 
+  const { plan, loadRange, revision } = useTraining();
+  const streak = useStreak();
+  const [badges, setBadges] = useState<Badge[]>(computeBadges({ workoutCount: 0, streak: 0, hasRecord: false }));
+  useEffect(() => {
+    const today = todayKey();
+    const from = addDays(today, -365);
+    loadRange(from, today).then((all) => {
+      const hasRecord = buildReport(all, null, from, today).progress.some((p) => p.diff > 0);
+      setBadges(computeBadges({ workoutCount: all.length, streak, hasRecord }));
+    });
+  }, [loadRange, revision, streak]);
+
   return (
     <Screen title={t.title}>
-      <View style={styles.card}>
+      <View style={styles.hero}>
+        <View style={styles.heroHead}>
+          <LinearGradient colors={[colors.ringStart, colors.ringEnd]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.avatar}>
+            <Svg width={28} height={28} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round">
+              <Path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" />
+            </Svg>
+          </LinearGradient>
+          <View style={styles.flex}>
+            <Text style={styles.heroTitle}>{t.subtitle}</Text>
+            <Text style={styles.heroSub}>
+              {plan ? t.planLine(tr.trainingPlan.goals[plan.goal], plan.daysPerWeek) : tr.profile.activityShort[activity]}
+            </Text>
+          </View>
+          <Link href="/profile-edit" asChild>
+            <Pressable accessibilityRole="button" accessibilityLabel={profile.ok ? t.edit : t.fill} style={styles.editButton}>
+              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                <Path d="M4 20h4L19 9l-4-4L4 16z" />
+              </Svg>
+            </Pressable>
+          </Link>
+        </View>
         {profile.ok ? (
-          <>
-            <Text style={styles.kcal}>{t.tdee(formatNumber(roundKcal(calculateTdee(profile.body, activity))))}</Text>
-            <View style={styles.stats}>
-              <Stat value={String(profile.body.ageYears)} label={t.years} />
-              <Stat value={formatNumber(profile.body.heightCm)} label={t.cm} />
-              <Stat value={formatNumber(profile.body.weightKg)} label={t.kg} />
-              <Stat value={tr.profile.activityShort[activity]} label="" />
-            </View>
-          </>
+          <View style={styles.heroStats}>
+            <HeroStat value={formatNumber(profile.body.weightKg)} label={t.kg} />
+            <HeroStat value={formatNumber(roundKcal(calculateTdee(profile.body, activity)))} label={t.tdeeShort} />
+            <HeroStat value={String(streak)} label={t.streakShort} accent />
+          </View>
         ) : (
-          <Text style={styles.muted}>{t.empty}</Text>
+          <>
+            <Text style={styles.heroSub}>{t.empty}</Text>
+            <Link href="/profile-edit" asChild>
+              <Button label={t.fill} variant="light" />
+            </Link>
+          </>
         )}
-        <Link href="/profile-edit" asChild>
-          <Button label={profile.ok ? t.edit : t.fill} variant="outline" />
-        </Link>
+      </View>
+
+      <Text style={styles.section} accessibilityRole="header">
+        {t.badgesTitle}
+      </Text>
+      <View style={styles.badges}>
+        {badges.map((b, i) => (
+          <View
+            key={b.id}
+            style={styles.badgeCol}
+            accessible
+            accessibilityLabel={b.earned ? t.badges[b.id] : `${t.badges[b.id]}, ${t.badgeLocked}`}
+          >
+            <View style={[styles.badge, b.earned ? { backgroundColor: BADGE_COLORS[i] } : styles.badgeLocked]}>
+              <BadgeIcon id={b.id} earned={b.earned} />
+            </View>
+            <Text style={styles.badgeText} numberOfLines={2}>
+              {t.badges[b.id]}
+            </Text>
+          </View>
+        ))}
       </View>
 
       <LanguagePicker />
@@ -72,30 +131,61 @@ export default function ProfileTab() {
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
+const BADGE_COLORS = [colors.lavender, colors.peach, colors.mint, colors.rose];
+
+function BadgeIcon({ id, earned }: { id: Badge['id']; earned: boolean }) {
+  const stroke = earned ? colors.ink : '#9AA0A6';
+  const props = { width: 26, height: 26, viewBox: '0 0 24 24', fill: 'none', stroke, strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  if (!earned)
+    return (
+      <Svg {...props}>
+        <Rect x={5} y={10} width={14} height={10} rx={2} />
+        <Path d="M8 10V7a4 4 0 0 1 8 0v3" />
+      </Svg>
+    );
+  const d = {
+    firstWorkout: 'M6 9v6M18 9v6M3 11v2M21 11v2M6 12h12',
+    record: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z',
+    streak7: 'M12 3c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-2 1-3 1-3s1 1.5 2 1.5c0-2.5-1-4.5 1-6.5z',
+    tenWorkouts: 'M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z',
+  }[id];
   return (
-    <View style={styles.stat}>
-      <Text style={styles.statValue}>{value}</Text>
-      {label !== '' && <Text style={styles.statLabel}>{label}</Text>}
+    <Svg {...props}>
+      <Path d={d} />
+    </Svg>
+  );
+}
+
+function HeroStat({ value, label, accent = false }: { value: string; label: string; accent?: boolean }) {
+  return (
+    <View style={styles.heroStat}>
+      <Text style={[styles.heroStatValue, accent && styles.gold]}>{value}</Text>
+      <Text style={styles.heroStatLabel}>{label}</Text>
     </View>
   );
 }
 
+
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, gap: spacing.md, ...shadow },
-  kcal: { fontSize: 16, fontWeight: '600' },
+  flex: { flex: 1 },
+  hero: { backgroundColor: colors.ink, borderRadius: radius.lg, padding: 18, gap: 14 },
+  heroHead: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  avatar: { width: 60, height: 60, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  heroTitle: { fontSize: 20, fontWeight: '700', color: '#FFFFFF' },
+  heroSub: { fontSize: 13, color: '#C9CDD1' },
+  editButton: { width: 44, height: 44, borderRadius: 14, backgroundColor: '#2A3036', alignItems: 'center', justifyContent: 'center' },
+  heroStats: { flexDirection: 'row', gap: 8 },
+  heroStat: { flex: 1, backgroundColor: '#22282E', borderRadius: 16, paddingVertical: 10, alignItems: 'center' },
+  heroStatValue: { fontSize: 18, fontWeight: '700', color: '#FFFFFF' },
+  heroStatLabel: { fontSize: 11, color: '#9AA0A6' },
+  gold: { color: colors.gold },
+  section: { fontSize: 17, fontWeight: '600' },
+  badges: { flexDirection: 'row', gap: 8 },
+  badgeCol: { flex: 1, alignItems: 'center', gap: 4 },
+  badge: { width: '100%', height: 64, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  badgeLocked: { borderWidth: 2, borderStyle: 'dashed', borderColor: '#B9BEC4' },
+  badgeText: { fontSize: 11, color: colors.textMuted, textAlign: 'center' },
   muted: { fontSize: 14, color: colors.textMuted },
-  stats: { flexDirection: 'row', gap: 6 },
-  stat: {
-    flex: 1,
-    backgroundColor: colors.background,
-    borderRadius: radius.sm,
-    paddingVertical: spacing.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statValue: { fontSize: 15, fontWeight: '600' },
-  statLabel: { fontSize: 11, color: colors.textMuted },
   aiCard: {
     backgroundColor: colors.mint,
     borderRadius: radius.md,

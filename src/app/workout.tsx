@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { Celebration, type CelebrationData } from '@/components/training/Celebration';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
@@ -10,7 +11,11 @@ import { colors, fonts, MIN_TOUCH, pastels, radius, shadow, spacing } from '@/co
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
 import { tr } from '@/i18n';
+import { todayKey } from '@/lib/food-log/food-log';
 import { validateProfile } from '@/lib/profile-validation';
+import { addDays } from '@/lib/training/calendar';
+import { findRecords } from '@/lib/training/report';
+import { totalVolume } from '@/lib/training/training';
 import {
   doneSets,
   elapsedMinutes,
@@ -23,7 +28,6 @@ import {
 } from '@/lib/training/active';
 
 const t = tr.workout;
-const HISTORY_HREF = { pathname: '/training', params: { view: 'history' } } as const;
 
 /**
  * Igangværende træningspas (trin 3): ur, afkrydsning af sæt, kg og pausetimer.
@@ -31,7 +35,7 @@ const HISTORY_HREF = { pathname: '/training', params: { view: 'history' } } as c
  */
 export default function WorkoutScreen() {
   const { day } = useLocalSearchParams<{ day?: string }>();
-  const { ready, plan, active, setActive, addWorkouts, loadRecentStrength } = useTraining();
+  const { ready, plan, active, setActive, addWorkouts, loadRecentStrength, loadRange } = useTraining();
   const { values } = useProfile();
   const profile = validateProfile(values);
   const weightKg = profile.ok ? profile.body.weightKg : null;
@@ -39,7 +43,7 @@ export default function WorkoutScreen() {
   const [now, setNow] = useState(Date.now());
   const [restEndsAt, setRestEndsAt] = useState<number | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const [saved, setSaved] = useState<{ minutes: number; sets: number } | null>(null);
+  const [saved, setSaved] = useState<CelebrationData | null>(null);
   const [notFound, setNotFound] = useState(false);
   // Når passet afbrydes, må det ikke startes igen, mens skærmen lukker.
   const stopped = useRef(false);
@@ -99,8 +103,23 @@ export default function WorkoutScreen() {
       setMessage(t.nothingDone);
       return;
     }
+    // Rekorder findes ud fra historikken FØR dette pas gemmes.
+    const history = await loadRecentStrength();
+    const record = findRecords(workout, history)[0] ?? null;
     await addWorkouts([workout], weightKg, 'plan', active.planDayId);
-    setSaved({ minutes: workout.minutes, sets: workout.exercises.reduce((s, e) => s + e.sets.length, 0) });
+    const today = todayKey();
+    const [y, m, d] = today.split('-').map(Number);
+    const monday = addDays(today, -((new Date(y, m - 1, d).getDay() + 6) % 7));
+    const week = await loadRange(monday, today);
+    setSaved({
+      name: workout.name,
+      minutes: workout.minutes,
+      sets: workout.exercises.reduce((s, e) => s + e.sets.length, 0),
+      volume: Math.round(totalVolume(workout.exercises)),
+      record,
+      weekDone: week.filter((e) => e.planDayId !== null).length,
+      weekPlanned: plan?.daysPerWeek ?? null,
+    });
     setActive(null);
   };
 
@@ -119,13 +138,7 @@ export default function WorkoutScreen() {
     ]);
 
   if (saved) {
-    return (
-      <Screen title={t.savedTitle} back backTo="/training" withTabBar={false}>
-        <Text style={styles.big}>{t.savedText(saved.minutes, saved.sets)}</Text>
-        <Button label={tr.history.title} variant="dark" onPress={() => router.replace(HISTORY_HREF)} />
-        <Button label={tr.ai.done} variant="outline" onPress={() => router.navigate('/training')} />
-      </Screen>
-    );
+    return <Celebration data={saved} onDone={() => router.navigate('/training')} />;
   }
 
   if (notFound && !active) {
@@ -221,7 +234,6 @@ export default function WorkoutScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  big: { fontSize: 17, lineHeight: 25 },
   muted: { fontSize: 14, color: colors.textMuted },
   note: { fontSize: 13, color: colors.textMuted, fontStyle: 'italic' },
   clockCard: {

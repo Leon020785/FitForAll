@@ -9,7 +9,7 @@ import {
   startActive,
 } from './active';
 import { planFromTemplate } from './plan';
-import { buildReport } from './report';
+import { buildReport, findRecords } from './report';
 import type { WorkoutEntry } from './training';
 
 const entry = (date: string, minutes: number, kg: number | null, planDayId: string | null = null): WorkoutEntry => ({
@@ -94,5 +94,20 @@ describe('rapport', () => {
     const empty = buildReport([], null, '2026-12-01', '2026-12-07');
     expect(empty.avgMinutes).toBe(0);
     expect(empty.planned).toBeNull();
+  });
+});
+
+describe('findRecords', () => {
+  const history = [entry('2026-12-01', 50, 75), entry('2026-12-03', 50, 80)];
+  it('finder en ny rekord over det tidligere bedste', () => {
+    const workout = { name: 'Push', type: 'strength' as const, minutes: 50, met: 5, exercises: [{ name: 'bænkpres', sets: [{ reps: 5, kg: 85 }] }] };
+    expect(findRecords(workout, history)).toEqual([{ name: 'bænkpres', kg: 85, previousKg: 80 }]);
+  });
+  it('samme vægt eller ny øvelse er ikke en rekord', () => {
+    const workout = {
+      name: 'Push', type: 'strength' as const, minutes: 50, met: 5,
+      exercises: [{ name: 'Bænkpres', sets: [{ reps: 8, kg: 80 }] }, { name: 'Dips', sets: [{ reps: 8, kg: 20 }] }],
+    };
+    expect(findRecords(workout, history)).toEqual([]);
   });
 });
