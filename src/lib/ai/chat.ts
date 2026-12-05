@@ -1,4 +1,5 @@
 import { PROVIDERS, type AiProvider } from './providers';
+import { parseUsage, type TokenUsage } from './usage';
 
 /**
  * Chat med brugerens egen AI (US-10). Kaldet går direkte fra telefonen
@@ -179,6 +180,14 @@ export function parseChatResponse(provider: AiProvider, json: unknown): string {
   throw new ChatError('unknown');
 }
 
+type UsageListener = (provider: AiProvider, model: string, usage: TokenUsage) => void;
+let usageListener: UsageListener | null = null;
+
+/** Appen registrerer her, hvor forbruget skal gemmes (holdt adskilt, så chat kan testes uden database). */
+export function setUsageListener(listener: UsageListener | null): void {
+  usageListener = listener;
+}
+
 export async function sendChat(
   provider: AiProvider,
   apiKey: string,
@@ -191,5 +200,15 @@ export async function sendChat(
   const { url, init } = buildChatRequest(provider, apiKey, model, system, messages, options);
   const response = await safeFetch(fetchFn, url, init);
   if (!response.ok) throw await errorFromResponse(response);
-  return parseChatResponse(provider, await response.json());
+  const json: unknown = await response.json();
+  const text = parseChatResponse(provider, json);
+  const usage = parseUsage(provider, json);
+  if (usage && usageListener) {
+    try {
+      usageListener(provider, model, usage);
+    } catch {
+      // Forbrugstælleren må aldrig stoppe et svar.
+    }
+  }
+  return text;
 }

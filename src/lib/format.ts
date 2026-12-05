@@ -10,6 +10,10 @@ export function setNumberLocale(locale: string): void {
   numberLocale = locale;
 }
 
+export function getNumberLocale(): string {
+  return numberLocale;
+}
+
 /** Formaterer et tal med tusindtalsseparator efter brugerens sprog. */
 export function formatNumber(value: number, locale = numberLocale): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format(value);

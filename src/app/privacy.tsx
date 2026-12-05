@@ -3,6 +3,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
+import { CostBox } from '@/components/CostBox';
 import { LinkText } from '@/components/LinkText';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
@@ -91,6 +92,8 @@ export default function PrivacyScreen() {
         </View>
       ))}
       <LinkText text={t.policies} style={styles.policies} />
+
+      <CostBox />
 
       <View style={styles.limit}>
         <Text style={styles.itemTitle}>{t.limitTitle}</Text>

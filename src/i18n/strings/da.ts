@@ -633,6 +633,17 @@ export const da = {
     connect: 'Forbind',
   },
   privacy: {
+    costTitle: "💰 Hvad koster det?",
+    costText: "Du betaler kun for det, du bruger – direkte til OpenAI eller Anthropic, aldrig til os. En besked til coachen koster typisk $0,01–0,03 (få øre). Et madbillede koster lidt mere.",
+    costExample: "Eksempel: 10 beskeder om dagen i en måned ≈ $3–7. Vælger du en billigere model (fx Claude Haiku), er det under $1.",
+    costSubscription: "Et ChatGPT Plus- eller Claude Pro-abonnement dækker ikke dette – det er en separat udviklerkonto. Har du Claude Max eller Team, kan du have månedlige API-kreditter, der dækker det. Tjek din konto.",
+    costEstimate: "Tallene er skøn. Dit rigtige forbrug står herunder.",
+    usageTitle: "Dit forbrug denne måned",
+    usageNone: "Ingen AI-svar endnu denne måned.",
+    usageNote: "Målt i appen ud fra AI’ens egne tal. Den endelige regning står hos udbyderen.",
+    usageUnknownPrice: "Pris ukendt for den model, du bruger – se forbruget hos udbyderen.",
+    usageLine: (replies: number, usd: string) => `${replies} svar fra AI · ca. ${usd}`,
+    usageShort: (usd: string) => `Denne måned: ca. ${usd}`,
     items: [
       { icon: "📱", title: "Dine data bliver på telefonen", text: "Profil, madlog og træning gemmes kun på din telefon. Der er ingen konto og ingen cloud." },
       { icon: "🔑", title: "Din AI-nøgle er låst inde", text: "Nøglen gemmes i telefonens sikre nøgleboks (Keychain på iPhone, Keystore på Android). Den vises aldrig fuldt på skærmen." },

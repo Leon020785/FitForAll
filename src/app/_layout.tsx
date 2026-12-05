@@ -16,7 +16,10 @@ import { TrainingProvider } from '@/context/TrainingContext';
 import { ProfilePersistence } from '@/context/ProfilePersistence';
 import { ProfileProvider } from '@/context/ProfileContext';
 import { subscribeLanguage } from '@/i18n';
+import { startUsageTracking } from '@/lib/ai/usage-store';
 import { subscribeDataReset } from '@/lib/privacy';
+
+startUsageTracking();
 
 SplashScreen.preventAutoHideAsync();
 

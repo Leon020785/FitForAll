@@ -627,6 +627,17 @@ export const en: Strings = {
     connect: 'Connect',
   },
   privacy: {
+    costTitle: "💰 What does it cost?",
+    costText: "You only pay for what you use – directly to OpenAI or Anthropic, never to us. A message to the coach typically costs $0.01–0.03 (a few cents). A food photo costs a little more.",
+    costExample: "Example: 10 messages a day for a month ≈ $3–7. With a cheaper model (e.g. Claude Haiku) it’s under $1.",
+    costSubscription: "A ChatGPT Plus or Claude Pro subscription doesn’t cover this – it’s a separate developer account. If you have Claude Max or Team, you may have monthly API credits that cover it. Check your account.",
+    costEstimate: "These numbers are estimates. Your real usage is shown below.",
+    usageTitle: "Your usage this month",
+    usageNone: "No AI replies yet this month.",
+    usageNote: "Measured in the app from the AI’s own numbers. The final bill is with the provider.",
+    usageUnknownPrice: "Price unknown for the model you use – check usage with the provider.",
+    usageLine: (replies: number, usd: string) => `${replies} AI replies · about ${usd}`,
+    usageShort: (usd: string) => `This month: about ${usd}`,
     items: [
       { icon: "📱", title: "Your data stays on your phone", text: "Profile, food log and training are only stored on your phone. No account, no cloud." },
       { icon: "🔑", title: "Your AI key is locked away", text: "The key is stored in your phone's secure key vault (Keychain on iPhone, Keystore on Android). It is never shown in full on screen." },

@@ -15,12 +15,14 @@ import { WeekCard } from '@/components/WeekCard';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
+import { useMonthUsage } from '@/hooks/useMonthUsage';
 import { useStreak } from '@/hooks/useStreak';
 import { tr } from '@/i18n';
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
 import { PROVIDERS } from '@/lib/ai/providers';
+import { formatUsd } from '@/lib/ai/usage';
 import { calculateTdee } from '@/lib/energy';
-import { formatNumber, roundKcal } from '@/lib/format';
+import { formatNumber, getNumberLocale, roundKcal } from '@/lib/format';
 import { todayKey } from '@/lib/food-log/food-log';
 import { validateProfile } from '@/lib/profile-validation';
 import { computeBadges, type Badge } from '@/lib/streak';
@@ -34,6 +36,7 @@ export default function ProfileTab() {
   const { values, activity, diet, setDiet } = useProfile();
   const [connection, setConnection] = useState<AiConnection | null>(null);
   const profile = validateProfile(values);
+  const usage = useMonthUsage();
 
   // Opdatér AI-status, hver gang fanen vises (fx efter man har forbundet).
   useFocusEffect(
@@ -127,6 +130,9 @@ export default function ProfileTab() {
           <Text style={connection ? styles.aiOn : styles.muted}>
             {connection ? t.aiConnected(PROVIDERS[connection.provider].label) : t.aiNotConnected}
           </Text>
+          {connection && usage.replies > 0 && (
+            <Text style={styles.muted}>{tr.privacy.usageShort(formatUsd(usage.usd, getNumberLocale()))}</Text>
+          )}
         </View>
         <Link href="/ai" asChild>
           <Button label={connection ? t.change : t.connect} variant="light" />

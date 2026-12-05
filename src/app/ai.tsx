@@ -4,6 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { CostBox } from '@/components/CostBox';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -120,6 +121,8 @@ export default function AiScreen() {
             <Text style={styles.readMoreText}>{tr.privacy.readMore}</Text>
           </Pressable>
         </View>
+
+        <CostBox />
 
         {connection ? (
           <View style={styles.card}>
