@@ -1,6 +1,7 @@
 import { DIET_TYPES, type DietPreferences, type DietType } from './diet';
 import { ACTIVITY_FACTORS, type ActivityLevel } from './energy';
 import type { ProfileFormValues } from './profile-validation';
+import { parseSports, type Sport } from './sports';
 
 /** Det, der gemmes på telefonen. version gør det muligt at ændre formatet senere. */
 export interface StoredProfile {
@@ -9,6 +10,8 @@ export interface StoredProfile {
   activity: ActivityLevel;
   diet: DietPreferences;
   detailLevel: 'simple' | 'medium' | 'detailed';
+  /** Tilføjet senere – mangler i ældre gemte profiler (så bliver listen tom). */
+  sports: Sport[];
 }
 
 export function serializeProfile(profile: Omit<StoredProfile, 'version'>): string {
@@ -54,5 +57,6 @@ export function parseStoredProfile(raw: string | null): StoredProfile | null {
     activity,
     diet: { diet: diet.diet as DietType, excludedFoods: diet.excludedFoods.filter(isString) },
     detailLevel,
+    sports: parseSports(d.sports),
   };
 }

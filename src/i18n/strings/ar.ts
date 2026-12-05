@@ -18,7 +18,7 @@ export const ar: Strings = {
       { tag: 'طعام بلا تعقيد', title: 'كُل بشكل طبيعي.\nونحن نتابع.', text: 'أخبرنا بما أكلته أو التقط صورة – والمدرب يحسب الباقي.', alt: 'خبز مع بيض وأفوكادو وسبانخ' },
     ],
   },
-  common: { back: 'رجوع' },
+  common: { back: 'رجوع', and: 'و' },
   language: {
     title: 'اللغة',
     auto: 'حسب لغة الهاتف',
@@ -310,6 +310,17 @@ export const ar: Strings = {
     close: 'إغلاق',
     back: 'رجوع',
     newPhoto: 'صورة جديدة',
+  },
+  sports: {
+    names: { strength: 'القوة', running: 'الجري', cycling: 'ركوب الدراجة', swimming: 'السباحة', boxing: 'الملاكمة/الفنون القتالية', football: 'كرة القدم/الرياضات الجماعية', yoga: 'اليوغا', walking: 'المشي' },
+    title: 'رياضتك',
+    hint: 'اختر حتى 3. سيكيّف المدرب خططك ونصائحه مع رياضتك.',
+    max: 'يمكنك اختيار حتى 3 رياضات.',
+    planFor: (names: string) => `أنشئ خطة لـ ${names} مع المدرب`,
+    askPlan: (names: string) => `أنشئ لي خطة تدريب تناسب ${names}.`,
+    quickLog: 'سجّل رياضتك',
+    pick: 'هل تمارس رياضة؟ اخترها في الملف الشخصي وسيكيّف المدرب خططك.',
+    pickButton: 'اختر رياضتك',
   },
   trainingPlan: {
     title: 'خطة التمارين',

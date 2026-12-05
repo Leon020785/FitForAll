@@ -20,7 +20,7 @@ export const da = {
       { tag: 'MAD UDEN BESVÆR', title: 'Spis normalt.\nVi holder styr på det.', text: 'Fortæl, hvad du har spist, eller tag et billede – coachen regner det ud.', alt: 'Rugbrød med æg, avocado og spinat' },
     ],
   },
-  common: { back: 'Tilbage' },
+  common: { back: 'Tilbage', and: 'og' },
   language: {
     title: 'Sprog',
     auto: 'Følg telefonen',
@@ -312,6 +312,17 @@ export const da = {
     close: 'Luk',
     back: 'Tilbage',
     newPhoto: 'Nyt billede',
+  },
+  sports: {
+    names: { strength: 'Styrke', running: 'Løb', cycling: 'Cykling', swimming: 'Svømning', boxing: 'Boksning/kampsport', football: 'Fodbold/holdsport', yoga: 'Yoga', walking: 'Gåture' },
+    title: 'Din sport',
+    hint: 'Vælg op til 3. Coachen tilpasser dine planer og råd til din sport.',
+    max: 'Du kan vælge op til 3 sportsgrene.',
+    planFor: (names: string) => `Lav en plan til ${names} med coachen`,
+    askPlan: (names: string) => `Lav en træningsplan til mig, der passer til ${names}.`,
+    quickLog: 'Log din sport',
+    pick: 'Dyrker du en sport? Vælg den under Profil, så tilpasser coachen dine planer.',
+    pickButton: 'Vælg din sport',
   },
   trainingPlan: {
     title: 'Træningsplan',

@@ -5,6 +5,7 @@ const profile = {
   activity: 'light' as const,
   diet: { diet: 'vegetarian' as const, excludedFoods: ['nødder'] },
   detailLevel: 'medium' as const,
+  sports: ['swimming' as const, 'boxing' as const],
 };
 
 describe('profile-storage', () => {
@@ -16,6 +17,12 @@ describe('profile-storage', () => {
     expect(parseStoredProfile(null)).toBeNull();
     expect(parseStoredProfile('{ikke json')).toBeNull();
     expect(parseStoredProfile(JSON.stringify({ version: 2 }))).toBeNull();
+  });
+
+  it('læser ældre profiler uden sport som en tom liste', () => {
+    const old = JSON.parse(serializeProfile(profile));
+    delete old.sports;
+    expect(parseStoredProfile(JSON.stringify(old))?.sports).toEqual([]);
   });
 
   it('afviser ugyldige værdier', () => {

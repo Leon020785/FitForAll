@@ -13,7 +13,7 @@ const STORAGE_KEY = 'profile_v1';
  * indlæser den ved opstart. Profilen indeholder sundhedsdata, derfor krypteret.
  */
 export function ProfilePersistence({ children }: { children: ReactNode }) {
-  const { values, setValues, activity, setActivity, diet, setDiet } = useProfile();
+  const { values, setValues, activity, setActivity, diet, setDiet, sports, setSports } = useProfile();
   const { level, setLevel } = useDetailLevel();
   const [loaded, setLoaded] = useState(false);
 
@@ -27,6 +27,7 @@ export function ProfilePersistence({ children }: { children: ReactNode }) {
           setActivity(stored.activity);
           setDiet(stored.diet);
           setLevel(stored.detailLevel);
+          setSports(stored.sports);
         }
       })
       .catch(() => {
@@ -42,11 +43,11 @@ export function ProfilePersistence({ children }: { children: ReactNode }) {
     if (!loaded) return;
     SecureStore.setItemAsync(
       STORAGE_KEY,
-      serializeProfile({ values, activity, diet, detailLevel: level }),
+      serializeProfile({ values, activity, diet, detailLevel: level, sports }),
     ).catch(() => {
       // Fejl ved gem må ikke vælte appen; næste ændring prøver igen.
     });
-  }, [loaded, values, activity, diet, level]);
+  }, [loaded, values, activity, diet, level, sports]);
 
   // Vis først appen, når profilen er indlæst (tager typisk få millisekunder).
   return loaded ? <>{children}</> : null;

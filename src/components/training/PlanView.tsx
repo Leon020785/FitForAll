@@ -9,6 +9,7 @@ import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { colors, pastels, radius, spacing } from '@/constants/theme';
+import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
 import { tr } from '@/i18n';
 import { getValue, setValue } from '@/lib/db';
@@ -16,6 +17,7 @@ import { todayKey } from '@/lib/food-log/food-log';
 import { formatNumber } from '@/lib/format';
 import { addDays } from '@/lib/training/calendar';
 import { estimateMinutes, nextPlanDay, planFromTemplate, TEMPLATES, templateInfo, type PlanDay } from '@/lib/training/plan';
+import { sportsForPlan } from '@/lib/sports';
 import { buildReport, type ExerciseProgress } from '@/lib/training/report';
 
 const t = tr.trainingPlan;
@@ -25,6 +27,9 @@ const TIP_KEY = 'tip_exercise_guide_closed';
 /** "Plan": træningsplanen som kort pr. pas – eller valg af plan, hvis der ingen er. */
 export function PlanView() {
   const { plan, setPlan, active, loadRecentStrength, loadRange, revision } = useTraining();
+  const { sports } = useProfile();
+  const planSports = sportsForPlan(sports);
+  const sportNames = planSports.map((x) => tr.sports.names[x].toLowerCase()).join(` ${tr.common.and} `);
   const [showOther, setShowOther] = useState(false);
   const [next, setNext] = useState<PlanDay | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -72,6 +77,19 @@ export function PlanView() {
             <Button label={t.withCoach} variant="dark" />
           </Link>
         </View>
+
+        {planSports.length > 0 ? (
+          <Link href={{ pathname: '/coach', params: { mode: 'trainingplan', q: tr.sports.askPlan(sportNames) } }} asChild>
+            <Button label={`💬 ${tr.sports.planFor(sportNames)}`} variant="dark" />
+          </Link>
+        ) : sports.length === 0 ? (
+          <View style={styles.sportCard}>
+            <Text style={styles.muted}>{tr.sports.pick}</Text>
+            <Link href="/profile" asChild>
+              <Button label={tr.sports.pickButton} variant="outline" />
+            </Link>
+          </View>
+        ) : null}
 
         <Text style={styles.section} accessibilityRole="header">
           {t.templatesTitle}
@@ -236,6 +254,11 @@ export function PlanView() {
           <Link href={COACH_HREF} asChild>
             <Button label={`💬 ${t.editWithCoach}`} variant="outline" />
           </Link>
+          {planSports.length > 0 && (
+            <Link href={{ pathname: '/coach', params: { mode: 'trainingplan', q: tr.sports.askPlan(sportNames) } }} asChild>
+              <Button label={`💬 ${tr.sports.planFor(sportNames)}`} variant="outline" />
+            </Link>
+          )}
           <Button label={t.newPlan} variant="light" onPress={confirmNew} />
         </>
       )}
@@ -275,6 +298,7 @@ function NavButton({ label, onPress, expanded }: { label: string; onPress: () =>
 }
 
 const styles = StyleSheet.create({
+  sportCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   nextCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.ink, borderRadius: radius.lg, padding: spacing.md },
   nextEyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: '#8CC3A6' },
   nextTitle: { fontSize: 22, fontWeight: '700', color: '#FFFFFF' },

@@ -7,6 +7,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 import { DetailLevelPicker } from '@/components/DetailLevelPicker';
 import { DietPreferencesForm } from '@/components/DietPreferencesForm';
 import { LanguagePicker } from '@/components/LanguagePicker';
+import { SportPicker } from '@/components/SportPicker';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -115,6 +116,7 @@ export default function ProfileTab() {
         ))}
       </View>
 
+      <SportPicker />
       <LanguagePicker />
       <DetailLevelPicker />
       <DietPreferencesForm value={diet} onChange={setDiet} />

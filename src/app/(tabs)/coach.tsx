@@ -97,7 +97,7 @@ export default function CoachScreen() {
   const logMode = mode === 'log';
   const trainingMode = mode === 'training';
   const trainingPlanMode = mode === 'trainingplan';
-  const { values, setValues, activity, setActivity, diet, setDiet } = useProfile();
+  const { values, setValues, activity, setActivity, diet, setDiet, sports } = useProfile();
   const { level } = useDetailLevel();
   const { plan, selected, setPlan } = useMealPlan();
   const { entries: foodToday, addItems } = useFoodLog();
@@ -198,6 +198,7 @@ export default function CoachScreen() {
         diet: dietNow,
         detailLevel: level,
         mealPlan: plan ? { plan, selected } : null,
+        sports,
       });
       if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow) + '\n' + PLAN_PHOTO_NOTE;
       else if (logMode) system += '\n' + buildFoodLogInstruction(foodToday, targetKcal) + '\n' + describeTraining(trainingToday);
