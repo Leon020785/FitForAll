@@ -91,7 +91,7 @@ const TRAINING_PLAN_HREF = { pathname: '/training', params: { view: 'plan' } } a
  * Med ?mode=log fortæller brugeren, hvad de har spist, og gemmer det i "Spist i dag" (US-14).
  */
 export default function CoachScreen() {
-  const { mode, photo: photoParam } = useLocalSearchParams<{ mode?: string; photo?: string }>();
+  const { mode, photo: photoParam, q } = useLocalSearchParams<{ mode?: string; photo?: string; q?: string }>();
   const planMode = mode === 'plan';
   const logMode = mode === 'log';
   const trainingMode = mode === 'training';
@@ -144,6 +144,13 @@ export default function CoachScreen() {
   const cameraOpened = useRef(false);
   const listRef = useRef<FlatList<UiMessage>>(null);
   const inputRef = useRef<TextInputInstance>(null);
+
+  // Forudfyldt spørgsmål, fx "Hvordan laver jeg bænkpres rigtigt?" fra en øvelses-guide.
+  useEffect(() => {
+    if (!q) return;
+    setInput(q);
+    router.setParams({ q: undefined });
+  }, [q]);
 
   useFocusEffect(
     useCallback(() => {

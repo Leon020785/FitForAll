@@ -2,6 +2,7 @@
   "expo": {
     "name": "fitforall",
     "slug": "fitforall",
+    "owner": "fitforall",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -25,7 +26,12 @@
     },
     "plugins": [
       "expo-router",
-      ["expo-localization", { "supportsRTL": true }],
+      [
+        "expo-localization",
+        {
+          "supportsRTL": true
+        }
+      ],
       [
         "expo-image-picker",
         {
@@ -46,6 +52,17 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "74820919-7979-4608-b864-fa6fcb280c55"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/74820919-7979-4608-b864-fa6fcb280c55"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
     }
   }
 }

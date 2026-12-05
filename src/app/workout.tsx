@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
@@ -173,7 +173,14 @@ export default function WorkoutScreen() {
 
       {active.exercises.map((e, ei) => (
         <View key={`${e.name}-${ei}`} style={[styles.exercise, { backgroundColor: pastels[ei % pastels.length] }]}>
-          <Text style={styles.exerciseName}>{e.name}</Text>
+          <View style={styles.exerciseHead}>
+            <Text style={[styles.exerciseName, styles.fill]}>{e.name}</Text>
+            <Link href={{ pathname: '/exercise', params: { day: active.planDayId, index: String(ei), name: e.name } }} asChild>
+              <Pressable accessibilityRole="button" accessibilityLabel={tr.exercise.guideA11y(e.name)} style={styles.guideButton}>
+                <Text style={styles.guideText}>{tr.exercise.seeGuide} ›</Text>
+              </Pressable>
+            </Link>
+          </View>
           <Text style={styles.muted}>
             {t.target(e.targetReps)}
             {e.last ? ` · ${t.last(e.last)}` : ''}
@@ -258,6 +265,9 @@ const styles = StyleSheet.create({
   restText: { fontSize: 18, fontWeight: '700', color: '#FFFFFF', fontVariant: ['tabular-nums'] },
   exercise: { borderRadius: radius.md, padding: spacing.md, gap: 6 },
   exerciseName: { fontSize: 18, fontWeight: '700' },
+  exerciseHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  guideButton: { minHeight: MIN_TOUCH, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.8)', justifyContent: 'center' },
+  guideText: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
   setRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   setLabel: { width: 20, fontSize: 15, fontWeight: '700', textAlign: 'center' },
   input: {
