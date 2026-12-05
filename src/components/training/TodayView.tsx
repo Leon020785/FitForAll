@@ -100,6 +100,13 @@ export function TodayView({ header }: { header: ReactNode }) {
         )}
       </View>
 
+      <View style={styles.importCard}>
+        <Text style={styles.importText}>{t.importWatchHint}</Text>
+        <Link href={{ pathname: '/coach', params: { mode: 'training', photo: 'library' } }} asChild>
+          <Button label={t.importWatch} variant="dark" />
+        </Link>
+      </View>
+
       <Link href={{ pathname: '/coach', params: { mode: 'training' } }} asChild>
         <Button label={`💬 ${t.tellCoach}`} variant="dark" />
       </Link>
@@ -234,6 +241,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   small: { fontSize: 13, color: colors.textMuted },
   label: { fontSize: 15, fontWeight: '600' },
+  importCard: { backgroundColor: colors.sky, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
+  importText: { fontSize: 14, lineHeight: 20 },
   sportBox: { gap: spacing.xs },
   sportRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   sportChip: { minHeight: MIN_TOUCH, paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.mint, justifyContent: 'center' },
