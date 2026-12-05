@@ -1,3 +1,4 @@
+import { BurnStatus } from '@/components/BurnStatus';
 import { Link } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -65,6 +66,7 @@ export function TodayView({ header }: { header: ReactNode }) {
   return (
     <Screen subtitle={t.eyebrow} title={t.title}>
       {header}
+      <BurnStatus />
 
       {active ? (
         <View style={styles.banner}>

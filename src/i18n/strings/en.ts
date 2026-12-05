@@ -628,6 +628,14 @@ export const en: Strings = {
     change: 'Change',
     connect: 'Connect',
   },
+  burn: {
+    title: "Calories burned",
+    today: "Today",
+    week: "This week",
+    none: "No training logged today yet.",
+    line: (min: number, n: number) => `${min} min · ${n} ${n === 1 ? 'workout' : 'workouts'}`,
+    foodHint: (kcal: string) => `🔥 You burned ${kcal} kcal training today – you can eat about that much extra.`,
+  },
   privacy: {
     costTitle: "💰 What does it cost?",
     costText: "You only pay for what you use – directly to OpenAI or Anthropic, never to us. A message to the coach typically costs $0.01–0.03 (a few cents). A food photo costs a little more.",

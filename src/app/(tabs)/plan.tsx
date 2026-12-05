@@ -12,6 +12,7 @@ import { colors, MIN_TOUCH, radius, shadow, spacing } from '@/constants/theme';
 import { useDetailLevel } from '@/context/DetailLevelContext';
 import { useMealPlan } from '@/context/MealPlanContext';
 import { useProfile } from '@/context/ProfileContext';
+import { useTraining } from '@/context/TrainingContext';
 import { useMealEating } from '@/hooks/useMealEating';
 import { tr } from '@/i18n';
 import { ChatError, pickModel, sendChat } from '@/lib/ai/chat';
@@ -22,6 +23,7 @@ import { calculateTdee } from '@/lib/energy';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { MealPlanParseError, parseMealPlan, sumSelected } from '@/lib/meal-plan/parse';
 import { validateProfile } from '@/lib/profile-validation';
+import { sumBurned } from '@/lib/training/training';
 
 const t = tr.plan;
 const s = tr.start;
@@ -58,6 +60,7 @@ function ViewSwitch({ log }: { log: boolean }) {
 }
 
 function MealPlanView({ header }: { header: ReactNode }) {
+  const { entries: trainingToday } = useTraining();
   const { values, activity, diet, sports } = useProfile();
   const { level } = useDetailLevel();
   const { plan, selected, select, setPlan } = useMealPlan();
@@ -150,6 +153,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
   }
 
   const totals = sumSelected(plan, selected);
+  const burnedToday = sumBurned(trainingToday).kcal;
   const eatenCount = plan.meals.filter((_, i) => isEaten(i)).length;
   const nextIndex = plan.meals.findIndex((_, i) => !isEaten(i));
   const nextMeal = nextIndex >= 0 ? plan.meals[nextIndex] : null;
@@ -167,6 +171,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
         {t.mealsEaten(eatenCount, plan.meals.length)} · {t.kcalOf(formatNumber(totals.kcal), formatNumber(plan.targetKcal))}
       </Text>
 
+      {burnedToday > 0 && <Text style={styles.burnHint}>{tr.burn.foodHint(formatNumber(burnedToday))}</Text>}
       {removed > 0 && <Text style={styles.hint}>{t.removed(removed)}</Text>}
 
       {nextMeal && nextOption ? (
@@ -253,6 +258,7 @@ function ErrorText({ error }: { error: PlanError | null }) {
 }
 
 const styles = StyleSheet.create({
+  burnHint: { fontSize: 14, lineHeight: 20, color: colors.text, backgroundColor: colors.peach, borderRadius: radius.sm, padding: 12 },
   switch: { flexDirection: 'row', gap: 6, backgroundColor: '#E9EBF0', borderRadius: 18, padding: 5 },
   switchOption: {
     flex: 1,

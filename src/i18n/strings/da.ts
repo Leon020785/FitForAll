@@ -634,6 +634,14 @@ export const da = {
     change: 'Skift',
     connect: 'Forbind',
   },
+  burn: {
+    title: "Din forbrænding",
+    today: "I dag",
+    week: "Denne uge",
+    none: "Ingen træning logget i dag endnu.",
+    line: (min: number, n: number) => `${min} min · ${n} ${n === 1 ? 'træning' : 'træninger'}`,
+    foodHint: (kcal: string) => `🔥 Du har forbrændt ${kcal} kcal ved træning i dag – du kan spise ca. det samme ekstra.`,
+  },
   privacy: {
     costTitle: "💰 Hvad koster det?",
     costText: "Du betaler kun for det, du bruger – direkte til OpenAI eller Anthropic, aldrig til os. En besked til coachen koster typisk $0,01–0,03 (få øre). Et madbillede koster lidt mere.",

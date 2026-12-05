@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { BurnStatus } from '@/components/BurnStatus';
 import { ExerciseRow } from '@/components/training/ExerciseRow';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
@@ -160,6 +161,8 @@ export function PlanView() {
           href={{ pathname: '/workout', params: { day: next.id } }}
         />
       ) : null}
+
+      <BurnStatus />
 
       {showTip && (
         <View style={styles.tip}>

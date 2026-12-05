@@ -628,6 +628,14 @@ export const sv: Strings = {
     change: 'Byt',
     connect: 'Anslut',
   },
+  burn: {
+    title: "Din förbränning",
+    today: "Idag",
+    week: "Den här veckan",
+    none: "Ingen träning loggad idag än.",
+    line: (min: number, n: number) => `${min} min · ${n} ${n === 1 ? 'träningspass' : 'träningspass'}`,
+    foodHint: (kcal: string) => `🔥 Du har förbränt ${kcal} kcal på träning idag – du kan äta ungefär lika mycket extra.`,
+  },
   privacy: {
     costTitle: "💰 Vad kostar det?",
     costText: "Du betalar bara för det du använder – direkt till OpenAI eller Anthropic, aldrig till oss. Ett meddelande till coachen kostar oftast $0,01–0,03 (några öre). En matbild kostar lite mer.",
