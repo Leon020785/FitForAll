@@ -31,6 +31,8 @@ import { tr } from '@/i18n';
 import { ChatError, pickModel, sendChat, type ChatErrorCode, type ChatMessage } from '@/lib/ai/chat';
 import { formatRecord } from '@/components/RecordsCard';
 import { useRecords } from '@/hooks/useRecords';
+import { getValue } from '@/lib/db';
+import { parseGoal } from '@/lib/goals';
 import { BODY_PHOTO_RULES } from '@/lib/ai/body-photo';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { buildFoodLogInstruction, describeFoodLog, parseFoodLogReply } from '@/lib/ai/food-log-chat';
@@ -124,6 +126,15 @@ export default function CoachScreen() {
   // De sidste 14 dages træning og fremgang – så coachen kender brugeren uden at spørge.
   const [recentText, setRecentText] = useState('');
   const { records } = useRecords();
+  const [goalText, setGoalText] = useState('');
+  useEffect(() => {
+    getValue('weekly_goal')
+      .then((raw) => {
+        const g = parseGoal(raw);
+        setGoalText(g ? `Brugerens ugemål: ${g.target} ${g.kind === 'all' ? 'min træning' : `km ${g.kind}`} om ugen.` : '');
+      })
+      .catch(() => undefined);
+  }, [revision]);
   const recordsText =
     records.length > 0
       ? `Personlige rekorder (GPS): ${records.map((r) => `${tr.records.names[r.key]} ${formatRecord(r)} (${r.date})`).join(', ')}.`
@@ -244,6 +255,7 @@ export default function CoachScreen() {
             describeTrainingPlan(trainingPlan),
             recentText,
             recordsText,
+            goalText,
             CHAT_PHOTO_NOTE,
           ].join('\n');
 

@@ -6,6 +6,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { BurnStatus } from '@/components/BurnStatus';
 import { RecordCard } from '@/components/RecordCard';
 import { RecordsCard } from '@/components/RecordsCard';
+import { WeeklyGoalCard } from '@/components/WeeklyGoalCard';
 import { TipCard } from '@/components/TipCard';
 import { ExerciseRow } from '@/components/training/ExerciseRow';
 import { Button } from '@/components/ui/Button';
@@ -87,6 +88,7 @@ export function PlanView() {
         </View>
 
         <RecordCard />
+        <WeeklyGoalCard />
         <RecordsCard />
         <TipCard ids={trainingTips(null, sports)} />
 
@@ -171,6 +173,7 @@ export function PlanView() {
       ) : null}
 
       <RecordCard />
+      <WeeklyGoalCard />
       <BurnStatus />
       <RecordsCard />
       <TipCard ids={trainingTips(plan.goal, sports)} />
