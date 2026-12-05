@@ -208,9 +208,10 @@ export const ar: Strings = {
     welcomeHello: 'مرحبًا!',
     welcomeTraining: (name: string) => `لديك ${name} في الخطة اليوم.`,
     welcomeKcal: (kcal: string) => `تحتاج حوالي ${kcal} سعرة إضافية اليوم.`,
-    welcomeAsk: 'بماذا يمكنني مساعدتك؟',
+    welcomeAsk: 'ما الذي تود أن تتحسن فيه؟ إذا لم تكن متأكداً فسأقترح عليك.',
     suggestionsTitle: 'اقتراحات',
     suggestions: {
+      improve: "ماذا يجب أن أحسّن؟",
       dinner: 'ماذا آكل الليلة؟',
       warmup: 'جهّزني بالإحماء للتمرين',
       notGaining: 'لماذا لا يزيد وزني؟',

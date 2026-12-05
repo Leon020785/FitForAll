@@ -204,9 +204,10 @@ export const en: Strings = {
     welcomeHello: 'Hi!',
     welcomeTraining: (name: string) => `You have ${name} on the plan today.`,
     welcomeKcal: (kcal: string) => `You need about ${kcal} kcal more today.`,
-    welcomeAsk: 'What can I help with?',
+    welcomeAsk: 'What would you like to get better at? If you’re not sure, I’ll suggest something.',
     suggestionsTitle: 'Suggestions',
     suggestions: {
+      improve: "What should I improve?",
       dinner: 'What should I eat tonight?',
       warmup: 'Warm me up for training',
       notGaining: "Why am I not gaining weight?",

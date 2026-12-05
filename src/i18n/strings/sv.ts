@@ -204,9 +204,10 @@ export const sv: Strings = {
     welcomeHello: 'Hej!',
     welcomeTraining: (name: string) => `Du har ${name} på schemat i dag.`,
     welcomeKcal: (kcal: string) => `Du behöver ca ${kcal} kcal till i dag.`,
-    welcomeAsk: 'Vad kan jag hjälpa till med?',
+    welcomeAsk: 'Vad vill du bli bättre på? Är du osäker kommer jag med förslag.',
     suggestionsTitle: 'Förslag',
     suggestions: {
+      improve: "Vad ska jag förbättra?",
       dinner: 'Vad ska jag äta i kväll?',
       warmup: 'Värm upp mig inför träningen',
       notGaining: 'Varför går jag inte upp i vikt?',

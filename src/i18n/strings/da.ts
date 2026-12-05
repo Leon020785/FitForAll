@@ -210,9 +210,10 @@ export const da = {
     welcomeHello: 'Hej!',
     welcomeTraining: (name: string) => `Du har ${name} på planen i dag.`,
     welcomeKcal: (kcal: string) => `Du mangler ca. ${kcal} kcal i dag.`,
-    welcomeAsk: 'Hvad kan jeg hjælpe med?',
+    welcomeAsk: 'Hvad vil du gerne blive bedre til? Er du i tvivl, så kommer jeg med forslag.',
     suggestionsTitle: 'Forslag',
     suggestions: {
+      improve: "Hvad skal jeg forbedre?",
       dinner: 'Hvad skal jeg spise i aften?',
       warmup: 'Varm mig op til træning',
       notGaining: 'Hvorfor tager jeg ikke på?',

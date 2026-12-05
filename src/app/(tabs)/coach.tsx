@@ -41,7 +41,10 @@ import {
   type ProfileSuggestion,
 } from '@/lib/ai/plan-chat';
 import { PROVIDERS } from '@/lib/ai/providers';
-import { buildTrainingInstruction, describeTraining, parseTrainingReply } from '@/lib/ai/training-chat';
+import { buildTrainingInstruction, describeRecentTraining, describeTraining, parseTrainingReply } from '@/lib/ai/training-chat';
+import { buildReport } from '@/lib/training/report';
+import { addDays } from '@/lib/training/calendar';
+import { todayKey } from '@/lib/food-log/food-log';
 import {
   buildTrainingPlanInstruction,
   describeTrainingPlan,
@@ -77,6 +80,7 @@ const TRAINING_HREF = { pathname: '/training', params: { view: 'today' } } as co
 
 /** Forslag i den almindelige chat. Nogle sendes som besked, andre åbner den rette chat. */
 const SUGGESTIONS: { key: keyof typeof tr.coach.suggestions; href?: Href }[] = [
+  { key: 'improve' },
   { key: 'dinner' },
   { key: 'logFood', href: { pathname: '/coach', params: { mode: 'log' } } },
   { key: 'warmup' },
@@ -107,8 +111,20 @@ export default function CoachScreen() {
     plan: trainingPlan,
     setPlan: setTrainingPlan,
     loadRecentStrength,
+    loadRange,
+    revision,
   } = useTraining();
   const normalMode = !planMode && !logMode && !trainingMode && !trainingPlanMode;
+
+  // De sidste 14 dages træning og fremgang – så coachen kender brugeren uden at spørge.
+  const [recentText, setRecentText] = useState('');
+  useEffect(() => {
+    const to = todayKey();
+    const from = addDays(to, -13);
+    loadRange(from, to)
+      .then((entries) => setRecentText(describeRecentTraining(buildReport(entries, trainingPlan, from, to), sumBurned(entries).kcal)))
+      .catch(() => setRecentText(''));
+  }, [loadRange, revision, trainingPlan]);
 
   // Personlig velkomst: dagens pas og hvor mange kcal der mangler.
   const [nextDay, setNextDay] = useState<PlanDay | null>(null);
@@ -203,7 +219,8 @@ export default function CoachScreen() {
       if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow) + '\n' + PLAN_PHOTO_NOTE;
       else if (logMode) system += '\n' + buildFoodLogInstruction(foodToday, targetKcal) + '\n' + describeTraining(trainingToday);
       else if (trainingMode) system += '\n' + buildTrainingInstruction(trainingToday, weightKg);
-      else if (trainingPlanMode) system += '\n' + buildTrainingPlanInstruction(trainingPlan) + '\n' + CHAT_PHOTO_NOTE;
+      else if (trainingPlanMode)
+        system += '\n' + buildTrainingPlanInstruction(trainingPlan) + '\n' + recentText + '\n' + CHAT_PHOTO_NOTE;
       else
         system +=
           '\n' + [
@@ -211,6 +228,7 @@ export default function CoachScreen() {
             describeFoodLog(foodToday),
             describeTraining(trainingToday),
             describeTrainingPlan(trainingPlan),
+            recentText,
             CHAT_PHOTO_NOTE,
           ].join('\n');
 

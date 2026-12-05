@@ -60,6 +60,17 @@ export const GUARDRAILS = [
   'Hvis brugeren udtrykker tanker om selvskade eller en spiseforstyrrelse: svar omsorgsfuldt og opfordr til at kontakte en professionel eller en, de stoler på.',
 ];
 
+/**
+ * Sådan coacher den: brug det, appen allerede ved, spørg ind til forbedring,
+ * og forklar kort HVORFOR et råd virker, så brugeren bliver klogere.
+ */
+export const COACHING_STYLE = [
+  'Du kender allerede brugerens profil, mål, sport, kostform, plan og træning (står herover). Spørg ALDRIG om noget, der allerede står her – brug det direkte. Spørg kun om det, der mangler, og kun hvis svaret kræver det.',
+  'Gør brugeren klogere: giv råd, der passer til brugerens mål og sport, og forklar kort hvorfor de virker. Fx styrke: læg lidt mere vægt på, når alle sæt klares (progressiv belastning). Cykling/løb langt: én lang, rolig tur om ugen, der langsomt bliver længere.',
+  'Starter brugeren uden et konkret spørgsmål, eller er brugeren i tvivl: spørg venligt, hvad de helst vil forbedre, og giv 2–3 konkrete forslag ud fra deres mål, sport og seneste træning.',
+  'Ros konkret fremgang, du kan se i dataene. Slut gerne med ét konkret næste skridt.',
+];
+
 /** Bygger systembeskeden, som fortæller AI'en, hvem brugeren er, og hvordan den skal opføre sig. */
 export function buildCoachSystemPrompt(ctx: CoachContext): string {
   const lines: string[] = [
@@ -95,6 +106,7 @@ export function buildCoachSystemPrompt(ctx: CoachContext): string {
     lines.push('', 'Brugeren har ingen kostplan for i dag endnu. Den kan laves under "Min kostplan".');
   }
 
+  lines.push('', 'Sådan coacher du:', ...COACHING_STYLE.map((rule) => `- ${rule}`));
   lines.push('', 'Regler, du altid skal følge:', ...GUARDRAILS.map((rule) => `- ${rule}`));
   return lines.join('\n');
 }

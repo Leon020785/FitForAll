@@ -15,6 +15,24 @@ export function describeTraining(entries: WorkoutEntry[]): string {
   return `Brugeren har i dag trænet: ${list}. Ca. ${total.kcal} kcal forbrændt ud over hvile.`;
 }
 
+/** De sidste ~14 dages træning og fremgang, så coachen kan give personlige forslag uden at spørge. */
+export function describeRecentTraining(report: {
+  count: number;
+  totalMinutes: number;
+  activeDays: number;
+  progress: { name: string; firstKg: number; lastKg: number; diff: number }[];
+}, kcal: number): string {
+  if (report.count === 0) return 'Brugeren har ikke logget træning de sidste 14 dage.';
+  const progress = report.progress
+    .slice(0, 3)
+    .map((p) => `${p.name} ${p.firstKg}→${p.lastKg} kg`)
+    .join(', ');
+  return (
+    `De sidste 14 dage: ${report.count} træninger på ${report.activeDays} dage, ${report.totalMinutes} min, ca. ${kcal} kcal forbrændt.` +
+    (progress ? ` Fremgang: ${progress}.` : ' Ingen målt fremgang i kg endnu.')
+  );
+}
+
 /**
  * Træningslog-chat: brugeren fortæller, hvad de har trænet,
  * og coachen laver det om til aktiviteter med MET-værdi, som brugeren gemmer med ét tryk.
