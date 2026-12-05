@@ -314,12 +314,14 @@ export default function CoachScreen() {
       { text: t.cancel, style: 'cancel' },
     ]);
 
-  // Kommer man fra "Tag et billede af maden", åbner kameraet med det samme (én gang).
+  // Kommer man fra "Tag et billede af maden" (kamera) eller "Importér fra dit ur" (billeder),
+  // åbner kameraet eller billedvælgeren med det samme (én gang).
   useEffect(() => {
-    if (!(logMode || trainingMode) || photoParam !== 'camera' || !connection || cameraOpened.current) return;
+    const source = photoParam === 'camera' ? 'camera' : photoParam === 'library' ? 'library' : null;
+    if (!(logMode || trainingMode) || !source || !connection || cameraOpened.current) return;
     cameraOpened.current = true;
     router.setParams({ photo: undefined });
-    choosePhoto('camera');
+    choosePhoto(source);
     // choosePhoto er stabil nok her; vi vil kun reagere på parametre og forbindelse.
   }, [logMode, trainingMode, photoParam, connection]);
 

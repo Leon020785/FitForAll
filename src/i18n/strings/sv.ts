@@ -232,6 +232,8 @@ export const sv: Strings = {
     noWeight: 'Fyll i din vikt i profilen för att se hur mycket du förbränner.',
     tellCoach: 'Berätta för coachen vad du har tränat',
     photoCoach: '📷 Ta en bild på displayen',
+    importWatch: '⌚ Importera från din klocka',
+    importWatchHint: 'Ta en skärmbild av passet i din klock-app (t.ex. Apple Fitness, Garmin eller Strava) och välj den här. Coachen läser av tid, distans och puls.',
     addSelf: '+ Lägg till själv',
     empty: 'Ingen träning i dag än. En promenad räknas också!',
     remove: (name: string) => `Radera ${name}`,
