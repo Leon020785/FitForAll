@@ -140,6 +140,10 @@ export const sv: Strings = {
     },
   },
   coach: {
+    bodyTitle: "Råd utifrån en bild",
+    bodyWelcome: "Ta en bild av dig själv – t.ex. framifrån eller från sidan i tajta kläder – och skriv gärna vad du vill förbättra. Då får du en vänlig, motiverande bedömning och 2–3 konkreta råd utifrån ditt mål och din sport.",
+    bodyPrivacy: "🔒 Bilden skickas bara till din egen AI och sparas inte i appen. Coachen gissar aldrig din vikt eller fettprocent och bedömer aldrig ditt utseende – den fokuserar på vad du kan träna för att nå ditt mål.",
+    photoDefaultBody: "Här är en bild av mig. Vad kan jag träna för att bli bättre?",
     title: 'Din AI-coach',
     openButton: 'Chatta med din coach',
     via: (provider: string) => `via ${provider}`,
@@ -207,6 +211,7 @@ export const sv: Strings = {
     welcomeAsk: 'Vad vill du bli bättre på? Är du osäker kommer jag med förslag.',
     suggestionsTitle: 'Förslag',
     suggestions: {
+      body: "📸 Råd utifrån en bild av dig",
       improve: "Vad ska jag förbättra?",
       dinner: 'Vad ska jag äta i kväll?',
       warmup: 'Värm upp mig inför träningen',
@@ -681,7 +686,7 @@ export const sv: Strings = {
     items: [
       { icon: "📱", title: "Din data stannar på telefonen", text: "Profil, matlogg och träning sparas bara på din telefon. Inget konto, inget moln." },
       { icon: "🔑", title: "Din AI-nyckel är inlåst", text: "Nyckeln sparas i telefonens säkra nyckelvalv (Keychain på iPhone, Keystore på Android). Den visas aldrig i sin helhet på skärmen." },
-      { icon: "📷", title: "Dina bilder", text: "Innan en bild skickas görs den mindre, och dold info som GPS-position och telefonmodell tas bort. Appen sparar inte bilden." },
+      { icon: "📷", title: "Dina bilder", text: "Innan en bild skickas görs den mindre, och dold info som GPS-position och telefonmodell tas bort. Appen sparar inte bilden – inte heller bilder av dig själv som du skickar för att få råd." },
       { icon: "🤖", title: "Vad skickas till AI:n?", text: "Bara det du själv skriver eller fotograferar, plus de siffror coachen behöver (t.ex. ålder, vikt och mål). Det går direkt från din telefon till den AI du valt – aldrig via oss." },
       { icon: "🛡️", title: "Vad gör AI-företaget med det?", text: "OpenAI och Anthropic tränar inte sin AI på data från utvecklarkonton (API). OpenAI kan spara det i upp till 30 dagar för att upptäcka missbruk." },
       { icon: "🚫", title: "Inga annonser eller spårning", text: "Appen har inga annonser och inga analysverktyg, och vi säljer aldrig data." },

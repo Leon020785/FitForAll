@@ -146,6 +146,10 @@ export const da = {
     },
   },
   coach: {
+    bodyTitle: "Råd ud fra et billede",
+    bodyWelcome: "Tag et billede af dig selv – fx forfra eller fra siden i tætsiddende tøj – og skriv gerne, hvad du vil forbedre. Så får du en venlig, motiverende vurdering og 2–3 konkrete råd ud fra dit mål og din sport.",
+    bodyPrivacy: "🔒 Billedet sendes kun til din egen AI og gemmes ikke i appen. Coachen gætter aldrig din vægt eller fedtprocent og vurderer aldrig dit udseende – den fokuserer på, hvad du kan træne for at nå dit mål.",
+    photoDefaultBody: "Her er et billede af mig. Hvad kan jeg træne for at blive bedre?",
     title: 'Din AI-coach',
     openButton: 'Chat med din coach',
     via: (provider: string) => `via ${provider}`,
@@ -213,6 +217,7 @@ export const da = {
     welcomeAsk: 'Hvad vil du gerne blive bedre til? Er du i tvivl, så kommer jeg med forslag.',
     suggestionsTitle: 'Forslag',
     suggestions: {
+      body: "📸 Råd ud fra et billede af dig",
       improve: "Hvad skal jeg forbedre?",
       dinner: 'Hvad skal jeg spise i aften?',
       warmup: 'Varm mig op til træning',
@@ -687,7 +692,7 @@ export const da = {
     items: [
       { icon: "📱", title: "Dine data bliver på telefonen", text: "Profil, madlog og træning gemmes kun på din telefon. Der er ingen konto og ingen cloud." },
       { icon: "🔑", title: "Din AI-nøgle er låst inde", text: "Nøglen gemmes i telefonens sikre nøgleboks (Keychain på iPhone, Keystore på Android). Den vises aldrig fuldt på skærmen." },
-      { icon: "📷", title: "Dine billeder", text: "Før et billede sendes, gøres det mindre, og skjult info som GPS-position og telefonmodel fjernes. Appen gemmer ikke billedet." },
+      { icon: "📷", title: "Dine billeder", text: "Før et billede sendes, gøres det mindre, og skjult info som GPS-position og telefonmodel fjernes. Appen gemmer ikke billedet – heller ikke billeder af dig selv, som du sender for at få råd." },
       { icon: "🤖", title: "Hvad sendes til AI'en?", text: "Kun det, du selv skriver eller fotograferer, plus de tal coachen skal bruge (fx alder, vægt og mål). Det går direkte fra din telefon til den AI, du har valgt – aldrig via os." },
       { icon: "🛡️", title: "Hvad gør AI-firmaet med det?", text: "OpenAI og Anthropic træner ikke deres AI på data fra udviklerkonti (API). OpenAI kan gemme det i op til 30 dage for at opdage misbrug." },
       { icon: "🚫", title: "Ingen reklamer eller sporing", text: "Appen har ingen reklamer og ingen analyseværktøjer, og vi sælger aldrig data." },

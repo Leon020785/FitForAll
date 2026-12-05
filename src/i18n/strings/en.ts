@@ -140,6 +140,10 @@ export const en: Strings = {
     },
   },
   coach: {
+    bodyTitle: "Advice from a photo",
+    bodyWelcome: "Take a photo of yourself – e.g. from the front or side in fitted clothes – and feel free to say what you want to improve. You’ll get a kind, motivating assessment and 2–3 concrete tips based on your goal and sport.",
+    bodyPrivacy: "🔒 The photo is only sent to your own AI and is not saved in the app. The coach never guesses your weight or body fat and never rates your looks – it focuses on what you can train to reach your goal.",
+    photoDefaultBody: "Here is a photo of me. What can I train to get better?",
     title: 'Your AI coach',
     openButton: 'Chat with your coach',
     via: (provider: string) => `via ${provider}`,
@@ -207,6 +211,7 @@ export const en: Strings = {
     welcomeAsk: 'What would you like to get better at? If you’re not sure, I’ll suggest something.',
     suggestionsTitle: 'Suggestions',
     suggestions: {
+      body: "📸 Advice from a photo of you",
       improve: "What should I improve?",
       dinner: 'What should I eat tonight?',
       warmup: 'Warm me up for training',
@@ -681,7 +686,7 @@ export const en: Strings = {
     items: [
       { icon: "📱", title: "Your data stays on your phone", text: "Profile, food log and training are only stored on your phone. No account, no cloud." },
       { icon: "🔑", title: "Your AI key is locked away", text: "The key is stored in your phone's secure key vault (Keychain on iPhone, Keystore on Android). It is never shown in full on screen." },
-      { icon: "📷", title: "Your photos", text: "Before a photo is sent, it is made smaller and hidden info such as GPS location and phone model is removed. The app does not keep the photo." },
+      { icon: "📷", title: "Your photos", text: "Before a photo is sent, it is made smaller and hidden info such as GPS location and phone model is removed. The app does not keep the photo – including photos of yourself that you send for advice." },
       { icon: "🤖", title: "What is sent to the AI?", text: "Only what you write or photograph, plus the numbers the coach needs (e.g. age, weight and goal). It goes straight from your phone to the AI you chose – never through us." },
       { icon: "🛡️", title: "What does the AI company do with it?", text: "OpenAI and Anthropic don't train their AI on data from developer accounts (API). OpenAI may keep it for up to 30 days to detect abuse." },
       { icon: "🚫", title: "No ads or tracking", text: "The app has no ads and no analytics tools, and we never sell data." },

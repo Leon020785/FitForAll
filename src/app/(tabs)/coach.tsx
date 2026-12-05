@@ -29,6 +29,7 @@ import { useTraining } from '@/context/TrainingContext';
 import { useProfile } from '@/context/ProfileContext';
 import { tr } from '@/i18n';
 import { ChatError, pickModel, sendChat, type ChatErrorCode, type ChatMessage } from '@/lib/ai/chat';
+import { BODY_PHOTO_RULES } from '@/lib/ai/body-photo';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { buildFoodLogInstruction, describeFoodLog, parseFoodLogReply } from '@/lib/ai/food-log-chat';
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
@@ -81,6 +82,7 @@ const TRAINING_HREF = { pathname: '/training', params: { view: 'today' } } as co
 /** Forslag i den almindelige chat. Nogle sendes som besked, andre åbner den rette chat. */
 const SUGGESTIONS: { key: keyof typeof tr.coach.suggestions; href?: Href }[] = [
   { key: 'improve' },
+  { key: 'body', href: { pathname: '/coach', params: { mode: 'body' } } },
   { key: 'dinner' },
   { key: 'logFood', href: { pathname: '/coach', params: { mode: 'log' } } },
   { key: 'warmup' },
@@ -101,6 +103,7 @@ export default function CoachScreen() {
   const logMode = mode === 'log';
   const trainingMode = mode === 'training';
   const trainingPlanMode = mode === 'trainingplan';
+  const bodyMode = mode === 'body';
   const { values, setValues, activity, setActivity, diet, setDiet, sports } = useProfile();
   const { level } = useDetailLevel();
   const { plan, selected, setPlan } = useMealPlan();
@@ -114,7 +117,7 @@ export default function CoachScreen() {
     loadRange,
     revision,
   } = useTraining();
-  const normalMode = !planMode && !logMode && !trainingMode && !trainingPlanMode;
+  const normalMode = !planMode && !logMode && !trainingMode && !trainingPlanMode && !bodyMode;
 
   // De sidste 14 dages træning og fremgang – så coachen kender brugeren uden at spørge.
   const [recentText, setRecentText] = useState('');
@@ -187,7 +190,9 @@ export default function CoachScreen() {
         ? t.photoDefaultTraining
         : planMode
           ? t.photoDefaultPlan
-          : t.photoDefaultChat;
+          : bodyMode
+            ? t.photoDefaultBody
+            : t.photoDefaultChat;
     const content = text.trim() || (attached ? defaultPhotoText : '');
     if (!content || !connection) return;
     const history: UiMessage[] = [...messages, { role: 'user', content, imageUri: attached?.uri }];
@@ -219,6 +224,8 @@ export default function CoachScreen() {
       if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow) + '\n' + PLAN_PHOTO_NOTE;
       else if (logMode) system += '\n' + buildFoodLogInstruction(foodToday, targetKcal) + '\n' + describeTraining(trainingToday);
       else if (trainingMode) system += '\n' + buildTrainingInstruction(trainingToday, weightKg);
+      else if (bodyMode)
+        system += '\n' + [BODY_PHOTO_RULES, describeTrainingPlan(trainingPlan), recentText].join('\n');
       else if (trainingPlanMode)
         system += '\n' + buildTrainingPlanInstruction(trainingPlan) + '\n' + recentText + '\n' + CHAT_PHOTO_NOTE;
       else
@@ -361,14 +368,16 @@ export default function CoachScreen() {
     setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, trainingPlanSaved: true } : m)));
   };
 
-  const showBack = planMode || logMode || trainingMode || trainingPlanMode;
+  const showBack = planMode || logMode || trainingMode || trainingPlanMode || bodyMode;
   const backTo = logMode
     ? LOG_HREF
     : trainingMode
       ? TRAINING_HREF
       : trainingPlanMode
         ? TRAINING_PLAN_HREF
-        : '/plan';
+        : bodyMode
+          ? '/coach'
+          : '/plan';
 
   if (connection === undefined) {
     return <ActivityIndicator style={styles.center} accessibilityLabel={tr.ai.loading} />;
@@ -399,7 +408,9 @@ export default function CoachScreen() {
                 ? t.trainingTitle
                 : trainingPlanMode
                   ? t.planChatTitle
-                  : t.title
+                  : bodyMode
+                    ? t.bodyTitle
+                    : t.title
         }
         // Fra Kostplan eller "Spist i dag" er der en vej tilbage dertil.
         back={showBack}
@@ -446,6 +457,17 @@ export default function CoachScreen() {
                     </Pressable>
                   ))}
                 </View>
+              </View>
+            ) : bodyMode ? (
+              <View style={styles.messageGroup}>
+                <View style={styles.bubbleCoach}>
+                  <Text style={styles.bubbleText}>{t.bodyWelcome}</Text>
+                </View>
+                <View style={styles.bodyPrivacy}>
+                  <Text style={styles.bodyPrivacyText}>{t.bodyPrivacy}</Text>
+                </View>
+                <Button label={`📷 ${t.takePhoto}`} onPress={() => choosePhoto('camera')} />
+                <Button label={t.choosePhoto} variant="outline" onPress={() => choosePhoto('library')} />
               </View>
             ) : (
             <View style={styles.bubbleCoach}>
@@ -807,6 +829,8 @@ function TrainingPlanCard({
 }
 
 const styles = StyleSheet.create({
+  bodyPrivacy: { backgroundColor: colors.lavender, borderRadius: radius.md, padding: spacing.md },
+  bodyPrivacyText: { fontSize: 13, lineHeight: 20, color: colors.text },
   fill: { flex: 1 },
   flex: { flex: 1 },
   center: { flex: 1 },
