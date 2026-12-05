@@ -17,7 +17,8 @@ const KEY = 'foodlog_v1';
 interface FoodLogValue {
   /** Kun dagens linjer – en log fra i går vises aldrig. */
   entries: FoodEntry[];
-  addItems: (items: FoodItem[], source: FoodEntry['source']) => void;
+  /** Returnerer de nye linjers id'er (så de kan fortrydes). */
+  addItems: (items: FoodItem[], source: FoodEntry['source']) => string[];
   removeEntry: (id: string) => void;
 }
 
@@ -61,11 +62,13 @@ export function FoodLogProvider({ children }: { children: ReactNode }) {
       entries,
       addItems: (items, source) => {
         markActiveDay(todayKey()).catch(() => undefined);
+        const created = toEntries(items, source);
         setLog((prev) => {
           const now = todayKey();
           const base = prev.date === now ? prev.entries : [];
-          return { date: now, entries: [...base, ...toEntries(items, source)] };
+          return { date: now, entries: [...base, ...created] };
         });
+        return created.map((e) => e.id);
       },
       removeEntry: (id) => setLog((prev) => ({ ...prev, entries: prev.entries.filter((e) => e.id !== id) })),
     };

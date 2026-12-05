@@ -18,8 +18,8 @@ export interface FoodEntry extends FoodItem {
   id: string;
   /** Klokkeslæt "HH:MM", hvor den blev logget. */
   time: string;
-  /** 'ai' = anslået af coachen, 'manual' = brugeren skrev selv tallene. */
-  source: 'ai' | 'manual';
+  /** 'ai' = anslået af coachen, 'manual' = brugeren skrev selv, 'plan' = afkrydset fra kostplanen. */
+  source: 'ai' | 'manual' | 'plan';
 }
 
 export interface DayLog {
@@ -136,7 +136,7 @@ export function validateManualEntry(input: ManualInput): ManualResult {
 
 /* ---------- Gem på telefonen ---------- */
 
-type Row = [string, string, string, number, number, number, number, string, 'a' | 'm'];
+type Row = [string, string, string, number, number, number, number, string, 'a' | 'm' | 'p'];
 
 /** Kompakt format, fordi krypteret lager (SecureStore) har små pladser. */
 export function serializeLog(log: DayLog): string {
@@ -149,7 +149,7 @@ export function serializeLog(log: DayLog): string {
     e.carbsG,
     e.fatG,
     e.time,
-    e.source === 'ai' ? 'a' : 'm',
+    e.source === 'ai' ? 'a' : e.source === 'plan' ? 'p' : 'm',
   ]);
   return JSON.stringify({ v: 1, d: log.date, e: rows });
 }
@@ -173,11 +173,11 @@ export function parseStoredLog(raw: string | null, today: string): DayLog | null
     if (!Array.isArray(r) || r.length !== 9) continue;
     const [id, name, amount, kcal, p, c, f, time, src] = r as unknown[];
     if (typeof id !== 'string' || typeof name !== 'string' || typeof amount !== 'string') continue;
-    if (typeof time !== 'string' || (src !== 'a' && src !== 'm')) continue;
+    if (typeof time !== 'string' || (src !== 'a' && src !== 'm' && src !== 'p')) continue;
     const nums = [kcal, p, c, f].map((n) => clampNumber(n, MAX_KCAL));
     if (nums.some((n) => n === null)) continue;
     const [k, pp, cc, ff] = nums as number[];
-    entries.push({ id, name, amount, kcal: k, proteinG: pp, carbsG: cc, fatG: ff, time, source: src === 'a' ? 'ai' : 'manual' });
+    entries.push({ id, name, amount, kcal: k, proteinG: pp, carbsG: cc, fatG: ff, time, source: src === 'a' ? 'ai' : src === 'p' ? 'plan' : 'manual' });
   }
   return { date: today, entries };
 }
@@ -190,4 +190,23 @@ export function splitIntoChunks(text: string, size: number = CHUNK_SIZE): string
   const chunks: string[] = [];
   for (let i = 0; i < text.length; i += size) chunks.push(text.slice(i, i + size));
   return chunks;
+}
+
+export type DayPart = 'morning' | 'midday' | 'afternoon' | 'evening';
+
+/** Hvilken del af dagen et klokkeslæt "HH:MM" hører til. */
+export function dayPart(time: string): DayPart {
+  const h = Number(time.slice(0, 2));
+  if (h < 10) return 'morning';
+  if (h < 14) return 'midday';
+  if (h < 17) return 'afternoon';
+  return 'evening';
+}
+
+/** Grupperer dagens linjer efter tid på dagen, i rækkefølge. Tomme grupper udelades. */
+export function groupByDayPart(entries: FoodEntry[]): { part: DayPart; entries: FoodEntry[] }[] {
+  const order: DayPart[] = ['morning', 'midday', 'afternoon', 'evening'];
+  return order
+    .map((part) => ({ part, entries: entries.filter((e) => dayPart(e.time) === part) }))
+    .filter((g) => g.entries.length > 0);
 }

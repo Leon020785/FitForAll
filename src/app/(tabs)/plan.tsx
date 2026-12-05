@@ -1,27 +1,27 @@
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { FoodLogView } from '@/components/FoodLogView';
-import { MealCard } from '@/components/MealCard';
+import { MealTimelineRow } from '@/components/MealTimelineRow';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { colors, MIN_TOUCH, pastels, radius, shadow, spacing } from '@/constants/theme';
+import { colors, MIN_TOUCH, radius, shadow, spacing } from '@/constants/theme';
 import { useDetailLevel } from '@/context/DetailLevelContext';
 import { useMealPlan } from '@/context/MealPlanContext';
 import { useProfile } from '@/context/ProfileContext';
+import { useMealEating } from '@/hooks/useMealEating';
 import { tr } from '@/i18n';
 import { ChatError, pickModel, sendChat } from '@/lib/ai/chat';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { getAiConnection } from '@/lib/ai/key-store';
 import { buildMealPlanRequest } from '@/lib/ai/meal-plan-prompt';
-import { PROVIDERS } from '@/lib/ai/providers';
 import { calculateTdee } from '@/lib/energy';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { MealPlanParseError, parseMealPlan, sumSelected } from '@/lib/meal-plan/parse';
-import type { MealSlot } from '@/lib/meal-plan/types';
 import { validateProfile } from '@/lib/profile-validation';
 
 const t = tr.plan;
@@ -61,13 +61,12 @@ function ViewSwitch({ log }: { log: boolean }) {
 function MealPlanView({ header }: { header: ReactNode }) {
   const { values, activity, diet } = useProfile();
   const { level } = useDetailLevel();
-  const { plan, selected, setPlan, select } = useMealPlan();
+  const { plan, selected, setPlan } = useMealPlan();
+  const { isEaten, toggle } = useMealEating();
 
-  const [filter, setFilter] = useState<MealSlot | 'all'>('all');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<PlanError | null>(null);
   const [removed, setRemoved] = useState(0);
-  const [providerLabel, setProviderLabel] = useState<string | null>(null);
 
   const profile = validateProfile(values);
 
@@ -82,7 +81,6 @@ function MealPlanView({ header }: { header: ReactNode }) {
         setError('no-ai');
         return;
       }
-      setProviderLabel(PROVIDERS[connection.provider].label);
       const model = await pickModel(connection.provider, connection.apiKey);
       const system = buildCoachSystemPrompt({ body: profile.body, activity, diet, detailLevel: level });
       const reply = await sendChat(
@@ -96,7 +94,6 @@ function MealPlanView({ header }: { header: ReactNode }) {
       const parsed = parseMealPlan(reply, targetKcal, diet);
       setRemoved(parsed.removedOptions);
       setPlan(parsed.plan);
-      setFilter('all');
     } catch (e) {
       if (e instanceof ChatError) setError(e.code);
       else if (e instanceof MealPlanParseError) setError('bad-plan');
@@ -154,66 +151,64 @@ function MealPlanView({ header }: { header: ReactNode }) {
   }
 
   const totals = sumSelected(plan, selected);
-  const diff = totals.kcal - plan.targetKcal;
-  const onTrack = Math.abs(diff) <= plan.targetKcal * 0.07;
-  const visible = plan.meals
-    .map((meal, index) => ({ meal, index }))
-    .filter(({ meal }) => filter === 'all' || meal.slot === filter);
+  const eatenCount = plan.meals.filter((_, i) => isEaten(i)).length;
+  const nextIndex = plan.meals.findIndex((_, i) => !isEaten(i));
+  const macroKcal = totals.proteinG * 4 + totals.carbsG * 4 + totals.fatG * 9 || 1;
 
   return (
     <Screen
       title={t.title}
-      right={providerLabel ? <Pill label={tr.coach.via(providerLabel)} strong /> : undefined}
+      right={
+        <Link href="/shopping" asChild>
+          <Pressable accessibilityRole="button" accessibilityLabel={t.shopping} style={styles.headerButton}>
+            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <Path d="M4 5h2l2 10h10l2-7H7" />
+              <Circle cx={9} cy={19} r={1.5} />
+              <Circle cx={17} cy={19} r={1.5} />
+            </Svg>
+          </Pressable>
+        </Link>
+      }
     >
       {header}
       <View style={styles.totalCard} accessible accessibilityLabel={t.summaryA11y(totals.kcal, plan.targetKcal)}>
         <View style={styles.totalRow}>
-          <Text style={styles.small}>{t.todayTotal}</Text>
+          <Text style={styles.small}>{t.mealsEaten(eatenCount, plan.meals.length)}</Text>
           <Text style={styles.totalValue}>
             {formatNumber(totals.kcal)} <Text style={styles.small}>/ {formatNumber(plan.targetKcal)} kcal</Text>
           </Text>
         </View>
-        <View style={styles.track}>
-          <View
-            style={[
-              styles.fill,
-              { width: `${Math.min(totals.kcal / plan.targetKcal, 1) * 100}%` },
-              !onTrack && styles.fillOff,
-            ]}
-          />
+        <View style={styles.macroBar}>
+          <View style={[styles.macroSeg, { flex: (totals.proteinG * 4) / macroKcal, backgroundColor: colors.ringStart }]} />
+          <View style={[styles.macroSeg, { flex: (totals.carbsG * 4) / macroKcal, backgroundColor: colors.ringEnd }]} />
+          <View style={[styles.macroSeg, { flex: (totals.fatG * 9) / macroKcal, backgroundColor: colors.burn }]} />
         </View>
-        <Text style={[styles.status, !onTrack && styles.statusOff]}>
-          {onTrack ? t.onTrack : diff > 0 ? t.over(diff) : t.under(-diff)}
-        </Text>
         {level !== 'simple' && (
-          <Text style={styles.small}>{t.macros(totals.proteinG, totals.carbsG, totals.fatG)}</Text>
+          <View style={styles.legend}>
+            <Legend color={colors.ringStart} label={t.legend.protein(totals.proteinG)} />
+            <Legend color={colors.ringEnd} label={t.legend.carbs(totals.carbsG)} />
+            <Legend color={colors.burn} label={t.legend.fat(totals.fatG)} />
+          </View>
         )}
-      </View>
-
-      <View style={styles.filters} accessibilityRole="tablist">
-        <FilterPill label={t.all} selected={filter === 'all'} onPress={() => setFilter('all')} />
-        {plan.meals.map((meal) => (
-          <FilterPill
-            key={meal.slot}
-            label={t.slots[meal.slot]}
-            selected={filter === meal.slot}
-            onPress={() => setFilter(meal.slot)}
-          />
-        ))}
       </View>
 
       {removed > 0 && <Text style={styles.hint}>{t.removed(removed)}</Text>}
 
-      {visible.map(({ meal, index }) => (
-        <MealCard
-          key={meal.slot}
-          meal={meal}
-          color={pastels[index % pastels.length]}
-          selectedIndex={selected[index] ?? 0}
-          onSelect={(optionIndex) => select(index, optionIndex)}
-          detailLevel={level}
-        />
-      ))}
+      {plan.meals.map((meal, index) => {
+        const option = meal.options[selected[index] ?? 0] ?? meal.options[0];
+        return (
+          <MealTimelineRow
+            key={meal.slot + index}
+            index={index}
+            meal={meal}
+            option={option}
+            eaten={isEaten(index)}
+            isNext={index === nextIndex}
+            showProtein={level !== 'simple'}
+            onToggle={() => toggle(index)}
+          />
+        );
+      })}
 
       <Text style={styles.hint}>{t.estimateNote}</Text>
 
@@ -226,18 +221,15 @@ function MealPlanView({ header }: { header: ReactNode }) {
   );
 }
 
-function FilterPill({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+function Legend({ color, label }: { color: string; label: string }) {
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="tab"
-      accessibilityState={{ selected }}
-      style={StyleSheet.flatten([styles.filter, selected && styles.filterSelected])}
-    >
-      <Text style={[styles.filterText, selected && styles.filterTextSelected]}>{label}</Text>
-    </Pressable>
+    <View style={styles.legendItem}>
+      <View style={[styles.legendDot, { backgroundColor: color }]} />
+      <Text style={styles.small}>{label}</Text>
+    </View>
   );
 }
+
 
 function ErrorText({ error }: { error: PlanError | null }) {
   if (!error) return null;
@@ -256,6 +248,12 @@ function ErrorText({ error }: { error: PlanError | null }) {
 }
 
 const styles = StyleSheet.create({
+  headerButton: { width: 48, height: 48, borderRadius: 16, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  macroBar: { flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden', gap: 2 },
+  macroSeg: { height: 12 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  legendDot: { width: 10, height: 10, borderRadius: 3 },
   switch: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: radius.pill, padding: 4, ...shadow },
   switchOption: {
     flex: 1,
@@ -309,11 +307,6 @@ const styles = StyleSheet.create({
   fillOff: { backgroundColor: '#F0A36B' },
   status: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
   statusOff: { color: '#9A3412' },
-  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  filter: { minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: radius.sm, justifyContent: 'center' },
-  filterSelected: { backgroundColor: colors.ink },
-  filterText: { fontSize: 13, color: colors.textMuted },
-  filterTextSelected: { color: '#FFFFFF', fontWeight: '600' },
   errorBox: { gap: spacing.sm },
   error: { fontSize: 15, color: colors.error },
 });

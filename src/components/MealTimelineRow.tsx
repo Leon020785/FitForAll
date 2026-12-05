@@ -1,0 +1,148 @@
+import { Link } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
+
+import { Text } from '@/components/ui/Text';
+import { colors, MIN_TOUCH, radius } from '@/constants/theme';
+import { tr } from '@/i18n';
+import { formatNumber } from '@/lib/format';
+import type { Meal, MealOption, MealSlot } from '@/lib/meal-plan/types';
+
+/** Farve og ikon pr. måltid, så kortene er lette at skelne. */
+export const SLOT_STYLE: Record<MealSlot, { bg: string; fg: string }> = {
+  breakfast: { bg: colors.lavender, fg: '#5B3FA0' },
+  lunch: { bg: colors.mint, fg: '#155C3B' },
+  preWorkout: { bg: colors.peach, fg: '#9A4A12' },
+  postWorkout: { bg: colors.sky, fg: '#1E4F8A' },
+  snack: { bg: colors.peach, fg: '#9A4A12' },
+  dinner: { bg: colors.rose, fg: '#9A2F4B' },
+};
+
+export function SlotIcon({ slot, size = 20 }: { slot: MealSlot; size?: number }) {
+  const fg = SLOT_STYLE[slot].fg;
+  const p = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: fg, strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  switch (slot) {
+    case 'breakfast':
+      return (
+        <Svg {...p}>
+          <Circle cx={12} cy={12} r={4} />
+          <Path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </Svg>
+      );
+    case 'lunch':
+      return (
+        <Svg {...p}>
+          <Path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4" />
+        </Svg>
+      );
+    case 'preWorkout':
+      return (
+        <Svg {...p}>
+          <Path d="M13 2L4 14h7l-1 8 9-12h-7z" />
+        </Svg>
+      );
+    case 'postWorkout':
+      return (
+        <Svg {...p}>
+          <Path d="M6 9v6M18 9v6M3 11v2M21 11v2M6 12h12" />
+        </Svg>
+      );
+    case 'snack':
+      return (
+        <Svg {...p}>
+          <Path d="M12 7c-2-2-6-1-6 4 0 4 3 9 6 9s6-5 6-9c0-5-4-6-6-4zM12 7c0-2 1-4 3-4" />
+        </Svg>
+      );
+    default:
+      return (
+        <Svg {...p}>
+          <Path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z" />
+        </Svg>
+      );
+  }
+}
+
+interface Props {
+  index: number;
+  meal: Meal;
+  option: MealOption;
+  eaten: boolean;
+  isNext: boolean;
+  showProtein: boolean;
+  onToggle: () => void;
+}
+
+/** Ét måltid på tidslinjen: tid, ikon, ret, kcal og flueben for "spist". Tryk åbner detaljer. */
+export function MealTimelineRow({ index, meal, option, eaten, isNext, showProtein, onToggle }: Props) {
+  const t = tr.plan;
+  const style = SLOT_STYLE[meal.slot];
+  return (
+    <View style={styles.row}>
+      <View style={styles.rail}>
+        <Text style={styles.time}>{meal.time ?? ''}</Text>
+        <View style={[styles.dot, eaten ? styles.dotDone : isNext ? styles.dotNext : null]} />
+      </View>
+      <View style={[styles.card, isNext && styles.cardNext, eaten && styles.cardDone]}>
+        <Link href={{ pathname: '/meal', params: { index: String(index) } }} asChild>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${t.slots[meal.slot]}: ${option.name}`} style={styles.main}>
+            <View style={[styles.icon, { backgroundColor: style.bg }]}>
+              <SlotIcon slot={meal.slot} />
+            </View>
+            <View style={styles.flex}>
+              <View style={styles.slotRow}>
+                <Text style={styles.slot}>{t.slots[meal.slot]}</Text>
+                {isNext && (
+                  <View style={styles.nextPill}>
+                    <Text style={styles.nextText}>{t.nextMeal}</Text>
+                  </View>
+                )}
+              </View>
+              <Text style={styles.name} numberOfLines={2}>
+                {option.name}
+              </Text>
+              <Text style={styles.meta}>
+                {formatNumber(option.kcal)} kcal{showProtein ? ` · P ${option.proteinG} g` : ''}
+              </Text>
+            </View>
+          </Pressable>
+        </Link>
+        <Pressable
+          onPress={onToggle}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: eaten }}
+          accessibilityLabel={eaten ? t.unmarkEaten(option.name) : t.markEaten(option.name)}
+          style={[styles.check, eaten && styles.checkDone]}
+        >
+          {eaten && (
+            <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+              <Path d="M5 12.5l4.5 4.5L19 7.5" />
+            </Svg>
+          )}
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1, minWidth: 0 },
+  row: { flexDirection: 'row', gap: 10, alignItems: 'stretch' },
+  rail: { width: 44, alignItems: 'center', gap: 4, paddingTop: 16 },
+  time: { fontSize: 12, fontWeight: '600', color: colors.textMuted },
+  dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: '#C9CEC6', backgroundColor: colors.card },
+  dotDone: { backgroundColor: colors.accent, borderColor: colors.accent },
+  dotNext: { borderColor: colors.ringStart },
+  card: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, padding: 12, borderWidth: 2, borderColor: 'transparent' },
+  cardNext: { borderColor: colors.ink },
+  cardDone: { opacity: 0.75 },
+  main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH },
+  icon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  slotRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  slot: { fontSize: 12, color: colors.textMuted },
+  nextPill: { paddingHorizontal: 8, paddingVertical: 1, borderRadius: 999, backgroundColor: colors.ink },
+  nextText: { fontSize: 11, fontWeight: '600', color: '#FFFFFF' },
+  name: { fontSize: 15, fontWeight: '600', lineHeight: 20 },
+  meta: { fontSize: 12, color: colors.textMuted },
+  check: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: 14, borderWidth: 2, borderColor: '#C9CEC6', backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  checkDone: { backgroundColor: colors.accent, borderColor: colors.accent },
+});
