@@ -524,6 +524,8 @@ export const sv: Strings = {
     editShort: 'Ändra med coachen',
     allEaten: 'Alla dagens måltider är ätna. Bra jobbat!',
     kcalOf: (eaten: string, target: string) => `${eaten} av ${target} kcal`,
+    swapButton: (n: number, total: number) => `⇄ Byt rätt · ${n}/${total}`,
+    swapA11y: (name: string) => `Byt ut ${name} mot en annan rätt`,
   },
   tabs: { today: 'I dag', plan: 'Kost', training: 'Träning', coach: 'Coach', profile: 'Profil' },
   home: {

@@ -60,7 +60,7 @@ function ViewSwitch({ log }: { log: boolean }) {
 function MealPlanView({ header }: { header: ReactNode }) {
   const { values, activity, diet } = useProfile();
   const { level } = useDetailLevel();
-  const { plan, selected, setPlan } = useMealPlan();
+  const { plan, selected, select, setPlan } = useMealPlan();
   const { isEaten, toggle } = useMealEating();
 
   const [loading, setLoading] = useState(false);
@@ -154,6 +154,11 @@ function MealPlanView({ header }: { header: ReactNode }) {
   const nextIndex = plan.meals.findIndex((_, i) => !isEaten(i));
   const nextMeal = nextIndex >= 0 ? plan.meals[nextIndex] : null;
   const nextOption = nextMeal ? (nextMeal.options[selected[nextIndex] ?? 0] ?? nextMeal.options[0]) : null;
+  // Skifter til næste ret i måltidet (rundt i ring).
+  const swap = (index: number) => {
+    const count = plan.meals[index]?.options.length ?? 0;
+    if (count > 1) select(index, ((selected[index] ?? 0) + 1) % count);
+  };
 
   return (
     <Screen title={t.title}>
@@ -176,6 +181,11 @@ function MealPlanView({ header }: { header: ReactNode }) {
               {level !== 'simple' ? ` · protein ${nextOption.proteinG} g` : ''}
             </Text>
           </View>
+          {nextMeal.options.length > 1 && (
+            <Pressable onPress={() => swap(nextIndex)} accessibilityRole="button" accessibilityLabel={t.swapA11y(nextOption.name)} style={styles.swap}>
+              <Text style={styles.swapText}>{t.swapButton((selected[nextIndex] ?? 0) + 1, nextMeal.options.length)}</Text>
+            </Pressable>
+          )}
           <View style={styles.row}>
             <Button label={`✓ ${t.iAteIt}`} style={styles.grow} onPress={() => toggle(nextIndex)} />
             <Link href={{ pathname: '/meal', params: { index: String(nextIndex) } }} asChild>
@@ -205,6 +215,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
             isNext={false}
             showProtein={level !== 'simple'}
             onToggle={() => toggle(index)}
+            onSwap={() => swap(index)}
           />
         );
       })}
@@ -259,6 +270,8 @@ const styles = StyleSheet.create({
   grow: { flex: 1.3 },
   nextCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, gap: 12, borderWidth: 2, borderColor: colors.accent, ...shadow },
   nextEyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: colors.accent },
+  swap: { alignSelf: 'flex-start', minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 14, backgroundColor: colors.lavender, justifyContent: 'center' },
+  swapText: { fontSize: 14, fontWeight: '600', color: '#5B3FA0' },
   nextName: { fontSize: 19, fontWeight: '700', lineHeight: 25 },
   doneCard: { backgroundColor: colors.mint, borderRadius: radius.lg, padding: spacing.md },
   doneText: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
