@@ -4,6 +4,7 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { BurnStatus } from '@/components/BurnStatus';
+import { TipCard } from '@/components/TipCard';
 import { ExerciseRow } from '@/components/training/ExerciseRow';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
@@ -19,6 +20,7 @@ import { formatNumber } from '@/lib/format';
 import { addDays } from '@/lib/training/calendar';
 import { estimateMinutes, nextPlanDay, planFromTemplate, TEMPLATES, templateInfo, templatesForSport, type PlanDay } from '@/lib/training/plan';
 import { SPORTS, sportsForPlan, type Sport } from '@/lib/sports';
+import { trainingTips } from '@/lib/tips';
 import { buildReport, type ExerciseProgress } from '@/lib/training/report';
 
 const t = tr.trainingPlan;
@@ -163,6 +165,7 @@ export function PlanView() {
       ) : null}
 
       <BurnStatus />
+      <TipCard ids={trainingTips(plan.goal, sports)} />
 
       {showTip && (
         <View style={styles.tip}>

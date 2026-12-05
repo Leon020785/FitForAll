@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { FoodLogView } from '@/components/FoodLogView';
 import { MealTimelineRow } from '@/components/MealTimelineRow';
+import { TipCard } from '@/components/TipCard';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
@@ -23,6 +24,7 @@ import { calculateTdee } from '@/lib/energy';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { MealPlanParseError, parseMealPlan, sumSelected } from '@/lib/meal-plan/parse';
 import { validateProfile } from '@/lib/profile-validation';
+import { foodTips } from '@/lib/tips';
 import { sumBurned } from '@/lib/training/training';
 
 const t = tr.plan;
@@ -60,7 +62,7 @@ function ViewSwitch({ log }: { log: boolean }) {
 }
 
 function MealPlanView({ header }: { header: ReactNode }) {
-  const { entries: trainingToday } = useTraining();
+  const { entries: trainingToday, plan: trainingPlan } = useTraining();
   const { values, activity, diet, sports } = useProfile();
   const { level } = useDetailLevel();
   const { plan, selected, select, setPlan } = useMealPlan();
@@ -233,6 +235,8 @@ function MealPlanView({ header }: { header: ReactNode }) {
           <Button label={`💬 ${t.editShort}`} variant="outline" style={styles.flex} />
         </Link>
       </View>
+
+      <TipCard ids={foodTips(trainingPlan?.goal ?? null)} />
 
       <Text style={styles.hint}>{t.estimateNote}</Text>
       <Button label={t.newPlan} variant="light" onPress={() => setPlan(null)} />
