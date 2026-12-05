@@ -84,6 +84,8 @@ export function PlanView() {
           </Link>
         </View>
 
+        <TipCard ids={trainingTips(null, sports)} />
+
         {planSports.length > 0 ? (
           <Link href={{ pathname: '/coach', params: { mode: 'trainingplan', q: tr.sports.askPlan(sportNames) } }} asChild>
             <Button label={`💬 ${tr.sports.planFor(sportNames)}`} variant="dark" />
