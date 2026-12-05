@@ -28,6 +28,7 @@ export function buildTrainingInstruction(today: WorkoutEntry[], weightKg: number
     'Lav det om til en liste. Giv hver aktivitet en MET-værdi fra Compendium of Physical Activities, der passer til tempo og intensitet.',
     'Ved styrketræning: list øvelserne med sæt (gentagelser og kg), hvis brugeren nævner dem. Mangler tiden, så spørg kort.',
     'Sender brugeren et billede (fx displayet på et løbebånd, en cykel eller et ur), så aflæs tid, distance og tempo derfra.',
+    'Skriv distance og detaljer i navnet, når brugeren nævner dem, fx "Svømning 1.500 m crawl", "Løb 5 km" eller "Boksning 6 × 3 min runder".',
     'Returnér KUN det nye fra brugerens seneste besked. Retter brugeren i din seneste liste, så returnér hele den rettede liste.',
     describeTraining(today),
     weightKg === null ? 'Brugerens vægt mangler; nævn kort, at profilen skal udfyldes for at se forbrændingen.' : '',

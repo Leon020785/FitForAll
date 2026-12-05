@@ -14,7 +14,7 @@ export const sv: Strings = {
       { tag: 'MAT UTAN KRÅNGEL', title: 'Ät som vanligt.\nVi håller koll.', text: 'Berätta vad du har ätit, eller ta en bild – coachen räknar ut det.', alt: 'Bröd med ägg, avokado och spenat' },
     ],
   },
-  common: { back: 'Tillbaka' },
+  common: { back: 'Tillbaka', and: 'och' },
   language: {
     title: 'Språk',
     auto: 'Följ telefonen',
@@ -306,6 +306,17 @@ export const sv: Strings = {
     close: 'Stäng',
     back: 'Tillbaka',
     newPhoto: 'Ny bild',
+  },
+  sports: {
+    names: { strength: 'Styrka', running: 'Löpning', cycling: 'Cykling', swimming: 'Simning', boxing: 'Boxning/kampsport', football: 'Fotboll/lagsport', yoga: 'Yoga', walking: 'Promenader' },
+    title: 'Din sport',
+    hint: 'Välj upp till 3. Coachen anpassar dina program och råd efter din sport.',
+    max: 'Du kan välja upp till 3 sporter.',
+    planFor: (names: string) => `Gör ett program för ${names} med coachen`,
+    askPlan: (names: string) => `Gör ett träningsprogram åt mig som passar för ${names}.`,
+    quickLog: 'Logga din sport',
+    pick: 'Utövar du en sport? Välj den under Profil, så anpassar coachen dina program.',
+    pickButton: 'Välj din sport',
   },
   trainingPlan: {
     title: 'Träningsschema',

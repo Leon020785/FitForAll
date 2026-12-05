@@ -14,7 +14,7 @@ export const en: Strings = {
       { tag: 'FOOD MADE EASY', title: 'Eat normally.\nWe keep track.', text: 'Tell us what you ate, or take a photo – the coach works it out.', alt: 'Bread with egg, avocado and spinach' },
     ],
   },
-  common: { back: 'Back' },
+  common: { back: 'Back', and: 'and' },
   language: {
     title: 'Language',
     auto: 'Follow phone',
@@ -306,6 +306,17 @@ export const en: Strings = {
     close: 'Close',
     back: 'Back',
     newPhoto: 'New photo',
+  },
+  sports: {
+    names: { strength: 'Strength', running: 'Running', cycling: 'Cycling', swimming: 'Swimming', boxing: 'Boxing/martial arts', football: 'Football/team sports', yoga: 'Yoga', walking: 'Walking' },
+    title: 'Your sport',
+    hint: 'Choose up to 3. The coach adapts your plans and advice to your sport.',
+    max: 'You can choose up to 3 sports.',
+    planFor: (names: string) => `Make a plan for ${names} with the coach`,
+    askPlan: (names: string) => `Make me a training plan that fits ${names}.`,
+    quickLog: 'Log your sport',
+    pick: 'Do you play a sport? Choose it under Profile and the coach will adapt your plans.',
+    pickButton: 'Choose your sport',
   },
   trainingPlan: {
     title: 'Training plan',

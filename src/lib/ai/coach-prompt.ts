@@ -2,6 +2,7 @@ import type { DietPreferences } from '../diet';
 import { calculateBmr, calculateTdee, type ActivityLevel, type BodyInput } from '../energy';
 import { roundKcal } from '../format';
 import type { MealPlan, MealSlot } from '../meal-plan/types';
+import { sportsPromptLines, type Sport } from '../sports';
 import { getReplyLanguage } from './language';
 
 export type CoachDetailLevel = 'simple' | 'medium' | 'detailed';
@@ -13,6 +14,8 @@ export interface CoachContext {
   detailLevel: CoachDetailLevel;
   /** Dagens kostplan og brugerens valg, så coachen kender planen. */
   mealPlan?: { plan: MealPlan; selected: number[] } | null;
+  /** Brugerens sport(er), fx svømning og boksning. */
+  sports?: Sport[];
 }
 
 const SLOT_NAMES: Record<MealSlot, string> = {
@@ -79,6 +82,7 @@ export function buildCoachSystemPrompt(ctx: CoachContext): string {
     lines.push('- Profilen er ikke udfyldt endnu. Spørg venligt efter køn, alder, højde, vægt og aktivitet, hvis det er relevant.');
   }
 
+  lines.push(...sportsPromptLines(ctx.sports ?? []));
   lines.push(`- Kostform: ${ctx.diet.diet}`);
   if (ctx.diet.excludedFoods.length > 0) {
     lines.push(`- Fravalgt mad (må aldrig foreslås): ${ctx.diet.excludedFoods.join(', ')}`);

@@ -36,7 +36,7 @@ export function TodayView({ header }: { header: ReactNode }) {
     }
     loadRecentStrength().then((history) => setNext(nextPlanDay(plan, history)));
   }, [plan, revision, loadRecentStrength]);
-  const { values } = useProfile();
+  const { values, sports } = useProfile();
   const { level } = useDetailLevel();
   const profile = validateProfile(values);
   const weightKg = profile.ok ? profile.body.weightKg : null;
@@ -106,6 +106,27 @@ export function TodayView({ header }: { header: ReactNode }) {
       <Link href={{ pathname: '/coach', params: { mode: 'training', photo: 'camera' } }} asChild>
         <Button label={t.photoCoach} />
       </Link>
+
+      {sports.length > 0 && !adding && (
+        <View style={styles.sportBox}>
+          <Text style={styles.label}>{tr.sports.quickLog}</Text>
+          <View style={styles.sportRow}>
+            {sports.map((sport) => (
+              <Pressable
+                key={sport}
+                onPress={() => {
+                  setName(tr.sports.names[sport]);
+                  setAdding(true);
+                }}
+                accessibilityRole="button"
+                style={styles.sportChip}
+              >
+                <Text style={styles.sportChipText}>+ {tr.sports.names[sport]}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      )}
 
       {adding ? (
         <View style={styles.formCard}>
@@ -213,6 +234,10 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   small: { fontSize: 13, color: colors.textMuted },
   label: { fontSize: 15, fontWeight: '600' },
+  sportBox: { gap: spacing.xs },
+  sportRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  sportChip: { minHeight: MIN_TOUCH, paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.mint, justifyContent: 'center' },
+  sportChipText: { fontSize: 14, fontWeight: '600' },
   banner: { backgroundColor: colors.lavender, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   bannerText: { fontSize: 17, fontWeight: '700' },
   totalCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: 4, ...shadow },

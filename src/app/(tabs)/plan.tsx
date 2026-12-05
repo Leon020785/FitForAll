@@ -58,7 +58,7 @@ function ViewSwitch({ log }: { log: boolean }) {
 }
 
 function MealPlanView({ header }: { header: ReactNode }) {
-  const { values, activity, diet } = useProfile();
+  const { values, activity, diet, sports } = useProfile();
   const { level } = useDetailLevel();
   const { plan, selected, setPlan } = useMealPlan();
   const { isEaten, toggle } = useMealEating();
@@ -81,7 +81,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
         return;
       }
       const model = await pickModel(connection.provider, connection.apiKey);
-      const system = buildCoachSystemPrompt({ body: profile.body, activity, diet, detailLevel: level });
+      const system = buildCoachSystemPrompt({ body: profile.body, activity, diet, detailLevel: level, sports });
       const reply = await sendChat(
         connection.provider,
         connection.apiKey,
