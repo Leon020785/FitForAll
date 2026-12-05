@@ -1,7 +1,6 @@
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
 
 import { FoodLogView } from '@/components/FoodLogView';
 import { MealTimelineRow } from '@/components/MealTimelineRow';
@@ -153,48 +152,48 @@ function MealPlanView({ header }: { header: ReactNode }) {
   const totals = sumSelected(plan, selected);
   const eatenCount = plan.meals.filter((_, i) => isEaten(i)).length;
   const nextIndex = plan.meals.findIndex((_, i) => !isEaten(i));
-  const macroKcal = totals.proteinG * 4 + totals.carbsG * 4 + totals.fatG * 9 || 1;
+  const nextMeal = nextIndex >= 0 ? plan.meals[nextIndex] : null;
+  const nextOption = nextMeal ? (nextMeal.options[selected[nextIndex] ?? 0] ?? nextMeal.options[0]) : null;
 
   return (
-    <Screen
-      title={t.title}
-      right={
-        <Link href="/shopping" asChild>
-          <Pressable accessibilityRole="button" accessibilityLabel={t.shopping} style={styles.headerButton}>
-            <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-              <Path d="M4 5h2l2 10h10l2-7H7" />
-              <Circle cx={9} cy={19} r={1.5} />
-              <Circle cx={17} cy={19} r={1.5} />
-            </Svg>
-          </Pressable>
-        </Link>
-      }
-    >
+    <Screen title={t.title}>
       {header}
-      <View style={styles.totalCard} accessible accessibilityLabel={t.summaryA11y(totals.kcal, plan.targetKcal)}>
-        <View style={styles.totalRow}>
-          <Text style={styles.small}>{t.mealsEaten(eatenCount, plan.meals.length)}</Text>
-          <Text style={styles.totalValue}>
-            {formatNumber(totals.kcal)} <Text style={styles.small}>/ {formatNumber(plan.targetKcal)} kcal</Text>
-          </Text>
-        </View>
-        <View style={styles.macroBar}>
-          <View style={[styles.macroSeg, { flex: (totals.proteinG * 4) / macroKcal, backgroundColor: colors.ringStart }]} />
-          <View style={[styles.macroSeg, { flex: (totals.carbsG * 4) / macroKcal, backgroundColor: colors.ringEnd }]} />
-          <View style={[styles.macroSeg, { flex: (totals.fatG * 9) / macroKcal, backgroundColor: colors.burn }]} />
-        </View>
-        {level !== 'simple' && (
-          <View style={styles.legend}>
-            <Legend color={colors.ringStart} label={t.legend.protein(totals.proteinG)} />
-            <Legend color={colors.ringEnd} label={t.legend.carbs(totals.carbsG)} />
-            <Legend color={colors.burn} label={t.legend.fat(totals.fatG)} />
-          </View>
-        )}
-      </View>
+      <Text style={styles.summary} accessibilityLabel={t.summaryA11y(totals.kcal, plan.targetKcal)}>
+        {t.mealsEaten(eatenCount, plan.meals.length)} · {t.kcalOf(formatNumber(totals.kcal), formatNumber(plan.targetKcal))}
+      </Text>
 
       {removed > 0 && <Text style={styles.hint}>{t.removed(removed)}</Text>}
 
+      {nextMeal && nextOption ? (
+        <View style={styles.nextCard}>
+          <Text style={styles.nextEyebrow}>
+            {(nextMeal.time ? t.nextMealAt(nextMeal.time) : t.nextMeal).toUpperCase()}
+          </Text>
+          <View>
+            <Text style={styles.nextName}>{nextOption.name}</Text>
+            <Text style={styles.small}>
+              {tr.plan.slots[nextMeal.slot]} · {formatNumber(nextOption.kcal)} kcal
+              {level !== 'simple' ? ` · protein ${nextOption.proteinG} g` : ''}
+            </Text>
+          </View>
+          <View style={styles.row}>
+            <Button label={`✓ ${t.iAteIt}`} style={styles.grow} onPress={() => toggle(nextIndex)} />
+            <Link href={{ pathname: '/meal', params: { index: String(nextIndex) } }} asChild>
+              <Button label={t.seeRecipe} variant="outline" style={styles.flex} />
+            </Link>
+          </View>
+        </View>
+      ) : (
+        <View style={styles.doneCard}>
+          <Text style={styles.doneText}>{t.allEaten}</Text>
+        </View>
+      )}
+
+      <Text style={styles.eyebrow} accessibilityRole="header">
+        {t.restOfDay.toUpperCase()}
+      </Text>
       {plan.meals.map((meal, index) => {
+        if (index === nextIndex) return null;
         const option = meal.options[selected[index] ?? 0] ?? meal.options[0];
         return (
           <MealTimelineRow
@@ -203,33 +202,28 @@ function MealPlanView({ header }: { header: ReactNode }) {
             meal={meal}
             option={option}
             eaten={isEaten(index)}
-            isNext={index === nextIndex}
+            isNext={false}
             showProtein={level !== 'simple'}
             onToggle={() => toggle(index)}
           />
         );
       })}
 
-      <Text style={styles.hint}>{t.estimateNote}</Text>
+      <View style={styles.row}>
+        <Link href="/shopping" asChild>
+          <Button label={`🛒 ${t.shopping}`} variant="outline" style={styles.flex} />
+        </Link>
+        <Link href={{ pathname: '/coach', params: { mode: 'plan' } }} asChild>
+          <Button label={`💬 ${t.editShort}`} variant="outline" style={styles.flex} />
+        </Link>
+      </View>
 
-      <Link href={{ pathname: '/coach', params: { mode: 'plan' } }} asChild>
-        <Button label={`💬 ${t.editWithCoach}`} />
-      </Link>
-      <Button label={t.newPlan} variant="outline" onPress={() => setPlan(null)} />
+      <Text style={styles.hint}>{t.estimateNote}</Text>
+      <Button label={t.newPlan} variant="light" onPress={() => setPlan(null)} />
       <ErrorText error={error} />
     </Screen>
   );
 }
-
-function Legend({ color, label }: { color: string; label: string }) {
-  return (
-    <View style={styles.legendItem}>
-      <View style={[styles.legendDot, { backgroundColor: color }]} />
-      <Text style={styles.small}>{label}</Text>
-    </View>
-  );
-}
-
 
 function ErrorText({ error }: { error: PlanError | null }) {
   if (!error) return null;
@@ -248,23 +242,27 @@ function ErrorText({ error }: { error: PlanError | null }) {
 }
 
 const styles = StyleSheet.create({
-  headerButton: { width: 48, height: 48, borderRadius: 16, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  macroBar: { flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden', gap: 2 },
-  macroSeg: { height: 12 },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendDot: { width: 10, height: 10, borderRadius: 3 },
-  switch: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: radius.pill, padding: 4, ...shadow },
+  switch: { flexDirection: 'row', gap: 6, backgroundColor: '#E9EBF0', borderRadius: 18, padding: 5 },
   switchOption: {
     flex: 1,
-    minHeight: MIN_TOUCH,
-    borderRadius: radius.pill,
+    minHeight: MIN_TOUCH + 2,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  switchSelected: { backgroundColor: colors.ink },
-  switchText: { fontSize: 14, fontWeight: '600', color: colors.textMuted },
-  switchTextSelected: { color: '#FFFFFF' },
+  switchSelected: { backgroundColor: colors.card, ...shadow },
+  switchText: { fontSize: 15, fontWeight: '600', color: colors.textMuted },
+  switchTextSelected: { color: colors.text },
+  summary: { fontSize: 14, color: colors.textMuted },
+  row: { flexDirection: 'row', gap: spacing.sm },
+  flex: { flex: 1 },
+  grow: { flex: 1.3 },
+  nextCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, gap: 12, borderWidth: 2, borderColor: colors.accent, ...shadow },
+  nextEyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: colors.accent },
+  nextName: { fontSize: 19, fontWeight: '700', lineHeight: 25 },
+  doneCard: { backgroundColor: colors.mint, borderRadius: radius.lg, padding: spacing.md },
+  doneText: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
+  eyebrow: { fontSize: 13, fontWeight: '700', letterSpacing: 0.6, color: colors.textMuted, marginTop: 4 },
   intro: { fontSize: 15, lineHeight: 23, color: colors.textMuted },
   choiceMain: {
     backgroundColor: colors.lavender,
@@ -299,14 +297,6 @@ const styles = StyleSheet.create({
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   hint: { fontSize: 14, color: colors.textMuted, textAlign: 'center' },
   small: { fontSize: 13, color: colors.textMuted },
-  totalCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm, ...shadow },
-  totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  totalValue: { fontSize: 18, fontWeight: '700' },
-  track: { height: 10, borderRadius: 5, backgroundColor: colors.ringTrack, overflow: 'hidden' },
-  fill: { height: 10, borderRadius: 5, backgroundColor: colors.ringEnd },
-  fillOff: { backgroundColor: '#F0A36B' },
-  status: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
-  statusOff: { color: '#9A3412' },
   errorBox: { gap: spacing.sm },
   error: { fontSize: 15, color: colors.error },
 });

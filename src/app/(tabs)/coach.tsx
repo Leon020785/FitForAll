@@ -73,7 +73,7 @@ type UiMessage = ChatMessage & {
 };
 
 const LOG_HREF = { pathname: '/plan', params: { view: 'log' } } as const;
-const TRAINING_HREF = '/training';
+const TRAINING_HREF = { pathname: '/training', params: { view: 'today' } } as const;
 
 /** Forslag i den almindelige chat. Nogle sendes som besked, andre åbner den rette chat. */
 const SUGGESTIONS: { key: keyof typeof tr.coach.suggestions; href?: Href }[] = [
