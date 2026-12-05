@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgMid,
     justifyContent: 'center',
   },
-  chipSelected: { backgroundColor: colors.ink },
+  chipSelected: { backgroundColor: colors.accent },
   chipText: { fontSize: 14, fontWeight: '600', color: colors.text },
   chipTextSelected: { color: '#FFFFFF' },
 });

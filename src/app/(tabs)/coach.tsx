@@ -798,7 +798,7 @@ const styles = StyleSheet.create({
   bubbleUser: {
     alignSelf: 'flex-end',
     maxWidth: '85%',
-    backgroundColor: colors.ink,
+    backgroundColor: colors.accent,
     borderRadius: 20,
     borderBottomRightRadius: 6,
     padding: 12,

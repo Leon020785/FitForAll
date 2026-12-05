@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   cell: { flex: 1, alignItems: 'center', paddingVertical: 2, minHeight: MIN_TOUCH },
   dayCircle: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   dayTrained: { backgroundColor: colors.mint },
-  daySelected: { backgroundColor: colors.ink },
+  daySelected: { backgroundColor: colors.accent },
   dayText: { fontSize: 14 },
   today: { fontWeight: '700', color: colors.accentDark },
   dayTextSelected: { color: '#FFFFFF' },

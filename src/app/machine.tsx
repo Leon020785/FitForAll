@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   addCard: { backgroundColor: colors.mint, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   days: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   day: { minHeight: MIN_TOUCH, paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.card, justifyContent: 'center' },
-  dayOn: { backgroundColor: colors.ink },
+  dayOn: { backgroundColor: colors.accent },
   dayText: { fontSize: 14, fontWeight: '600' },
   dayTextOn: { color: '#FFFFFF' },
 });

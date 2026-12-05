@@ -35,7 +35,7 @@ export function Segmented<T extends string>({ options, value, onChange }: Props<
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', backgroundColor: colors.card, borderRadius: radius.pill, padding: 4, ...shadow },
   option: { flex: 1, minHeight: MIN_TOUCH, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  selected: { backgroundColor: colors.ink },
+  selected: { backgroundColor: colors.accent },
   text: { fontSize: 14, fontWeight: '600', color: colors.textMuted },
   textSelected: { color: '#FFFFFF' },
 });

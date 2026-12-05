@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 15, fontWeight: '600' },
   loading: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   step: { flexDirection: 'row', gap: 10 },
-  stepNumber: { width: 24, height: 24, borderRadius: 8, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  stepNumber: { width: 24, height: 24, borderRadius: 8, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   stepNumberText: { fontSize: 12, fontWeight: '700', color: '#FFFFFF' },
   stepText: { flex: 1, fontSize: 14, lineHeight: 20 },
   note: { fontSize: 13, color: colors.textMuted },

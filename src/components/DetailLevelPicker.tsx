@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
   },
   option: { flex: 1, minHeight: MIN_TOUCH, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  optionSelected: { backgroundColor: colors.ink },
+  optionSelected: { backgroundColor: colors.accent },
   text: { fontSize: 15, color: colors.textMuted },
   textSelected: { fontWeight: '600', color: '#FFFFFF' },
 });

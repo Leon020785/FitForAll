@@ -16,9 +16,13 @@ export const colors = {
   /** Mørk "valgt"-farve til piller og bundmenu. */
   ink: '#15191C',
 
-  accent: '#1E7A4F',
-  accentDark: '#155C3B',
-  accentTint: '#E3F1E9',
+  /** Knapper og valgte ting: blød violet (samme familie som kalorieringen). Hvid tekst ≈ 4,9:1. */
+  accent: '#7B5BD6',
+  /** Violet tekst/links på lys baggrund (≈ 6,9:1). */
+  accentDark: '#5B47B8',
+  accentTint: '#EFEAFB',
+  /** FitForAll-grøn – kun til "Dine tal" i Profil. */
+  green: '#1E7A4F',
 
   // Pastel-kort
   lavender: '#ECE7F8',

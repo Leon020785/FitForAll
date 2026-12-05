@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  chipSelected: { backgroundColor: colors.ink },
+  chipSelected: { backgroundColor: colors.accent },
   chipText: { fontSize: 14, fontWeight: '600', color: colors.textMuted },
   chipTextSelected: { color: '#FFFFFF' },
   error: { fontSize: 14, color: colors.error },

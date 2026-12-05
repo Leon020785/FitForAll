@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
   },
   label: { fontSize: 15, fontWeight: '500', color: colors.textMuted },
   numberRow: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: spacing.sm },
-  number: { fontSize: 40, fontWeight: '700', color: colors.accent },
+  number: { fontSize: 40, fontWeight: '700', color: colors.green },
   unit: { fontSize: 17, color: colors.textMuted },
   body: { fontSize: 16, lineHeight: 23, color: colors.text },
   toggle: {
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
     marginTop: spacing.xs,
   },
-  toggleText: { fontSize: 15, fontWeight: '600', color: colors.accent },
+  toggleText: { fontSize: 15, fontWeight: '600', color: colors.green },
   calculation: { gap: spacing.sm },
   note: { fontSize: 14, color: colors.textMuted },
 });

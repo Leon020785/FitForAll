@@ -66,5 +66,5 @@ const styles = StyleSheet.create({
   option: { minHeight: 40, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center' },
   optionOn: { backgroundColor: '#FFFFFF' },
   optionText: { fontSize: 13, fontWeight: '600', color: '#FFFFFF' },
-  optionTextOn: { color: colors.ink },
+  optionTextOn: { color: colors.accentDark },
 });
