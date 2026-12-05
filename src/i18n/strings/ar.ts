@@ -545,6 +545,8 @@ export const ar: Strings = {
     editShort: 'عدّل مع المدرب',
     allEaten: 'تناولت كل وجبات اليوم. أحسنت!',
     kcalOf: (eaten: string, target: string) => `${eaten} من ${target} سعرة`,
+    swapButton: (n: number, total: number) => `⇄ بدّل الطبق · ${n}/${total}`,
+    swapA11y: (name: string) => `استبدل ${name} بطبق آخر`,
   },
   tabs: { today: 'اليوم', plan: 'الوجبات', training: 'التمارين', coach: 'المدرب', profile: 'ملفي' },
   home: {

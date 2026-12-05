@@ -547,6 +547,8 @@ export const da = {
     editShort: 'Ret med coachen',
     allEaten: 'Alle dagens måltider er spist. Godt gået!',
     kcalOf: (eaten: string, target: string) => `${eaten} af ${target} kcal`,
+    swapButton: (n: number, total: number) => `⇄ Byt ret · ${n}/${total}`,
+    swapA11y: (name: string) => `Byt ${name} ud med en anden ret`,
   },
   tabs: { today: 'I dag', plan: 'Kostplan', training: 'Træning', coach: 'Coach', profile: 'Profil' },
   home: {

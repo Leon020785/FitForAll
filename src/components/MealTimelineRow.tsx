@@ -70,11 +70,15 @@ interface Props {
   isNext: boolean;
   showProtein: boolean;
   onToggle: () => void;
+  /** Skift til næste ret i måltidet. Vises som en knap, når der er flere retter. */
+  onSwap?: () => void;
 }
 
-/** Ét måltid på tidslinjen: tid, ikon, ret, kcal og flueben for "spist". Tryk åbner detaljer. */
-export function MealTimelineRow({ index, meal, option, eaten, isNext, showProtein, onToggle }: Props) {
+/** Ét måltid på tidslinjen: tid, ikon, ret, kcal, flueben for "spist" og "Byt ret". Tryk åbner detaljer. */
+export function MealTimelineRow({ index, meal, option, eaten, isNext, showProtein, onToggle, onSwap }: Props) {
   const t = tr.plan;
+  const optionCount = meal.options.length;
+  const optionIndex = Math.max(0, meal.options.indexOf(option));
   const style = SLOT_STYLE[meal.slot];
   return (
     <View style={styles.row}>
@@ -83,42 +87,49 @@ export function MealTimelineRow({ index, meal, option, eaten, isNext, showProtei
         <View style={[styles.dot, eaten ? styles.dotDone : isNext ? styles.dotNext : null]} />
       </View>
       <View style={[styles.card, isNext && styles.cardNext, eaten && styles.cardDone]}>
-        <Link href={{ pathname: '/meal', params: { index: String(index) } }} asChild>
-          <Pressable accessibilityRole="button" accessibilityLabel={`${t.slots[meal.slot]}: ${option.name}`} style={styles.main}>
-            <View style={[styles.icon, { backgroundColor: style.bg }]}>
-              <SlotIcon slot={meal.slot} />
-            </View>
-            <View style={styles.flex}>
-              <View style={styles.slotRow}>
-                <Text style={styles.slot}>{t.slots[meal.slot]}</Text>
-                {isNext && (
-                  <View style={styles.nextPill}>
-                    <Text style={styles.nextText}>{t.nextMeal}</Text>
-                  </View>
-                )}
+        <View style={styles.top}>
+          <Link href={{ pathname: '/meal', params: { index: String(index) } }} asChild>
+            <Pressable accessibilityRole="button" accessibilityLabel={`${t.slots[meal.slot]}: ${option.name}`} style={styles.main}>
+              <View style={[styles.icon, { backgroundColor: style.bg }]}>
+                <SlotIcon slot={meal.slot} />
               </View>
-              <Text style={styles.name} numberOfLines={2}>
-                {option.name}
-              </Text>
-              <Text style={styles.meta}>
-                {formatNumber(option.kcal)} kcal{showProtein ? ` · P ${option.proteinG} g` : ''}
-              </Text>
-            </View>
+              <View style={styles.flex}>
+                <View style={styles.slotRow}>
+                  <Text style={styles.slot}>{t.slots[meal.slot]}</Text>
+                  {isNext && (
+                    <View style={styles.nextPill}>
+                      <Text style={styles.nextText}>{t.nextMeal}</Text>
+                    </View>
+                  )}
+                </View>
+                <Text style={styles.name} numberOfLines={2}>
+                  {option.name}
+                </Text>
+                <Text style={styles.meta}>
+                  {formatNumber(option.kcal)} kcal{showProtein ? ` · P ${option.proteinG} g` : ''}
+                </Text>
+              </View>
+            </Pressable>
+          </Link>
+          <Pressable
+            onPress={onToggle}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: eaten }}
+            accessibilityLabel={eaten ? t.unmarkEaten(option.name) : t.markEaten(option.name)}
+            style={[styles.check, eaten && styles.checkDone]}
+          >
+            {eaten && (
+              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+                <Path d="M5 12.5l4.5 4.5L19 7.5" />
+              </Svg>
+            )}
           </Pressable>
-        </Link>
-        <Pressable
-          onPress={onToggle}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: eaten }}
-          accessibilityLabel={eaten ? t.unmarkEaten(option.name) : t.markEaten(option.name)}
-          style={[styles.check, eaten && styles.checkDone]}
-        >
-          {eaten && (
-            <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
-              <Path d="M5 12.5l4.5 4.5L19 7.5" />
-            </Svg>
-          )}
-        </Pressable>
+        </View>
+        {onSwap && optionCount > 1 && !eaten && (
+          <Pressable onPress={onSwap} accessibilityRole="button" accessibilityLabel={t.swapA11y(option.name)} style={styles.swap}>
+            <Text style={styles.swapText}>{t.swapButton(optionIndex + 1, optionCount)}</Text>
+          </Pressable>
+        )}
       </View>
     </View>
   );
@@ -132,7 +143,10 @@ const styles = StyleSheet.create({
   dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: '#C9CEC6', backgroundColor: colors.card },
   dotDone: { backgroundColor: colors.accent, borderColor: colors.accent },
   dotNext: { borderColor: colors.ringStart },
-  card: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderRadius: radius.md, padding: 12, borderWidth: 2, borderColor: 'transparent' },
+  card: { flex: 1, gap: 6, backgroundColor: colors.card, borderRadius: radius.md, padding: 12, borderWidth: 2, borderColor: 'transparent' },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  swap: { alignSelf: 'flex-start', minHeight: 40, paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.lavender, justifyContent: 'center' },
+  swapText: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
   cardNext: { borderColor: colors.accent },
   cardDone: { opacity: 0.75 },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH },

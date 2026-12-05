@@ -541,6 +541,8 @@ export const en: Strings = {
     editShort: 'Change with coach',
     allEaten: 'All of today\'s meals are eaten. Well done!',
     kcalOf: (eaten: string, target: string) => `${eaten} of ${target} kcal`,
+    swapButton: (n: number, total: number) => `⇄ Swap meal · ${n}/${total}`,
+    swapA11y: (name: string) => `Swap ${name} for another meal`,
   },
   tabs: { today: 'Today', plan: 'Meals', training: 'Training', coach: 'Coach', profile: 'Profile' },
   home: {
