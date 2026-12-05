@@ -638,6 +638,13 @@ export const ar: Strings = {
     change: 'تغيير',
     connect: 'ربط',
   },
+  records: {
+    title: "🏆 أرقامك القياسية",
+    newRecord: "🏆 رقم قياسي جديد!",
+    newRecordText: "رائع! لقد حطمت رقمك القياسي.",
+    holds: "رقم قياسي",
+    names: { run1k: "أسرع 1 كم", run5k: "أسرع 5 كم", run10k: "أسرع 10 كم", runLongest: "أطول جري", ride10k: "أسرع 10 كم بالدراجة", rideLongest: "أطول رحلة دراجة", walkLongest: "أطول مشي", mostClimb: "أكبر صعود" },
+  },
   gps: {
     title: "تسجيل نشاط",
     kinds: { run: "جري", ride: "دراجة", walk: "مشي" },

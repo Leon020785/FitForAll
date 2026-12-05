@@ -29,6 +29,8 @@ import { useTraining } from '@/context/TrainingContext';
 import { useProfile } from '@/context/ProfileContext';
 import { tr } from '@/i18n';
 import { ChatError, pickModel, sendChat, type ChatErrorCode, type ChatMessage } from '@/lib/ai/chat';
+import { formatRecord } from '@/components/RecordsCard';
+import { useRecords } from '@/hooks/useRecords';
 import { BODY_PHOTO_RULES } from '@/lib/ai/body-photo';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { buildFoodLogInstruction, describeFoodLog, parseFoodLogReply } from '@/lib/ai/food-log-chat';
@@ -121,6 +123,11 @@ export default function CoachScreen() {
 
   // De sidste 14 dages træning og fremgang – så coachen kender brugeren uden at spørge.
   const [recentText, setRecentText] = useState('');
+  const { records } = useRecords();
+  const recordsText =
+    records.length > 0
+      ? `Personlige rekorder (GPS): ${records.map((r) => `${tr.records.names[r.key]} ${formatRecord(r)} (${r.date})`).join(', ')}.`
+      : '';
   useEffect(() => {
     const to = todayKey();
     const from = addDays(to, -13);
@@ -227,7 +234,7 @@ export default function CoachScreen() {
       else if (bodyMode)
         system += '\n' + [BODY_PHOTO_RULES, describeTrainingPlan(trainingPlan), recentText].join('\n');
       else if (trainingPlanMode)
-        system += '\n' + buildTrainingPlanInstruction(trainingPlan) + '\n' + recentText + '\n' + CHAT_PHOTO_NOTE;
+        system += '\n' + buildTrainingPlanInstruction(trainingPlan) + '\n' + recentText + '\n' + recordsText + '\n' + CHAT_PHOTO_NOTE;
       else
         system +=
           '\n' + [
@@ -236,6 +243,7 @@ export default function CoachScreen() {
             describeTraining(trainingToday),
             describeTrainingPlan(trainingPlan),
             recentText,
+            recordsText,
             CHAT_PHOTO_NOTE,
           ].join('\n');
 

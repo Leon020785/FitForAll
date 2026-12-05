@@ -640,6 +640,13 @@ export const da = {
     change: 'Skift',
     connect: 'Forbind',
   },
+  records: {
+    title: "🏆 Dine rekorder",
+    newRecord: "🏆 Ny rekord!",
+    newRecordText: "Flot! Du har slået din egen rekord.",
+    holds: "Rekord",
+    names: { run1k: "Hurtigste 1 km", run5k: "Hurtigste 5 km", run10k: "Hurtigste 10 km", runLongest: "Længste løbetur", ride10k: "Hurtigste 10 km på cykel", rideLongest: "Længste cykeltur", walkLongest: "Længste gåtur", mostClimb: "Mest stigning" },
+  },
   gps: {
     title: "Optag tur",
     kinds: { run: "Løb", ride: "Cykling", walk: "Gåtur" },

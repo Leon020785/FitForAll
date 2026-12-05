@@ -634,6 +634,13 @@ export const en: Strings = {
     change: 'Change',
     connect: 'Connect',
   },
+  records: {
+    title: "🏆 Your records",
+    newRecord: "🏆 New record!",
+    newRecordText: "Great job! You beat your own record.",
+    holds: "Record",
+    names: { run1k: "Fastest 1 km", run5k: "Fastest 5 km", run10k: "Fastest 10 km", runLongest: "Longest run", ride10k: "Fastest 10 km ride", rideLongest: "Longest ride", walkLongest: "Longest walk", mostClimb: "Most elevation" },
+  },
   gps: {
     title: "Record activity",
     kinds: { run: "Run", ride: "Ride", walk: "Walk" },

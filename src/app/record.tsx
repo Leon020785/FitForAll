@@ -170,7 +170,7 @@ export default function RecordScreen() {
         met,
       });
       await saveActiveRecording(null);
-      router.replace({ pathname: '/activity', params: { id: entry.id } });
+      router.replace({ pathname: '/activity', params: { id: entry.id, fresh: '1' } });
     } catch {
       setPhase('paused');
     }

@@ -2,12 +2,15 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 
+import { formatRecord } from '@/components/RecordsCard';
 import { RouteMap } from '@/components/RouteMap';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
 import { useTraining } from '@/context/TrainingContext';
+import { useRecords } from '@/hooks/useRecords';
 import { tr } from '@/i18n';
+import { recordsSetBy } from '@/lib/gps/records';
 import { loadRoute, type RouteSummary } from '@/lib/gps/store';
 import { formatDuration, formatPace, paceSecPerKm, speedKmh, type Track } from '@/lib/gps/track';
 import { formatNumber, getNumberLocale } from '@/lib/format';
@@ -18,8 +21,9 @@ const km = (m: number) =>
 /** En gemt GPS-tur: kort, nøgletal og tider pr. km. */
 export default function ActivityScreen() {
   const t = tr.gps;
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, fresh } = useLocalSearchParams<{ id?: string; fresh?: string }>();
   const { removeWorkout } = useTraining();
+  const { records, activities } = useRecords();
   const [data, setData] = useState<{ track: Track; summary: RouteSummary } | null | undefined>(undefined);
 
   useEffect(() => {
@@ -39,6 +43,9 @@ export default function ActivityScreen() {
   }
 
   const { track, summary: s } = data;
+  // Rekorder, turen har lige nu – og dem den satte, da den blev gemt (fejres én gang efter gem).
+  const holds = records.filter((r) => r.activityId === id);
+  const justSet = fresh === '1' && id ? recordsSetBy(id, activities) : [];
   const ride = s.kind === 'ride';
   const pace = paceSecPerKm(s.distanceM, s.movingSec);
   const fullSplits = s.splits.filter((x) => x.meters === 1000);
@@ -61,7 +68,31 @@ export default function ActivityScreen() {
 
   return (
     <Screen subtitle={`${s.date} · ${s.time}`} title={s.name} back backFallback="/training" withTabBar={false}>
+      {justSet.length > 0 && (
+        <View style={styles.celebrate} accessibilityLiveRegion="polite">
+          <Text style={styles.celebrateTitle}>{tr.records.newRecord}</Text>
+          <Text style={styles.text}>{tr.records.newRecordText}</Text>
+          {justSet.map((r) => (
+            <Text key={r.key} style={styles.celebrateLine}>
+              {tr.records.names[r.key]}: {formatRecord(r)}
+            </Text>
+          ))}
+        </View>
+      )}
+
       <RouteMap track={track} accessibilityLabel={s.name} />
+
+      {holds.length > 0 && justSet.length === 0 && (
+        <View style={styles.badges}>
+          {holds.map((r) => (
+            <View key={r.key} style={styles.badge}>
+              <Text style={styles.badgeText}>
+                🏆 {tr.records.names[r.key]} · {formatRecord(r)}
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
 
       <View style={styles.grid}>
         <Stat label={t.distance} value={`${km(s.distanceM)} ${t.km}`} />
@@ -120,6 +151,12 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
+  celebrate: { backgroundColor: colors.peach, borderRadius: radius.md, padding: spacing.md, gap: 4, borderWidth: 2, borderColor: colors.gold },
+  celebrateTitle: { fontSize: 22, fontWeight: '700', color: colors.text },
+  celebrateLine: { fontSize: 16, fontWeight: '700', color: colors.text },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  badge: { backgroundColor: colors.peach, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6 },
+  badgeText: { fontSize: 13, fontWeight: '600', color: colors.text },
   center: { flex: 1 },
   text: { fontSize: 15, color: colors.text },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

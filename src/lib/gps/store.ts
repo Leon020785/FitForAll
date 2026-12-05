@@ -1,4 +1,5 @@
-import { getRoute, getValue, saveRoute, setValue } from '../db';
+import { getRoute, getValue, routeSummaries, saveRoute, setValue } from '../db';
+import type { RecordActivity } from './records';
 import { decodeTrack, encodeTrack, thin, type ActivityKind, type Split, type Track } from './track';
 
 /** Det, der gemmes om en tur ud over selve ruten. */
@@ -61,4 +62,19 @@ export async function loadActiveRecording(): Promise<ActiveRecording | null> {
   } catch {
     return null;
   }
+}
+
+/** Alle ture i kort form til rekorder – ældste først. */
+export async function loadRecordActivities(): Promise<RecordActivity[]> {
+  const rows = await routeSummaries();
+  const out: RecordActivity[] = [];
+  for (const r of rows) {
+    try {
+      const s = JSON.parse(r.summary) as RouteSummary;
+      out.push({ id: r.workout_id, kind: s.kind, date: r.date, distanceM: s.distanceM, climbM: s.climbM, splits: s.splits ?? [] });
+    } catch {
+      // Ødelagt række springes over.
+    }
+  }
+  return out.reverse();
 }

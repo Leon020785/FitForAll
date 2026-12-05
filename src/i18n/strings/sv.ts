@@ -634,6 +634,13 @@ export const sv: Strings = {
     change: 'Byt',
     connect: 'Anslut',
   },
+  records: {
+    title: "🏆 Dina rekord",
+    newRecord: "🏆 Nytt rekord!",
+    newRecordText: "Snyggt! Du har slagit ditt eget rekord.",
+    holds: "Rekord",
+    names: { run1k: "Snabbaste 1 km", run5k: "Snabbaste 5 km", run10k: "Snabbaste 10 km", runLongest: "Längsta löptur", ride10k: "Snabbaste 10 km på cykel", rideLongest: "Längsta cykeltur", walkLongest: "Längsta promenad", mostClimb: "Mest stigning" },
+  },
   gps: {
     title: "Spela in pass",
     kinds: { run: "Löpning", ride: "Cykling", walk: "Promenad" },
