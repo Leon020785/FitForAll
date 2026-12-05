@@ -523,6 +523,13 @@ export const da = {
       'bad-plan': 'Coachen svarede i et format, vi ikke kunne læse. Prøv igen.',
       unknown: 'Noget gik galt. Prøv igen om lidt.',
     },
+    nextMealAt: (time: string) => `Næste måltid · ${time}`,
+    iAteIt: 'Jeg har spist det',
+    seeRecipe: 'Se opskrift ›',
+    restOfDay: 'Resten af dagen',
+    editShort: 'Ret med coachen',
+    allEaten: 'Alle dagens måltider er spist. Godt gået!',
+    kcalOf: (eaten: string, target: string) => `${eaten} af ${target} kcal`,
   },
   tabs: { today: 'I dag', plan: 'Kostplan', training: 'Træning', coach: 'Coach', profile: 'Profil' },
   home: {

@@ -517,6 +517,13 @@ export const en: Strings = {
       'bad-plan': "The coach replied in a format we couldn't read. Please try again.",
       unknown: 'Something went wrong. Please try again shortly.',
     },
+    nextMealAt: (time: string) => `Next meal · ${time}`,
+    iAteIt: 'I ate it',
+    seeRecipe: 'See recipe ›',
+    restOfDay: 'Rest of the day',
+    editShort: 'Change with coach',
+    allEaten: 'All of today\'s meals are eaten. Well done!',
+    kcalOf: (eaten: string, target: string) => `${eaten} of ${target} kcal`,
   },
   tabs: { today: 'Today', plan: 'Meals', training: 'Training', coach: 'Coach', profile: 'Profile' },
   home: {

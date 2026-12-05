@@ -521,6 +521,13 @@ export const ar: Strings = {
       'bad-plan': 'ردّ المدرب بصيغة لم نتمكن من قراءتها. حاول مرة أخرى.',
       unknown: 'حدث خطأ ما. حاول مرة أخرى بعد قليل.',
     },
+    nextMealAt: (time: string) => `الوجبة التالية · ${time}`,
+    iAteIt: 'لقد أكلتها',
+    seeRecipe: 'عرض الوصفة ›',
+    restOfDay: 'بقية اليوم',
+    editShort: 'عدّل مع المدرب',
+    allEaten: 'تناولت كل وجبات اليوم. أحسنت!',
+    kcalOf: (eaten: string, target: string) => `${eaten} من ${target} سعرة`,
   },
   tabs: { today: 'اليوم', plan: 'الوجبات', training: 'التمارين', coach: 'المدرب', profile: 'ملفي' },
   home: {

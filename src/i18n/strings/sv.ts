@@ -517,6 +517,13 @@ export const sv: Strings = {
       'bad-plan': 'Coachen svarade i ett format vi inte kunde läsa. Försök igen.',
       unknown: 'Något gick fel. Försök igen om en stund.',
     },
+    nextMealAt: (time: string) => `Nästa måltid · ${time}`,
+    iAteIt: 'Jag har ätit det',
+    seeRecipe: 'Se recept ›',
+    restOfDay: 'Resten av dagen',
+    editShort: 'Ändra med coachen',
+    allEaten: 'Alla dagens måltider är ätna. Bra jobbat!',
+    kcalOf: (eaten: string, target: string) => `${eaten} av ${target} kcal`,
   },
   tabs: { today: 'I dag', plan: 'Kost', training: 'Träning', coach: 'Coach', profile: 'Profil' },
   home: {
