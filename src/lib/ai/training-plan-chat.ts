@@ -31,9 +31,9 @@ export function buildTrainingPlanInstruction(current: TrainingPlan | null): stri
     'Svar ALTID med JSON (ingen anden tekst) i dette format:',
     `{"reply":"din korte besked til brugeren på ${getReplyLanguage()}","plan":null}`,
     '"plan" er enten null eller:',
-    '{"name":"Push / pull / legs","level":"intermediate","goal":"muscle","daysPerWeek":3,"equipment":"gym","notes":"kort råd om rækkefølge og hviledage","days":[{"id":"push","name":"Push","focus":"Bryst, skuldre og triceps","exercises":[{"name":"Bænkpres","sets":4,"reps":"6–8","restSec":150,"note":"valgfri kort teknik-tip"}]}]}',
+    '{"name":"Push / pull / legs","level":"intermediate","goal":"muscle","daysPerWeek":3,"equipment":"gym","notes":"kort råd om rækkefølge og hviledage","days":[{"id":"push","name":"Push","focus":"Bryst, skuldre og triceps","exercises":[{"name":"Bænkpres","en":"Barbell Bench Press","sets":4,"reps":"6–8","restSec":150,"note":"valgfri kort teknik-tip"}]}]}',
     'level er én af: beginner, intermediate, advanced. goal er én af: muscle, strength, weightloss, fitness, health. equipment er én af: gym, home, none.',
-    `Øvelsesnavne på ${getReplyLanguage()}, eller det navn man normalt bruger i et fitnesscenter. 4–7 øvelser pr. pas.`,
+    `Øvelsesnavne på ${getReplyLanguage()}, eller det navn man normalt bruger i et fitnesscenter. 4–7 øvelser pr. pas. "en" er øvelsens almindelige engelske navn (fx "Barbell Squat", "Leg Press", "Seated Cable Rows"), så appen kan vise billeder.`,
   ].join('\n');
 }
 

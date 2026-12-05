@@ -3,6 +3,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Link } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
+
+import { ExerciseRow } from '@/components/training/ExerciseRow';
 
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
@@ -12,6 +15,7 @@ import { trainingPhoto } from '@/constants/photos';
 import { colors, pastels, radius, spacing } from '@/constants/theme';
 import { useTraining } from '@/context/TrainingContext';
 import { tr } from '@/i18n';
+import { getValue, setValue } from '@/lib/db';
 import { todayKey } from '@/lib/food-log/food-log';
 import { formatNumber } from '@/lib/format';
 import { addDays } from '@/lib/training/calendar';
@@ -20,6 +24,7 @@ import { buildReport, type ExerciseProgress } from '@/lib/training/report';
 
 const t = tr.trainingPlan;
 const COACH_HREF = { pathname: '/coach', params: { mode: 'trainingplan' } } as const;
+const TIP_KEY = 'tip_exercise_guide_closed';
 
 /** "Plan": træningsplanen som kort pr. pas – eller valg af plan, hvis der ingen er. */
 export function PlanView({ header }: { header: ReactNode }) {
@@ -29,8 +34,26 @@ export function PlanView({ header }: { header: ReactNode }) {
   const [best, setBest] = useState<ExerciseProgress | null>(null);
 
   useEffect(() => {
-    if (plan) loadRecentStrength().then((h) => setNext(nextPlanDay(plan, h)));
+    if (plan)
+      loadRecentStrength().then((h) => {
+        const n = nextPlanDay(plan, h);
+        setNext(n);
+        // Næste pas er foldet ud fra start, så man ser øvelserne og "Se guide" med det samme.
+        setOpen((current) => current ?? n.id);
+      });
   }, [plan, revision, loadRecentStrength]);
+
+  // Tip om at man kan trykke på en øvelse – vises, til brugeren lukker det.
+  const [showTip, setShowTip] = useState(false);
+  useEffect(() => {
+    getValue(TIP_KEY)
+      .then((v) => setShowTip(v !== '1'))
+      .catch(() => setShowTip(true));
+  }, []);
+  const closeTip = () => {
+    setShowTip(false);
+    setValue(TIP_KEY, '1').catch(() => undefined);
+  };
 
   // Bedste fremgang de sidste 30 dage – vises som et lille motiverende kort.
   useEffect(() => {
@@ -122,6 +145,19 @@ export function PlanView({ header }: { header: ReactNode }) {
         </View>
       )}
 
+      {showTip && (
+        <View style={styles.tip}>
+          <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#5B3FA0" strokeWidth={2} strokeLinecap="round">
+            <Circle cx={12} cy={12} r={9} />
+            <Path d="M12 11v5M12 8h.01" />
+          </Svg>
+          <Text style={styles.tipText}>{tr.exercise.tip}</Text>
+          <Pressable onPress={closeTip} accessibilityRole="button" accessibilityLabel={tr.exercise.closeTip} style={styles.tipClose}>
+            <Text style={styles.tipCloseText}>×</Text>
+          </Pressable>
+        </View>
+      )}
+
       {plan.days.map((day, i) => {
         const expanded = open === day.id;
         return (
@@ -142,18 +178,33 @@ export function PlanView({ header }: { header: ReactNode }) {
               <Text style={styles.chevron}>{expanded ? '−' : '+'}</Text>
             </Pressable>
             {expanded &&
-              day.exercises.map((e) => (
-                <View key={e.name} style={styles.exercise}>
-                  <Text style={styles.exerciseName}>{e.name}</Text>
-                  <Text style={styles.muted}>
-                    {e.sets} × {e.reps} · {t.rest(e.restSec)}
-                  </Text>
-                  {e.note && <Text style={styles.note}>{e.note}</Text>}
-                </View>
+              day.exercises.map((e, ei) => (
+                <ExerciseRow
+                  key={`${e.name}-${ei}`}
+                  dayId={day.id}
+                  index={ei}
+                  exercise={e}
+                  meta={`${e.sets} × ${e.reps} · ${t.rest(e.restSec)}`}
+                />
               ))}
           </View>
         );
       })}
+
+      <Link href="/machine" asChild>
+        <Pressable accessibilityRole="button" style={styles.machine}>
+          <View style={styles.machineIcon}>
+            <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <Path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+              <Circle cx={12} cy={13} r={3.5} />
+            </Svg>
+          </View>
+          <View style={styles.flex}>
+            <Text style={styles.exerciseName}>{tr.machine.addFromMachine}</Text>
+            <Text style={styles.muted}>{tr.machine.addFromMachineText}</Text>
+          </View>
+        </Pressable>
+      </Link>
 
       <Link href={COACH_HREF} asChild>
         <Button label={t.editWithCoach} />
@@ -214,7 +265,22 @@ const styles = StyleSheet.create({
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   cardTitle: { fontSize: 18, fontWeight: '700' },
   chevron: { fontSize: 22, fontWeight: '600', paddingHorizontal: 8 },
-  exercise: { backgroundColor: colors.card, borderRadius: radius.sm, padding: 12, gap: 2 },
+  tip: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.lavender, borderRadius: radius.md, paddingLeft: 14, paddingVertical: 6 },
+  tipText: { flex: 1, fontSize: 13, lineHeight: 19 },
+  tipClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  tipCloseText: { fontSize: 22, color: colors.textMuted },
+  machine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: '#C9CEC6',
+    borderRadius: radius.md,
+    padding: 14,
+    minHeight: 76,
+  },
+  machineIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   exerciseName: { fontSize: 15, fontWeight: '600' },
   note: { fontSize: 13, color: colors.textMuted, fontStyle: 'italic' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },

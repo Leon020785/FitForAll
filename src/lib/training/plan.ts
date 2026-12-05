@@ -2,6 +2,7 @@
  * Træningsplan: et program med pas (fx Push, Pull, Ben), som brugeren gennemfører på skift.
  * Laves af coachen eller vælges blandt færdige skabeloner (virker uden AI).
  */
+import { TEMPLATE_REFS } from '../exercises/library';
 import type { WorkoutEntry } from './training';
 
 export const LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
@@ -19,6 +20,10 @@ export interface PlanExercise {
   /** Pause mellem sæt i sekunder. */
   restSec: number;
   note?: string;
+  /** Id i øvelsesbiblioteket (billeder og guide), når det er kendt. */
+  ref?: string;
+  /** Øvelsens engelske navn – bruges til at finde den i biblioteket. */
+  en?: string;
 }
 
 export interface PlanDay {
@@ -51,7 +56,17 @@ function parseExercise(raw: unknown): PlanExercise | null {
   const reps = typeof o.reps === 'number' ? String(Math.round(o.reps)) : str(o.reps, 20);
   if (!name || sets === null || !reps) return null;
   const note = str(o.note, 120);
-  return { name, sets, reps, restSec: int(o.restSec, 0, 600) ?? 90, ...(note ? { note } : {}) };
+  const ref = str(o.ref, 80);
+  const en = str(o.en, 80);
+  return {
+    name,
+    sets,
+    reps,
+    restSec: int(o.restSec, 0, 600) ?? 90,
+    ...(note ? { note } : {}),
+    ...(ref ? { ref } : {}),
+    ...(en ? { en } : {}),
+  };
 }
 
 /** Læser og validerer en plan fra AI'en eller fra lageret. Ugyldig plan giver null. */
@@ -267,6 +282,7 @@ export function planFromTemplate(id: string, text: TemplateText, now: Date = new
         reps: fillUnits(e.reps, text.units),
         restSec: e.restSec,
         ...(e.pushupNote ? { note: text.pushupNote } : {}),
+        ...(TEMPLATE_REFS[e.id] ? { ref: TEMPLATE_REFS[e.id] as string } : {}),
       })),
     })),
   };
