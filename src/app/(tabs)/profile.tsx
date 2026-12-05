@@ -10,6 +10,7 @@ import { LanguagePicker } from '@/components/LanguagePicker';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
+import { WeekCard } from '@/components/WeekCard';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
@@ -90,6 +91,8 @@ export default function ProfileTab() {
           </>
         )}
       </View>
+
+      <WeekCard />
 
       <Text style={styles.section} accessibilityRole="header">
         {t.badgesTitle}
