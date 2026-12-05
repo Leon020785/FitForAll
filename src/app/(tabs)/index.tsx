@@ -80,7 +80,8 @@ export default function HomeScreen() {
           />
           <View style={styles.ringText}>
             <Text style={styles.status}>{status}</Text>
-            <Text style={styles.muted}>{t.kcalLine(formatNumber(eaten.kcal), formatNumber(target))}</Text>
+            <RingStat color={colors.ringStart} label={t.eaten} value={formatNumber(eaten.kcal)} extra={t.of(formatNumber(target))} />
+            <RingStat color={colors.burn} label={t.burned} value={formatNumber(burned)} extra="kcal" />
             <Text style={styles.muted}>{t.proteinLine(eaten.proteinG)}</Text>
           </View>
         </View>
@@ -236,7 +237,25 @@ function PhotoCard(props: { photoIndex: number; href: Href; eyebrow: string; tit
   );
 }
 
+/** Spist / forbrændt med farveprik – samme farver som i ringen. */
+function RingStat({ color, label, value, extra }: { color: string; label: string; value: string; extra: string }) {
+  return (
+    <View style={styles.statRow} accessible accessibilityLabel={`${label}: ${value} ${extra}`}>
+      <View style={[styles.dot, { backgroundColor: color }]} />
+      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={styles.statValue}>
+        {value} <Text style={styles.statExtra}>{extra}</Text>
+      </Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  statRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dot: { width: 10, height: 10, borderRadius: 3 },
+  statLabel: { fontSize: 13, color: colors.textMuted },
+  statValue: { fontSize: 15, fontWeight: '700', color: colors.text },
+  statExtra: { fontSize: 12, fontWeight: '400', color: colors.textMuted },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm, ...shadow },
   center: { alignItems: 'center' },
   small: { fontSize: 12, color: colors.textMuted },
