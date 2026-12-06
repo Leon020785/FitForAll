@@ -11,12 +11,14 @@ interface Props {
   follow?: boolean;
   style?: ViewStyle;
   accessibilityLabel: string;
+  /** En tidligere tur, der følges: tegnes som en stiplet linje under. */
+  ghost?: Track;
 }
 
 const toCoords = (seg: Track[number]) => seg.map((p) => ({ latitude: p.lat, longitude: p.lon }));
 
 /** Kort med ruten tegnet. Apple Maps på iPhone, Google Maps på Android. */
-export function RouteMap({ track, follow = false, style, accessibilityLabel }: Props) {
+export function RouteMap({ track, follow = false, style, accessibilityLabel, ghost }: Props) {
   const ref = useRef<MapView>(null);
   const last = track[track.length - 1]?.[track[track.length - 1].length - 1];
   const all = track.flat();
@@ -26,15 +28,18 @@ export function RouteMap({ track, follow = false, style, accessibilityLabel }: P
     if (follow && last) ref.current?.animateCamera({ center: { latitude: last.lat, longitude: last.lon } }, { duration: 400 });
   }, [follow, last]);
 
+  const ghostAll = ghost?.flat() ?? [];
   const fit = () => {
-    if (follow || all.length < 2) return;
+    // Følger man en tur, og er man ikke gået i gang endnu, vises hele den gamle rute.
+    const points = follow ? (all.length === 0 ? ghostAll : []) : [...all, ...ghostAll];
+    if (points.length < 2) return;
     ref.current?.fitToCoordinates(
-      all.map((p) => ({ latitude: p.lat, longitude: p.lon })),
+      points.map((p) => ({ latitude: p.lat, longitude: p.lon })),
       { edgePadding: { top: 40, right: 40, bottom: 40, left: 40 }, animated: false },
     );
   };
 
-  const first = all[0];
+  const first = all[0] ?? ghostAll[0];
   return (
     <View style={[styles.wrap, style]} accessible accessibilityLabel={accessibilityLabel}>
       <MapView
@@ -48,6 +53,11 @@ export function RouteMap({ track, follow = false, style, accessibilityLabel }: P
             : undefined
         }
       >
+        {ghost?.map((seg, i) =>
+          seg.length > 1 ? (
+            <Polyline key={`g${i}`} coordinates={toCoords(seg)} strokeColor="#9AA0A6" strokeWidth={4} lineDashPattern={[8, 6]} />
+          ) : null,
+        )}
         {track.map((seg, i) =>
           seg.length > 1 ? (
             <Polyline key={i} coordinates={toCoords(seg)} strokeColor={colors.accent} strokeWidth={5} />

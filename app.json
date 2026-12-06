@@ -57,7 +57,9 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "FitForAll bruger din position, mens du optager en tur, så den kan måle distance og tempo. Ruten gemmes kun på din telefon."
+          "locationWhenInUsePermission": "FitForAll bruger din position, mens du optager en tur, så den kan måle distance og tempo. Ruten gemmes kun på din telefon.",
+          "locationAlwaysAndWhenInUsePermission": "Vælg \"Tillad altid\", hvis turen skal optages videre, når telefonen er låst. FitForAll bruger kun din position, mens du optager en tur, og ruten gemmes kun på din telefon.",
+          "isIosBackgroundLocationEnabled": true
         }
       ],
       [
@@ -73,7 +75,8 @@
           "NSHealthUpdateUsageDescription": false,
           "background": false
         }
-      ]
+      ],
+      "expo-widgets"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -4,6 +4,7 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
 
 ## Ture og kort
 - **Rundture på bestilling** (fx "5 km løb herfra"): openrouteservice round-trip. Kræver samtykke (position sendes til tjenesten), opdateret privatlivsside og OSM-kreditering. Gratis plan: 2.000 ruter/dag delt af alle brugere → senere betalt plan eller egen server.
+- Android: optag tur i baggrunden og vis den i notifikationen (kræver Google Plays godkendelse af baggrundsposition).
 - Android: Google Maps API-nøgle før Google Play.
 
 ## Sundhed og ur
@@ -18,6 +19,9 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
 ## Indhold
 - Øvelsesbilleder med klar licens (de gamle er slået fra pga. uklar licens).
 - App Store-skærmbilleder på engelsk og svensk.
+
+## Teknik
+- iOS: `expo-task-manager` tilføjer baggrundstilstanden "fetch", som vi ikke bruger. Overvej at fjerne den, hvis App Review spørger.
 
 ## Lancering (Leon)
 - GitHub Pages: skift kilde til `main` / `docs`.
