@@ -550,7 +550,7 @@ export const sv: Strings = {
     swapButton: (n: number, total: number) => `⇄ Byt rätt · ${n}/${total}`,
     swapA11y: (name: string) => `Byt ut ${name} mot en annan rätt`,
   },
-  tabs: { today: 'I dag', plan: 'Kost', training: 'Träning', coach: 'Coach', profile: 'Profil' },
+  tabs: { today: 'I dag', plan: 'Kost', training: 'Träning', coach: 'Coach', profile: 'Profil', clients: "Klienter" },
   home: {
     greeting: (time: 'morning' | 'day' | 'evening') =>
       time === 'morning' ? 'God morgon' : time === 'day' ? 'Hej' : 'God kväll',

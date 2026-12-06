@@ -556,7 +556,7 @@ export const da = {
     swapButton: (n: number, total: number) => `⇄ Byt ret · ${n}/${total}`,
     swapA11y: (name: string) => `Byt ${name} ud med en anden ret`,
   },
-  tabs: { today: 'I dag', plan: 'Kostplan', training: 'Træning', coach: 'Coach', profile: 'Profil' },
+  tabs: { today: 'I dag', plan: 'Kostplan', training: 'Træning', coach: 'Coach', profile: 'Profil', clients: "Klienter" },
   home: {
     greeting: (time: 'morning' | 'day' | 'evening') =>
       time === 'morning' ? 'God morgen' : time === 'day' ? 'God dag' : 'God aften',

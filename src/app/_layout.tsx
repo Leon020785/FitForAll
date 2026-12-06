@@ -16,6 +16,7 @@ import { TrainingProvider } from '@/context/TrainingContext';
 import { ProfilePersistence } from '@/context/ProfilePersistence';
 import { ProfileProvider } from '@/context/ProfileContext';
 import { subscribeLanguage } from '@/i18n';
+import { resetShareSettings } from '@/hooks/useShareSettings';
 import { startUsageTracking } from '@/lib/ai/usage-store';
 import { subscribeDataReset } from '@/lib/privacy';
 
@@ -30,7 +31,14 @@ export default function RootLayout() {
   useEffect(() => subscribeLanguage(() => setLanguageVersion((v) => v + 1)), []);
   // Efter "Slet alle mine data" starter alle providers forfra med tomme data.
   const [dataVersion, setDataVersion] = useState(0);
-  useEffect(() => subscribeDataReset(() => setDataVersion((v) => v + 1)), []);
+  useEffect(
+    () =>
+      subscribeDataReset(() => {
+        resetShareSettings();
+        setDataVersion((v) => v + 1);
+      }),
+    [],
+  );
 
   useEffect(() => {
     if (fontsLoaded) SplashScreen.hideAsync();

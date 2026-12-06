@@ -3,7 +3,6 @@ import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
-import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { colors, pastels, radius, spacing } from '@/constants/theme';
 import { tr } from '@/i18n';
@@ -22,8 +21,8 @@ export function reportTotals(r: ClientReport): { sessions: number; minutes: numb
   return null;
 }
 
-/** "Mine klienter": alle klienter, træneren har fået rapporter fra – med seneste tal. */
-export default function ClientsScreen() {
+/** Alle klienter, træneren har fået rapporter fra – med seneste tal og udvikling. Bruges også i fanen "Klienter". */
+export function ClientsList() {
   const t = tr.share;
   const [clients, setClients] = useState<Client[] | null>(null);
   useFocusEffect(
@@ -33,7 +32,7 @@ export default function ClientsScreen() {
   );
 
   return (
-    <Screen title={t.clientsTitle} back backFallback="/coaching" withTabBar={false}>
+    <>
       <Link href="/import" asChild>
         <Button label={t.addReport} variant="outline" />
       </Link>
@@ -78,7 +77,7 @@ export default function ClientsScreen() {
           </Link>
         );
       })}
-    </Screen>
+    </>
   );
 }
 

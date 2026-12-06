@@ -10,6 +10,8 @@ import { Text } from './Text';
 interface TabBarProps {
   state: { index: number; routes: { key: string; name: string }[] };
   navigateToTab: (routeKey: string) => void;
+  /** Faner, der ikke skal vises (fx "Klienter", når man ikke er træner). */
+  hidden?: string[];
 }
 
 /** Læses ved hver tegning, så navnene skifter med sproget. */
@@ -20,17 +22,19 @@ function label(name: string): string {
     training: tr.tabs.training,
     coach: tr.tabs.coach,
     profile: tr.tabs.profile,
+    clients: tr.tabs.clients,
   };
   return labels[name] ?? name;
 }
 
 /** Flydende bundmenu: valgt fane er en mørk pille. */
-export function TabBar({ state, navigateToTab }: TabBarProps) {
+export function TabBar({ state, navigateToTab, hidden = [] }: TabBarProps) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.bar, { bottom: Math.max(insets.bottom, 12) + 4 }]} accessibilityRole="tablist">
       {state.routes.map((route, i) => {
         const selected = state.index === i;
+        if (hidden.includes(route.name)) return null;
         return (
           <Pressable
             key={route.key}

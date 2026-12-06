@@ -554,7 +554,7 @@ export const ar: Strings = {
     swapButton: (n: number, total: number) => `⇄ بدّل الطبق · ${n}/${total}`,
     swapA11y: (name: string) => `استبدل ${name} بطبق آخر`,
   },
-  tabs: { today: 'اليوم', plan: 'الوجبات', training: 'التمارين', coach: 'المدرب', profile: 'ملفي' },
+  tabs: { today: 'اليوم', plan: 'الوجبات', training: 'التمارين', coach: 'المدرب', profile: 'ملفي', clients: "العملاء" },
   home: {
     greeting: (time: 'morning' | 'day' | 'evening') =>
       time === 'morning' ? 'صباح الخير' : time === 'day' ? 'مرحبًا' : 'مساء الخير',

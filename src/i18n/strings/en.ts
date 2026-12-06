@@ -550,7 +550,7 @@ export const en: Strings = {
     swapButton: (n: number, total: number) => `⇄ Swap meal · ${n}/${total}`,
     swapA11y: (name: string) => `Swap ${name} for another meal`,
   },
-  tabs: { today: 'Today', plan: 'Meals', training: 'Training', coach: 'Coach', profile: 'Profile' },
+  tabs: { today: 'Today', plan: 'Meals', training: 'Training', coach: 'Coach', profile: 'Profile', clients: "Clients" },
   home: {
     greeting: (time: 'morning' | 'day' | 'evening') =>
       time === 'morning' ? 'Good morning' : time === 'day' ? 'Good afternoon' : 'Good evening',
