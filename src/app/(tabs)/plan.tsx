@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { FoodLogView } from '@/components/FoodLogView';
 import { MealTimelineRow } from '@/components/MealTimelineRow';
+import { TipCard } from '@/components/TipCard';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
@@ -12,6 +13,7 @@ import { colors, MIN_TOUCH, radius, shadow, spacing } from '@/constants/theme';
 import { useDetailLevel } from '@/context/DetailLevelContext';
 import { useMealPlan } from '@/context/MealPlanContext';
 import { useProfile } from '@/context/ProfileContext';
+import { useTraining } from '@/context/TrainingContext';
 import { useMealEating } from '@/hooks/useMealEating';
 import { tr } from '@/i18n';
 import { ChatError, pickModel, sendChat } from '@/lib/ai/chat';
@@ -22,6 +24,8 @@ import { calculateTdee } from '@/lib/energy';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { MealPlanParseError, parseMealPlan, sumSelected } from '@/lib/meal-plan/parse';
 import { validateProfile } from '@/lib/profile-validation';
+import { foodTips } from '@/lib/tips';
+import { sumBurned } from '@/lib/training/training';
 
 const t = tr.plan;
 const s = tr.start;
@@ -58,6 +62,7 @@ function ViewSwitch({ log }: { log: boolean }) {
 }
 
 function MealPlanView({ header }: { header: ReactNode }) {
+  const { entries: trainingToday, plan: trainingPlan } = useTraining();
   const { values, activity, diet, sports } = useProfile();
   const { level } = useDetailLevel();
   const { plan, selected, select, setPlan } = useMealPlan();
@@ -150,6 +155,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
   }
 
   const totals = sumSelected(plan, selected);
+  const burnedToday = sumBurned(trainingToday).kcal;
   const eatenCount = plan.meals.filter((_, i) => isEaten(i)).length;
   const nextIndex = plan.meals.findIndex((_, i) => !isEaten(i));
   const nextMeal = nextIndex >= 0 ? plan.meals[nextIndex] : null;
@@ -167,6 +173,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
         {t.mealsEaten(eatenCount, plan.meals.length)} · {t.kcalOf(formatNumber(totals.kcal), formatNumber(plan.targetKcal))}
       </Text>
 
+      {burnedToday > 0 && <Text style={styles.burnHint}>{tr.burn.foodHint(formatNumber(burnedToday))}</Text>}
       {removed > 0 && <Text style={styles.hint}>{t.removed(removed)}</Text>}
 
       {nextMeal && nextOption ? (
@@ -229,6 +236,8 @@ function MealPlanView({ header }: { header: ReactNode }) {
         </Link>
       </View>
 
+      <TipCard ids={foodTips(trainingPlan?.goal ?? null)} />
+
       <Text style={styles.hint}>{t.estimateNote}</Text>
       <Button label={t.newPlan} variant="light" onPress={() => setPlan(null)} />
       <ErrorText error={error} />
@@ -253,6 +262,7 @@ function ErrorText({ error }: { error: PlanError | null }) {
 }
 
 const styles = StyleSheet.create({
+  burnHint: { fontSize: 14, lineHeight: 20, color: colors.text, backgroundColor: colors.peach, borderRadius: radius.sm, padding: 12 },
   switch: { flexDirection: 'row', gap: 6, backgroundColor: '#E9EBF0', borderRadius: 18, padding: 5 },
   switchOption: {
     flex: 1,
@@ -271,7 +281,7 @@ const styles = StyleSheet.create({
   nextCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, gap: 12, borderWidth: 2, borderColor: colors.accent, ...shadow },
   nextEyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: colors.accent },
   swap: { alignSelf: 'flex-start', minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 14, backgroundColor: colors.lavender, justifyContent: 'center' },
-  swapText: { fontSize: 14, fontWeight: '600', color: '#5B3FA0' },
+  swapText: { fontSize: 14, fontWeight: '600', color: colors.accentDark },
   nextName: { fontSize: 19, fontWeight: '700', lineHeight: 25 },
   doneCard: { backgroundColor: colors.mint, borderRadius: radius.lg, padding: spacing.md },
   doneText: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
@@ -283,7 +293,7 @@ const styles = StyleSheet.create({
     padding: 20,
     gap: 10,
     borderWidth: 2,
-    borderColor: colors.ink,
+    borderColor: colors.accent,
   },
   choiceForm: { backgroundColor: colors.mint, borderRadius: 28, padding: 20, gap: 10 },
   choiceTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
@@ -291,7 +301,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 18,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },

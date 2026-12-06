@@ -15,12 +15,14 @@ import { WeekCard } from '@/components/WeekCard';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
+import { useMonthUsage } from '@/hooks/useMonthUsage';
 import { useStreak } from '@/hooks/useStreak';
 import { tr } from '@/i18n';
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
 import { PROVIDERS } from '@/lib/ai/providers';
+import { formatUsd } from '@/lib/ai/usage';
 import { calculateTdee } from '@/lib/energy';
-import { formatNumber, roundKcal } from '@/lib/format';
+import { formatNumber, getNumberLocale, roundKcal } from '@/lib/format';
 import { todayKey } from '@/lib/food-log/food-log';
 import { validateProfile } from '@/lib/profile-validation';
 import { computeBadges, type Badge } from '@/lib/streak';
@@ -34,6 +36,7 @@ export default function ProfileTab() {
   const { values, activity, diet, setDiet } = useProfile();
   const [connection, setConnection] = useState<AiConnection | null>(null);
   const profile = validateProfile(values);
+  const usage = useMonthUsage();
 
   // Opdatér AI-status, hver gang fanen vises (fx efter man har forbundet).
   useFocusEffect(
@@ -127,11 +130,35 @@ export default function ProfileTab() {
           <Text style={connection ? styles.aiOn : styles.muted}>
             {connection ? t.aiConnected(PROVIDERS[connection.provider].label) : t.aiNotConnected}
           </Text>
+          {connection && usage.replies > 0 && (
+            <Text style={styles.muted}>{tr.privacy.usageShort(formatUsd(usage.usd, getNumberLocale()))}</Text>
+          )}
         </View>
         <Link href="/ai" asChild>
           <Button label={connection ? t.change : t.connect} variant="light" />
         </Link>
       </View>
+
+      <Link href="/coaching" asChild>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr.share.hubButton} style={StyleSheet.flatten([styles.privacyCard, styles.coachingCard])}>
+          <View style={styles.flex}>
+            <Text style={styles.aiTitle}>{tr.share.hubButton}</Text>
+            <Text style={styles.muted}>{tr.share.hubHint}</Text>
+          </View>
+          <Text style={styles.chevron}>›</Text>
+        </Pressable>
+      </Link>
+
+      <Link href="/privacy" asChild>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr.privacy.openButton} style={styles.privacyCard}>
+          <Text style={styles.privacyIcon}>🔒</Text>
+          <View style={styles.flex}>
+            <Text style={styles.aiTitle}>{tr.privacy.openButton}</Text>
+            <Text style={styles.muted}>{tr.privacy.openHint}</Text>
+          </View>
+          <Text style={styles.chevron}>›</Text>
+        </Pressable>
+      </Link>
     </Screen>
   );
 }
@@ -202,4 +229,16 @@ const styles = StyleSheet.create({
   aiText: { flex: 1 },
   aiTitle: { fontSize: 15, fontWeight: '600' },
   aiOn: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
+  privacyCard: {
+    backgroundColor: colors.lavender,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 64,
+  },
+  privacyIcon: { fontSize: 24 },
+  coachingCard: { backgroundColor: colors.mint },
+  chevron: { fontSize: 24, fontWeight: '600', color: colors.accentDark },
 });

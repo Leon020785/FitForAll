@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     ...shadow,
   },
   tab: { flex: 1, minHeight: MIN_TOUCH + 4, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  tabSelected: { backgroundColor: colors.ink },
+  tabSelected: { backgroundColor: colors.accent },
   label: { fontSize: 13, color: colors.textMuted },
   labelSelected: { color: '#FFFFFF', fontWeight: '600' },
 });

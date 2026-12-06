@@ -29,6 +29,16 @@ import { useTraining } from '@/context/TrainingContext';
 import { useProfile } from '@/context/ProfileContext';
 import { tr } from '@/i18n';
 import { ChatError, pickModel, sendChat, type ChatErrorCode, type ChatMessage } from '@/lib/ai/chat';
+import { formatRecord } from '@/components/RecordsCard';
+import { useRecords } from '@/hooks/useRecords';
+import { getValue } from '@/lib/db';
+import { parseGoal } from '@/lib/goals';
+import { BODY_PHOTO_RULES } from '@/lib/ai/body-photo';
+import { buildClientPlanSystemPrompt } from '@/lib/ai/client-plan';
+import { loadClients } from '@/lib/share/clients';
+import { setPendingClientPlan } from '@/lib/share/pending';
+import type { ClientReport } from '@/lib/share/report';
+import { useShareSettings } from '@/hooks/useShareSettings';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { buildFoodLogInstruction, describeFoodLog, parseFoodLogReply } from '@/lib/ai/food-log-chat';
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
@@ -41,7 +51,10 @@ import {
   type ProfileSuggestion,
 } from '@/lib/ai/plan-chat';
 import { PROVIDERS } from '@/lib/ai/providers';
-import { buildTrainingInstruction, describeTraining, parseTrainingReply } from '@/lib/ai/training-chat';
+import { buildTrainingInstruction, describeRecentTraining, describeTraining, parseTrainingReply } from '@/lib/ai/training-chat';
+import { buildReport } from '@/lib/training/report';
+import { addDays } from '@/lib/training/calendar';
+import { todayKey } from '@/lib/food-log/food-log';
 import {
   buildTrainingPlanInstruction,
   describeTrainingPlan,
@@ -77,6 +90,8 @@ const TRAINING_HREF = { pathname: '/training', params: { view: 'today' } } as co
 
 /** Forslag i den almindelige chat. Nogle sendes som besked, andre åbner den rette chat. */
 const SUGGESTIONS: { key: keyof typeof tr.coach.suggestions; href?: Href }[] = [
+  { key: 'improve' },
+  { key: 'body', href: { pathname: '/coach', params: { mode: 'body' } } },
   { key: 'dinner' },
   { key: 'logFood', href: { pathname: '/coach', params: { mode: 'log' } } },
   { key: 'warmup' },
@@ -92,11 +107,23 @@ const TRAINING_PLAN_HREF = { pathname: '/training', params: { view: 'plan' } } a
  * Med ?mode=log fortæller brugeren, hvad de har spist, og gemmer det i "Spist i dag" (US-14).
  */
 export default function CoachScreen() {
-  const { mode, photo: photoParam, q } = useLocalSearchParams<{ mode?: string; photo?: string; q?: string }>();
+  const { mode, photo: photoParam, q, client: clientParam } = useLocalSearchParams<{ mode?: string; photo?: string; q?: string; client?: string }>();
   const planMode = mode === 'plan';
   const logMode = mode === 'log';
   const trainingMode = mode === 'training';
   const trainingPlanMode = mode === 'trainingplan';
+  const bodyMode = mode === 'body';
+  // Træner-tilstand: AI'en laver en plan til en klient ud fra klientens rapport.
+  const clientPlanMode = mode === 'clientplan';
+  const [shareSettings] = useShareSettings();
+  const [clientInfo, setClientInfo] = useState<{ id: string; name: string; report: ClientReport } | null>(null);
+  useEffect(() => {
+    if (!clientPlanMode || !clientParam) return setClientInfo(null);
+    loadClients().then((list) => {
+      const c = list.find((x) => x.clientId === clientParam);
+      setClientInfo(c ? { id: c.clientId, name: c.name, report: c.reports[0] } : null);
+    });
+  }, [clientPlanMode, clientParam]);
   const { values, setValues, activity, setActivity, diet, setDiet, sports } = useProfile();
   const { level } = useDetailLevel();
   const { plan, selected, setPlan } = useMealPlan();
@@ -107,8 +134,34 @@ export default function CoachScreen() {
     plan: trainingPlan,
     setPlan: setTrainingPlan,
     loadRecentStrength,
+    loadRange,
+    revision,
   } = useTraining();
-  const normalMode = !planMode && !logMode && !trainingMode && !trainingPlanMode;
+  const normalMode = !planMode && !logMode && !trainingMode && !trainingPlanMode && !bodyMode && !clientPlanMode;
+
+  // De sidste 14 dages træning og fremgang – så coachen kender brugeren uden at spørge.
+  const [recentText, setRecentText] = useState('');
+  const { records } = useRecords();
+  const [goalText, setGoalText] = useState('');
+  useEffect(() => {
+    getValue('weekly_goal')
+      .then((raw) => {
+        const g = parseGoal(raw);
+        setGoalText(g ? `Brugerens ugemål: ${g.target} ${g.kind === 'all' ? 'min træning' : `km ${g.kind}`} om ugen.` : '');
+      })
+      .catch(() => undefined);
+  }, [revision]);
+  const recordsText =
+    records.length > 0
+      ? `Personlige rekorder (GPS): ${records.map((r) => `${tr.records.names[r.key]} ${formatRecord(r)} (${r.date})`).join(', ')}.`
+      : '';
+  useEffect(() => {
+    const to = todayKey();
+    const from = addDays(to, -13);
+    loadRange(from, to)
+      .then((entries) => setRecentText(describeRecentTraining(buildReport(entries, trainingPlan, from, to), sumBurned(entries).kcal)))
+      .catch(() => setRecentText(''));
+  }, [loadRange, revision, trainingPlan]);
 
   // Personlig velkomst: dagens pas og hvor mange kcal der mangler.
   const [nextDay, setNextDay] = useState<PlanDay | null>(null);
@@ -171,7 +224,9 @@ export default function CoachScreen() {
         ? t.photoDefaultTraining
         : planMode
           ? t.photoDefaultPlan
-          : t.photoDefaultChat;
+          : bodyMode
+            ? t.photoDefaultBody
+            : t.photoDefaultChat;
     const content = text.trim() || (attached ? defaultPhotoText : '');
     if (!content || !connection) return;
     const history: UiMessage[] = [...messages, { role: 'user', content, imageUri: attached?.uri }];
@@ -203,7 +258,11 @@ export default function CoachScreen() {
       if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow) + '\n' + PLAN_PHOTO_NOTE;
       else if (logMode) system += '\n' + buildFoodLogInstruction(foodToday, targetKcal) + '\n' + describeTraining(trainingToday);
       else if (trainingMode) system += '\n' + buildTrainingInstruction(trainingToday, weightKg);
-      else if (trainingPlanMode) system += '\n' + buildTrainingPlanInstruction(trainingPlan) + '\n' + CHAT_PHOTO_NOTE;
+      else if (clientPlanMode && clientInfo) system = buildClientPlanSystemPrompt(clientInfo.report, shareSettings?.myName ?? '');
+      else if (bodyMode)
+        system += '\n' + [BODY_PHOTO_RULES, describeTrainingPlan(trainingPlan), recentText].join('\n');
+      else if (trainingPlanMode)
+        system += '\n' + buildTrainingPlanInstruction(trainingPlan) + '\n' + recentText + '\n' + recordsText + '\n' + CHAT_PHOTO_NOTE;
       else
         system +=
           '\n' + [
@@ -211,6 +270,9 @@ export default function CoachScreen() {
             describeFoodLog(foodToday),
             describeTraining(trainingToday),
             describeTrainingPlan(trainingPlan),
+            recentText,
+            recordsText,
+            goalText,
             CHAT_PHOTO_NOTE,
           ].join('\n');
 
@@ -224,7 +286,7 @@ export default function CoachScreen() {
         chosenModel,
         system,
         apiMessages,
-        planMode || trainingPlanMode
+        planMode || trainingPlanMode || clientPlanMode
           ? { json: true, maxTokens: 6000 }
           : logMode || trainingMode
             ? { json: true, maxTokens: 3000 }
@@ -249,7 +311,7 @@ export default function CoachScreen() {
           ...history,
           { role: 'assistant', content: result.reply, foodSuggestion: result.foods ?? undefined },
         ]);
-      } else if (trainingPlanMode) {
+      } else if (trainingPlanMode || clientPlanMode) {
         const result = parseTrainingPlanReply(reply);
         setMessages([
           ...history,
@@ -314,12 +376,14 @@ export default function CoachScreen() {
       { text: t.cancel, style: 'cancel' },
     ]);
 
-  // Kommer man fra "Tag et billede af maden", åbner kameraet med det samme (én gang).
+  // Kommer man fra "Tag et billede af maden" (kamera) eller "Importér fra dit ur" (billeder),
+  // åbner kameraet eller billedvælgeren med det samme (én gang).
   useEffect(() => {
-    if (!(logMode || trainingMode) || photoParam !== 'camera' || !connection || cameraOpened.current) return;
+    const source = photoParam === 'camera' ? 'camera' : photoParam === 'library' ? 'library' : null;
+    if (!(logMode || trainingMode) || !source || !connection || cameraOpened.current) return;
     cameraOpened.current = true;
     router.setParams({ photo: undefined });
-    choosePhoto('camera');
+    choosePhoto(source);
     // choosePhoto er stabil nok her; vi vil kun reagere på parametre og forbindelse.
   }, [logMode, trainingMode, photoParam, connection]);
 
@@ -341,14 +405,18 @@ export default function CoachScreen() {
     setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, trainingPlanSaved: true } : m)));
   };
 
-  const showBack = planMode || logMode || trainingMode || trainingPlanMode;
+  const showBack = planMode || logMode || trainingMode || trainingPlanMode || bodyMode || clientPlanMode;
   const backTo = logMode
     ? LOG_HREF
     : trainingMode
       ? TRAINING_HREF
       : trainingPlanMode
         ? TRAINING_PLAN_HREF
-        : '/plan';
+        : bodyMode
+          ? '/coach'
+          : clientPlanMode && clientParam
+            ? ({ pathname: '/client', params: { id: clientParam } } as const)
+            : '/plan';
 
   if (connection === undefined) {
     return <ActivityIndicator style={styles.center} accessibilityLabel={tr.ai.loading} />;
@@ -379,7 +447,11 @@ export default function CoachScreen() {
                 ? t.trainingTitle
                 : trainingPlanMode
                   ? t.planChatTitle
-                  : t.title
+                  : bodyMode
+                    ? t.bodyTitle
+                    : clientPlanMode
+                      ? tr.share.aiTitle(clientInfo?.name ?? '')
+                      : t.title
         }
         // Fra Kostplan eller "Spist i dag" er der en vej tilbage dertil.
         back={showBack}
@@ -427,6 +499,17 @@ export default function CoachScreen() {
                   ))}
                 </View>
               </View>
+            ) : bodyMode ? (
+              <View style={styles.messageGroup}>
+                <View style={styles.bubbleCoach}>
+                  <Text style={styles.bubbleText}>{t.bodyWelcome}</Text>
+                </View>
+                <View style={styles.bodyPrivacy}>
+                  <Text style={styles.bodyPrivacyText}>{t.bodyPrivacy}</Text>
+                </View>
+                <Button label={`📷 ${t.takePhoto}`} onPress={() => choosePhoto('camera')} />
+                <Button label={t.choosePhoto} variant="outline" onPress={() => choosePhoto('library')} />
+              </View>
             ) : (
             <View style={styles.bubbleCoach}>
               <Text style={styles.bubbleText}>{planMode
@@ -437,7 +520,9 @@ export default function CoachScreen() {
                       ? t.trainingWelcome
                       : trainingPlanMode
                         ? t.planChatWelcome
-                        : t.welcome}</Text>
+                        : clientPlanMode
+                          ? tr.share.aiWelcome(clientInfo?.name ?? '')
+                          : t.welcome}</Text>
             </View>
             )
           }
@@ -515,7 +600,13 @@ export default function CoachScreen() {
                 <TrainingPlanCard
                   plan={item.trainingPlanSuggestion}
                   saved={item.trainingPlanSaved === true}
-                  onSave={() => saveTrainingPlan(index, item.trainingPlanSuggestion!)}
+                  onSave={() =>
+                    clientPlanMode && clientInfo
+                      ? (setPendingClientPlan({ training: item.trainingPlanSuggestion!, clientName: clientInfo.name }),
+                        router.push({ pathname: '/share-plan', params: { pending: '1' } }))
+                      : saveTrainingPlan(index, item.trainingPlanSuggestion!)
+                  }
+                  shareLabel={clientPlanMode && clientInfo ? tr.share.shareWith(clientInfo.name) : undefined}
                   onEdit={() => inputRef.current?.focus()}
                 />
               )}
@@ -740,16 +831,19 @@ function TrainingPlanCard({
   saved,
   onSave,
   onEdit,
+  shareLabel,
 }: {
   plan: TrainingPlan;
   saved: boolean;
   onSave: () => void;
   onEdit: () => void;
+  /** Træner-tilstand: knappen deler planen med klienten i stedet for at gemme den. */
+  shareLabel?: string;
 }) {
   const tp = tr.trainingPlan;
   return (
     <View style={styles.foodCard}>
-      <Text style={styles.cardTitle}>{saved ? t.planSaved : t.savePlanQuestion}</Text>
+      <Text style={styles.cardTitle}>{shareLabel ? plan.name : saved ? t.planSaved : t.savePlanQuestion}</Text>
       <Text style={styles.foodName}>{plan.name}</Text>
       <View style={styles.pills}>
         <Pill label={tp.levels[plan.level]} />
@@ -776,7 +870,7 @@ function TrainingPlanCard({
       ) : (
         <>
           <View style={styles.cardButtons}>
-            <Button label={t.save} variant="dark" style={styles.flex} onPress={onSave} />
+            <Button label={shareLabel ?? t.save} variant="dark" style={styles.flex} onPress={onSave} />
             <Button label={t.edit} variant="outline" style={styles.flex} onPress={onEdit} />
           </View>
           <Text style={styles.foodMeta}>{t.editPlanHint}</Text>
@@ -787,6 +881,8 @@ function TrainingPlanCard({
 }
 
 const styles = StyleSheet.create({
+  bodyPrivacy: { backgroundColor: colors.lavender, borderRadius: radius.md, padding: spacing.md },
+  bodyPrivacyText: { fontSize: 13, lineHeight: 20, color: colors.text },
   fill: { flex: 1 },
   flex: { flex: 1 },
   center: { flex: 1 },
@@ -796,7 +892,7 @@ const styles = StyleSheet.create({
   bubbleUser: {
     alignSelf: 'flex-end',
     maxWidth: '85%',
-    backgroundColor: colors.ink,
+    backgroundColor: colors.accent,
     borderRadius: 20,
     borderBottomRightRadius: 6,
     padding: 12,

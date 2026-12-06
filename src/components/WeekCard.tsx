@@ -40,18 +40,20 @@ function WeekBars({ monday, today, week, planned }: { monday: string; today: str
     <View style={styles.card} accessible accessibilityLabel={`${t.yourWeek}: ${planned ? t.weekSessions(done, planned) : t.weekMinutes(total)}`}>
       <View style={styles.sectionRow}>
         <Text style={styles.cardTitleLeft}>{t.yourWeek}</Text>
-        <Text style={styles.small}>{planned ? t.weekSessions(done, planned) : t.weekMinutes(total)}</Text>
+        <Text style={styles.count}>{planned ? t.weekSessions(done, planned) : t.weekMinutes(total)}</Text>
       </View>
       <View style={styles.bars}>
         {minutes.map((m, i) => (
           <View key={days[i]} style={styles.barCol}>
-            <View
-              style={[
-                styles.bar,
-                { height: `${Math.max(m / max, 0.12) * 100}%` },
-                m > 0 ? styles.barOn : days[i] === today ? styles.barToday : styles.barOff,
-              ]}
-            />
+            <View style={styles.barArea}>
+              <View
+                style={[
+                  styles.bar,
+                  { height: `${Math.max(m / max, 0.12) * 100}%` },
+                  m > 0 ? styles.barOn : days[i] === today ? styles.barToday : styles.barOff,
+                ]}
+              />
+            </View>
             <Text style={[styles.weekday, days[i] === today && styles.weekdayToday]}>{tr.history.weekdays[i]}</Text>
           </View>
         ))}
@@ -62,11 +64,13 @@ function WeekBars({ monday, today, week, planned }: { monday: string; today: str
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm, ...shadow },
-  small: { fontSize: 12, color: colors.textMuted },
+  count: { fontSize: 14, fontWeight: '700', color: colors.accentDark },
   cardTitleLeft: { fontSize: 16, fontWeight: '700' },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  bars: { flexDirection: 'row', gap: 6, height: 76, alignItems: 'flex-end' },
-  barCol: { flex: 1, height: '100%', justifyContent: 'flex-end', alignItems: 'center', gap: 4 },
+  // Søjlerne har deres eget felt, så de aldrig vokser op over overskriften ("0 af 6 pas").
+  bars: { flexDirection: 'row', gap: 6, marginTop: spacing.xs },
+  barCol: { flex: 1, alignItems: 'center', gap: 4 },
+  barArea: { width: '100%', height: 64, justifyContent: 'flex-end', overflow: 'hidden' },
   bar: { width: '100%', borderRadius: 8 },
   barOn: { backgroundColor: colors.ringStart },
   barOff: { backgroundColor: colors.ringTrack },

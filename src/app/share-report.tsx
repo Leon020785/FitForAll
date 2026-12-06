@@ -1,0 +1,138 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, Share, StyleSheet, View } from 'react-native';
+
+import { Button } from '@/components/ui/Button';
+import { CheckRow } from '@/components/ui/CheckRow';
+import { Screen } from '@/components/ui/Screen';
+import { Text } from '@/components/ui/Text';
+import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
+import { useProfile } from '@/context/ProfileContext';
+import { useTraining } from '@/context/TrainingContext';
+import { useRecords } from '@/hooks/useRecords';
+import { useShareSettings } from '@/hooks/useShareSettings';
+import { tr } from '@/i18n';
+import { getValue } from '@/lib/db';
+import { todayKey } from '@/lib/food-log/food-log';
+import { lastWeeks, parseGoal, totalsByWeek } from '@/lib/goals';
+import { validateProfile } from '@/lib/profile-validation';
+import { encodeShareCode } from '@/lib/share/code';
+import { buildReport, REPORT_PARTS, REPORT_PERIODS, type ReportPart } from '@/lib/share/report';
+import { addDays } from '@/lib/training/calendar';
+
+/** Klienten vælger, hvad træneren må se, og deler en rapport-kode. */
+export default function ShareReportScreen() {
+  const t = tr.share;
+  const { values, sports } = useProfile();
+  const { loadRange, plan } = useTraining();
+  const { activities, records } = useRecords();
+  const [settings] = useShareSettings();
+  // Krop og mad er mere private, så de er slået fra, til brugeren selv vælger dem.
+  const [parts, setParts] = useState<ReportPart[]>(['training', 'trips', 'activity', 'goal']);
+  const [days, setDays] = useState<number>(7);
+  const [error, setError] = useState(false);
+
+  const toggle = (p: ReportPart) => setParts((prev) => (prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]));
+
+  const make = async () => {
+    if (parts.length === 0 || !settings) return setError(true);
+    setError(false);
+    const today = todayKey();
+    const from = addDays(today, -(days - 1));
+    const workouts = await loadRange(from, today);
+    const trips = activities
+      .filter((a) => a.date >= from)
+      .map((a) => ({
+        date: a.date,
+        kind: a.kind,
+        distanceM: a.distanceM,
+        movingSec: a.splits.reduce((s, x) => s + x.seconds, 0),
+        climbM: a.climbM,
+      }));
+    const foodDays: { date: string; kcal: number; proteinG: number }[] = [];
+    if (parts.includes('food')) {
+      for (let i = days - 1; i >= 0; i--) {
+        const d = addDays(today, -i);
+        const raw = await getValue(`food_day:${d}`).catch(() => null);
+        if (!raw) continue;
+        try {
+          const o = JSON.parse(raw) as { kcal: number; proteinG: number };
+          if (o.kcal > 0) foodDays.push({ date: d, kcal: o.kcal, proteinG: o.proteinG });
+        } catch {
+          // Springes over.
+        }
+      }
+    }
+    const goal = parseGoal(await getValue('weekly_goal').catch(() => null));
+    const week = lastWeeks(today, 1);
+    const goalDone = goal ? totalsByWeek(goal, { trips: activities, workouts }, week)[0] : 0;
+    const profile = validateProfile(values);
+
+    const report = buildReport({
+      clientId: settings.shareId,
+      name: settings.myName,
+      today,
+      days,
+      parts,
+      sports,
+      planName: plan?.name ?? null,
+      workouts,
+      trips,
+      records: records.map((r) => ({ key: r.key, value: r.value, unit: r.unit, date: r.date })),
+      body: profile.ok
+        ? { weightKg: profile.body.weightKg, ageYears: profile.body.ageYears, heightCm: profile.body.heightCm, sex: profile.body.sex }
+        : null,
+      foodDays,
+      goal: goal ? { kind: goal.kind, target: goal.target, done: goalDone } : null,
+    });
+    await Share.share({ message: t.reportMessage(settings.myName || '–', days) + encodeShareCode('report', report) });
+  };
+
+  return (
+    <Screen title={t.reportTitle} back backFallback="/coaching" withTabBar={false}>
+      <Text style={styles.label}>{t.choose}</Text>
+      {REPORT_PARTS.map((p) => (
+        <CheckRow key={p} label={t.parts[p]} on={parts.includes(p)} onPress={() => toggle(p)} />
+      ))}
+
+      <Text style={styles.label}>{t.period}</Text>
+      <View style={styles.periods}>
+        {REPORT_PERIODS.map((d) => (
+          <Pressable
+            key={d}
+            onPress={() => setDays(d)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: d === days }}
+            style={[styles.period, d === days && styles.periodOn]}
+          >
+            <Text style={[styles.periodText, d === days && styles.periodTextOn]}>{t.periodDays(d)}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {settings && !settings.myName && (
+        <Pressable onPress={() => router.push('/coaching')} accessibilityRole="link" style={styles.link}>
+          <Text style={styles.linkText}>
+            {t.myName}: {t.myNameHint} ›
+          </Text>
+        </Pressable>
+      )}
+      {error && <Text style={styles.error}>{t.nothingChosen}</Text>}
+      <Button label={t.makeReport} onPress={make} disabled={parts.length === 0} />
+      <Text style={styles.small}>{t.reportPrivacy}</Text>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  label: { fontSize: 15, fontWeight: '700', color: colors.text, marginTop: spacing.xs },
+  periods: { flexDirection: 'row', gap: spacing.sm },
+  period: { flex: 1, minHeight: MIN_TOUCH, borderRadius: radius.pill, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.border },
+  periodOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+  periodText: { fontSize: 14, fontWeight: '600', color: colors.text },
+  periodTextOn: { color: '#FFFFFF' },
+  error: { fontSize: 14, fontWeight: '600', color: colors.error },
+  link: { minHeight: MIN_TOUCH, justifyContent: 'center' },
+  linkText: { fontSize: 14, fontWeight: '600', color: colors.accentDark },
+  small: { fontSize: 13, lineHeight: 19, color: colors.textMuted },
+});

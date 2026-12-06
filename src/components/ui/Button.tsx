@@ -4,7 +4,7 @@ import { colors, MIN_TOUCH, radius } from '@/constants/theme';
 
 import { Text } from './Text';
 
-type Variant = 'primary' | 'dark' | 'outline' | 'light';
+type Variant = 'primary' | 'dark' | 'outline' | 'light' | 'danger';
 
 interface Props {
   label: string;
@@ -39,9 +39,10 @@ export function Button({ label, onPress, variant = 'primary', loading, disabled,
 
 const VARIANTS: Record<Variant, { box: ViewStyle; textColor: string }> = {
   primary: { box: { backgroundColor: colors.accent }, textColor: '#FFFFFF' },
-  dark: { box: { backgroundColor: colors.ink }, textColor: '#FFFFFF' },
-  outline: { box: { borderWidth: 1.5, borderColor: colors.ink }, textColor: colors.ink },
+  dark: { box: { backgroundColor: colors.accent }, textColor: '#FFFFFF' },
+  outline: { box: { borderWidth: 1.5, borderColor: colors.accent }, textColor: colors.ink },
   light: { box: { backgroundColor: colors.card }, textColor: colors.ink },
+  danger: { box: { backgroundColor: colors.error }, textColor: '#FFFFFF' },
 };
 
 const styles = StyleSheet.create({

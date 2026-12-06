@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   hint: { fontSize: 13, color: colors.textMuted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   chip: { minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 14, backgroundColor: colors.card, justifyContent: 'center' },
-  chipOn: { backgroundColor: colors.ink },
+  chipOn: { backgroundColor: colors.accent },
   chipDisabled: { opacity: 0.45 },
   chipText: { fontSize: 14, fontWeight: '600' },
   chipTextOn: { color: '#FFFFFF' },

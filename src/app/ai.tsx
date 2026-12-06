@@ -4,6 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { CostBox } from '@/components/CostBox';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -111,7 +112,17 @@ export default function AiScreen() {
         <View style={styles.securityBox}>
           <Text style={styles.securityTitle}>{t.securityTitle}</Text>
           <Text style={styles.body}>{t.securityText}</Text>
+          <Pressable
+            onPress={() => router.push('/privacy')}
+            accessibilityRole="link"
+            hitSlop={8}
+            style={styles.readMore}
+          >
+            <Text style={styles.readMoreText}>{tr.privacy.readMore}</Text>
+          </Pressable>
         </View>
+
+        <CostBox />
 
         {connection ? (
           <View style={styles.card}>
@@ -266,6 +277,8 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   securityTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
+  readMore: { minHeight: MIN_TOUCH, justifyContent: 'center' },
+  readMoreText: { fontSize: 14, fontWeight: '600', color: colors.accentDark, textDecorationLine: 'underline' },
   providerRow: { flexDirection: 'row', gap: spacing.sm },
   providerCard: {
     flex: 1,
@@ -329,7 +342,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },

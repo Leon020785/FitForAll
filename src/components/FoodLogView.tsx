@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   ringText: { flex: 1, gap: 4 },
   actions: { flexDirection: 'row', gap: spacing.sm },
   action: { flex: 1, minHeight: 72, borderRadius: radius.md, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', gap: 4, padding: spacing.sm },
-  actionDark: { backgroundColor: colors.ink },
+  actionDark: { backgroundColor: colors.accent },
   actionOn: { backgroundColor: colors.mint },
   actionIcon: { fontSize: 20 },
   actionText: { fontSize: 13, fontWeight: '600', textAlign: 'center' },

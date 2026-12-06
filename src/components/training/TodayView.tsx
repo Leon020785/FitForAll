@@ -1,3 +1,5 @@
+import { BurnStatus } from '@/components/BurnStatus';
+import { RecordCard } from '@/components/RecordCard';
 import { Link } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -65,6 +67,8 @@ export function TodayView({ header }: { header: ReactNode }) {
   return (
     <Screen subtitle={t.eyebrow} title={t.title}>
       {header}
+      <RecordCard />
+      <BurnStatus />
 
       {active ? (
         <View style={styles.banner}>
@@ -98,6 +102,13 @@ export function TodayView({ header }: { header: ReactNode }) {
             </Link>
           </>
         )}
+      </View>
+
+      <View style={styles.importCard}>
+        <Text style={styles.importText}>{t.importWatchHint}</Text>
+        <Link href={{ pathname: '/coach', params: { mode: 'training', photo: 'library' } }} asChild>
+          <Button label={t.importWatch} variant="dark" />
+        </Link>
       </View>
 
       <Link href={{ pathname: '/coach', params: { mode: 'training' } }} asChild>
@@ -211,6 +222,13 @@ export function TodayView({ header }: { header: ReactNode }) {
                 <Text style={styles.removeText}>×</Text>
               </Pressable>
             </View>
+            {e.source === 'gps' && (
+              <Link href={{ pathname: '/activity', params: { id: e.id } }} asChild>
+                <Pressable accessibilityRole="link" style={styles.tripLink}>
+                  <Text style={styles.tripLinkText}>{tr.gps.seeTrip}</Text>
+                </Pressable>
+              </Link>
+            )}
             {e.exercises.map((x) => (
               <Text key={x.name} style={styles.exercise}>
                 • {x.name}
@@ -231,9 +249,13 @@ export function TodayView({ header }: { header: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
+  tripLink: { alignSelf: 'flex-start', minHeight: 40, justifyContent: 'center' },
+  tripLinkText: { fontSize: 14, fontWeight: '600', color: colors.accentDark, textDecorationLine: 'underline' },
   flex: { flex: 1 },
   small: { fontSize: 13, color: colors.textMuted },
   label: { fontSize: 15, fontWeight: '600' },
+  importCard: { backgroundColor: colors.sky, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
+  importText: { fontSize: 14, lineHeight: 20 },
   sportBox: { gap: spacing.xs },
   sportRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   sportChip: { minHeight: MIN_TOUCH, paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.mint, justifyContent: 'center' },
@@ -263,7 +285,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  chipSelected: { backgroundColor: colors.ink },
+  chipSelected: { backgroundColor: colors.accent },
   chipText: { fontSize: 14, fontWeight: '600', color: colors.textMuted },
   chipTextSelected: { color: '#FFFFFF' },
   error: { fontSize: 14, color: colors.error },

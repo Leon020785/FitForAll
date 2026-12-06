@@ -80,7 +80,8 @@ export default function HomeScreen() {
           />
           <View style={styles.ringText}>
             <Text style={styles.status}>{status}</Text>
-            <Text style={styles.muted}>{t.kcalLine(formatNumber(eaten.kcal), formatNumber(target))}</Text>
+            <RingStat color={colors.ringStart} label={t.eaten} value={formatNumber(eaten.kcal)} extra={t.of(formatNumber(target))} />
+            <RingStat color={colors.burn} label={t.burned} value={formatNumber(burned)} extra="kcal" />
             <Text style={styles.muted}>{t.proteinLine(eaten.proteinG)}</Text>
           </View>
         </View>
@@ -236,21 +237,39 @@ function PhotoCard(props: { photoIndex: number; href: Href; eyebrow: string; tit
   );
 }
 
+/** Spist / forbrændt med farveprik – samme farver som i ringen. */
+function RingStat({ color, label, value, extra }: { color: string; label: string; value: string; extra: string }) {
+  return (
+    <View style={styles.statRow} accessible accessibilityLabel={`${label}: ${value} ${extra}`}>
+      <View style={[styles.dot, { backgroundColor: color }]} />
+      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={styles.statValue}>
+        {value} <Text style={styles.statExtra}>{extra}</Text>
+      </Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  statRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dot: { width: 10, height: 10, borderRadius: 3 },
+  statLabel: { fontSize: 13, color: colors.textMuted },
+  statValue: { fontSize: 15, fontWeight: '700', color: colors.text },
+  statExtra: { fontSize: 12, fontWeight: '400', color: colors.textMuted },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm, ...shadow },
   center: { alignItems: 'center' },
   small: { fontSize: 12, color: colors.textMuted },
   cardTitle: { fontSize: 18, fontWeight: '700', textAlign: 'center' },
   cardText: { fontSize: 14, color: colors.textMuted, textAlign: 'center', lineHeight: 21 },
   full: { alignSelf: 'stretch' },
-  streak: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.ink },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.accent },
   streakText: { fontSize: 13, fontWeight: '600', color: '#FFFFFF' },
   ringCard: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, ...shadow },
   ringText: { flex: 1, gap: 4 },
   status: { fontSize: 16, fontWeight: '600' },
   muted: { fontSize: 13, color: colors.textMuted, lineHeight: 19 },
   eyebrowDark: { fontSize: 13, fontWeight: '700', letterSpacing: 0.6, color: colors.textMuted, marginTop: 4 },
-  photoButton: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderRadius: 18, backgroundColor: colors.ink },
+  photoButton: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderRadius: 18, backgroundColor: colors.accent },
   photoButtonText: { fontSize: 15, fontWeight: '600', color: '#FFFFFF' },
   quickRow: { flexDirection: 'row', gap: 8 },
   quick: { flex: 1, minHeight: 52, borderRadius: 18, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 8 },
