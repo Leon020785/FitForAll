@@ -2,6 +2,7 @@ import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
+import { ProgressCard } from '@/components/ProgressCard';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -11,6 +12,7 @@ import { formatDuration, formatPace, paceSecPerKm } from '@/lib/gps/track';
 import { formatNumber, getNumberLocale } from '@/lib/format';
 import { RECORD_KEYS, type RecordKey } from '@/lib/gps/records';
 import { loadClients, removeClient, type Client } from '@/lib/share/clients';
+import { compareReports } from '@/lib/share/progress';
 import type { ClientReport } from '@/lib/share/report';
 
 const km = (m: number) => new Intl.NumberFormat(getNumberLocale(), { maximumFractionDigits: 1 }).format(m / 1000);
@@ -36,6 +38,9 @@ export default function ClientScreen() {
   }
 
   const r: ClientReport = client.reports[Math.min(index, client.reports.length - 1)];
+  // Udvikling: den valgte rapport sammenlignet med den forrige (ældre) rapport.
+  const prev: ClientReport | undefined = client.reports[Math.min(index, client.reports.length - 1) + 1];
+  const progressRows = prev ? compareReports(prev, r) : null;
 
   const remove = () =>
     Alert.alert(t.removeClient, t.removeClientConfirm, [
@@ -77,6 +82,8 @@ export default function ClientScreen() {
           </View>
         </View>
       )}
+
+      <ProgressCard rows={progressRows} previousDate={prev?.createdDate ?? null} />
 
       <Section title={t.sections.overview} shown={!!r.activity}>
         {r.activity && (
