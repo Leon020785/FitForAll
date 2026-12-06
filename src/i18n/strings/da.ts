@@ -641,6 +641,11 @@ export const da = {
     connect: 'Forbind',
   },
   share: {
+    typeNames: { strength: "Styrke", cardio: "Kondition", sport: "Sport", other: "Andet" },
+    addReport: "📥 Tilføj rapport (indsæt kode)",
+    previous: "Tidligere rapporter",
+    vsLast: "ift. sidste rapport",
+    sharePlanTo: "📤 Del en plan",
     hubTitle: "Træner og klient",
     hubButton: "🤝 Træner og klient",
     hubHint: "Del planer og rapporter med din personlige træner – med en kode.",

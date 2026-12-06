@@ -635,6 +635,11 @@ export const en: Strings = {
     connect: 'Connect',
   },
   share: {
+    typeNames: { strength: "Strength", cardio: "Cardio", sport: "Sport", other: "Other" },
+    addReport: "📥 Add report (paste code)",
+    previous: "Earlier reports",
+    vsLast: "vs. last report",
+    sharePlanTo: "📤 Share a plan",
     hubTitle: "Trainer and client",
     hubButton: "🤝 Trainer and client",
     hubHint: "Share plans and reports with your personal trainer – using a code.",

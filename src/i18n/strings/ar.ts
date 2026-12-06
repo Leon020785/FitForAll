@@ -639,6 +639,11 @@ export const ar: Strings = {
     connect: 'ربط',
   },
   share: {
+    typeNames: { strength: "قوة", cardio: "لياقة", sport: "رياضة", other: "أخرى" },
+    addReport: "📥 أضف تقريراً (الصق الرمز)",
+    previous: "تقارير سابقة",
+    vsLast: "مقارنة بالتقرير السابق",
+    sharePlanTo: "📤 شارك خطة",
     hubTitle: "المدرب والعميل",
     hubButton: "🤝 المدرب والعميل",
     hubHint: "شارك الخطط والتقارير مع مدربك الشخصي – باستخدام رمز.",

@@ -635,6 +635,11 @@ export const sv: Strings = {
     connect: 'Anslut',
   },
   share: {
+    typeNames: { strength: "Styrka", cardio: "Kondition", sport: "Sport", other: "Annat" },
+    addReport: "📥 Lägg till rapport (klistra in kod)",
+    previous: "Tidigare rapporter",
+    vsLast: "jämfört med förra rapporten",
+    sharePlanTo: "📤 Dela ett schema",
     hubTitle: "Tränare och klient",
     hubButton: "🤝 Tränare och klient",
     hubHint: "Dela scheman och rapporter med din personliga tränare – med en kod.",
