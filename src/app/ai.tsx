@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { CostBox } from '@/components/CostBox';
+import { AiConsent, providerName } from '@/components/AiConsent';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -13,7 +14,9 @@ import { colors, MIN_TOUCH, spacing, fonts } from '@/constants/theme';
 import { tr } from '@/i18n';
 import {
   deleteAiConnection,
-  getAiConnection,
+  getStoredAiConnection,
+  hasAiConsent,
+  saveAiConsent,
   maskApiKey,
   saveAiConnection,
   type AiConnection,
@@ -60,6 +63,9 @@ export default function AiScreen() {
   const [showStuck, setShowStuck] = useState(false);
   const [copied, setCopied] = useState(false);
   const [pasteEmpty, setPasteEmpty] = useState(false);
+  const [consent, setConsent] = useState(false);
+  // Forbundet før samtykket fandtes (fx testere): kun fluebenet mangler.
+  const [needsConsent, setNeedsConsent] = useState(false);
 
   const p = PROVIDERS[provider];
 
@@ -75,8 +81,11 @@ export default function AiScreen() {
   };
 
   useEffect(() => {
-    getAiConnection()
-      .then(setConnection)
+    getStoredAiConnection()
+      .then(async (stored) => {
+        setConnection(stored);
+        if (stored) setNeedsConsent(!(await hasAiConsent(stored.provider)));
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -89,6 +98,8 @@ export default function AiScreen() {
     if (verdict === 'valid') {
       const newConnection = { provider, apiKey };
       await saveAiConnection(newConnection);
+      await saveAiConsent(provider);
+      setNeedsConsent(false);
       setConnection(newConnection);
       setKeyInput('');
     }
@@ -98,6 +109,8 @@ export default function AiScreen() {
   const disconnect = async () => {
     await deleteAiConnection();
     setConnection(null);
+    setConsent(false);
+    setNeedsConsent(false);
     setResult(null);
   };
 
@@ -130,13 +143,32 @@ export default function AiScreen() {
               {t.connectedTo(PROVIDERS[connection.provider].label)}
             </Text>
             <Text style={styles.body}>{t.keyEnding(maskApiKey(connection.apiKey))}</Text>
+            {needsConsent ? (
+              <>
+                <Text style={styles.connectedTitle}>{tr.aiConsent.needTitle}</Text>
+                <Text style={styles.body}>{tr.aiConsent.needText}</Text>
+                <AiConsent provider={connection.provider} on={consent} onToggle={() => setConsent((c) => !c)} />
+                <Button
+                  label={tr.aiConsent.give}
+                  disabled={!consent}
+                  onPress={async () => {
+                    await saveAiConsent(connection.provider);
+                    setNeedsConsent(false);
+                  }}
+                />
+              </>
+            ) : (
+              <Text style={styles.body}>{tr.aiConsent.given(providerName(connection.provider))}</Text>
+            )}
             <Pressable onPress={disconnect} accessibilityRole="button" style={styles.secondaryButton}>
               <Text style={styles.secondaryButtonText}>{t.disconnect}</Text>
             </Pressable>
-            <Button
-              label={t.done}
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-            />
+            {!needsConsent && (
+              <Button
+                label={t.done}
+                onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+              />
+            )}
           </View>
         ) : (
           <>
@@ -154,6 +186,7 @@ export default function AiScreen() {
                       key={id}
                       onPress={() => {
                         setProvider(id);
+                        setConsent(false);
                         setCopied(false);
                       }}
                       accessibilityRole="radio"
@@ -217,11 +250,15 @@ export default function AiScreen() {
                 </Text>
               )}
 
+              <AiConsent provider={provider} on={consent} onToggle={() => setConsent((c) => !c)} />
+              {!consent && keyInput.trim() !== '' && <Text style={styles.error}>{tr.aiConsent.first}</Text>}
+
               <Pressable
                 onPress={connect}
-                disabled={checking || keyInput.trim() === ''}
+                disabled={checking || keyInput.trim() === '' || !consent}
                 accessibilityRole="button"
-                style={[styles.primaryButton, (checking || keyInput.trim() === '') && styles.disabled]}
+                accessibilityState={{ disabled: checking || keyInput.trim() === '' || !consent }}
+                style={StyleSheet.flatten([styles.primaryButton, (checking || keyInput.trim() === '' || !consent) && styles.disabled])}
               >
                 {checking ? (
                   <ActivityIndicator color="#FFFFFF" accessibilityLabel={t.checking} />
