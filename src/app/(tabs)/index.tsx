@@ -12,6 +12,7 @@ import { DiscoverCard } from '@/components/DiscoverCard';
 import { StepsCard } from '@/components/StepsCard';
 import { SleepCard } from '@/components/SleepCard';
 import { MacroSummary } from '@/components/MacroSummary';
+import { VitaminsCard } from '@/components/VitaminsCard';
 import { WaterCard } from '@/components/WaterCard';
 import { useWater } from '@/hooks/useWater';
 import { getNumberLocale } from '@/lib/format';
@@ -133,6 +134,7 @@ export default function HomeScreen() {
 
       <WaterCard goalMl={waterGoal} />
       <SleepCard range={sleepRangeHours(profile.ok ? profile.body.ageYears : null)} />
+      <VitaminsCard />
       <StepsCard />
 
       <Text style={styles.eyebrowDark} accessibilityRole="header">

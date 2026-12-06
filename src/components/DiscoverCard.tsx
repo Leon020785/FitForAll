@@ -14,6 +14,7 @@ export const FEATURE_HREF: Record<FeatureId, Href> = {
   gps: '/record',
   machine: '/machine',
   shopping: '/shopping',
+  vitamins: '/vitamins',
   history: { pathname: '/training', params: { view: 'history' } },
   photos: { pathname: '/photos', params: { owner: 'mine' } },
   eatingTimes: '/profile',

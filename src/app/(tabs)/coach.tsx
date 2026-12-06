@@ -49,6 +49,8 @@ import { Segmented } from '@/components/ui/Segmented';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { getWaterToday } from '@/hooks/useWater';
 import { getSleepToday } from '@/hooks/useSleep';
+import { addSupplement, loadSupplements } from '@/hooks/useSupplements';
+import { describeSupplements, extractSupplementTags, SUPPLEMENT_PROMPT, type SupplementTime } from '@/lib/supplements';
 import { splitMinutes } from '@/lib/sleep';
 import { formatLiters, waterGoalMl } from '@/lib/water';
 import { extractFeatureTag, featurePromptLines, type FeatureId } from '@/lib/discover';
@@ -103,6 +105,9 @@ type UiMessage = ChatMessage & {
   mealPlanSuggestion?: MealPlan;
   /** Funktion i appen, som coachen foreslår at åbne ([[open:id]]). */
   feature?: FeatureId;
+  /** Vitaminer, som coachen foreslår ([[supplement:…]]). */
+  supplementSuggestions?: { name: string; amount: string; time: SupplementTime }[];
+  supplementsAdded?: string[];
   /** Lokal sti til et madfoto, der blev sendt med (kun til visning). */
   imageUri?: string;
 };
@@ -315,6 +320,7 @@ export default function CoachScreen() {
         sports,
         eatingTimes,
       });
+      const supp = await loadSupplements();
       const sleepMin = await getSleepToday();
       if (sleepMin !== null) {
         const sm = splitMinutes(sleepMin);
@@ -348,6 +354,8 @@ export default function CoachScreen() {
             goalText,
             CHAT_PHOTO_NOTE,
             ...featurePromptLines({ minor, hasAi: true, hasMealPlan: plan !== null }),
+            ...(minor ? [] : SUPPLEMENT_PROMPT),
+            ...(supp.shareWithAi ? [describeSupplements(supp.list, supp.taken)] : []),
           ].join('\n');
 
       // Billedet sendes kun med den nye besked – ikke igen ved hver besked (sparer data og tokens).
@@ -408,7 +416,17 @@ export default function CoachScreen() {
         ]);
       } else {
         const result = extractFeatureTag(reply);
-        setMessages([...history, { role: 'assistant', content: result.text, feature: result.feature ?? undefined }]);
+        // Under 18 foreslår coachen ikke tilskud – koder fjernes alligevel fra teksten.
+        const supps = extractSupplementTags(result.text);
+        setMessages([
+          ...history,
+          {
+            role: 'assistant',
+            content: supps.text,
+            feature: result.feature ?? undefined,
+            supplementSuggestions: !minor && supps.suggestions.length > 0 ? supps.suggestions : undefined,
+          },
+        ]);
       }
     } catch (e) {
       setError(e instanceof ChatError ? e.code : 'unknown');
@@ -694,6 +712,27 @@ export default function CoachScreen() {
                     </View>
                   )}
                 </View>
+              )}
+
+              {item.supplementSuggestions?.map((sug) =>
+                item.supplementsAdded?.includes(sug.name) ? (
+                  <Text key={sug.name} style={styles.addedText}>
+                    ✓ {tr.supplements.added(sug.name)}
+                  </Text>
+                ) : (
+                  <Button
+                    key={sug.name}
+                    label={tr.supplements.addSuggestion(sug.amount ? `${sug.name} (${sug.amount})` : sug.name)}
+                    variant="outline"
+                    onPress={async () => {
+                      if (await addSupplement({ ...sug, from: 'coach' })) {
+                        setMessages((prev) =>
+                          prev.map((m, i) => (i === index ? { ...m, supplementsAdded: [...(m.supplementsAdded ?? []), sug.name] } : m)),
+                        );
+                      }
+                    }}
+                  />
+                ),
               )}
 
               {item.feature && (
@@ -1086,6 +1125,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   coachRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
+  addedText: { fontSize: 14, fontWeight: '600', color: '#2E9E83', paddingVertical: 6 },
   bubbleCoach: {
     alignSelf: 'flex-start',
     flexShrink: 1,
