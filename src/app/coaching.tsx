@@ -46,13 +46,14 @@ export default function CoachingScreen() {
       <Action href="/import" title={t.importCode} hint={t.importHint} color={colors.mint} />
       <Action href="/share-report" title={t.sendReport} hint={t.sendReportHint} color={colors.lavender} />
       {settings.isTrainer && <Action href="/clients" title={t.myClients} hint={t.trainerIdeasHint} color={colors.peach} />}
+      {settings.isTrainer && <Action href="/share-plan" title={t.sharePlan} hint={t.notePlaceholder} color={colors.sky} />}
 
       <Text style={styles.small}>{t.privacy}</Text>
     </Screen>
   );
 }
 
-function Action({ href, title, hint, color }: { href: '/import' | '/share-report' | '/clients'; title: string; hint: string; color: string }) {
+function Action({ href, title, hint, color }: { href: '/import' | '/share-report' | '/clients' | '/share-plan'; title: string; hint: string; color: string }) {
   return (
     <Link href={href} asChild>
       <Pressable accessibilityRole="button" accessibilityLabel={title} style={[styles.action, { backgroundColor: color }]}>

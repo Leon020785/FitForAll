@@ -3,13 +3,14 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import {
   parseStoredLog,
   serializeLog,
+  sumEntries,
   toEntries,
   todayKey,
   type DayLog,
   type FoodEntry,
   type FoodItem,
 } from '@/lib/food-log/food-log';
-import { markActiveDay } from '@/lib/db';
+import { markActiveDay, setValue } from '@/lib/db';
 import { loadChunked, saveChunked } from '@/lib/secure-chunks';
 
 const KEY = 'foodlog_v1';
@@ -51,6 +52,11 @@ export function FoodLogProvider({ children }: { children: ReactNode }) {
       .catch(() => {
         // Fejl ved gem må ikke vælte appen; næste ændring prøver igen.
       });
+    // Dagens totaler gemmes også pr. dato, så ugerapporten til træneren kan vise mad pr. dag.
+    const totals = sumEntries(log.entries);
+    setValue(`food_day:${log.date}`, JSON.stringify({ kcal: Math.round(totals.kcal), proteinG: Math.round(totals.proteinG) })).catch(
+      () => undefined,
+    );
     // chunkCount med vilje udeladt: den ændres kun af selve gemningen.
   }, [loaded, log]);
 
