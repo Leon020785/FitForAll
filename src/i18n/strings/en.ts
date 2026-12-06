@@ -551,6 +551,8 @@ export const en: Strings = {
     swapA11y: (name: string) => `Swap ${name} for another meal`,
   },
   tabs: { today: 'Today', plan: 'Meals', training: 'Training', coach: 'Coach', profile: 'Profile', clients: "Clients" },
+  /** Korte fanenavne, når der er 6 faner (træner). */
+  tabsShort: { plan: "Food", training: "Train", coach: "Coach", profile: "Profile", clients: "Clients", today: "Today" },
   home: {
     greeting: (time: 'morning' | 'day' | 'evening') =>
       time === 'morning' ? 'Good morning' : time === 'day' ? 'Good afternoon' : 'Good evening',

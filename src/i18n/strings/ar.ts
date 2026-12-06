@@ -555,6 +555,8 @@ export const ar: Strings = {
     swapA11y: (name: string) => `استبدل ${name} بطبق آخر`,
   },
   tabs: { today: 'اليوم', plan: 'الوجبات', training: 'التمارين', coach: 'المدرب', profile: 'ملفي', clients: "العملاء" },
+  /** Korte fanenavne, når der er 6 faner (træner). */
+  tabsShort: { plan: "الطعام", training: "التمرين", coach: "المدرب", profile: "الملف", clients: "العملاء", today: "اليوم" },
   home: {
     greeting: (time: 'morning' | 'day' | 'evening') =>
       time === 'morning' ? 'صباح الخير' : time === 'day' ? 'مرحبًا' : 'مساء الخير',

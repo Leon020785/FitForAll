@@ -557,6 +557,8 @@ export const da = {
     swapA11y: (name: string) => `Byt ${name} ud med en anden ret`,
   },
   tabs: { today: 'I dag', plan: 'Kostplan', training: 'Træning', coach: 'Coach', profile: 'Profil', clients: "Klienter" },
+  /** Korte fanenavne, når der er 6 faner (træner). */
+  tabsShort: { plan: "Kost", training: "Træning", coach: "Coach", profile: "Profil", clients: "Klienter", today: "I dag" },
   home: {
     greeting: (time: 'morning' | 'day' | 'evening') =>
       time === 'morning' ? 'God morgen' : time === 'day' ? 'God dag' : 'God aften',

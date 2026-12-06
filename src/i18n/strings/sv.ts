@@ -551,6 +551,8 @@ export const sv: Strings = {
     swapA11y: (name: string) => `Byt ut ${name} mot en annan rätt`,
   },
   tabs: { today: 'I dag', plan: 'Kost', training: 'Träning', coach: 'Coach', profile: 'Profil', clients: "Klienter" },
+  /** Korte fanenavne, når der er 6 faner (træner). */
+  tabsShort: { plan: "Kost", training: "Träning", coach: "Coach", profile: "Profil", clients: "Klienter", today: "Idag" },
   home: {
     greeting: (time: 'morning' | 'day' | 'evening') =>
       time === 'morning' ? 'God morgon' : time === 'day' ? 'Hej' : 'God kväll',
