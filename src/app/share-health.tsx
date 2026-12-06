@@ -7,6 +7,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { colors, radius, spacing } from '@/constants/theme';
 import { tr } from '@/i18n';
+import { recordSent } from '@/lib/share/history';
 import { sharePdfDocument, shareProgressPhoto, type PhotoShareResult } from '@/lib/share/photo-share';
 
 /** Del et sundhedsdokument (fx blodprøvesvar) – kun frivilligt, på eget ansvar og direkte fra telefonen. */
@@ -19,7 +20,10 @@ export default function ShareHealthScreen() {
     if (!consent) return setMsg(t.needConsent);
     setMsg(null);
     const result = await action().catch(() => 'unavailable' as const);
-    if (result === 'shared') setMsg(t.sent);
+    if (result === 'shared') {
+      setMsg(t.sent);
+      await recordSent({ kind: 'health' });
+    }
     else if (result === 'denied') setMsg(t.denied);
     else if (result === 'unavailable') setMsg(t.unavailable);
   };

@@ -15,6 +15,7 @@ import type { MealPlan } from '@/lib/meal-plan/types';
 import { loadClients } from '@/lib/share/clients';
 import { encodeShareCode } from '@/lib/share/code';
 import { loadLibrary, removeFromLibrary, saveLibrary, storeInLibrary, type PlanLibrary } from '@/lib/share/library';
+import { recordSent } from '@/lib/share/history';
 import { buildPlanPayload } from '@/lib/share/plan-payload';
 import type { TrainingPlan } from '@/lib/training/plan';
 
@@ -67,7 +68,13 @@ export default function SharePlanScreen() {
     if (meal) await storeInLibrary('meal', meal, `${t.includeMeal} ${meal.targetKcal} kcal`, today, clientName ?? undefined).catch(() => undefined);
     const payload = buildPlanPayload(settings?.myName || '', note, training, meal);
     const name = [training?.name, meal && t.includeMeal].filter(Boolean).join(' + ');
-    await Share.share({ message: t.planMessage(settings?.myName || t.unknownSender, name) + encodeShareCode('plan', payload) });
+    const res = await Share.share({ message: t.planMessage(settings?.myName || t.unknownSender, name) + encodeShareCode('plan', payload) });
+    if (res.action !== Share.dismissedAction)
+      await recordSent({
+        kind: 'plan',
+        planNames: [training?.name, meal && `${t.includeMeal} ${meal.targetKcal} kcal`].filter((x): x is string => !!x),
+        ...(clientName ? { to: clientName } : {}),
+      });
     loadLibrary().then(setLib);
   };
 

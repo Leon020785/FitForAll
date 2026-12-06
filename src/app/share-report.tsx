@@ -1,5 +1,5 @@
 import * as Print from 'expo-print';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
@@ -21,6 +21,7 @@ import { validateProfile } from '@/lib/profile-validation';
 import { formatNumber } from '@/lib/format';
 import { encodeShareCode } from '@/lib/share/code';
 import { buildReportHtml } from '@/lib/share/report-html';
+import { recordSent } from '@/lib/share/history';
 import { shareProgressPhoto } from '@/lib/share/photo-share';
 import { buildReport, REPORT_PARTS, REPORT_PERIODS, type ReportPart } from '@/lib/share/report';
 import { addDays } from '@/lib/training/calendar';
@@ -32,9 +33,17 @@ export default function ShareReportScreen() {
   const { loadRange, plan } = useTraining();
   const { activities, records } = useRecords();
   const [settings] = useShareSettings();
+  // "Send igen" fra historikken kan give de samme valg med som parametre.
+  const again = useLocalSearchParams<{ days?: string; parts?: string }>();
   // Krop og mad er mere private, så de er slået fra, til brugeren selv vælger dem.
-  const [parts, setParts] = useState<ReportPart[]>(['training', 'trips', 'activity', 'goal']);
-  const [days, setDays] = useState<number>(7);
+  const [parts, setParts] = useState<ReportPart[]>(() => {
+    const fromHistory = (again.parts ?? '').split(',').filter((p): p is ReportPart => REPORT_PARTS.includes(p as ReportPart));
+    return fromHistory.length > 0 ? fromHistory : ['training', 'trips', 'activity', 'goal'];
+  });
+  const [days, setDays] = useState<number>(() => {
+    const d = Number(again.days);
+    return REPORT_PERIODS.includes(d as (typeof REPORT_PERIODS)[number]) ? d : 7;
+  });
   const [error, setError] = useState(false);
   // Fremskridtsbilleder: kræver flueben ved "på eget ansvar".
   const [photoConsent, setPhotoConsent] = useState(false);
@@ -44,7 +53,10 @@ export default function ShareReportScreen() {
     if (!photoConsent) return setPhotoMsg(p.needConsent);
     setPhotoMsg(null);
     const result = await shareProgressPhoto(source, p.dialogTitle).catch(() => 'unavailable' as const);
-    if (result === 'shared') setPhotoMsg(p.sent);
+    if (result === 'shared') {
+      setPhotoMsg(p.sent);
+      await recordSent({ kind: 'photo' });
+    }
     else if (result === 'denied') setPhotoMsg(p.denied);
     else if (result === 'unavailable') setPhotoMsg(p.unavailable);
   };
@@ -110,7 +122,8 @@ export default function ShareReportScreen() {
     setError(false);
     const report = await buildCurrent();
     if (!report) return;
-    await Share.share({ message: t.reportMessage(settings?.myName || '–', days) + encodeShareCode('report', report) });
+    const res = await Share.share({ message: t.reportMessage(settings?.myName || '–', days) + encodeShareCode('report', report) });
+    if (res.action !== Share.dismissedAction) await recordSent({ kind: 'report', days, parts });
   };
 
   const [pdfError, setPdfError] = useState(false);
@@ -139,6 +152,7 @@ export default function ShareReportScreen() {
       );
       const { uri } = await Print.printToFileAsync({ html });
       await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: p.dialogTitle });
+      await recordSent({ kind: 'pdf', days, parts });
     } catch {
       setPdfError(true);
     }

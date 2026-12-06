@@ -8,6 +8,7 @@ import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
 import { useShareSettings } from '@/hooks/useShareSettings';
 import { tr } from '@/i18n';
 import { normalizePhone, smsUrl, whatsappUrl } from '@/lib/share/contact';
+import { recordSent } from '@/lib/share/history';
 
 /** "Skriv til din træner": gem trænerens navn og nummer, og åbn WhatsApp eller SMS. */
 export default function ContactTrainerScreen() {
@@ -35,6 +36,7 @@ export default function ContactTrainerScreen() {
     savePhone();
     try {
       await Linking.openURL(url);
+      await recordSent({ kind: 'message', channel: url.startsWith('sms:') ? 'sms' : 'whatsapp' });
     } catch {
       setError(t.noApp);
     }

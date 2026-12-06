@@ -1,6 +1,7 @@
 import { Link } from 'expo-router';
 
 import { ClientsList } from '@/components/ClientsList';
+import { SentHistory } from '@/components/SentHistory';
 import { Button } from '@/components/ui/Button';
 import { tr } from '@/i18n';
 
@@ -12,6 +13,7 @@ export function ClientsSection() {
         <Button label={tr.share.sharePlan} />
       </Link>
       <ClientsList />
+      <SentHistory kinds={['plan']} title={tr.sentHistory.titleTrainer} />
     </>
   );
 }

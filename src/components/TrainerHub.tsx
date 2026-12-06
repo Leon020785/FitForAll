@@ -1,6 +1,7 @@
 import { Link, type Href } from 'expo-router';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { SentHistory } from '@/components/SentHistory';
 import { Text } from '@/components/ui/Text';
 import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
 import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
@@ -50,6 +51,8 @@ export function TrainerHub() {
         <Action href={{ pathname: '/coach', params: { view: 'clients' } }} title={t.myClients} hint={t.trainerIdeasHint} color={colors.peach} />
       )}
       {settings.isTrainer && <Action href="/share-plan" title={t.sharePlan} hint={t.notePlaceholder} color={colors.sky} />}
+
+      <SentHistory kinds={['report', 'pdf', 'photo', 'health', 'message']} title={tr.sentHistory.titleClient} />
 
       <Text style={styles.small}>{t.privacy}</Text>
     </>
