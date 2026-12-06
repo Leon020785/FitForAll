@@ -610,6 +610,8 @@ export const da = {
     source: 'Anbefalet: protein 10–20 %, kulhydrat 45–60 %, fedt 25–40 % (Nordiske Næringsstofanbefalinger 2023).',
   },
   supplements: {
+    profileHint: 'Din liste over vitaminer og kosttilskud – kryds af hver dag.',
+    emptyHome: 'Tager du vitaminer? Skriv dem på en liste, og kryds dem af hver dag.',
     trainerSection: 'Vitaminer (valgfri)',
     trainerHint: 'Skriv de vitaminer, klienten skal tage. De kommer på klientens egen liste, hvor de kan krydses af.',
     shareName: 'vitaminer',

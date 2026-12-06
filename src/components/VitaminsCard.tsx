@@ -6,11 +6,25 @@ import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
 import { toggleSupplement, useSupplements } from '@/hooks/useSupplements';
 import { tr } from '@/i18n';
 
-/** "💊 Vitaminer i dag" på I dag – vises kun, når listen har noget på. Kryds af direkte. */
+/** "💊 Vitaminer i dag" på I dag: kryds af direkte. Tom liste: en knap til at lave den. */
 export function VitaminsCard() {
   const t = tr.supplements;
-  const { list, taken } = useSupplements();
-  if (list.length === 0) return null;
+  const { loaded, list, taken } = useSupplements();
+  if (!loaded) return null;
+  if (list.length === 0)
+    return (
+      <View style={styles.card}>
+        <Text style={styles.title} accessibilityRole="header">
+          {t.card}
+        </Text>
+        <Text style={styles.text}>{t.emptyHome}</Text>
+        <Link href="/vitamins" asChild>
+          <Pressable accessibilityRole="button" style={styles.start}>
+            <Text style={styles.startText}>+ {t.add}</Text>
+          </Pressable>
+        </Link>
+      </View>
+    );
   const done = list.filter((s) => taken.includes(s.id)).length;
 
   return (
@@ -60,6 +74,9 @@ const styles = StyleSheet.create({
   chipOn: { backgroundColor: '#2E9E83', borderColor: '#2E9E83' },
   chipText: { fontSize: 14, fontWeight: '600', color: colors.text },
   chipTextOn: { color: '#FFFFFF' },
+  text: { fontSize: 14, lineHeight: 20, color: colors.text },
+  start: { minHeight: MIN_TOUCH, borderRadius: 14, borderWidth: 1, borderColor: '#2E9E83', alignItems: 'center', justifyContent: 'center' },
+  startText: { fontSize: 15, fontWeight: '600', color: '#1F7A64' },
   link: { minHeight: 32, justifyContent: 'center', alignSelf: 'flex-start' },
   linkText: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
 });

@@ -604,6 +604,8 @@ export const sv: Strings = {
     source: 'Rekommenderat: protein 10–20 %, kolhydrater 45–60 %, fett 25–40 % (Nordiska näringsrekommendationer 2023).',
   },
   supplements: {
+    profileHint: 'Din lista över vitaminer och kosttillskott – bocka av varje dag.',
+    emptyHome: 'Tar du vitaminer? Skriv dem i en lista och bocka av dem varje dag.',
     trainerSection: 'Vitaminer (valfritt)',
     trainerHint: 'Skriv de vitaminer klienten ska ta. De hamnar i klientens egen lista, där de kan bockas av.',
     shareName: 'vitaminer',

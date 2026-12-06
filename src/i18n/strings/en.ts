@@ -604,6 +604,8 @@ export const en: Strings = {
     source: 'Recommended: protein 10–20 %, carbs 45–60 %, fat 25–40 % (Nordic Nutrition Recommendations 2023).',
   },
   supplements: {
+    profileHint: 'Your list of vitamins and supplements – tick off every day.',
+    emptyHome: 'Do you take vitamins? Put them on a list and tick them off every day.',
     trainerSection: 'Vitamins (optional)',
     trainerHint: 'Write the vitamins the client should take. They go on the client’s own list, where they can be ticked off.',
     shareName: 'vitamins',

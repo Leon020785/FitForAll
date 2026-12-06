@@ -155,6 +155,17 @@ export default function ProfileTab() {
         </Link>
       </View>
 
+      <Link href="/vitamins" asChild>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr.supplements.title} style={styles.privacyCard}>
+          <Text style={styles.privacyIcon}>💊</Text>
+          <View style={styles.flex}>
+            <Text style={styles.aiTitle}>{tr.supplements.title}</Text>
+            <Text style={styles.muted}>{tr.supplements.profileHint}</Text>
+          </View>
+          <Text style={styles.chevron}>›</Text>
+        </Pressable>
+      </Link>
+
       <Link href={{ pathname: '/coach', params: { view: 'trainer' } }} asChild>
         <Pressable accessibilityRole="button" accessibilityLabel={tr.coachTabs.moved} style={StyleSheet.flatten([styles.privacyCard, styles.coachingCard])}>
           <View style={styles.flex}>
