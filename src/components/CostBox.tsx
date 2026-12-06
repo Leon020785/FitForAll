@@ -4,20 +4,21 @@ import { Text } from '@/components/ui/Text';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useMonthUsage } from '@/hooks/useMonthUsage';
 import { tr } from '@/i18n';
-import { formatUsd } from '@/lib/ai/usage';
-import { formatNumber, getNumberLocale } from '@/lib/format';
+import { useMoney } from '@/hooks/useMoney';
+import { formatNumber } from '@/lib/format';
 
 /** "Hvad koster det?": ærlige prisskøn + brugerens rigtige forbrug denne måned. */
 export function CostBox() {
   const t = tr.privacy;
   const usage = useMonthUsage();
+  const money = useMoney();
   return (
     <View style={styles.box}>
       <Text style={styles.title} accessibilityRole="header">
         {t.costTitle}
       </Text>
-      <Text style={styles.text}>{t.costText}</Text>
-      <Text style={styles.text}>{t.costExample}</Text>
+      <Text style={styles.text}>{t.costText(`${money(0.01)}–${money(0.03)}`)}</Text>
+      <Text style={styles.text}>{t.costExample(`${money(3)}–${money(7)}`, money(1))}</Text>
       <Text style={styles.small}>{t.costSubscription}</Text>
 
       <View style={styles.usage} accessible>
@@ -26,7 +27,7 @@ export function CostBox() {
           <Text style={styles.text}>{t.usageNone}</Text>
         ) : (
           <>
-            <Text style={styles.usageValue}>{t.usageLine(usage.replies, formatUsd(usage.usd, getNumberLocale()))}</Text>
+            <Text style={styles.usageValue}>{t.usageLine(usage.replies, money(usage.usd, true))}</Text>
             <Text style={styles.small}>
               {formatNumber(usage.input + usage.output)} tokens
             </Text>

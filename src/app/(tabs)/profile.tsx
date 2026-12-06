@@ -22,7 +22,7 @@ import { useStreak } from '@/hooks/useStreak';
 import { tr } from '@/i18n';
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
 import { PROVIDERS } from '@/lib/ai/providers';
-import { formatUsd } from '@/lib/ai/usage';
+import { useMoney } from '@/hooks/useMoney';
 import { calculateTdee } from '@/lib/energy';
 import { formatNumber, getNumberLocale, roundKcal } from '@/lib/format';
 import { todayKey } from '@/lib/food-log/food-log';
@@ -39,6 +39,7 @@ export default function ProfileTab() {
   const [connection, setConnection] = useState<AiConnection | null>(null);
   const profile = validateProfile(values);
   const usage = useMonthUsage();
+  const money = useMoney();
   const [share, updateShare] = useShareSettings();
 
   // Opdatér AI-status, hver gang fanen vises (fx efter man har forbundet).
@@ -134,7 +135,7 @@ export default function ProfileTab() {
             {connection ? t.aiConnected(PROVIDERS[connection.provider].label) : t.aiNotConnected}
           </Text>
           {connection && usage.replies > 0 && (
-            <Text style={styles.muted}>{tr.privacy.usageShort(formatUsd(usage.usd, getNumberLocale()))}</Text>
+            <Text style={styles.muted}>{tr.privacy.usageShort(money(usage.usd))}</Text>
           )}
         </View>
         <Link href="/ai" asChild>
