@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { formatRecord } from '@/components/RecordsCard';
+import { Button } from '@/components/ui/Button';
 import { RouteMap } from '@/components/RouteMap';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -133,6 +134,11 @@ export default function ActivityScreen() {
           {fastest !== null && <Text style={styles.small}>⚡ = {t.fastest}</Text>}
         </View>
       )}
+
+      <Button
+        label={t.repeatButton(t.workoutName[s.kind])}
+        onPress={() => router.push({ pathname: '/record', params: { route: id } })}
+      />
 
       <Pressable onPress={remove} accessibilityRole="button" style={styles.delete}>
         <Text style={styles.deleteText}>{t.deleteTrip}</Text>

@@ -10,6 +10,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 
 import { AppErrorBoundary } from '@/components/AppErrorBoundary';
+// Definerer GPS-opgaven til ture i baggrunden, så snart appen starter.
+import '@/lib/gps/background';
 import { DetailLevelProvider } from '@/context/DetailLevelContext';
 import { FoodLogProvider } from '@/context/FoodLogContext';
 import { MealPlanProvider } from '@/context/MealPlanContext';

@@ -78,3 +78,27 @@ export async function loadRecordActivities(): Promise<RecordActivity[]> {
   }
   return out.reverse();
 }
+
+/** De nyeste gemte ture med navn – til "Gå turen igen". */
+export interface SavedRoute {
+  id: string;
+  name: string;
+  kind: ActivityKind;
+  date: string;
+  distanceM: number;
+}
+
+export async function loadSavedRoutes(limit = 5): Promise<SavedRoute[]> {
+  const rows = await routeSummaries();
+  const out: SavedRoute[] = [];
+  for (const r of rows) {
+    try {
+      const s = JSON.parse(r.summary) as RouteSummary;
+      out.push({ id: r.workout_id, name: s.name, kind: s.kind, date: r.date, distanceM: s.distanceM });
+    } catch {
+      // Ødelagt række springes over.
+    }
+  }
+  // routeSummaries giver nyeste først (loadRecordActivities vender den om).
+  return out.slice(0, limit);
+}
