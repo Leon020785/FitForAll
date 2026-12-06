@@ -8,6 +8,9 @@ export interface ShareSettings {
   isTrainer: boolean;
   /** Fast tilfældigt id, så træneren kan holde styr på rapporter fra samme klient. */
   shareId: string;
+  /** Klientens træner: navn og telefonnummer (internationalt, kun cifre) til "Skriv til din træner". */
+  trainerName: string;
+  trainerPhone: string;
 }
 
 const KEY = 'share_settings';
@@ -21,9 +24,11 @@ export function parseShareSettings(raw: string | null): ShareSettings {
       myName: typeof o.myName === 'string' ? o.myName.slice(0, 40) : '',
       isTrainer: o.isTrainer === true,
       shareId: typeof o.shareId === 'string' && o.shareId.length >= 6 ? o.shareId : newId(),
+      trainerName: typeof o.trainerName === 'string' ? o.trainerName.slice(0, 40) : '',
+      trainerPhone: typeof o.trainerPhone === 'string' && /^\d{8,15}$/.test(o.trainerPhone) ? o.trainerPhone : '',
     };
   } catch {
-    return { myName: '', isTrainer: false, shareId: newId() };
+    return { myName: '', isTrainer: false, shareId: newId(), trainerName: '', trainerPhone: '' };
   }
 }
 
