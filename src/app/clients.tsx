@@ -47,7 +47,7 @@ export default function ClientsScreen() {
         const diff = totals && previous ? totals.minutes - previous.minutes : null;
         return (
           <Link key={c.clientId} href={{ pathname: '/client', params: { id: c.clientId } }} asChild>
-            <Pressable accessibilityRole="button" style={[styles.card, { backgroundColor: pastels[i % pastels.length] }]}>
+            <Pressable accessibilityRole="button" style={StyleSheet.flatten([styles.card, { backgroundColor: pastels[i % pastels.length] }])}>
               <View style={styles.head}>
                 <Text style={styles.name}>{c.name}</Text>
                 <Text style={styles.chevron}>›</Text>

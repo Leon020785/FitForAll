@@ -56,7 +56,7 @@ export default function CoachingScreen() {
 function Action({ href, title, hint, color }: { href: '/import' | '/share-report' | '/clients' | '/share-plan'; title: string; hint: string; color: string }) {
   return (
     <Link href={href} asChild>
-      <Pressable accessibilityRole="button" accessibilityLabel={title} style={[styles.action, { backgroundColor: color }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={title} style={StyleSheet.flatten([styles.action, { backgroundColor: color }])}>
         <View style={styles.flex}>
           <Text style={styles.actionTitle}>{title}</Text>
           <Text style={styles.small}>{hint}</Text>

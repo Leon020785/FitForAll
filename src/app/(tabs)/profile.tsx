@@ -140,7 +140,7 @@ export default function ProfileTab() {
       </View>
 
       <Link href="/coaching" asChild>
-        <Pressable accessibilityRole="button" accessibilityLabel={tr.share.hubButton} style={[styles.privacyCard, styles.coachingCard]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr.share.hubButton} style={StyleSheet.flatten([styles.privacyCard, styles.coachingCard])}>
           <View style={styles.flex}>
             <Text style={styles.aiTitle}>{tr.share.hubButton}</Text>
             <Text style={styles.muted}>{tr.share.hubHint}</Text>
