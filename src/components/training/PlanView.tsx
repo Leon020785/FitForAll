@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { colors, pastels, radius, spacing } from '@/constants/theme';
+import { colors, MIN_TOUCH, pastels, radius, spacing } from '@/constants/theme';
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
 import { tr } from '@/i18n';
@@ -25,6 +25,7 @@ import { estimateMinutes, nextPlanDay, planFromTemplate, TEMPLATES, templateInfo
 import { SPORTS, sportsForPlan, type Sport } from '@/lib/sports';
 import { trainingTips } from '@/lib/tips';
 import { buildReport, type ExerciseProgress } from '@/lib/training/report';
+import { cardioOrder } from '@/lib/stretches';
 
 const t = tr.trainingPlan;
 const COACH_HREF = { pathname: '/coach', params: { mode: 'trainingplan' } } as const;
@@ -217,6 +218,22 @@ export function PlanView() {
         </Pressable>
       </Link>
 
+      <Link href="/stretch" asChild>
+        <Pressable accessibilityRole="button" style={styles.stretchCard}>
+          <View style={styles.flex}>
+            <Text style={styles.exerciseName}>{tr.stretch.cardTitle}</Text>
+            <Text style={styles.muted}>{tr.stretch.cardText}</Text>
+          </View>
+          <Text style={styles.stretchChevron}>›</Text>
+        </Pressable>
+      </Link>
+
+      <View style={styles.cardioCard}>
+        <Text style={styles.exerciseName}>{tr.cardio.title}</Text>
+        <Text style={styles.cardioText}>{tr.cardio[cardioOrder(plan.goal, sports)]}</Text>
+        <Text style={styles.muted}>{tr.cardio.warmup}</Text>
+      </View>
+
       <View style={styles.navRow}>
         <NavButton
           label={showOther ? tr.trainingViews.hideOther : t.otherSessions}
@@ -364,6 +381,10 @@ function TemplateCard({ tpl, color, onUse }: { tpl: (typeof TEMPLATES)[number]; 
 }
 
 const styles = StyleSheet.create({
+  stretchCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.mint, borderRadius: radius.md, padding: spacing.md, minHeight: MIN_TOUCH + 20 },
+  stretchChevron: { fontSize: 24, fontWeight: '600', color: colors.accentDark },
+  cardioCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: 6 },
+  cardioText: { fontSize: 14, lineHeight: 21, color: colors.text },
   sportChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   sportChip: { minHeight: 44, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.border, justifyContent: 'center' },
   sportChipOn: { backgroundColor: colors.accent, borderColor: colors.accent },

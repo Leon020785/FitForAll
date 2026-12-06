@@ -16,6 +16,7 @@ export const FEATURE_HREF: Record<FeatureId, Href> = {
   shopping: '/shopping',
   vitamins: '/vitamins',
   history: { pathname: '/training', params: { view: 'history' } },
+  stretch: '/stretch',
   photos: { pathname: '/photos', params: { owner: 'mine' } },
   eatingTimes: '/profile',
   sport: '/profile',
