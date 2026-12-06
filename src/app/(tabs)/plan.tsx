@@ -19,6 +19,8 @@ import { tr } from '@/i18n';
 import { ChatError, pickModel, sendChat } from '@/lib/ai/chat';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { getAiConnection } from '@/lib/ai/key-store';
+import { useMealName } from '@/hooks/useMealName';
+import { EatingTimesPicker } from '@/components/EatingTimesPicker';
 import { buildMealPlanRequest } from '@/lib/ai/meal-plan-prompt';
 import { calculateTdee } from '@/lib/energy';
 import { formatNumber, roundKcal } from '@/lib/format';
@@ -63,9 +65,12 @@ function ViewSwitch({ log }: { log: boolean }) {
 
 function MealPlanView({ header }: { header: ReactNode }) {
   const { entries: trainingToday, plan: trainingPlan } = useTraining();
-  const { values, activity, diet, sports } = useProfile();
+  const { values, activity, diet, sports, eatingTimes } = useProfile();
   const { level } = useDetailLevel();
   const { plan, selected, select, setPlan } = useMealPlan();
+  // Første gang: spørg om spisetider, før planen laves. Kortet bliver stående, så tiderne kan justeres.
+  const [askTimes, setAskTimes] = useState(eatingTimes === undefined);
+  const mealName = useMealName();
   const { isEaten, toggle } = useMealEating();
 
   const [loading, setLoading] = useState(false);
@@ -86,13 +91,13 @@ function MealPlanView({ header }: { header: ReactNode }) {
         return;
       }
       const model = await pickModel(connection.provider, connection.apiKey);
-      const system = buildCoachSystemPrompt({ body: profile.body, activity, diet, detailLevel: level, sports });
+      const system = buildCoachSystemPrompt({ body: profile.body, activity, diet, detailLevel: level, sports, eatingTimes });
       const reply = await sendChat(
         connection.provider,
         connection.apiKey,
         model,
         system,
-        [{ role: 'user', content: buildMealPlanRequest(targetKcal, diet, false) }],
+        [{ role: 'user', content: buildMealPlanRequest(targetKcal, diet, false, eatingTimes) }],
         { json: true, maxTokens: 6000 },
       );
       const parsed = parseMealPlan(reply, targetKcal, diet);
@@ -113,6 +118,19 @@ function MealPlanView({ header }: { header: ReactNode }) {
       <Screen subtitle={s.eyebrow} title={s.title}>
         {header}
         <Text style={styles.intro}>{s.intro}</Text>
+
+        {askTimes && (
+          <View style={styles.askTimes}>
+            <Text style={styles.askTitle} accessibilityRole="header">
+              {tr.eatingTimes.askTitle}
+            </Text>
+            <Text style={styles.intro}>{tr.eatingTimes.askHint}</Text>
+            <EatingTimesPicker />
+            {eatingTimes === undefined && (
+              <Button label={tr.eatingTimes.skip} variant="light" onPress={() => setAskTimes(false)} />
+            )}
+          </View>
+        )}
 
         <Link href={{ pathname: '/coach', params: { mode: 'plan' } }} asChild>
           <Pressable accessibilityRole="button" style={styles.choiceMain}>
@@ -184,7 +202,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
           <View>
             <Text style={styles.nextName}>{nextOption.name}</Text>
             <Text style={styles.small}>
-              {tr.plan.slots[nextMeal.slot]} · {formatNumber(nextOption.kcal)} kcal
+              {mealName(nextMeal.slot, nextIndex)} · {formatNumber(nextOption.kcal)} kcal
               {level !== 'simple' ? ` · protein ${nextOption.proteinG} g` : ''}
             </Text>
           </View>
@@ -262,6 +280,8 @@ function ErrorText({ error }: { error: PlanError | null }) {
 }
 
 const styles = StyleSheet.create({
+  askTimes: { backgroundColor: colors.lavender, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
+  askTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
   burnHint: { fontSize: 14, lineHeight: 20, color: colors.text, backgroundColor: colors.peach, borderRadius: radius.sm, padding: 12 },
   switch: { flexDirection: 'row', gap: 6, backgroundColor: '#E9EBF0', borderRadius: 18, padding: 5 },
   switchOption: {

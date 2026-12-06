@@ -20,7 +20,7 @@ describe('buildPlanChatInstruction', () => {
 describe('parsePlanChatReply', () => {
   it('læser kun tekst, når der ingen plan er', () => {
     const r = parsePlanChatReply('{"reply":"Hvad kan du lide til morgenmad?","plan":null}', 1800, diet);
-    expect(r).toEqual({ reply: 'Hvad kan du lide til morgenmad?', parsed: null, profile: null });
+    expect(r).toEqual({ reply: 'Hvad kan du lide til morgenmad?', parsed: null, profile: null, eatingTimes: null });
   });
 
   it('læser tekst og en gyldig plan', () => {
@@ -42,7 +42,7 @@ describe('parsePlanChatReply', () => {
 
   it('beholder teksten men dropper en ugyldig plan', () => {
     const r = parsePlanChatReply('{"reply":"Klar","plan":{"meals":[]}}', 1800, diet);
-    expect(r).toEqual({ reply: 'Klar', parsed: null, profile: null });
+    expect(r).toEqual({ reply: 'Klar', parsed: null, profile: null, eatingTimes: null });
   });
 
   it('bruger almindelig tekst, hvis AI\'en ikke svarer med JSON', () => {
@@ -94,5 +94,15 @@ describe('billed-regler', () => {
   it('almindelig chat vurderer aldrig kroppe og stiller ingen diagnoser', () => {
     expect(CHAT_PHOTO_NOTE).toContain('aldrig kroppe');
     expect(CHAT_PHOTO_NOTE).toContain('diagnoser');
+  });
+});
+
+describe('spisetider fra chatten', () => {
+  const { parsePlanChatReply: parse } = jest.requireActual('./plan-chat') as typeof import('./plan-chat');
+  const diet = { diet: 'omnivore' as const, excludedFoods: [] };
+  it('læser gyldige tider og afviser ugyldige', () => {
+    expect(parse('{"reply":"ok","plan":null,"profile":null,"eatingTimes":{"first":"13:00","last":"23:00"}}', 2000, diet).eatingTimes).toEqual({ first: '13:00', last: '23:00' });
+    expect(parse('{"reply":"ok","eatingTimes":{"first":"kl 13","last":"23"}}', 2000, diet).eatingTimes).toBeNull();
+    expect(parse('bare tekst', 2000, diet).eatingTimes).toBeNull();
   });
 });

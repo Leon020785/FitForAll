@@ -10,8 +10,10 @@ import { Text } from '@/components/ui/Text';
 import { colors, fonts, MIN_TOUCH, radius, shadow, spacing } from '@/constants/theme';
 import { useDetailLevel } from '@/context/DetailLevelContext';
 import { useFoodLog } from '@/context/FoodLogContext';
-import { useMealPlan } from '@/context/MealPlanContext';
+import { useMealName } from '@/hooks/useMealName';
 import { useProfile } from '@/context/ProfileContext';
+import { dayOffsetHours, isShiftedDay } from '@/lib/eating-times';
+import { useMealPlan } from '@/context/MealPlanContext';
 import { useTraining } from '@/context/TrainingContext';
 import { useMealEating } from '@/hooks/useMealEating';
 import { tr } from '@/i18n';
@@ -31,7 +33,7 @@ const EMPTY_FORM: ManualInput = { name: '', kcal: '', protein: '', carbs: '', fa
 export function FoodLogView({ header }: { header: ReactNode }) {
   const { entries, addItems, removeEntry, moveEntry } = useFoodLog();
   const [moving, setMoving] = useState<string | null>(null);
-  const { values, activity } = useProfile();
+  const { values, activity, eatingTimes } = useProfile();
   const { level } = useDetailLevel();
 
   const [adding, setAdding] = useState(false);
@@ -51,6 +53,10 @@ export function FoodLogView({ header }: { header: ReactNode }) {
 
   // Forslag: det første måltid i kostplanen, der ikke er krydset af endnu.
   const { plan, selected } = useMealPlan();
+  const mealName = useMealName();
+  const offset = dayOffsetHours(eatingTimes);
+  // Forskudt dag: "Start på dagen" i stedet for "Morgen" osv.
+  const partNames = isShiftedDay(eatingTimes) ? tr.eatingTimes.relativeParts : t.parts;
   const { isEaten, toggle } = useMealEating();
   const nextIndex = plan ? plan.meals.findIndex((_, i) => !isEaten(i)) : -1;
   const suggestion =
@@ -58,7 +64,7 @@ export function FoodLogView({ header }: { header: ReactNode }) {
       ? (() => {
           const meal = plan.meals[nextIndex];
           const option = meal.options[selected[nextIndex] ?? 0] ?? meal.options[0];
-          return { index: nextIndex, text: t.suggestion(tr.plan.slots[meal.slot], option.name, formatNumber(option.kcal)) };
+          return { index: nextIndex, text: t.suggestion(mealName(meal.slot, nextIndex), option.name, formatNumber(option.kcal)) };
         })()
       : null;
 
@@ -201,9 +207,9 @@ export function FoodLogView({ header }: { header: ReactNode }) {
       {entries.length === 0 ? (
         <Text style={styles.empty}>{t.empty}</Text>
       ) : (
-        groupByDayPart(entries).map(({ part, entries: rows }) => (
+        groupByDayPart(entries, offset).map(({ part, entries: rows }) => (
           <View key={part} style={styles.list}>
-            <Text style={styles.part}>{t.parts[part]}</Text>
+            <Text style={styles.part}>{partNames[part]}</Text>
             {rows.map((e) => (
               <View key={e.id}>
                 <View style={styles.entry}>
@@ -239,7 +245,7 @@ export function FoodLogView({ header }: { header: ReactNode }) {
                 </Pressable>
                 {moving === e.id && (
                   <View style={styles.moveRow} accessibilityLabel={t.moveTo(e.name)}>
-                    {DAY_PARTS.filter((p) => p !== entryPart(e)).map((p) => (
+                    {DAY_PARTS.filter((p) => p !== entryPart(e, offset)).map((p) => (
                       <Pressable
                         key={p}
                         onPress={() => {
@@ -249,7 +255,7 @@ export function FoodLogView({ header }: { header: ReactNode }) {
                         accessibilityRole="button"
                         style={styles.moveChip}
                       >
-                        <Text style={styles.moveChipText}>{t.parts[p]}</Text>
+                        <Text style={styles.moveChipText}>{partNames[p]}</Text>
                       </Pressable>
                     ))}
                   </View>

@@ -115,3 +115,13 @@ describe('dagsdele', () => {
     expect(groupByDayPart(back!.entries)[0].part).toBe('midday');
   });
 });
+
+describe('forskudt dag (natarbejde)', () => {
+  const { dayPart, slotPart } = jest.requireActual('./food-log') as typeof import('./food-log');
+  it('første måltid kl. 16 = start på dagen', () => {
+    expect(dayPart('16:00', 9)).toBe('morning');
+    expect(dayPart('21:00', 9)).toBe('midday');
+    expect(dayPart('03:00', 9)).toBe('evening');
+    expect(slotPart('snack', '22:00', 9)).toBe('midday');
+  });
+});

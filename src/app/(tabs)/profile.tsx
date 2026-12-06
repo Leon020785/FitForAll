@@ -22,6 +22,7 @@ import { useStreak } from '@/hooks/useStreak';
 import { tr } from '@/i18n';
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
 import { PROVIDERS } from '@/lib/ai/providers';
+import { EatingTimesPicker } from '@/components/EatingTimesPicker';
 import { useMoney } from '@/hooks/useMoney';
 import { calculateTdee } from '@/lib/energy';
 import { formatNumber, getNumberLocale, roundKcal } from '@/lib/format';
@@ -127,6 +128,7 @@ export default function ProfileTab() {
       <LanguagePicker />
       <DetailLevelPicker />
       <DietPreferencesForm value={diet} onChange={setDiet} />
+      <EatingTimesPicker />
 
       <View style={styles.aiCard}>
         <View style={styles.aiText}>

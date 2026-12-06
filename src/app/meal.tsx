@@ -9,6 +9,7 @@ import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
 import { useMealPlan } from '@/context/MealPlanContext';
 import { useMealEating } from '@/hooks/useMealEating';
 import { tr } from '@/i18n';
+import { useMealName } from '@/hooks/useMealName';
 import { formatNumber } from '@/lib/format';
 import { splitIngredient } from '@/lib/meal-plan/ingredients';
 
@@ -17,6 +18,7 @@ export default function MealScreen() {
   const { index } = useLocalSearchParams<{ index?: string }>();
   const { plan, selected, select } = useMealPlan();
   const { isEaten, toggle } = useMealEating();
+  const mealName = useMealName();
   const t = tr.meal;
 
   const i = Number(index);
@@ -48,7 +50,7 @@ export default function MealScreen() {
           <SlotIcon slot={meal.slot} size={28} />
         </View>
         <Text style={[styles.slot, { color: style.fg }]}>
-          {tr.plan.slots[meal.slot]}
+          {mealName(meal.slot, i)}
           {meal.time ? ` · ${meal.time}` : ''} · {t.optionOf(chosen + 1, meal.options.length)}
         </Text>
         <Text style={styles.title}>{option.name}</Text>

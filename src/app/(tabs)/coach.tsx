@@ -82,6 +82,8 @@ type UiMessage = ChatMessage & {
   planUpdated?: boolean;
   profileSuggestion?: ProfileSuggestion;
   profileSaved?: boolean;
+  eatingTimesSuggestion?: { first: string; last: string };
+  eatingTimesSaved?: boolean;
   foodSuggestion?: FoodItem[];
   foodSaved?: boolean;
   trainingSuggestion?: Workout[];
@@ -141,7 +143,7 @@ export default function CoachScreen() {
       setClientInfo(c ? { id: c.clientId, name: c.name, report: c.reports[0] } : null);
     });
   }, [trainerMode, clientParam]);
-  const { values, setValues, activity, setActivity, diet, setDiet, sports } = useProfile();
+  const { values, setValues, activity, setActivity, diet, setDiet, sports, eatingTimes, setEatingTimes } = useProfile();
   const { level } = useDetailLevel();
   const { plan, selected, setPlan } = useMealPlan();
   const { entries: foodToday, addItems } = useFoodLog();
@@ -290,6 +292,7 @@ export default function CoachScreen() {
         detailLevel: level,
         mealPlan: plan ? { plan, selected } : null,
         sports,
+        eatingTimes,
       });
       if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow) + '\n' + PLAN_PHOTO_NOTE;
       else if (logMode) system += '\n' + buildFoodLogInstruction(foodToday, targetKcal) + '\n' + describeTraining(trainingToday);
@@ -340,6 +343,12 @@ export default function CoachScreen() {
             content: result.reply || (result.parsed ? t.planUpdated : ''),
             planUpdated: result.parsed !== null,
             profileSuggestion: result.profile ?? undefined,
+            // Kun hvis tiderne er nye – ellers ingen grund til at spørge.
+            eatingTimesSuggestion:
+              result.eatingTimes &&
+              !(eatingTimes?.mode === 'set' && eatingTimes.first === result.eatingTimes.first && eatingTimes.last === result.eatingTimes.last)
+                ? result.eatingTimes
+                : undefined,
           },
         ]);
       } else if (logMode) {
@@ -641,6 +650,23 @@ export default function CoachScreen() {
                         onPress={() => router.push('/profile-edit')}
                       />
                     </View>
+                  )}
+                </View>
+              )}
+
+              {item.eatingTimesSuggestion && (
+                <View style={styles.profileCard}>
+                  {item.eatingTimesSaved ? (
+                    <Text style={styles.cardTitle}>{tr.eatingTimes.saved}</Text>
+                  ) : (
+                    <Button
+                      label={tr.eatingTimes.save(item.eatingTimesSuggestion.first, item.eatingTimesSuggestion.last)}
+                      variant="dark"
+                      onPress={() => {
+                        setEatingTimes({ mode: 'set', ...item.eatingTimesSuggestion! });
+                        setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, eatingTimesSaved: true } : m)));
+                      }}
+                    />
                   )}
                 </View>
               )}

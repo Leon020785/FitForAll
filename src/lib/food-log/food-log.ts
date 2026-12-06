@@ -203,9 +203,12 @@ export function isDayPart(v: unknown): v is DayPart {
   return typeof v === 'string' && (DAY_PARTS as readonly string[]).includes(v);
 }
 
-/** Hvilken del af dagen et klokkeslæt "HH:MM" hører til. Kl. 00–04 er sen aften, ikke morgen. */
-export function dayPart(time: string): DayPart {
-  const h = Number(time.slice(0, 2));
+/**
+ * Hvilken del af dagen et klokkeslæt "HH:MM" hører til. Kl. 00–04 er sen aften, ikke morgen.
+ * offsetHours forskyder dagen for brugere, der fx arbejder om natten (første måltid kl. 16 → offset 9).
+ */
+export function dayPart(time: string, offsetHours = 0): DayPart {
+  const h = (((Number(time.slice(0, 2)) - offsetHours) % 24) + 24) % 24;
   if (h < 4) return 'evening';
   if (h < 10) return 'morning';
   if (h < 14) return 'midday';
@@ -214,24 +217,24 @@ export function dayPart(time: string): DayPart {
 }
 
 /** Linjens dagsdel: brugerens/kostplanens valg, ellers klokkeslættet. */
-export function entryPart(e: FoodEntry): DayPart {
-  return e.part ?? dayPart(e.time);
+export function entryPart(e: FoodEntry, offsetHours = 0): DayPart {
+  return e.part ?? dayPart(e.time, offsetHours);
 }
 
 /**
  * Dagsdel for et måltid fra kostplanen. Morgenmad, frokost og aftensmad er entydige;
  * de andre følger planens vejledende tid, hvis den findes.
  */
-export function slotPart(slot: string, planTime?: string): DayPart {
+export function slotPart(slot: string, planTime?: string, offsetHours = 0): DayPart {
   if (slot === 'breakfast') return 'morning';
   if (slot === 'lunch') return 'midday';
   if (slot === 'dinner') return 'evening';
-  if (planTime && /^\d{2}:\d{2}$/.test(planTime)) return dayPart(planTime);
+  if (planTime && /^\d{2}:\d{2}$/.test(planTime)) return dayPart(planTime, offsetHours);
   return 'afternoon';
 }
 
 /** Grupperer dagens linjer efter tid på dagen, i rækkefølge. Tomme grupper udelades. */
-export function groupByDayPart(entries: FoodEntry[]): { part: DayPart; entries: FoodEntry[] }[] {
-  return DAY_PARTS.map((part) => ({ part, entries: entries.filter((e) => entryPart(e) === part) }))
+export function groupByDayPart(entries: FoodEntry[], offsetHours = 0): { part: DayPart; entries: FoodEntry[] }[] {
+  return DAY_PARTS.map((part) => ({ part, entries: entries.filter((e) => entryPart(e, offsetHours) === part) }))
     .filter((g) => g.entries.length > 0);
 }

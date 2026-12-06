@@ -1,4 +1,5 @@
 import type { DietPreferences } from '../diet';
+import { describeEatingTimes, type EatingTimes } from '../eating-times';
 import { calculateBmr, calculateTdee, type ActivityLevel, type BodyInput } from '../energy';
 import { roundKcal } from '../format';
 import type { MealPlan, MealSlot } from '../meal-plan/types';
@@ -16,6 +17,8 @@ export interface CoachContext {
   mealPlan?: { plan: MealPlan; selected: number[] } | null;
   /** Brugerens sport(er), fx svømning og boksning. */
   sports?: Sport[];
+  /** Brugerens spisetider fra Profil. undefined = ikke valgt. */
+  eatingTimes?: EatingTimes;
 }
 
 const SLOT_NAMES: Record<MealSlot, string> = {
@@ -95,6 +98,7 @@ export function buildCoachSystemPrompt(ctx: CoachContext): string {
 
   lines.push(...sportsPromptLines(ctx.sports ?? []));
   lines.push(`- Kostform: ${ctx.diet.diet}`);
+  lines.push(`- Spisetider: ${describeEatingTimes(ctx.eatingTimes)}`);
   if (ctx.diet.excludedFoods.length > 0) {
     lines.push(`- Fravalgt mad (må aldrig foreslås): ${ctx.diet.excludedFoods.join(', ')}`);
   }
