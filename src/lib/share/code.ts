@@ -1,10 +1,14 @@
+import { deflateSync, inflateSync } from 'fflate';
+
 /**
  * Delekoder mellem træner og klient – uden server.
  * En kode er en tekst som "FFA1.eyJ0Ijo…", der kan sendes på WhatsApp, SMS eller mail.
  * Den indeholder data (plan eller rapport) + en kontrolsum, så en afklippet kode opdages.
  */
 
-export const CODE_PREFIX = 'FFA1.';
+/** FFA2 = komprimeret (ca. 60 % kortere). FFA1-koder fra ældre versioner kan stadig læses. */
+export const CODE_PREFIX = 'FFA2.';
+const LEGACY_PREFIX = 'FFA1.';
 
 export type CodeKind = 'plan' | 'report';
 
@@ -93,7 +97,7 @@ function checksum(text: string): string {
 export function encodeShareCode<T>(kind: CodeKind, data: T): string {
   const d = JSON.stringify(data);
   const env = `{"t":${JSON.stringify(kind)},"v":1,"d":${d},"c":${JSON.stringify(checksum(d))}}`;
-  return CODE_PREFIX + toBase64Url(utf8Encode(env));
+  return CODE_PREFIX + toBase64Url(Array.from(deflateSync(Uint8Array.from(utf8Encode(env)), { level: 9 })));
 }
 
 export type DecodeResult =
@@ -104,10 +108,12 @@ export type DecodeResult =
 export function decodeShareCode(text: string): DecodeResult {
   const match = /FFA\d+\.[A-Za-z0-9_-]+/.exec(text);
   if (!match) return { ok: false, error: 'not-found' };
-  if (!match[0].startsWith(CODE_PREFIX)) return { ok: false, error: 'unsupported' };
-  const bytes = fromBase64Url(match[0].slice(CODE_PREFIX.length));
-  if (!bytes) return { ok: false, error: 'broken' };
+  const compressed = match[0].startsWith(CODE_PREFIX);
+  if (!compressed && !match[0].startsWith(LEGACY_PREFIX)) return { ok: false, error: 'unsupported' };
+  const raw = fromBase64Url(match[0].slice(CODE_PREFIX.length));
+  if (!raw) return { ok: false, error: 'broken' };
   try {
+    const bytes = compressed ? Array.from(inflateSync(Uint8Array.from(raw))) : raw;
     const env = JSON.parse(utf8Decode(bytes)) as Envelope<unknown>;
     if (env.v !== 1 || (env.t !== 'plan' && env.t !== 'report')) return { ok: false, error: 'unsupported' };
     if (checksum(JSON.stringify(env.d)) !== env.c) return { ok: false, error: 'broken' };

@@ -27,7 +27,8 @@ export function buildPlanPayload(from: string, note: string, training: TrainingP
   return {
     from: from.trim().slice(0, 40),
     ...(note.trim() ? { note: note.trim().slice(0, 400) } : {}),
-    ...(training ? { training } : {}),
+    // createdAt sættes af modtageren, så den udelades (kortere kode).
+    ...(training ? { training: { ...training, createdAt: undefined as unknown as string } } : {}),
     ...(meal ? { meal } : {}),
   };
 }
