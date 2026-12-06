@@ -575,6 +575,21 @@ export const da = {
     source: 'Dagens mål bygger på EFSA (EU\'s fødevaremyndighed) og passer til din alder og dit køn.',
     coach: (l: string, goal: string) => `Vand i dag: ${l} af ${goal} liter.`,
   },
+  sleep: {
+    title: '😴 Søvn i nat',
+    question: 'Hvor længe sov du i nat?',
+    hm: (h: number, m: number) => (m ? `${h} t ${m} min` : `${h} t`),
+    less: 'Et kvarter mindre',
+    more: 'Et kvarter mere',
+    save: 'Gem',
+    edit: 'Ret',
+    status: {
+      low: (lo: number, hi: number) => `Lidt under de anbefalede ${lo}–${hi} timer. Søvn er, når kroppen kommer sig efter træning.`,
+      ok: (lo: number, hi: number) => `Godt – inden for de anbefalede ${lo}–${hi} timer.`,
+      high: (lo: number, hi: number) => `Mere end de anbefalede ${lo}–${hi} timer. Er du ofte træt, så tal med din læge.`,
+    },
+    coach: (hm: string) => `Søvn i nat: ${hm}.`,
+  },
   foodLog: {
     switchPlan: 'Min plan',
     switchLog: 'Spist i dag',

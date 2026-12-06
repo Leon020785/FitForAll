@@ -10,7 +10,9 @@ import { AiAvatar } from '@/components/AiAvatar';
 import { isMinor } from '@/lib/age';
 import { DiscoverCard } from '@/components/DiscoverCard';
 import { StepsCard } from '@/components/StepsCard';
+import { SleepCard } from '@/components/SleepCard';
 import { WaterCard } from '@/components/WaterCard';
+import { sleepRangeHours } from '@/lib/sleep';
 import { waterGoalMl } from '@/lib/water';
 import { useStepBurn } from '@/hooks/useSteps';
 import { CalorieRing } from '@/components/ui/CalorieRing';
@@ -116,6 +118,7 @@ export default function HomeScreen() {
       )}
 
       <WaterCard goalMl={waterGoalMl(profile.ok ? profile.body : null)} />
+      <SleepCard range={sleepRangeHours(profile.ok ? profile.body.ageYears : null)} />
       <StepsCard />
 
       <Text style={styles.eyebrowDark} accessibilityRole="header">

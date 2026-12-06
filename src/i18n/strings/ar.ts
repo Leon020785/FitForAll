@@ -573,6 +573,21 @@ export const ar: Strings = {
     source: 'هدف اليوم مبني على EFSA (هيئة سلامة الغذاء الأوروبية) ويناسب عمرك وجنسك.',
     coach: (l: string, goal: string) => `الماء اليوم: ${l} من ${goal} لتر.`,
   },
+  sleep: {
+    title: '😴 النوم الليلة الماضية',
+    question: 'كم ساعة نمت الليلة الماضية؟',
+    hm: (h: number, m: number) => (m ? `${h} س ${m} د` : `${h} س`),
+    less: 'ربع ساعة أقل',
+    more: 'ربع ساعة أكثر',
+    save: 'حفظ',
+    edit: 'تعديل',
+    status: {
+      low: (lo: number, hi: number) => `أقل قليلًا من ${lo}–${hi} ساعات الموصى بها. النوم هو وقت تعافي الجسم بعد التمرين.`,
+      ok: (lo: number, hi: number) => `جيد – ضمن ${lo}–${hi} ساعات الموصى بها.`,
+      high: (lo: number, hi: number) => `أكثر من ${lo}–${hi} ساعات الموصى بها. إذا كنت متعبًا كثيرًا فتحدث مع طبيبك.`,
+    },
+    coach: (hm: string) => `النوم الليلة الماضية: ${hm}.`,
+  },
   foodLog: {
     switchPlan: 'خطتي',
     switchLog: 'أكلت اليوم',

@@ -21,6 +21,7 @@ import { resetShareSettings } from '@/hooks/useShareSettings';
 import { resetDiscover } from '@/hooks/useDiscover';
 import { resetSteps } from '@/hooks/useSteps';
 import { resetWater } from '@/hooks/useWater';
+import { resetSleep } from '@/hooks/useSleep';
 import { startUsageTracking } from '@/lib/ai/usage-store';
 import { subscribeDataReset } from '@/lib/privacy';
 
@@ -45,6 +46,7 @@ export default function RootLayout() {
         resetSteps();
         resetDiscover();
         resetWater();
+        resetSleep();
         setDataVersion((v) => v + 1);
       }),
     [],

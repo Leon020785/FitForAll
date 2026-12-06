@@ -569,6 +569,21 @@ export const en: Strings = {
     source: "Today's goal is based on EFSA (the EU food safety authority) and fits your age and sex.",
     coach: (l: string, goal: string) => `Water today: ${l} of ${goal} litres.`,
   },
+  sleep: {
+    title: '😴 Sleep last night',
+    question: 'How long did you sleep last night?',
+    hm: (h: number, m: number) => (m ? `${h} h ${m} min` : `${h} h`),
+    less: '15 minutes less',
+    more: '15 minutes more',
+    save: 'Save',
+    edit: 'Edit',
+    status: {
+      low: (lo: number, hi: number) => `A bit under the recommended ${lo}–${hi} hours. Sleep is when your body recovers from training.`,
+      ok: (lo: number, hi: number) => `Good – within the recommended ${lo}–${hi} hours.`,
+      high: (lo: number, hi: number) => `More than the recommended ${lo}–${hi} hours. If you are often tired, talk to your doctor.`,
+    },
+    coach: (hm: string) => `Sleep last night: ${hm}.`,
+  },
   foodLog: {
     switchPlan: 'My plan',
     switchLog: 'Eaten today',

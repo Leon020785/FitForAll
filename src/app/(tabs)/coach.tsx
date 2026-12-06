@@ -48,6 +48,8 @@ import { TrainerHub } from '@/components/TrainerHub';
 import { Segmented } from '@/components/ui/Segmented';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { getWaterToday } from '@/hooks/useWater';
+import { getSleepToday } from '@/hooks/useSleep';
+import { splitMinutes } from '@/lib/sleep';
 import { formatLiters, waterGoalMl } from '@/lib/water';
 import { extractFeatureTag, featurePromptLines, type FeatureId } from '@/lib/discover';
 import { openFeature } from '@/components/DiscoverCard';
@@ -313,6 +315,11 @@ export default function CoachScreen() {
         sports,
         eatingTimes,
       });
+      const sleepMin = await getSleepToday();
+      if (sleepMin !== null) {
+        const sm = splitMinutes(sleepMin);
+        system += '\n' + tr.sleep.coach(tr.sleep.hm(sm.h, sm.m));
+      }
       const waterMl = await getWaterToday();
       if (waterMl > 0) {
         const loc = getNumberLocale();
