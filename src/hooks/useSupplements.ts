@@ -4,6 +4,7 @@ import { getValue, setValue } from '@/lib/db';
 import { todayKey } from '@/lib/food-log/food-log';
 import {
   makeSupplement,
+  newOnly,
   parseSupplements,
   parseTaken,
   SUPPLEMENTS_AI_KEY,
@@ -11,6 +12,7 @@ import {
   takenKey,
   toggleTaken,
   type Supplement,
+  type SupplementInput,
   type SupplementSource,
   type SupplementTime,
 } from '@/lib/supplements';
@@ -55,6 +57,19 @@ export async function addSupplement(input: { name: string; amount: string; time:
   publish({ list });
   await saveList(list);
   return true;
+}
+
+/** Flere på én gang (fx fra en træner). Navne, der allerede står på listen, springes over. Giver antal tilføjede. */
+export async function addSupplements(inputs: SupplementInput[], from: SupplementSource): Promise<number> {
+  await loadSupplements();
+  const fresh = newOnly(state.list, inputs)
+    .map((x) => makeSupplement({ ...x, from }, newId()))
+    .filter((x): x is Supplement => x !== null);
+  if (fresh.length === 0) return 0;
+  const list = [...state.list, ...fresh];
+  publish({ list });
+  await saveList(list);
+  return fresh.length;
 }
 
 export async function removeSupplement(id: string): Promise<void> {

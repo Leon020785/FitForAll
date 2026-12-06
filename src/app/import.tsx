@@ -15,6 +15,9 @@ import { tr } from '@/i18n';
 import { saveClientReport } from '@/lib/share/clients';
 import { decodeShareCode } from '@/lib/share/code';
 import { readPlanPayload, type ReceivedPlan } from '@/lib/share/plan-payload';
+import { addSupplements } from '@/hooks/useSupplements';
+import { isMinor } from '@/lib/age';
+import { validateProfile } from '@/lib/profile-validation';
 import { readReportPayload, type ClientReport } from '@/lib/share/report';
 import { useMarkFeature } from '@/hooks/useDiscover';
 
@@ -25,7 +28,9 @@ type ErrorKey = keyof typeof tr.share.errors;
 export default function ImportScreen() {
   useMarkFeature('import');
   const t = tr.share;
-  const { diet } = useProfile();
+  const { diet, values } = useProfile();
+  const profile = validateProfile(values);
+  const minor = profile.ok && isMinor(profile.body.ageYears);
   const { setPlan: setTrainingPlan, plan: currentTraining } = useTraining();
   const { setPlan: setMealPlan, plan: currentMeal } = useMealPlan();
   const [settings, updateSettings] = useShareSettings();
@@ -34,7 +39,7 @@ export default function ImportScreen() {
   const [error, setError] = useState<ErrorKey | null>(null);
   const [done, setDone] = useState<string | null>(null);
   // Hvad der lige er taget i brug, så vi kan vise genveje til planen.
-  const [applied, setApplied] = useState<{ training: boolean; meal: boolean } | null>(null);
+  const [applied, setApplied] = useState<{ training: boolean; meal: boolean; vitamins: boolean } | null>(null);
 
   const read = (value: string) => {
     setDone(null);
@@ -65,11 +70,19 @@ export default function ImportScreen() {
   };
 
   const usePlan = (plan: ReceivedPlan) => {
-    const apply = () => {
+    const apply = async () => {
       if (plan.training) setTrainingPlan(plan.training);
       if (plan.meal) setMealPlan(plan.meal);
-      setApplied({ training: !!plan.training, meal: !!plan.meal });
-      setDone(t.planUsed);
+      const vitamins = plan.supplements.length > 0;
+      const added = vitamins ? await addSupplements(plan.supplements, 'trainer') : 0;
+      setApplied({ training: !!plan.training, meal: !!plan.meal, vitamins });
+      setDone(
+        plan.training || plan.meal
+          ? vitamins
+            ? `${t.planUsed} ${tr.supplements.addedCount(added)}`
+            : t.planUsed
+          : tr.supplements.addedCount(added),
+      );
       setResult(null);
       setText('');
     };
@@ -120,6 +133,7 @@ export default function ImportScreen() {
         <Button label={tr.share.openTraining} onPress={() => router.push({ pathname: '/training', params: { view: 'plan' } })} />
       )}
       {applied?.meal && <Button label={tr.share.openMeal} variant="outline" onPress={() => router.push('/plan')} />}
+      {applied?.vitamins && <Button label={tr.supplements.open} variant="outline" onPress={() => router.push('/vitamins')} />}
 
       {result?.kind === 'plan' && (
         <View style={styles.card}>
@@ -136,6 +150,18 @@ export default function ImportScreen() {
           ))}
           {result.plan.meal && (
             <Text style={styles.text}>{t.mealPreview(result.plan.meal.meals.length, result.plan.meal.targetKcal)}</Text>
+          )}
+          {result.plan.supplements.length > 0 && (
+            <>
+              <Text style={styles.text}>{tr.supplements.received(result.plan.supplements.length)}</Text>
+              {result.plan.supplements.map((v, i) => (
+                <Text key={`${v.name}-${i}`} style={styles.small}>
+                  • {v.name}
+                  {v.amount ? ` (${v.amount})` : ''} – {tr.supplements.times[v.time]}
+                </Text>
+              ))}
+              {minor && <Text style={styles.small}>{tr.supplements.minorNote}</Text>}
+            </>
           )}
           {result.plan.removedDishes > 0 && <Text style={styles.small}>{t.mealRemoved(result.plan.removedDishes)}</Text>}
           {result.plan.note !== '' && (

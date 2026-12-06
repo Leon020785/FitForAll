@@ -79,6 +79,43 @@ export function byTime(list: readonly Supplement[]): Record<SupplementTime, Supp
   return out;
 }
 
+/* ---------- Fra en træner (delekode) ---------- */
+
+export interface SupplementInput {
+  name: string;
+  amount: string;
+  time: SupplementTime;
+}
+
+const MAX_SHARED = 15;
+
+/** Læser en liste fra en delekode. Ugyldige rækker springes over. */
+export function parseSupplementInputs(data: unknown): SupplementInput[] {
+  if (!Array.isArray(data)) return [];
+  const out: SupplementInput[] = [];
+  for (const x of data) {
+    if (out.length >= MAX_SHARED) break;
+    if (!x || typeof x !== 'object') continue;
+    const o = x as Record<string, unknown>;
+    if (typeof o.name !== 'string' || !isTime(o.time)) continue;
+    const name = cleanText(o.name, MAX_NAME);
+    if (!name) continue;
+    out.push({ name, amount: typeof o.amount === 'string' ? cleanText(o.amount, MAX_AMOUNT) : '', time: o.time });
+  }
+  return out;
+}
+
+/** Kun dem, der ikke allerede står på listen (samme navn, uanset store/små bogstaver). */
+export function newOnly(existing: readonly Supplement[], incoming: readonly SupplementInput[]): SupplementInput[] {
+  const seen = new Set(existing.map((s) => s.name.toLowerCase()));
+  return incoming.filter((s) => {
+    const k = s.name.toLowerCase();
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
 /* ---------- Coachen ---------- */
 
 const TAG = /\[\[supplement:([^|\]]+)\|([^|\]]*)\|(morning|midday|evening)\]\]/g;

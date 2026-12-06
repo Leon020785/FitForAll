@@ -3,6 +3,8 @@ import {
   describeSupplements,
   extractSupplementTags,
   makeSupplement,
+  newOnly,
+  parseSupplementInputs,
   parseSupplements,
   parseTaken,
   toggleTaken,
@@ -52,5 +54,23 @@ describe('coachens forslag', () => {
     const list = parseSupplements('[{"id":"a","name":"Omega-3","amount":"1 kapsel","time":"evening"}]');
     expect(describeSupplements(list, ['a'])).toContain('Omega-3 (1 kapsel), evening ✓');
     expect(describeSupplements([], [])).toBe('Brugerens vitaminliste er tom.');
+  });
+});
+
+describe('fra træner', () => {
+  it('tilføjer kun nye navne', () => {
+    const list = parseSupplements('[{"id":"a","name":"D-vitamin","time":"morning"}]');
+    expect(
+      newOnly(list, [
+        { name: 'd-vitamin', amount: '', time: 'morning' },
+        { name: 'Omega-3', amount: '', time: 'evening' },
+        { name: 'omega-3', amount: '', time: 'evening' },
+      ]).map((s) => s.name),
+    ).toEqual(['Omega-3']);
+  });
+  it('læser højst 15', () => {
+    const many = Array.from({ length: 20 }, (_, i) => ({ name: `V${i}`, time: 'morning' }));
+    expect(parseSupplementInputs(many)).toHaveLength(15);
+    expect(parseSupplementInputs('x')).toEqual([]);
   });
 });

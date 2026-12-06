@@ -62,3 +62,29 @@ describe('plan fra træner', () => {
     expect(plan.training!.days[0].exercises[0].en).toBe('Leg Press');
   });
 });
+
+describe('vitaminer i delekoden', () => {
+  const prefs = { diet: 'omnivore', excludedFoods: [] } as unknown as Parameters<typeof readPlanPayload>[1];
+  it('kan sende kun en vitaminliste', () => {
+    const payload = buildPlanPayload('Træner', '', null, null, [{ name: 'D-vitamin', amount: '10 µg', time: 'morning' }]);
+    const read = readPlanPayload(JSON.parse(JSON.stringify(payload)), prefs);
+    expect(read?.supplements).toEqual([{ name: 'D-vitamin', amount: '10 µg', time: 'morning' }]);
+    expect(read?.training).toBeNull();
+  });
+  it('springer ugyldige rækker over', () => {
+    const read = readPlanPayload({ from: 'T', supplements: [{ name: 'X', time: 'nat' }, { name: ' ', time: 'morning' }] }, prefs);
+    expect(read).toBeNull();
+  });
+});
+
+describe('vitaminer gennem hele koden', () => {
+  it('overlever encode → decode', () => {
+    const payload = buildPlanPayload('Træner', 'Husk dem', null, null, [{ name: 'Omega-3', amount: '1 kapsel', time: 'evening' }]);
+    const decoded = decodeShareCode(encodeShareCode('plan', payload));
+    expect(decoded.ok).toBe(true);
+    if (!decoded.ok) return;
+    const read = readPlanPayload(decoded.data, { diet: 'omnivore', excludedFoods: [] } as unknown as Parameters<typeof readPlanPayload>[1]);
+    expect(read?.supplements).toEqual([{ name: 'Omega-3', amount: '1 kapsel', time: 'evening' }]);
+    expect(read?.note).toBe('Husk dem');
+  });
+});

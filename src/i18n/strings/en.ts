@@ -604,6 +604,11 @@ export const en: Strings = {
     source: 'Recommended: protein 10–20 %, carbs 45–60 %, fat 25–40 % (Nordic Nutrition Recommendations 2023).',
   },
   supplements: {
+    trainerSection: 'Vitamins (optional)',
+    trainerHint: 'Write the vitamins the client should take. They go on the client’s own list, where they can be ticked off.',
+    shareName: 'vitamins',
+    received: (n: number) => (n === 1 ? '1 vitamin for your list:' : `${n} vitamins for your list:`),
+    addedCount: (n: number) => (n === 0 ? 'The vitamins were already on your list.' : n === 1 ? '1 vitamin has been added to your list.' : `${n} vitamins have been added to your list.`),
     title: 'My vitamins',
     card: '💊 Vitamins today',
     progress: (done: number, all: number) => `${done} of ${all} taken today`,

@@ -2,6 +2,7 @@ import { Link, router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Pressable, Share, StyleSheet, TextInput, View } from 'react-native';
 
+import { SupplementEditor } from '@/components/SupplementEditor';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -17,6 +18,7 @@ import { encodeShareCode } from '@/lib/share/code';
 import { loadLibrary, removeFromLibrary, saveLibrary, storeInLibrary, type PlanLibrary } from '@/lib/share/library';
 import { recordSent } from '@/lib/share/history';
 import { buildPlanPayload } from '@/lib/share/plan-payload';
+import type { SupplementInput } from '@/lib/supplements';
 import type { TrainingPlan } from '@/lib/training/plan';
 
 /** Valg pr. slags: ingen, din nuværende plan eller en gemt plan (id). */
@@ -38,6 +40,7 @@ export default function SharePlanScreen() {
   const [trainingChoice, setTrainingChoice] = useState<Choice>(params.training ?? (ownTraining ? 'current' : 'none'));
   const [mealChoice, setMealChoice] = useState<Choice>(params.meal ?? (params.training ? 'none' : ownMeal ? 'current' : 'none'));
   const [note, setNote] = useState('');
+  const [supplements, setSupplements] = useState<SupplementInput[]>([]);
 
   // Biblioteket genindlæses, når man kommer tilbage fra AI'en med en ny plan.
   useFocusEffect(
@@ -66,13 +69,17 @@ export default function SharePlanScreen() {
     // Det, der deles, huskes under "Mine planer", så det kan genbruges.
     if (training) await storeInLibrary('training', training, training.name, today, clientName ?? undefined).catch(() => undefined);
     if (meal) await storeInLibrary('meal', meal, `${t.includeMeal} ${meal.targetKcal} kcal`, today, clientName ?? undefined).catch(() => undefined);
-    const payload = buildPlanPayload(settings?.myName || '', note, training, meal);
-    const name = [training?.name, meal && t.includeMeal].filter(Boolean).join(' + ');
+    const payload = buildPlanPayload(settings?.myName || '', note, training, meal, supplements);
+    const name = [training?.name, meal && t.includeMeal, supplements.length > 0 && tr.supplements.shareName].filter(Boolean).join(' + ');
     const res = await Share.share({ message: t.planMessage(settings?.myName || t.unknownSender, name) + encodeShareCode('plan', payload) });
     if (res.action !== Share.dismissedAction)
       await recordSent({
         kind: 'plan',
-        planNames: [training?.name, meal && `${t.includeMeal} ${meal.targetKcal} kcal`].filter((x): x is string => !!x),
+        planNames: [
+          training?.name,
+          meal && `${t.includeMeal} ${meal.targetKcal} kcal`,
+          supplements.length > 0 && `${supplements.length} ${tr.supplements.shareName}`,
+        ].filter((x): x is string => !!x),
         ...(clientName ? { to: clientName } : {}),
       });
     loadLibrary().then(setLib);
@@ -154,6 +161,13 @@ export default function SharePlanScreen() {
         <Button label={t.newMealAi} variant="outline" />
       </Link>
 
+      {/* Vitaminer */}
+      <Text style={styles.section} accessibilityRole="header">
+        {tr.supplements.trainerSection}
+      </Text>
+      <Text style={styles.small}>{tr.supplements.trainerHint}</Text>
+      <SupplementEditor value={supplements} onChange={setSupplements} />
+
       {/* Besked og deling */}
       <TextInput
         value={note}
@@ -174,7 +188,7 @@ export default function SharePlanScreen() {
           <Text style={styles.chevron}>›</Text>
         </Pressable>
       )}
-      <Button label={t.shareButton} onPress={share} disabled={!training && !meal} />
+      <Button label={t.shareButton} onPress={share} disabled={!training && !meal && supplements.length === 0} />
       <Text style={styles.small}>{t.privacy}</Text>
     </Screen>
   );

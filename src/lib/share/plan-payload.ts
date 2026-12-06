@@ -5,6 +5,7 @@
 import type { DietPreferences } from '../diet';
 import { parseMealPlan } from '../meal-plan/parse';
 import type { MealPlan } from '../meal-plan/types';
+import { parseSupplementInputs, type SupplementInput } from '../supplements';
 import { parsePlan, type TrainingPlan } from '../training/plan';
 
 export interface PlanPayload {
@@ -12,6 +13,8 @@ export interface PlanPayload {
   note?: string;
   training?: TrainingPlan;
   meal?: MealPlan;
+  /** Vitaminliste fra træneren. */
+  supplements?: SupplementInput[];
 }
 
 export interface ReceivedPlan {
@@ -19,17 +22,25 @@ export interface ReceivedPlan {
   note: string;
   training: TrainingPlan | null;
   meal: MealPlan | null;
+  supplements: SupplementInput[];
   /** Retter fjernet, fordi de ikke passer til modtagerens kost. */
   removedDishes: number;
 }
 
-export function buildPlanPayload(from: string, note: string, training: TrainingPlan | null, meal: MealPlan | null): PlanPayload {
+export function buildPlanPayload(
+  from: string,
+  note: string,
+  training: TrainingPlan | null,
+  meal: MealPlan | null,
+  supplements: SupplementInput[] = [],
+): PlanPayload {
   return {
     from: from.trim().slice(0, 40),
     ...(note.trim() ? { note: note.trim().slice(0, 400) } : {}),
     // createdAt sættes af modtageren, så den udelades (kortere kode).
     ...(training ? { training: { ...training, createdAt: undefined as unknown as string } } : {}),
     ...(meal ? { meal } : {}),
+    ...(supplements.length > 0 ? { supplements } : {}),
   };
 }
 
@@ -52,12 +63,14 @@ export function readPlanPayload(data: unknown, prefs: DietPreferences, now: Date
       }
     }
   }
-  if (!training && !meal) return null;
+  const supplements = parseSupplementInputs(o.supplements);
+  if (!training && !meal && supplements.length === 0) return null;
   return {
     from: typeof o.from === 'string' ? o.from.slice(0, 40) : '',
     note: typeof o.note === 'string' ? o.note.slice(0, 400) : '',
     training,
     meal,
+    supplements,
     removedDishes,
   };
 }
