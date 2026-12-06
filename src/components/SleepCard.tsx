@@ -4,7 +4,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
-import { getSleepToday, saveSleep, useSleep } from '@/hooks/useSleep';
+import { getSleepToday, saveSleep, useSleep, useSleepSource } from '@/hooks/useSleep';
+import { healthSleepSupported, readSleepFromHealth } from '@/lib/health-sleep';
 import { tr } from '@/i18n';
 import { DEFAULT_SLEEP_MIN, SLEEP_STEP_MIN, clampSleep, sleepStatus, splitMinutes } from '@/lib/sleep';
 
@@ -14,7 +15,10 @@ const NIGHT = '#4B4FA8';
 export function SleepCard({ range }: { range: [number, number] }) {
   const t = tr.sleep;
   const saved = useSleep();
+  const source = useSleepSource();
   const [editing, setEditing] = useState(false);
+  const [fetching, setFetching] = useState(false);
+  const [healthMsg, setHealthMsg] = useState<string | null>(null);
   const [draft, setDraft] = useState(DEFAULT_SLEEP_MIN);
   useFocusEffect(
     useCallback(() => {
@@ -30,6 +34,25 @@ export function SleepCard({ range }: { range: [number, number] }) {
     saveSleep(draft);
     setEditing(false);
   };
+
+  const fromHealth = async () => {
+    setFetching(true);
+    setHealthMsg(null);
+    const r = await readSleepFromHealth();
+    setFetching(false);
+    if (r.ok) {
+      await saveSleep(r.minutes, 'health');
+      setEditing(false);
+    } else {
+      setHealthMsg(r.reason === 'none' ? t.healthNone : t.healthUnavailable);
+    }
+  };
+
+  const healthButton = healthSleepSupported ? (
+    <Pressable onPress={fromHealth} disabled={fetching} accessibilityRole="button" accessibilityState={{ busy: fetching }} style={styles.health}>
+      <Text style={styles.healthText}>{fetching ? t.healthFetching : t.healthButton}</Text>
+    </Pressable>
+  ) : null;
 
   const showForm = editing || saved === null;
   const value = showForm ? draft : saved!;
@@ -76,12 +99,20 @@ export function SleepCard({ range }: { range: [number, number] }) {
           <Pressable onPress={save} accessibilityRole="button" style={styles.save}>
             <Text style={styles.saveText}>{t.save}</Text>
           </Pressable>
+          {healthButton}
         </>
       ) : (
         <>
           <Text style={styles.value}>{t.hm(h, m)}</Text>
+          {source === 'health' && <Text style={styles.small}>{t.fromHealth}</Text>}
           <Text style={styles.text}>{t.status[status](range[0], range[1])}</Text>
+          {healthButton}
         </>
+      )}
+      {healthMsg && (
+        <Text style={styles.small} accessibilityLiveRegion="polite">
+          {healthMsg}
+        </Text>
       )}
     </View>
   );
@@ -107,5 +138,7 @@ const styles = StyleSheet.create({
   },
   stepText: { fontSize: 24, fontWeight: '600', color: NIGHT },
   save: { minHeight: MIN_TOUCH, borderRadius: 14, backgroundColor: NIGHT, alignItems: 'center', justifyContent: 'center' },
+  health: { minHeight: MIN_TOUCH, borderRadius: 14, borderWidth: 1, borderColor: NIGHT, alignItems: 'center', justifyContent: 'center' },
+  healthText: { fontSize: 15, fontWeight: '600', color: NIGHT },
   saveText: { fontSize: 15, fontWeight: '600', color: '#FFFFFF' },
 });

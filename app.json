@@ -65,6 +65,14 @@
         {
           "motionPermission": "FitForAll tæller dine skridt for at vise dagens forbrænding. Tallet bliver på telefonen."
         }
+      ],
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "FitForAll læser din søvn fra Sundhed, så du kan se den i appen. Tallet bliver på telefonen og sendes ikke til AI'en.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": false
+        }
       ]
     ],
     "experiments": {

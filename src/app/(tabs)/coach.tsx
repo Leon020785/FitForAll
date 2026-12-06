@@ -48,7 +48,7 @@ import { TrainerHub } from '@/components/TrainerHub';
 import { Segmented } from '@/components/ui/Segmented';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { getWaterToday } from '@/hooks/useWater';
-import { getSleepToday } from '@/hooks/useSleep';
+import { getSleepForCoach } from '@/hooks/useSleep';
 import { addSupplement, loadSupplements } from '@/hooks/useSupplements';
 import { describeSupplements, extractSupplementTags, SUPPLEMENT_PROMPT, type SupplementTime } from '@/lib/supplements';
 import { splitMinutes } from '@/lib/sleep';
@@ -321,7 +321,7 @@ export default function CoachScreen() {
         eatingTimes,
       });
       const supp = await loadSupplements();
-      const sleepMin = await getSleepToday();
+      const sleepMin = await getSleepForCoach();
       if (sleepMin !== null) {
         const sm = splitMinutes(sleepMin);
         system += '\n' + tr.sleep.coach(tr.sleep.hm(sm.h, sm.m));
