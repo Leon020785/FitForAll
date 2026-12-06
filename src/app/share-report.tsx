@@ -1,4 +1,6 @@
+import * as Print from 'expo-print';
 import { router } from 'expo-router';
+import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
 
@@ -16,7 +18,9 @@ import { getValue } from '@/lib/db';
 import { todayKey } from '@/lib/food-log/food-log';
 import { lastWeeks, parseGoal, totalsByWeek } from '@/lib/goals';
 import { validateProfile } from '@/lib/profile-validation';
+import { formatNumber } from '@/lib/format';
 import { encodeShareCode } from '@/lib/share/code';
+import { buildReportHtml } from '@/lib/share/report-html';
 import { shareProgressPhoto } from '@/lib/share/photo-share';
 import { buildReport, REPORT_PARTS, REPORT_PERIODS, type ReportPart } from '@/lib/share/report';
 import { addDays } from '@/lib/training/calendar';
@@ -47,9 +51,9 @@ export default function ShareReportScreen() {
 
   const toggle = (p: ReportPart) => setParts((prev) => (prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]));
 
-  const make = async () => {
-    if (parts.length === 0 || !settings) return setError(true);
-    setError(false);
+  /** Bygger rapporten ud fra de valgte dele – bruges både til kode og PDF. */
+  const buildCurrent = async () => {
+    if (!settings) return null;
     const today = todayKey();
     const from = addDays(today, -(days - 1));
     const workouts = await loadRange(from, today);
@@ -98,7 +102,46 @@ export default function ShareReportScreen() {
       foodDays,
       goal: goal ? { kind: goal.kind, target: goal.target, done: goalDone } : null,
     });
-    await Share.share({ message: t.reportMessage(settings.myName || '–', days) + encodeShareCode('report', report) });
+    return report;
+  };
+
+  const make = async () => {
+    if (parts.length === 0) return setError(true);
+    setError(false);
+    const report = await buildCurrent();
+    if (!report) return;
+    await Share.share({ message: t.reportMessage(settings?.myName || '–', days) + encodeShareCode('report', report) });
+  };
+
+  const [pdfError, setPdfError] = useState(false);
+  const makePdf = async () => {
+    if (parts.length === 0) return setError(true);
+    setError(false);
+    setPdfError(false);
+    try {
+      const report = await buildCurrent();
+      if (!report) return;
+      const p = tr.pdf;
+      const html = buildReportHtml(
+        report,
+        {
+          ...p,
+          sections: t.sections,
+          typeNames: t.typeNames,
+          tripKinds: tr.gps.kinds,
+          recordNames: tr.records.names,
+          goalKinds: tr.goal.kinds,
+          weight: t.weight,
+          age: t.age,
+          height: t.height,
+        },
+        (n) => formatNumber(n),
+      );
+      const { uri } = await Print.printToFileAsync({ html });
+      await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: p.dialogTitle });
+    } catch {
+      setPdfError(true);
+    }
   };
 
   return (
@@ -132,6 +175,9 @@ export default function ShareReportScreen() {
       )}
       {error && <Text style={styles.error}>{t.nothingChosen}</Text>}
       <Button label={t.makeReport} onPress={make} disabled={parts.length === 0} />
+      <Button label={tr.pdf.button} variant="outline" onPress={makePdf} disabled={parts.length === 0} />
+      <Text style={styles.small}>{tr.pdf.hint}</Text>
+      {pdfError && <Text style={styles.error}>{tr.pdf.failed}</Text>}
       <Text style={styles.small}>{t.reportPrivacy}</Text>
 
       {/* Fremskridtsbilleder – deles direkte af klienten selv, på eget ansvar */}

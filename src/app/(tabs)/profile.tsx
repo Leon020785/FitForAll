@@ -1,7 +1,7 @@
 import { Link, useFocusEffect } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import { DetailLevelPicker } from '@/components/DetailLevelPicker';
@@ -16,6 +16,7 @@ import { colors, radius, spacing } from '@/constants/theme';
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
 import { useMonthUsage } from '@/hooks/useMonthUsage';
+import { useShareSettings } from '@/hooks/useShareSettings';
 import { useStreak } from '@/hooks/useStreak';
 import { tr } from '@/i18n';
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
@@ -37,6 +38,7 @@ export default function ProfileTab() {
   const [connection, setConnection] = useState<AiConnection | null>(null);
   const profile = validateProfile(values);
   const usage = useMonthUsage();
+  const [share, updateShare] = useShareSettings();
 
   // Opdatér AI-status, hver gang fanen vises (fx efter man har forbundet).
   useFocusEffect(
@@ -148,6 +150,20 @@ export default function ProfileTab() {
           <Text style={styles.chevron}>›</Text>
         </Pressable>
       </Link>
+      {share && (
+        <View style={styles.trainerRow}>
+          <View style={styles.flex}>
+            <Text style={styles.aiTitle}>{tr.share.iAmTrainer}</Text>
+            <Text style={styles.muted}>{tr.share.iAmTrainerHint}</Text>
+          </View>
+          <Switch
+            value={share.isTrainer}
+            onValueChange={(isTrainer) => updateShare({ isTrainer })}
+            trackColor={{ true: colors.accent }}
+            accessibilityLabel={tr.share.iAmTrainer}
+          />
+        </View>
+      )}
 
       <Link href="/privacy" asChild>
         <Pressable accessibilityRole="button" accessibilityLabel={tr.privacy.openButton} style={styles.privacyCard}>
@@ -240,5 +256,6 @@ const styles = StyleSheet.create({
   },
   privacyIcon: { fontSize: 24 },
   coachingCard: { backgroundColor: colors.mint },
+  trainerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md },
   chevron: { fontSize: 24, fontWeight: '600', color: colors.accentDark },
 });
