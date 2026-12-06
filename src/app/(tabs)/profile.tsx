@@ -7,6 +7,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 import { DetailLevelPicker } from '@/components/DetailLevelPicker';
 import { AiAvatar } from '@/components/AiAvatar';
 import { isMinor } from '@/lib/age';
+import { DiscoverToggle } from '@/components/DiscoverToggle';
 import { StepsToggle } from '@/components/StepsCard';
 import { DietPreferencesForm } from '@/components/DietPreferencesForm';
 import { LanguagePicker } from '@/components/LanguagePicker';
@@ -136,6 +137,7 @@ export default function ProfileTab() {
       <DietPreferencesForm value={diet} onChange={setDiet} />
       <EatingTimesPicker />
       <StepsToggle />
+      <DiscoverToggle />
 
       <View style={styles.aiCard}>
         <AiAvatar size={44} />

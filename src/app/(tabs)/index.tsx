@@ -8,6 +8,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { Button } from '@/components/ui/Button';
 import { AiAvatar } from '@/components/AiAvatar';
 import { isMinor } from '@/lib/age';
+import { DiscoverCard } from '@/components/DiscoverCard';
 import { StepsCard } from '@/components/StepsCard';
 import { useStepBurn } from '@/hooks/useSteps';
 import { CalorieRing } from '@/components/ui/CalorieRing';
@@ -16,6 +17,7 @@ import { Text } from '@/components/ui/Text';
 import { trainingPhoto } from '@/constants/photos';
 import { colors, MIN_TOUCH, radius, shadow, spacing } from '@/constants/theme';
 import { useFoodLog } from '@/context/FoodLogContext';
+import { useMealPlan } from '@/context/MealPlanContext';
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
 import { useCountUp } from '@/hooks/useCountUp';
@@ -43,6 +45,7 @@ export default function HomeScreen() {
   const { entries: workouts, plan, active, loadRecentStrength, revision } = useTraining();
   const streak = useStreak();
   const stepBurn = useStepBurn();
+  const { plan: mealPlan } = useMealPlan();
   const profile = validateProfile(values);
 
   const [hasAi, setHasAi] = useState(true);
@@ -158,6 +161,8 @@ export default function HomeScreen() {
         <QuickAction href={{ pathname: '/plan', params: { view: 'log' } }} label={t.writeFood} icon="food" />
         <QuickAction href="/coach" label={t.askCoach} icon="coach" />
       </View>
+
+      <DiscoverCard minor={minor} hasAi={hasAi} hasMealPlan={mealPlan !== null} />
 
       {!hasAi && (
         <View style={styles.aiCard}>

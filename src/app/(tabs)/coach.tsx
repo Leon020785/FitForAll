@@ -47,6 +47,8 @@ import { ClientsSection } from '@/components/ClientsSection';
 import { TrainerHub } from '@/components/TrainerHub';
 import { Segmented } from '@/components/ui/Segmented';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
+import { extractFeatureTag, featurePromptLines, type FeatureId } from '@/lib/discover';
+import { openFeature } from '@/components/DiscoverCard';
 import { buildFoodLogInstruction, describeFoodLog, parseFoodLogReply } from '@/lib/ai/food-log-chat';
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
 import {
@@ -95,6 +97,8 @@ type UiMessage = ChatMessage & {
   trainingPlanSaved?: boolean;
   /** Træner-tilstand: kostplan foreslået af AI'en. */
   mealPlanSuggestion?: MealPlan;
+  /** Funktion i appen, som coachen foreslår at åbne ([[open:id]]). */
+  feature?: FeatureId;
   /** Lokal sti til et madfoto, der blev sendt med (kun til visning). */
   imageUri?: string;
 };
@@ -329,6 +333,7 @@ export default function CoachScreen() {
             recordsText,
             goalText,
             CHAT_PHOTO_NOTE,
+            ...featurePromptLines({ minor, hasAi: true, hasMealPlan: plan !== null }),
           ].join('\n');
 
       // Billedet sendes kun med den nye besked – ikke igen ved hver besked (sparer data og tokens).
@@ -388,7 +393,8 @@ export default function CoachScreen() {
           { role: 'assistant', content: result.reply, trainingSuggestion: result.workouts ?? undefined },
         ]);
       } else {
-        setMessages([...history, { role: 'assistant', content: reply }]);
+        const result = extractFeatureTag(reply);
+        setMessages([...history, { role: 'assistant', content: result.text, feature: result.feature ?? undefined }]);
       }
     } catch (e) {
       setError(e instanceof ChatError ? e.code : 'unknown');
@@ -674,6 +680,14 @@ export default function CoachScreen() {
                     </View>
                   )}
                 </View>
+              )}
+
+              {item.feature && (
+                <Button
+                  label={tr.discover.open(tr.discover.items[item.feature].title)}
+                  variant="outline"
+                  onPress={() => openFeature(item.feature!)}
+                />
               )}
 
               {item.eatingTimesSuggestion && (

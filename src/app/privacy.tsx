@@ -13,6 +13,7 @@ import { tr } from '@/i18n';
 import { deleteAiConnection, getAiConnection, type AiConnection } from '@/lib/ai/key-store';
 import { PROVIDERS } from '@/lib/ai/providers';
 import { deleteAllData, markPrivacySeen } from '@/lib/privacy';
+import { useMarkFeature } from '@/hooks/useDiscover';
 
 /** Verificeret mod OpenAIs egen guide til spend limits. */
 const OPENAI_LIMITS_URL = 'https://platform.openai.com/settings/organization/limits';
@@ -22,6 +23,7 @@ const OPENAI_LIMITS_URL = 'https://platform.openai.com/settings/organization/lim
  * åbnes igen fra Profil. Forklarer i almindeligt sprog, hvad der sker med data.
  */
 export default function PrivacyScreen() {
+  useMarkFeature('privacy');
   const t = tr.privacy;
   const { intro } = useLocalSearchParams<{ intro?: string }>();
   const isIntro = intro === '1';

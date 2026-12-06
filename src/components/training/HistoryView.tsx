@@ -15,12 +15,14 @@ import { formatNumber } from '@/lib/format';
 import { addDays, monthGrid, monthRange } from '@/lib/training/calendar';
 import { buildReport } from '@/lib/training/report';
 import type { WorkoutEntry } from '@/lib/training/training';
+import { useMarkFeature } from '@/hooks/useDiscover';
 
 const t = tr.history;
 type Period = 'week' | 'month';
 
 /** "Historik": månedskalender med træningsdage og en rapport for de sidste 7 eller 30 dage. */
 export function HistoryView({ header }: { header: ReactNode }) {
+  useMarkFeature('history');
   const { loadRange, revision, plan } = useTraining();
   const { level } = useDetailLevel();
   const today = todayKey();

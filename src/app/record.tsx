@@ -29,6 +29,7 @@ import {
 } from '@/lib/gps/track';
 import { getNumberLocale } from '@/lib/format';
 import { validateProfile } from '@/lib/profile-validation';
+import { useMarkFeature } from '@/hooks/useDiscover';
 
 type Phase = 'idle' | 'recording' | 'paused' | 'saving';
 const KEEP_AWAKE_TAG = 'gps-recording';
@@ -38,6 +39,7 @@ const km = (m: number) =>
 
 /** Optag en tur med GPS: løb, cykling eller gåtur. Data bliver på telefonen. */
 export default function RecordScreen() {
+  useMarkFeature('gps');
   const t = tr.gps;
   const { addWorkouts } = useTraining();
   const { values, sports } = useProfile();

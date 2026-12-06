@@ -17,6 +17,7 @@ import { smsUrl, whatsappUrl } from '@/lib/share/contact';
 import { recordSent } from '@/lib/share/history';
 import { shareJpeg } from '@/lib/share/photo-share';
 import { File } from 'expo-file-system';
+import { useMarkFeature } from '@/hooks/useDiscover';
 
 const daysApart = (a: string, b: string) => Math.round(Math.abs(Date.parse(a) - Date.parse(b)) / 86_400_000);
 
@@ -28,6 +29,7 @@ export default function PhotosScreen() {
   const t = tr.gallery;
   const { owner = 'mine', focus } = useLocalSearchParams<{ owner?: string; focus?: string }>();
   const mine = owner === 'mine';
+  useMarkFeature(mine ? 'photos' : null);
   const [settings] = useShareSettings();
   const [photos, setPhotos] = useState<ProgressPhoto[]>([]);
   const [clientName, setClientName] = useState('');

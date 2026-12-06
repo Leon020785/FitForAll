@@ -16,12 +16,14 @@ import { saveClientReport } from '@/lib/share/clients';
 import { decodeShareCode } from '@/lib/share/code';
 import { readPlanPayload, type ReceivedPlan } from '@/lib/share/plan-payload';
 import { readReportPayload, type ClientReport } from '@/lib/share/report';
+import { useMarkFeature } from '@/hooks/useDiscover';
 
 type Result = { kind: 'plan'; plan: ReceivedPlan } | { kind: 'report'; report: ClientReport };
 type ErrorKey = keyof typeof tr.share.errors;
 
 /** Indsæt en kode: en plan fra træneren eller en rapport fra en klient. */
 export default function ImportScreen() {
+  useMarkFeature('import');
   const t = tr.share;
   const { diet } = useProfile();
   const { setPlan: setTrainingPlan, plan: currentTraining } = useTraining();

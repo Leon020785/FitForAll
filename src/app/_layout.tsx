@@ -18,6 +18,7 @@ import { ProfilePersistence } from '@/context/ProfilePersistence';
 import { ProfileProvider } from '@/context/ProfileContext';
 import { subscribeLanguage } from '@/i18n';
 import { resetShareSettings } from '@/hooks/useShareSettings';
+import { resetDiscover } from '@/hooks/useDiscover';
 import { resetSteps } from '@/hooks/useSteps';
 import { startUsageTracking } from '@/lib/ai/usage-store';
 import { subscribeDataReset } from '@/lib/privacy';
@@ -41,6 +42,7 @@ export default function RootLayout() {
       subscribeDataReset(() => {
         resetShareSettings();
         resetSteps();
+        resetDiscover();
         setDataVersion((v) => v + 1);
       }),
     [],
