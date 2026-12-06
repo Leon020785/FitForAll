@@ -40,7 +40,7 @@ export default function ClientScreen() {
   if (client === undefined) return null;
   if (client === null) {
     return (
-      <Screen title={t.clientsTitle} back backFallback="/clients" withTabBar={false}>
+      <Screen title={t.clientsTitle} back backFallback={{ pathname: '/coach', params: { view: 'clients' } }} withTabBar={false}>
         <Text style={styles.text}>{t.errors.invalid}</Text>
       </Screen>
     );
@@ -91,7 +91,7 @@ export default function ClientScreen() {
     ]);
 
   return (
-    <Screen subtitle={t.reportFrom(r.name, r.days, r.createdDate)} title={client.name} back backFallback="/clients" withTabBar={false}>
+    <Screen subtitle={t.reportFrom(r.name, r.days, r.createdDate)} title={client.name} back backFallback={{ pathname: '/coach', params: { view: 'clients' } }} withTabBar={false}>
       <Link href={{ pathname: '/share-plan', params: { client: client.clientId } }} asChild>
         <Button label={t.shareWith(client.name)} />
       </Link>

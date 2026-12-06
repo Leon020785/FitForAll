@@ -636,6 +636,13 @@ export const en: Strings = {
     change: 'Change',
     connect: 'Connect',
   },
+  coachTabs: {
+    ai: "AI coach",
+    trainer: "Your trainer",
+    clients: "Clients",
+    moved: "🤝 Trainer and client is now under Coach ›",
+    movedHint: "Message your trainer, send reports, paste codes – and clients if you’re a trainer.",
+  },
   pdf: {
     activeDays: "Active days",
     button: "📄 Create PDF report (e.g. for your doctor)",

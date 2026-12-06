@@ -44,7 +44,7 @@ export default function ContactTrainerScreen() {
   const greeting = t.greeting(settings.trainerName);
 
   return (
-    <Screen title={t.title} back backFallback="/coaching" withTabBar={false}>
+    <Screen title={t.title} back backFallback={{ pathname: '/coach', params: { view: 'trainer' } }} withTabBar={false}>
       <Text style={styles.text}>{t.hint}</Text>
       <View style={styles.card}>
         <Text style={styles.label}>{t.trainerName}</Text>

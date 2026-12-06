@@ -636,6 +636,13 @@ export const sv: Strings = {
     change: 'Byt',
     connect: 'Anslut',
   },
+  coachTabs: {
+    ai: "AI-coach",
+    trainer: "Din tränare",
+    clients: "Klienter",
+    moved: "🤝 Tränare och klient finns nu under Coach ›",
+    movedHint: "Skriv till din tränare, skicka rapport, klistra in koder – och klienter om du är tränare.",
+  },
   pdf: {
     activeDays: "Aktiva dagar",
     button: "📄 Skapa PDF-rapport (t.ex. till din läkare)",

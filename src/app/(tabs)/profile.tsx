@@ -141,13 +141,12 @@ export default function ProfileTab() {
         </Link>
       </View>
 
-      <Link href="/coaching" asChild>
-        <Pressable accessibilityRole="button" accessibilityLabel={tr.share.hubButton} style={StyleSheet.flatten([styles.privacyCard, styles.coachingCard])}>
+      <Link href={{ pathname: '/coach', params: { view: 'trainer' } }} asChild>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr.coachTabs.moved} style={StyleSheet.flatten([styles.privacyCard, styles.coachingCard])}>
           <View style={styles.flex}>
-            <Text style={styles.aiTitle}>{tr.share.hubButton}</Text>
-            <Text style={styles.muted}>{tr.share.hubHint}</Text>
+            <Text style={styles.aiTitle}>{tr.coachTabs.moved}</Text>
+            <Text style={styles.muted}>{tr.coachTabs.movedHint}</Text>
           </View>
-          <Text style={styles.chevron}>›</Text>
         </Pressable>
       </Link>
       {share && (

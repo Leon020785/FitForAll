@@ -90,7 +90,7 @@ export default function SharePlanScreen() {
   const aiParams = params.client ? { client: params.client } : {};
 
   return (
-    <Screen title={clientName ? t.shareWith(clientName) : t.sharePlanTitle} back backFallback="/coaching" withTabBar={false}>
+    <Screen title={clientName ? t.shareWith(clientName) : t.sharePlanTitle} back backFallback={{ pathname: '/coach', params: { view: 'trainer' } }} withTabBar={false}>
       <Text style={styles.small}>{t.libraryHint}</Text>
 
       {/* Træningsplan */}

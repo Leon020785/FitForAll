@@ -642,6 +642,13 @@ export const da = {
     change: 'Skift',
     connect: 'Forbind',
   },
+  coachTabs: {
+    ai: "AI-coach",
+    trainer: "Din træner",
+    clients: "Klienter",
+    moved: "🤝 Træner og klient findes nu under Coach ›",
+    movedHint: "Skriv til din træner, send rapport, indsæt koder – og klienter, hvis du er træner.",
+  },
   pdf: {
     activeDays: "Aktive dage",
     button: "📄 Lav PDF-rapport (fx til din læge)",

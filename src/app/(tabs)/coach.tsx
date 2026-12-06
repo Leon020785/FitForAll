@@ -40,6 +40,9 @@ import type { MealPlan } from '@/lib/meal-plan/types';
 import { loadClients } from '@/lib/share/clients';
 import type { ClientReport } from '@/lib/share/report';
 import { useShareSettings } from '@/hooks/useShareSettings';
+import { ClientsSection } from '@/components/ClientsSection';
+import { TrainerHub } from '@/components/TrainerHub';
+import { Segmented } from '@/components/ui/Segmented';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { buildFoodLogInstruction, describeFoodLog, parseFoodLogReply } from '@/lib/ai/food-log-chat';
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
@@ -68,6 +71,9 @@ import { nextPlanDay, type PlanDay, type TrainingPlan } from '@/lib/training/pla
 import { sumBurned, totalVolume, workoutKcal, type Workout } from '@/lib/training/training';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { validateProfile, type ProfileFormValues } from '@/lib/profile-validation';
+
+/** Coach-fanens tre visninger. */
+type CoachView = 'ai' | 'trainer' | 'clients';
 
 const t = tr.coach;
 
@@ -110,7 +116,13 @@ const TRAINING_PLAN_HREF = { pathname: '/training', params: { view: 'plan' } } a
  * Med ?mode=log fortæller brugeren, hvad de har spist, og gemmer det i "Spist i dag" (US-14).
  */
 export default function CoachScreen() {
-  const { mode, photo: photoParam, q, client: clientParam } = useLocalSearchParams<{ mode?: string; photo?: string; q?: string; client?: string }>();
+  const { mode, photo: photoParam, q, client: clientParam, view: viewParam } = useLocalSearchParams<{
+    mode?: string;
+    photo?: string;
+    q?: string;
+    client?: string;
+    view?: string;
+  }>();
   const planMode = mode === 'plan';
   const logMode = mode === 'log';
   const trainingMode = mode === 'training';
@@ -143,6 +155,25 @@ export default function CoachScreen() {
     revision,
   } = useTraining();
   const normalMode = !planMode && !logMode && !trainingMode && !trainingPlanMode && !bodyMode && !trainerMode;
+
+  // Coach-fanen samler al hjælp: AI-coach, din træner og (for trænere) klienter.
+  const [view, setView] = useState<CoachView>('ai');
+  useEffect(() => {
+    if (viewParam === 'ai' || viewParam === 'trainer' || viewParam === 'clients') setView(viewParam);
+  }, [viewParam]);
+  const isTrainer = shareSettings?.isTrainer === true;
+  const activeView: CoachView = view === 'clients' && !isTrainer ? 'trainer' : view;
+  const viewSwitch = (
+    <Segmented<CoachView>
+      options={[
+        { value: 'ai', label: tr.coachTabs.ai },
+        { value: 'trainer', label: tr.coachTabs.trainer },
+        ...(isTrainer ? [{ value: 'clients' as const, label: tr.coachTabs.clients }] : []),
+      ]}
+      value={activeView}
+      onChange={setView}
+    />
+  );
 
   // De sidste 14 dages træning og fremgang – så coachen kender brugeren uden at spørge.
   const [recentText, setRecentText] = useState('');
@@ -436,6 +467,16 @@ export default function CoachScreen() {
             ? ({ pathname: '/share-plan', params: clientParam ? { client: clientParam } : {} } as const)
             : '/plan';
 
+  // "Din træner" og "Klienter" virker uden AI – de vises før tjekket af AI-forbindelsen.
+  if (normalMode && activeView !== 'ai') {
+    return (
+      <Screen title={t.title}>
+        {viewSwitch}
+        {activeView === 'trainer' ? <TrainerHub /> : <ClientsSection />}
+      </Screen>
+    );
+  }
+
   if (connection === undefined) {
     return <ActivityIndicator style={styles.center} accessibilityLabel={tr.ai.loading} />;
   }
@@ -443,6 +484,7 @@ export default function CoachScreen() {
   if (connection === null) {
     return (
       <Screen title={t.title} back={showBack} backTo={backTo}>
+        {normalMode && viewSwitch}
         <Text style={styles.emptyText}>{t.notConnected}</Text>
         <Link href="/ai" asChild>
           <Button label={tr.ai.openButton} variant="dark" />
@@ -481,6 +523,7 @@ export default function CoachScreen() {
         right={<Pill label={t.via(providerLabel)} strong />}
         scroll={false}
       >
+        {normalMode && <View style={styles.viewSwitch}>{viewSwitch}</View>}
         <FlatList
           ref={listRef}
           data={messages}
@@ -943,6 +986,7 @@ function TrainingPlanCard({
 }
 
 const styles = StyleSheet.create({
+  viewSwitch: { paddingBottom: spacing.sm },
   bodyPrivacy: { backgroundColor: colors.lavender, borderRadius: radius.md, padding: spacing.md },
   bodyPrivacyText: { fontSize: 13, lineHeight: 20, color: colors.text },
   fill: { flex: 1 },

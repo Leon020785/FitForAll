@@ -25,7 +25,7 @@ export default function ShareHealthScreen() {
   };
 
   return (
-    <Screen title={t.title} back backFallback="/coaching" withTabBar={false}>
+    <Screen title={t.title} back backFallback={{ pathname: '/coach', params: { view: 'trainer' } }} withTabBar={false}>
       <Text style={styles.text}>{t.hint}</Text>
       <View style={styles.warning}>
         <Text style={styles.warningText}>{t.warning}</Text>

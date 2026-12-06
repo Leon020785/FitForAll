@@ -85,7 +85,7 @@ export default function ImportScreen() {
   };
 
   return (
-    <Screen title={t.importTitle} back backFallback="/coaching" withTabBar={false}>
+    <Screen title={t.importTitle} back backFallback={{ pathname: '/coach', params: { view: 'trainer' } }} withTabBar={false}>
       <Text style={styles.text}>{t.pasteHint}</Text>
       <Button label={t.paste} onPress={paste} />
       <TextInput

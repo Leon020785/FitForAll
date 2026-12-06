@@ -145,7 +145,7 @@ export default function ShareReportScreen() {
   };
 
   return (
-    <Screen title={t.reportTitle} back backFallback="/coaching" withTabBar={false}>
+    <Screen title={t.reportTitle} back backFallback={{ pathname: '/coach', params: { view: 'trainer' } }} withTabBar={false}>
       <Text style={styles.label}>{t.choose}</Text>
       {REPORT_PARTS.map((p) => (
         <CheckRow key={p} label={t.parts[p]} on={parts.includes(p)} onPress={() => toggle(p)} />
