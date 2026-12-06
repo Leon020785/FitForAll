@@ -293,7 +293,7 @@ export const da = {
   },
   trainingViews: { today: 'I dag', plan: 'Plan', history: 'Historik', logOther: 'Log anden træning', backToPlan: '‹ Til din plan', hideOther: 'Skjul andre pas' },
   exercise: {
-    tip: 'Tryk på en øvelse for at se billeder og en guide til, hvordan den laves.',
+    tip: 'Tryk på en øvelse for at se en guide til, hvordan den laves.',
     closeTip: 'Luk tip',
     seeGuide: 'Se guide',
     guideA11y: (name: string) => `Se guide til ${name}`,
@@ -366,7 +366,7 @@ export const da = {
     sportPlansTitle: "Planer til din sport",
     otherSportsTitle: "Planer til andre sportsgrene",
     strengthPlansTitle: "Styrkeplaner",
-    sportPlanHint: "Med billeder, guide og video til øvelserne – virker uden AI.",
+    sportPlanHint: "Med guide og video til øvelserne – virker uden AI.",
     title: 'Træningsplan',
     emptyTitle: 'Få en træningsplan',
     emptyText: 'Lav en plan med coachen, der passer til dit niveau, dit mål og din tid – eller vælg en færdig plan.',

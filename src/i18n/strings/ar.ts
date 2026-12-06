@@ -291,7 +291,7 @@ export const ar: Strings = {
   },
   trainingViews: { today: 'اليوم', plan: 'الخطة', history: 'السجل', logOther: 'سجّل تمرينًا آخر', backToPlan: '› العودة إلى خطتك', hideOther: 'إخفاء الحصص الأخرى' },
   exercise: {
-    tip: 'اضغط على تمرين لترى صورًا ودليلًا لطريقة أدائه.',
+    tip: 'اضغط على تمرين لترى دليلًا لطريقة أدائه.',
     closeTip: 'إغلاق النصيحة',
     seeGuide: 'عرض الدليل',
     guideA11y: (name: string) => `عرض دليل ${name}`,
@@ -364,7 +364,7 @@ export const ar: Strings = {
     sportPlansTitle: "خطط لرياضتك",
     otherSportsTitle: "خطط لرياضات أخرى",
     strengthPlansTitle: "خطط القوة",
-    sportPlanHint: "مع صور ودليل وفيديو للتمارين – تعمل بدون ذكاء اصطناعي.",
+    sportPlanHint: "مع دليل وفيديو للتمارين – تعمل بدون ذكاء اصطناعي.",
     title: 'خطة التمارين',
     emptyTitle: 'احصل على خطة تمارين',
     emptyText: 'أعدّ خطة مع المدرب تناسب مستواك وهدفك ووقتك – أو اختر خطة جاهزة.',

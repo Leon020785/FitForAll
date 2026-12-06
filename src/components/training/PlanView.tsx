@@ -291,17 +291,19 @@ export function PlanView() {
             </View>
           )}
 
-          <Link href={COACH_HREF} asChild>
-            <Button label={`💬 ${t.editWithCoach}`} variant="outline" />
-          </Link>
-          {planSports.length > 0 && (
-            <Link href={{ pathname: '/coach', params: { mode: 'trainingplan', q: tr.sports.askPlan(sportNames) } }} asChild>
-              <Button label={`💬 ${tr.sports.planFor(sportNames)}`} variant="outline" />
-            </Link>
-          )}
-          <Button label={t.newPlan} variant="light" onPress={confirmNew} />
         </>
       )}
+
+      {/* Ret eller skift plan: altid synligt, ikke gemt under "Andre pas". */}
+      <Link href={COACH_HREF} asChild>
+        <Button label={t.editWithCoach} variant="outline" />
+      </Link>
+      {planSports.length > 0 && (
+        <Link href={{ pathname: '/coach', params: { mode: 'trainingplan', q: tr.sports.askPlan(sportNames) } }} asChild>
+          <Button label={`💬 ${tr.sports.planFor(sportNames)}`} variant="outline" />
+        </Link>
+      )}
+      <Button label={t.newPlan} variant="light" onPress={confirmNew} />
     </Screen>
   );
 }

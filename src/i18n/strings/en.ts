@@ -287,7 +287,7 @@ export const en: Strings = {
   },
   trainingViews: { today: 'Today', plan: 'Plan', history: 'History', logOther: 'Log other training', backToPlan: '‹ Back to your plan', hideOther: 'Hide other sessions' },
   exercise: {
-    tip: 'Tap an exercise to see pictures and a guide to how it is done.',
+    tip: 'Tap an exercise to see a guide to how it is done.',
     closeTip: 'Close tip',
     seeGuide: 'See guide',
     guideA11y: (name: string) => `See guide for ${name}`,
@@ -360,7 +360,7 @@ export const en: Strings = {
     sportPlansTitle: "Plans for your sport",
     otherSportsTitle: "Plans for other sports",
     strengthPlansTitle: "Strength plans",
-    sportPlanHint: "With pictures, guide and video for the exercises – works without AI.",
+    sportPlanHint: "With a guide and video for the exercises – works without AI.",
     title: 'Training plan',
     emptyTitle: 'Get a training plan',
     emptyText: 'Make a plan with the coach that fits your level, your goal and your time – or choose a ready-made plan.',

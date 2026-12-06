@@ -287,7 +287,7 @@ export const sv: Strings = {
   },
   trainingViews: { today: 'I dag', plan: 'Schema', history: 'Historik', logOther: 'Logga annan träning', backToPlan: '‹ Till ditt program', hideOther: 'Dölj andra pass' },
   exercise: {
-    tip: 'Tryck på en övning för att se bilder och en guide till hur den görs.',
+    tip: 'Tryck på en övning för att se en guide till hur den görs.',
     closeTip: 'Stäng tips',
     seeGuide: 'Se guide',
     guideA11y: (name: string) => `Se guide till ${name}`,
@@ -360,7 +360,7 @@ export const sv: Strings = {
     sportPlansTitle: "Planer för din sport",
     otherSportsTitle: "Planer för andra sporter",
     strengthPlansTitle: "Styrkeplaner",
-    sportPlanHint: "Med bilder, guide och video till övningarna – fungerar utan AI.",
+    sportPlanHint: "Med guide och video till övningarna – fungerar utan AI.",
     title: 'Träningsschema',
     emptyTitle: 'Skaffa ett träningsschema',
     emptyText: 'Gör ett schema med coachen som passar din nivå, ditt mål och din tid – eller välj ett färdigt schema.',
