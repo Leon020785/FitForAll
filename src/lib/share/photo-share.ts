@@ -1,3 +1,4 @@
+import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
@@ -20,5 +21,17 @@ export async function shareProgressPhoto(source: 'camera' | 'library', dialogTit
   file.write(photo.base64, { encoding: 'base64' });
   // Filen slettes ikke straks: den modtagende app (fx WhatsApp) skal kunne læse den. Systemet rydder cache-mappen.
   await Sharing.shareAsync(file.uri, { mimeType: 'image/jpeg', UTI: 'public.jpeg', dialogTitle });
+  return 'shared';
+}
+
+/**
+ * Sundhedsdokument (fx blodprøvesvar) som PDF: klienten vælger filen og deler den selv.
+ * Appen åbner, læser eller gemmer ikke indholdet og sender det aldrig til AI'en.
+ */
+export async function sharePdfDocument(dialogTitle: string): Promise<PhotoShareResult> {
+  if (!(await Sharing.isAvailableAsync())) return 'unavailable';
+  const result = await DocumentPicker.getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true, multiple: false });
+  if (result.canceled || result.assets.length === 0) return 'cancelled';
+  await Sharing.shareAsync(result.assets[0].uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle });
   return 'shared';
 }
