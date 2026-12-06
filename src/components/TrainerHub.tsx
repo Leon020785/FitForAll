@@ -1,7 +1,8 @@
 import { Link, type Href } from 'expo-router';
-import { Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
+import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
 import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
 import { useShareSettings } from '@/hooks/useShareSettings';
 import { tr } from '@/i18n';
@@ -36,12 +37,7 @@ export function TrainerHub() {
             <Text style={styles.label}>{t.iAmTrainer}</Text>
             <Text style={styles.small}>{t.iAmTrainerHint}</Text>
           </View>
-          <Switch
-            value={settings.isTrainer}
-            onValueChange={(isTrainer) => update({ isTrainer })}
-            trackColor={{ true: colors.accent }}
-            accessibilityLabel={t.iAmTrainer}
-          />
+          <ToggleSwitch value={settings.isTrainer} onChange={(isTrainer) => update({ isTrainer })} label={tr.share.iAmTrainer} />
         </View>
       </View>
 

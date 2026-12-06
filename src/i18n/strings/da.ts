@@ -20,7 +20,7 @@ export const da = {
       { tag: 'MAD UDEN BESVÆR', title: 'Spis normalt.\nVi holder styr på det.', text: 'Fortæl, hvad du har spist, eller tag et billede – coachen regner det ud.', alt: 'Rugbrød med æg, avocado og spinat' },
     ],
   },
-  common: { back: 'Tilbage', and: 'og' },
+  common: { back: 'Tilbage', and: 'og', on: "Til", off: "Fra" },
   language: {
     title: 'Sprog',
     auto: 'Følg telefonen',

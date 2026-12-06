@@ -14,7 +14,7 @@ export const en: Strings = {
       { tag: 'FOOD MADE EASY', title: 'Eat normally.\nWe keep track.', text: 'Tell us what you ate, or take a photo – the coach works it out.', alt: 'Bread with egg, avocado and spinach' },
     ],
   },
-  common: { back: 'Back', and: 'and' },
+  common: { back: 'Back', and: 'and', on: "On", off: "Off" },
   language: {
     title: 'Language',
     auto: 'Follow phone',

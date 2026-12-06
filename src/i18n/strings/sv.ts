@@ -14,7 +14,7 @@ export const sv: Strings = {
       { tag: 'MAT UTAN KRÅNGEL', title: 'Ät som vanligt.\nVi håller koll.', text: 'Berätta vad du har ätit, eller ta en bild – coachen räknar ut det.', alt: 'Bröd med ägg, avokado och spenat' },
     ],
   },
-  common: { back: 'Tillbaka', and: 'och' },
+  common: { back: 'Tillbaka', and: 'och', on: "På", off: "Av" },
   language: {
     title: 'Språk',
     auto: 'Följ telefonen',

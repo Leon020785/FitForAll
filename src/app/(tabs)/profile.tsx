@@ -1,7 +1,7 @@
 import { Link, useFocusEffect } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import { DetailLevelPicker } from '@/components/DetailLevelPicker';
@@ -11,6 +11,7 @@ import { SportPicker } from '@/components/SportPicker';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
+import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
 import { WeekCard } from '@/components/WeekCard';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useProfile } from '@/context/ProfileContext';
@@ -155,12 +156,7 @@ export default function ProfileTab() {
             <Text style={styles.aiTitle}>{tr.share.iAmTrainer}</Text>
             <Text style={styles.muted}>{tr.share.iAmTrainerHint}</Text>
           </View>
-          <Switch
-            value={share.isTrainer}
-            onValueChange={(isTrainer) => updateShare({ isTrainer })}
-            trackColor={{ true: colors.accent }}
-            accessibilityLabel={tr.share.iAmTrainer}
-          />
+          <ToggleSwitch value={share.isTrainer} onChange={(isTrainer) => updateShare({ isTrainer })} label={tr.share.iAmTrainer} />
         </View>
       )}
 
