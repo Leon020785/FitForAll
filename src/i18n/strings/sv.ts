@@ -465,6 +465,8 @@ export const sv: Strings = {
     remove: (name: string) => `Radera ${name}`,
     parts: { morning: 'MORGON', midday: 'MITT PÅ DAGEN', afternoon: 'EFTERMIDDAG', evening: 'KVÄLL' },
     fromPlan: 'från schema',
+    move: 'Flytta',
+    moveTo: (name: string) => `Flytta ${name} till:`,
     manualTag: 'tillagt själv',
     actions: { coach: 'Berätta för coachen', photo: 'Bild', self: 'Lägg till själv' },
     suggestion: (slot: string, name: string, kcal: string) => `Till ${slot.toLowerCase()} passar ${name} från ditt schema (${kcal} kcal).`,

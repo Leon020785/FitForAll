@@ -16,7 +16,7 @@ import { useTraining } from '@/context/TrainingContext';
 import { useMealEating } from '@/hooks/useMealEating';
 import { tr } from '@/i18n';
 import { calculateTdee } from '@/lib/energy';
-import { groupByDayPart, sumEntries, validateManualEntry, type ManualInput } from '@/lib/food-log/food-log';
+import { DAY_PARTS, entryPart, groupByDayPart, sumEntries, validateManualEntry, type ManualInput } from '@/lib/food-log/food-log';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { validateProfile } from '@/lib/profile-validation';
 import { sumBurned } from '@/lib/training/training';
@@ -29,7 +29,8 @@ const EMPTY_FORM: ManualInput = { name: '', kcal: '', protein: '', carbs: '', fa
  * Viser dagens total i forhold til dagsbehovet – fx for dem, der tror, de spiser nok.
  */
 export function FoodLogView({ header }: { header: ReactNode }) {
-  const { entries, addItems, removeEntry } = useFoodLog();
+  const { entries, addItems, removeEntry, moveEntry } = useFoodLog();
+  const [moving, setMoving] = useState<string | null>(null);
   const { values, activity } = useProfile();
   const { level } = useDetailLevel();
 
@@ -204,7 +205,8 @@ export function FoodLogView({ header }: { header: ReactNode }) {
           <View key={part} style={styles.list}>
             <Text style={styles.part}>{t.parts[part]}</Text>
             {rows.map((e) => (
-              <View key={e.id} style={styles.entry}>
+              <View key={e.id}>
+                <View style={styles.entry}>
                 <View style={styles.flex}>
                   <Text style={styles.entryName}>{e.name}</Text>
                   <Text style={styles.small}>
@@ -226,6 +228,32 @@ export function FoodLogView({ header }: { header: ReactNode }) {
                 >
                   <Text style={styles.removeText}>×</Text>
                 </Pressable>
+                </View>
+                <Pressable
+                  onPress={() => setMoving(moving === e.id ? null : e.id)}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: moving === e.id }}
+                  style={styles.moveBtn}
+                >
+                  <Text style={styles.moveText}>↕ {t.move}</Text>
+                </Pressable>
+                {moving === e.id && (
+                  <View style={styles.moveRow} accessibilityLabel={t.moveTo(e.name)}>
+                    {DAY_PARTS.filter((p) => p !== entryPart(e)).map((p) => (
+                      <Pressable
+                        key={p}
+                        onPress={() => {
+                          moveEntry(e.id, p);
+                          setMoving(null);
+                        }}
+                        accessibilityRole="button"
+                        style={styles.moveChip}
+                      >
+                        <Text style={styles.moveChipText}>{t.parts[p]}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                )}
               </View>
             ))}
           </View>
@@ -239,6 +267,11 @@ export function FoodLogView({ header }: { header: ReactNode }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  moveBtn: { alignSelf: 'flex-start', minHeight: 36, justifyContent: 'center', paddingHorizontal: 4 },
+  moveText: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
+  moveRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, paddingBottom: spacing.sm },
+  moveChip: { minHeight: 40, paddingHorizontal: 12, borderRadius: 20, backgroundColor: colors.lavender, justifyContent: 'center' },
+  moveChipText: { fontSize: 13, fontWeight: '700', color: colors.accentDark },
   small: { fontSize: 13, color: colors.textMuted },
   totalCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm, ...shadow },
   ringRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

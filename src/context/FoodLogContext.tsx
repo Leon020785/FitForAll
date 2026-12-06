@@ -7,6 +7,7 @@ import {
   toEntries,
   todayKey,
   type DayLog,
+  type DayPart,
   type FoodEntry,
   type FoodItem,
 } from '@/lib/food-log/food-log';
@@ -19,8 +20,10 @@ interface FoodLogValue {
   /** Kun dagens linjer – en log fra i går vises aldrig. */
   entries: FoodEntry[];
   /** Returnerer de nye linjers id'er (så de kan fortrydes). */
-  addItems: (items: FoodItem[], source: FoodEntry['source']) => string[];
+  addItems: (items: FoodItem[], source: FoodEntry['source'], part?: DayPart) => string[];
   removeEntry: (id: string) => void;
+  /** Flyt en linje til en anden del af dagen. */
+  moveEntry: (id: string, part: DayPart) => void;
 }
 
 const FoodLogContext = createContext<FoodLogValue | null>(null);
@@ -66,9 +69,9 @@ export function FoodLogProvider({ children }: { children: ReactNode }) {
     const entries = log.date === today ? log.entries : [];
     return {
       entries,
-      addItems: (items, source) => {
+      addItems: (items, source, part) => {
         markActiveDay(todayKey()).catch(() => undefined);
-        const created = toEntries(items, source);
+        const created = toEntries(items, source, new Date(), part);
         setLog((prev) => {
           const now = todayKey();
           const base = prev.date === now ? prev.entries : [];
@@ -77,6 +80,8 @@ export function FoodLogProvider({ children }: { children: ReactNode }) {
         return created.map((e) => e.id);
       },
       removeEntry: (id) => setLog((prev) => ({ ...prev, entries: prev.entries.filter((e) => e.id !== id) })),
+      moveEntry: (id, part) =>
+        setLog((prev) => ({ ...prev, entries: prev.entries.map((e) => (e.id === id ? { ...e, part } : e)) })),
     };
   }, [log]);
 

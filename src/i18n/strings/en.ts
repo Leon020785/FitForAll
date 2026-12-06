@@ -465,6 +465,8 @@ export const en: Strings = {
     remove: (name: string) => `Delete ${name}`,
     parts: { morning: 'MORNING', midday: 'MIDDAY', afternoon: 'AFTERNOON', evening: 'EVENING' },
     fromPlan: 'from plan',
+    move: 'Move',
+    moveTo: (name: string) => `Move ${name} to:`,
     manualTag: 'added by you',
     actions: { coach: 'Tell the coach', photo: 'Photo', self: 'Add yourself' },
     suggestion: (slot: string, name: string, kcal: string) => `For ${slot.toLowerCase()}, ${name} from your plan fits well (${kcal} kcal).`,

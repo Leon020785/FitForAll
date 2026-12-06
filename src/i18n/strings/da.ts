@@ -471,6 +471,8 @@ export const da = {
     remove: (name: string) => `Slet ${name}`,
     parts: { morning: 'MORGEN', midday: 'MIDDAG', afternoon: 'EFTERMIDDAG', evening: 'AFTEN' },
     fromPlan: 'fra plan',
+    move: 'Flyt',
+    moveTo: (name: string) => `Flyt ${name} til:`,
     manualTag: 'tilføjet selv',
     actions: { coach: 'Fortæl coachen', photo: 'Billede', self: 'Tilføj selv' },
     suggestion: (slot: string, name: string, kcal: string) => `Til ${slot.toLowerCase()} passer ${name} fra din plan (${kcal} kcal).`,

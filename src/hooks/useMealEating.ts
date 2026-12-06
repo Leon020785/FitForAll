@@ -1,5 +1,6 @@
 import { useFoodLog } from '@/context/FoodLogContext';
 import { useMealPlan } from '@/context/MealPlanContext';
+import { slotPart } from '@/lib/food-log/food-log';
 
 /**
  * Kobler kostplanen til "Spist i dag": når et måltid krydses af,
@@ -37,6 +38,7 @@ export function useMealEating() {
         },
       ],
       'plan',
+      slotPart(meal.slot, meal.time),
     );
     setEaten(mealIndex, newId);
   };

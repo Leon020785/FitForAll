@@ -83,3 +83,35 @@ describe('splitIntoChunks', () => {
     expect(splitIntoChunks('')).toEqual(['']);
   });
 });
+
+describe('dagsdele', () => {
+  const { dayPart, slotPart, groupByDayPart, serializeLog, parseStoredLog, toEntries } = jest.requireActual('./food-log') as typeof import('./food-log');
+  const item = { name: 'Havregrød', amount: '', kcal: 300, proteinG: 10, carbsG: 50, fatG: 5 };
+
+  it('nat (00–04) hører til aften', () => {
+    expect(dayPart('02:10')).toBe('evening');
+    expect(dayPart('04:00')).toBe('morning');
+    expect(dayPart('12:00')).toBe('midday');
+  });
+
+  it('kostplanens måltid bruger sin slot', () => {
+    expect(slotPart('breakfast')).toBe('morning');
+    expect(slotPart('dinner', '07:00')).toBe('evening');
+    expect(slotPart('snack', '15:00')).toBe('afternoon');
+    expect(slotPart('preWorkout', '08:00')).toBe('morning');
+  });
+
+  it('en valgt dagsdel vinder over klokkeslættet og gemmes', () => {
+    const [e] = toEntries([item], 'plan', new Date(2026, 11, 6, 2, 0), 'morning');
+    expect(groupByDayPart([e])[0].part).toBe('morning');
+    const back = parseStoredLog(serializeLog({ date: '2026-12-06', entries: [e] }), '2026-12-06');
+    expect(back?.entries[0].part).toBe('morning');
+  });
+
+  it('gamle logs uden dagsdel kan stadig læses', () => {
+    const [e] = toEntries([item], 'manual', new Date(2026, 11, 6, 13, 0));
+    const back = parseStoredLog(serializeLog({ date: '2026-12-06', entries: [e] }), '2026-12-06');
+    expect(back?.entries[0].part).toBeUndefined();
+    expect(groupByDayPart(back!.entries)[0].part).toBe('midday');
+  });
+});

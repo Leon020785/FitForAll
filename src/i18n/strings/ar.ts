@@ -469,6 +469,8 @@ export const ar: Strings = {
     remove: (name: string) => `حذف ${name}`,
     parts: { morning: 'الصباح', midday: 'الظهيرة', afternoon: 'بعد الظهر', evening: 'المساء' },
     fromPlan: 'من الخطة',
+    move: 'نقل',
+    moveTo: (name: string) => `انقل ${name} إلى:`,
     manualTag: 'أضفته بنفسك',
     actions: { coach: 'أخبر المدرب', photo: 'صورة', self: 'أضف بنفسك' },
     suggestion: (slot: string, name: string, kcal: string) => `لوجبة ${slot} يناسبك ${name} من خطتك (${kcal} سعرة).`,
