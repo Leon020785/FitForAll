@@ -725,7 +725,7 @@ export const da = {
     ai: "AI-coach",
     trainer: "Din træner",
     clients: "Klienter",
-    moved: "🤝 Træner og klient findes nu under Coach ›",
+    moved: "🤝 Træner og klient findes nu under Coach",
     movedHint: "Skriv til din træner, send rapport, indsæt koder – og klienter, hvis du er træner.",
   },
   pdf: {
@@ -750,6 +750,7 @@ export const da = {
   },
   health: {
     title: "🩸 Del sundhedsdokument",
+    screenTitle: "🩸 Sundhedsdokument",
     hint: "Fx et blodprøvesvar eller en lægeerklæring, som du gerne vil vise din træner.",
     warning: "⚠️ Sundhedsoplysninger er særligt følsomme. En personlig træner er ikke sundhedsperson – lad altid din læge vurdere blodprøver og andre resultater.",
     consent: "Jeg deler mine sundhedsoplysninger frivilligt og på eget ansvar",

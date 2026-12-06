@@ -153,6 +153,7 @@ export default function ProfileTab() {
             <Text style={styles.aiTitle}>{tr.coachTabs.moved}</Text>
             <Text style={styles.muted}>{tr.coachTabs.movedHint}</Text>
           </View>
+          <Text style={styles.chevron}>›</Text>
         </Pressable>
       </Link>
       {share && (

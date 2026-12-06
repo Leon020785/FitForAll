@@ -24,7 +24,7 @@ export function StepsCard() {
         {android && <Text style={styles.small}>{t.android}</Text>}
         <View style={styles.row}>
           <Button label={t.yes} style={styles.flex} onPress={() => setEnabled(true)} />
-          <Button label={t.no} variant="light" style={styles.flex} onPress={() => setEnabled(false)} />
+          <Button label={t.no} variant="outline" style={styles.flex} onPress={() => setEnabled(false)} />
         </View>
       </View>
     );
@@ -57,7 +57,10 @@ export function StepsToggle() {
   if (status === 'unavailable') return null;
   return (
     <View style={styles.card}>
-      <ToggleSwitch value={status === 'on' || status === 'denied'} onChange={(on) => setEnabled(on)} label={t.toggle} />
+      <View style={styles.toggleRow}>
+        <Text style={styles.toggleTitle}>{t.toggle}</Text>
+        <ToggleSwitch value={status === 'on' || status === 'denied'} onChange={(on) => setEnabled(on)} label={t.toggle} />
+      </View>
       <Text style={styles.small}>{t.hint}</Text>
       {android && <Text style={styles.small}>{t.android}</Text>}
       {status === 'denied' && (
@@ -78,4 +81,6 @@ const styles = StyleSheet.create({
   text: { fontSize: 14, lineHeight: 20, color: colors.text },
   small: { fontSize: 12, lineHeight: 18, color: colors.textMuted },
   row: { flexDirection: 'row', gap: spacing.sm },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  toggleTitle: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.text },
 });

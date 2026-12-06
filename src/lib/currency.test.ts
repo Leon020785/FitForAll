@@ -31,3 +31,13 @@ describe('currency', () => {
     expect(showsLocalCurrency('USD', FALLBACK_RATES)).toBe(false);
   });
 });
+
+describe('beløbsinterval', () => {
+  const { formatMoneyRange: range } = jest.requireActual('./currency') as typeof import('./currency');
+  it('skriver valutaen én gang', () => {
+    expect(range(0.01, 0.03, 'USD', FALLBACK_RATES, 'en-US')).toBe('$0.01–0.03');
+    const dkk = range(1, 3, 'DKK', FALLBACK_RATES, 'da-DK');
+    expect(dkk.match(/kr/g)?.length).toBe(1);
+    expect(dkk).toMatch(/^6,36–19,07/);
+  });
+});

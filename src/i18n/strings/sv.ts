@@ -719,7 +719,7 @@ export const sv: Strings = {
     ai: "AI-coach",
     trainer: "Din tränare",
     clients: "Klienter",
-    moved: "🤝 Tränare och klient finns nu under Coach ›",
+    moved: "🤝 Tränare och klient finns nu under Coach",
     movedHint: "Skriv till din tränare, skicka rapport, klistra in koder – och klienter om du är tränare.",
   },
   pdf: {
@@ -744,6 +744,7 @@ export const sv: Strings = {
   },
   health: {
     title: "🩸 Dela hälsodokument",
+    screenTitle: "🩸 Hälsodokument",
     hint: "T.ex. ett blodprovssvar eller ett läkarintyg som du vill visa din tränare.",
     warning: "⚠️ Hälsouppgifter är särskilt känsliga. En personlig tränare är inte vårdpersonal – låt alltid din läkare bedöma blodprover och andra resultat.",
     consent: "Jag delar mina hälsouppgifter frivilligt och på eget ansvar",

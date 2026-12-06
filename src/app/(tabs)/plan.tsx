@@ -127,7 +127,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
               {tr.eatingTimes.askTitle}
             </Text>
             <Text style={styles.intro}>{tr.eatingTimes.askHint}</Text>
-            <EatingTimesPicker />
+            <EatingTimesPicker embedded />
             {eatingTimes === undefined && (
               <Button label={tr.eatingTimes.skip} variant="light" onPress={() => setAskTimes(false)} />
             )}

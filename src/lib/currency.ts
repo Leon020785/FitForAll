@@ -82,3 +82,16 @@ export function formatMoney(usd: number, currency: string, rates: Rates, locale:
 export function showsLocalCurrency(currency: string, rates: Rates): boolean {
   return currency !== 'USD' && convertUsd(1, currency, rates) !== null;
 }
+
+/** "0,07–0,20 kr." / "$0.01–0.03" – valutaen skrives kun én gang. */
+export function formatMoneyRange(lowUsd: number, highUsd: number, currency: string, rates: Rates, locale: string): string {
+  const hi = formatMoney(highUsd, currency, rates, locale);
+  const code = convertUsd(1, currency, rates) === null ? 'USD' : currency;
+  const num = (usd: number) => {
+    const v = code === 'USD' ? usd : (convertUsd(usd, code, rates) ?? usd);
+    return new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+  };
+  const hiNum = num(highUsd);
+  if (!hi.includes(hiNum) || hi.startsWith('<')) return `${formatMoney(lowUsd, currency, rates, locale)}–${hi}`;
+  return hi.replace(hiNum, `${num(lowUsd)}–${hiNum}`);
+}

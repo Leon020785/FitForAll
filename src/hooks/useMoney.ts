@@ -2,7 +2,7 @@ import * as Localization from 'expo-localization';
 import { useCallback, useEffect, useState } from 'react';
 
 import { getValue, setValue } from '@/lib/db';
-import { FALLBACK_RATES, formatMoney, parseEcbXml, showsLocalCurrency, type Rates } from '@/lib/currency';
+import { FALLBACK_RATES, formatMoney, formatMoneyRange, parseEcbXml, showsLocalCurrency, type Rates } from '@/lib/currency';
 import { getNumberLocale } from '@/lib/format';
 
 /** ECB's officielle dagskurser. Appen sender intet om brugeren – den henter kun en offentlig fil. */
@@ -62,7 +62,7 @@ export function useMoney() {
 
   const currency = phoneCurrency();
   const locale = getNumberLocale();
-  return useCallback(
+  const money = useCallback(
     (usd: number, withUsd = false) => {
       const local = formatMoney(usd, currency, rates, locale);
       if (!withUsd || !showsLocalCurrency(currency, rates)) return local;
@@ -70,4 +70,10 @@ export function useMoney() {
     },
     [currency, rates, locale],
   );
+  /** Interval, fx "0,07–0,20 kr." */
+  const range = useCallback(
+    (lowUsd: number, highUsd: number) => formatMoneyRange(lowUsd, highUsd, currency, rates, locale),
+    [currency, rates, locale],
+  );
+  return Object.assign(money, { range });
 }

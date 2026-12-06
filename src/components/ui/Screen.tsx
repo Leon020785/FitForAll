@@ -69,7 +69,7 @@ export function Screen({
         <View style={styles.titles}>
           {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
           {title && (
-            <Text style={styles.title} accessibilityRole="header">
+            <Text style={back ? styles.titleSub : styles.title} accessibilityRole="header">
               {title}
             </Text>
           )}
@@ -121,4 +121,6 @@ const styles = StyleSheet.create({
   titles: { flex: 1 },
   subtitle: { fontSize: 14, color: colors.textMuted },
   title: { fontSize: 26, fontWeight: '700', lineHeight: 32 },
+  // Undersider (med tilbage-knap): lidt mindre, så lange titler som "Del sundhedsdokument" står på én linje.
+  titleSub: { fontSize: 22, fontWeight: '700', lineHeight: 28 },
 });

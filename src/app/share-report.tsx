@@ -187,9 +187,11 @@ export default function ShareReportScreen() {
 
       {settings && !settings.myName && (
         <Pressable onPress={() => router.push('/coaching')} accessibilityRole="link" style={styles.link}>
-          <Text style={styles.linkText}>
-            {t.myName}: {t.myNameHint} ›
-          </Text>
+          <View style={styles.flex}>
+            <Text style={styles.linkText}>{t.myName}</Text>
+            <Text style={styles.small}>{t.myNameHint}</Text>
+          </View>
+          <Text style={styles.chevron}>›</Text>
         </Pressable>
       )}
       {error && <Text style={styles.error}>{t.nothingChosen}</Text>}
@@ -229,11 +231,13 @@ const styles = StyleSheet.create({
   periodText: { fontSize: 14, fontWeight: '600', color: colors.text },
   periodTextOn: { color: '#FFFFFF' },
   error: { fontSize: 14, fontWeight: '600', color: colors.error },
-  link: { minHeight: MIN_TOUCH, justifyContent: 'center' },
+  link: { minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md },
+  chevron: { fontSize: 22, fontWeight: '700', color: colors.accentDark },
   linkText: { fontSize: 14, fontWeight: '600', color: colors.accentDark },
   photoCard: { backgroundColor: colors.peach, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm, marginTop: spacing.md },
   photoTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
   photoText: { fontSize: 15, lineHeight: 22, color: colors.text },
   photoMsg: { fontSize: 14, fontWeight: '600', color: colors.accentDark },
   small: { fontSize: 13, lineHeight: 19, color: colors.textMuted },
+  flex: { flex: 1 },
 });

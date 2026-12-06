@@ -17,8 +17,8 @@ export function CostBox() {
       <Text style={styles.title} accessibilityRole="header">
         {t.costTitle}
       </Text>
-      <Text style={styles.text}>{t.costText(`${money(0.01)}–${money(0.03)}`)}</Text>
-      <Text style={styles.text}>{t.costExample(`${money(3)}–${money(7)}`, money(1))}</Text>
+      <Text style={styles.text}>{t.costText(money.range(0.01, 0.03))}</Text>
+      <Text style={styles.text}>{t.costExample(money.range(3, 7), money(1))}</Text>
       <Text style={styles.small}>{t.costSubscription}</Text>
 
       <View style={styles.usage} accessible>

@@ -719,7 +719,7 @@ export const en: Strings = {
     ai: "AI coach",
     trainer: "Your trainer",
     clients: "Clients",
-    moved: "🤝 Trainer and client is now under Coach ›",
+    moved: "🤝 Trainer and client is now under Coach",
     movedHint: "Message your trainer, send reports, paste codes – and clients if you’re a trainer.",
   },
   pdf: {
@@ -744,6 +744,7 @@ export const en: Strings = {
   },
   health: {
     title: "🩸 Share health document",
+    screenTitle: "🩸 Health document",
     hint: "E.g. a blood test result or a doctor’s note you want to show your trainer.",
     warning: "⚠️ Health information is especially sensitive. A personal trainer is not a healthcare professional – always let your doctor assess blood tests and other results.",
     consent: "I share my health information voluntarily and at my own risk",

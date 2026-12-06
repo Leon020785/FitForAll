@@ -13,7 +13,8 @@ type Mode = 'set' | 'auto';
  * "Mine spisetider": første og sidste måltid (± 30 min) eller "Ved ikke – giv mig et forslag".
  * Bruges i Profil og før den første kostplan.
  */
-export function EatingTimesPicker({ onChosen }: { onChosen?: (t: EatingTimes) => void }) {
+/** embedded: uden egen overskrift, når kortet står inde i et andet kort med overskrift. */
+export function EatingTimesPicker({ onChosen, embedded = false }: { onChosen?: (t: EatingTimes) => void; embedded?: boolean }) {
   const t = tr.eatingTimes;
   const { eatingTimes, setEatingTimes } = useProfile();
   const mode: Mode | null = eatingTimes?.mode ?? null;
@@ -29,12 +30,16 @@ export function EatingTimesPicker({ onChosen }: { onChosen?: (t: EatingTimes) =>
 
   return (
     <View style={styles.card}>
-      <Text style={styles.label} accessibilityRole="header">
-        {t.title}
-      </Text>
-      <Text style={styles.small}>{t.hint}</Text>
+      {!embedded && (
+        <>
+          <Text style={styles.label} accessibilityRole="header">
+            {t.title}
+          </Text>
+          <Text style={styles.small}>{t.hint}</Text>
+        </>
+      )}
 
-      <View style={styles.segment} accessibilityRole="radiogroup">
+      <View style={styles.choices} accessibilityRole="radiogroup">
         {(['set', 'auto'] as const).map((m) => {
           const selected = mode === m;
           return (
@@ -45,6 +50,9 @@ export function EatingTimesPicker({ onChosen }: { onChosen?: (t: EatingTimes) =>
               accessibilityState={{ selected }}
               style={StyleSheet.flatten([styles.option, selected && styles.optionSelected])}
             >
+              <View style={StyleSheet.flatten([styles.radio, selected && styles.radioOn])}>
+                {selected && <View style={styles.radioDot} />}
+              </View>
               <Text style={StyleSheet.flatten([styles.optionText, selected && styles.optionTextSelected])}>
                 {m === 'set' ? t.mine : t.auto}
               </Text>
@@ -102,11 +110,25 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   label: { fontSize: 16, fontWeight: '600', color: colors.text },
   small: { fontSize: 13, lineHeight: 19, color: colors.textMuted },
-  segment: { flexDirection: 'row', gap: spacing.xs, padding: spacing.xs, borderRadius: 14, backgroundColor: colors.lavender },
-  option: { flex: 1, minHeight: MIN_TOUCH, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  optionSelected: { backgroundColor: colors.accent },
-  optionText: { fontSize: 14, color: colors.text, textAlign: 'center' },
-  optionTextSelected: { fontWeight: '600', color: '#FFFFFF' },
+  // Lodrette valg, så lange tekster (fx svensk og arabisk) aldrig knækker midt i en knap.
+  choices: { gap: spacing.xs },
+  option: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: MIN_TOUCH,
+    borderRadius: 12,
+    paddingHorizontal: spacing.md,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  optionSelected: { borderColor: colors.accent, backgroundColor: colors.accentTint },
+  optionText: { flex: 1, fontSize: 15, color: colors.text },
+  optionTextSelected: { fontWeight: '600', color: colors.accentDark },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.textMuted, alignItems: 'center', justifyContent: 'center' },
+  radioOn: { borderColor: colors.accent },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent },
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   stepLabel: { flex: 1, fontSize: 15, color: colors.text },
   stepBtn: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, backgroundColor: colors.lavender, alignItems: 'center', justifyContent: 'center' },

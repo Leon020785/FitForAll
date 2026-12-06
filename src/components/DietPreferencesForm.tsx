@@ -111,6 +111,7 @@ const styles = StyleSheet.create({
   addRow: { flexDirection: 'row', gap: spacing.sm },
   input: {
     flex: 1,
+    minWidth: 0,
     minHeight: 52,
     borderWidth: 1.5,
     borderColor: '#C9CEC6',

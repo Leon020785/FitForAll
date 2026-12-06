@@ -167,9 +167,11 @@ export default function SharePlanScreen() {
       />
       {!settings?.myName && (
         <Pressable onPress={() => router.push('/coaching')} accessibilityRole="link" style={styles.link}>
-          <Text style={styles.linkText}>
-            {t.myName}: {t.myNameHint} ›
-          </Text>
+          <View style={styles.flex}>
+            <Text style={styles.linkText}>{t.myName}</Text>
+            <Text style={styles.small}>{t.myNameHint}</Text>
+          </View>
+          <Text style={styles.chevron}>›</Text>
         </Pressable>
       )}
       <Button label={t.shareButton} onPress={share} disabled={!training && !meal} />
@@ -242,6 +244,7 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
     marginTop: spacing.sm,
   },
-  link: { minHeight: MIN_TOUCH, justifyContent: 'center' },
+  link: { minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md },
+  chevron: { fontSize: 22, fontWeight: '700', color: colors.accentDark },
   linkText: { fontSize: 14, fontWeight: '600', color: colors.accentDark },
 });
