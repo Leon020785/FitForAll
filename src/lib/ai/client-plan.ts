@@ -106,3 +106,35 @@ export function parseTrainerMealReply(text: string): { reply: string; plan: Meal
     return { reply, plan: null };
   }
 }
+
+/**
+ * AI-vurdering til træneren: hvad er blevet bedre/dårligere mellem to rapporter, og hvad træneren
+ * kan gøre nu. Svaret er kort tekst (ingen JSON).
+ */
+export function buildProgressReviewPrompt(
+  before: ClientReport,
+  after: ClientReport,
+  rows: { key: string; before: number; after: number; changePct: number; direction: string }[],
+  trainerName: string,
+): string {
+  return [
+    `Du er FitForAll-assistenten for en personlig træner${trainerName ? ` (${trainerName})` : ''}. Svar altid på ${getReplyLanguage()}.`,
+    `Vurdér klienten ${after.name}s udvikling mellem to rapporter, kort og konkret til træneren.`,
+    'Struktur: 1) Det, der er gået godt (med tal). 2) Det, der er gået tilbage eller står stille (med tal). 3) 2–3 konkrete forslag til trænerens næste skridt (plan, belastning, vaner).',
+    'Brug kun tallene herunder – gæt aldrig. Er data spinkle (få træninger eller kort periode), så sig det.',
+    'Vægt og kcal: vurdér kun i forhold til klientens mål, hvis det fremgår; ellers beskriv ændringen neutralt.',
+    'Højst ca. 150 ord. Ingen diagnoser; ved smerter eller sygdom: anbefal læge eller fysioterapeut.',
+    '',
+    `Tidligere rapport (${before.createdDate}, ${before.days} dage):`,
+    ...describeClientReport(before),
+    '',
+    `Nyeste rapport (${after.createdDate}, ${after.days} dage):`,
+    ...describeClientReport(after),
+    '',
+    'Beregnet udvikling (pr. uge, direction = better/worse/same/neutral):',
+    ...rows.map((r) => `- ${r.key}: ${r.before} → ${r.after} (${r.changePct > 0 ? '+' : ''}${r.changePct} %, ${r.direction})`),
+    '',
+    'Regler:',
+    ...GUARDRAILS.map((g) => `- ${g}`),
+  ].join('\n');
+}

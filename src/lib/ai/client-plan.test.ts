@@ -1,5 +1,5 @@
 import type { ClientReport } from '../share/report';
-import { buildClientPlanSystemPrompt, buildTrainerMealSystemPrompt, describeClientReport, parseTrainerMealReply } from './client-plan';
+import { buildClientPlanSystemPrompt, buildProgressReviewPrompt, buildTrainerMealSystemPrompt, describeClientReport, parseTrainerMealReply } from './client-plan';
 
 const report: ClientReport = {
   clientId: 'a',
@@ -43,5 +43,11 @@ describe('træner-AI', () => {
     expect(ok.plan?.targetKcal).toBe(2200);
     expect(parseTrainerMealReply(JSON.stringify({ reply: 'x', plan: { targetKcal: 300, meals: [] } })).plan).toBeNull();
     expect(parseTrainerMealReply('bare tekst').reply).toBe('bare tekst');
+  });
+
+  it('AI-vurdering bygger på de beregnede tal', () => {
+    const p = buildProgressReviewPrompt(report, { ...report, createdDate: '2026-12-13' }, [{ key: 'minutes', before: 140, after: 180, changePct: 29, direction: 'better' }], 'Mads');
+    expect(p).toContain('minutes: 140 → 180 (+29 %, better)');
+    expect(p).toContain('gæt aldrig');
   });
 });

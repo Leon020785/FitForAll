@@ -1,7 +1,8 @@
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 
+import { LinkText } from '@/components/LinkText';
 import { ProgressCard } from '@/components/ProgressCard';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
@@ -12,6 +13,10 @@ import { formatDuration, formatPace, paceSecPerKm } from '@/lib/gps/track';
 import { formatNumber, getNumberLocale } from '@/lib/format';
 import { RECORD_KEYS, type RecordKey } from '@/lib/gps/records';
 import { loadClients, removeClient, type Client } from '@/lib/share/clients';
+import { pickModel, sendChat } from '@/lib/ai/chat';
+import { buildProgressReviewPrompt } from '@/lib/ai/client-plan';
+import { getAiConnection } from '@/lib/ai/key-store';
+import { useShareSettings } from '@/hooks/useShareSettings';
 import { compareReports } from '@/lib/share/progress';
 import type { ClientReport } from '@/lib/share/report';
 
@@ -23,6 +28,10 @@ export default function ClientScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [client, setClient] = useState<Client | null | undefined>(undefined);
   const [index, setIndex] = useState(0);
+  const [settings] = useShareSettings();
+  const [review, setReview] = useState<{ key: string; text: string } | null>(null);
+  const [reviewing, setReviewing] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
 
   useEffect(() => {
     loadClients().then((list) => setClient(list.find((c) => c.clientId === id) ?? null));
@@ -41,6 +50,32 @@ export default function ClientScreen() {
   // Udvikling: den valgte rapport sammenlignet med den forrige (ældre) rapport.
   const prev: ClientReport | undefined = client.reports[Math.min(index, client.reports.length - 1) + 1];
   const progressRows = prev ? compareReports(prev, r) : null;
+  const reviewKey = `${client.clientId}:${r.createdDate}:${prev?.createdDate ?? ''}`;
+
+  /** AI'en vurderer udviklingen mellem de to rapporter. */
+  const runReview = async () => {
+    if (!prev || !progressRows) return;
+    setReviewError(null);
+    const connection = await getAiConnection();
+    if (!connection) return setReviewError(tr.progress.aiNoConnection);
+    setReviewing(true);
+    try {
+      const model = await pickModel(connection.provider, connection.apiKey);
+      const text = await sendChat(
+        connection.provider,
+        connection.apiKey,
+        model,
+        buildProgressReviewPrompt(prev, r, progressRows, settings?.myName ?? ''),
+        [{ role: 'user', content: tr.progress.aiReview }],
+        { maxTokens: 1200 },
+      );
+      setReview({ key: reviewKey, text: text.trim() });
+    } catch {
+      setReviewError(tr.progress.aiError);
+    } finally {
+      setReviewing(false);
+    }
+  };
 
   const remove = () =>
     Alert.alert(t.removeClient, t.removeClientConfirm, [
@@ -84,6 +119,26 @@ export default function ClientScreen() {
       )}
 
       <ProgressCard rows={progressRows} previousDate={prev?.createdDate ?? null} />
+      {progressRows && (
+        <View style={styles.review}>
+          {review?.key === reviewKey ? (
+            <LinkText text={review.text} style={styles.text} />
+          ) : reviewing ? (
+            <View style={styles.reviewing}>
+              <ActivityIndicator color={colors.accent} />
+              <Text style={styles.small}>{tr.progress.aiReviewing}</Text>
+            </View>
+          ) : (
+            <Button label={tr.progress.aiReview} onPress={runReview} />
+          )}
+          {reviewError && <Text style={styles.reviewError}>{reviewError}</Text>}
+          {review?.key === reviewKey && (
+            <Link href={{ pathname: '/coach', params: { mode: 'trainerplan', client: client.clientId } }} asChild>
+              <Button label={tr.progress.aiAsk} variant="outline" />
+            </Link>
+          )}
+        </View>
+      )}
 
       <Section title={t.sections.overview} shown={!!r.activity}>
         {r.activity && (
@@ -214,6 +269,9 @@ function Bar({ label, value, max, unit, showOf = false }: { label: string; value
 }
 
 const styles = StyleSheet.create({
+  review: { backgroundColor: colors.lavender, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
+  reviewing: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  reviewError: { fontSize: 14, fontWeight: '600', color: colors.error },
   text: { fontSize: 15, lineHeight: 22, color: colors.text },
   big: { fontSize: 18, fontWeight: '700', color: colors.text },
   small: { fontSize: 13, lineHeight: 19, color: colors.textMuted },
