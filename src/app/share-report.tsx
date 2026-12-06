@@ -17,6 +17,7 @@ import { todayKey } from '@/lib/food-log/food-log';
 import { lastWeeks, parseGoal, totalsByWeek } from '@/lib/goals';
 import { validateProfile } from '@/lib/profile-validation';
 import { encodeShareCode } from '@/lib/share/code';
+import { shareProgressPhoto } from '@/lib/share/photo-share';
 import { buildReport, REPORT_PARTS, REPORT_PERIODS, type ReportPart } from '@/lib/share/report';
 import { addDays } from '@/lib/training/calendar';
 
@@ -31,6 +32,18 @@ export default function ShareReportScreen() {
   const [parts, setParts] = useState<ReportPart[]>(['training', 'trips', 'activity', 'goal']);
   const [days, setDays] = useState<number>(7);
   const [error, setError] = useState(false);
+  // Fremskridtsbilleder: kræver flueben ved "på eget ansvar".
+  const [photoConsent, setPhotoConsent] = useState(false);
+  const [photoMsg, setPhotoMsg] = useState<string | null>(null);
+  const sendPhoto = async (source: 'camera' | 'library') => {
+    const p = tr.photos;
+    if (!photoConsent) return setPhotoMsg(p.needConsent);
+    setPhotoMsg(null);
+    const result = await shareProgressPhoto(source, p.dialogTitle).catch(() => 'unavailable' as const);
+    if (result === 'shared') setPhotoMsg(p.sent);
+    else if (result === 'denied') setPhotoMsg(p.denied);
+    else if (result === 'unavailable') setPhotoMsg(p.unavailable);
+  };
 
   const toggle = (p: ReportPart) => setParts((prev) => (prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]));
 
@@ -120,6 +133,24 @@ export default function ShareReportScreen() {
       {error && <Text style={styles.error}>{t.nothingChosen}</Text>}
       <Button label={t.makeReport} onPress={make} disabled={parts.length === 0} />
       <Text style={styles.small}>{t.reportPrivacy}</Text>
+
+      {/* Fremskridtsbilleder – deles direkte af klienten selv, på eget ansvar */}
+      <View style={styles.photoCard}>
+        <Text style={styles.photoTitle} accessibilityRole="header">
+          {tr.photos.title}
+        </Text>
+        <Text style={styles.photoText}>{tr.photos.text}</Text>
+        <CheckRow label={tr.photos.consent} hint={tr.photos.consentHint} on={photoConsent} onPress={() => setPhotoConsent((v) => !v)} />
+        <Text style={styles.small}>{tr.photos.rules}</Text>
+        <Button label={tr.photos.take} onPress={() => sendPhoto('camera')} disabled={!photoConsent} />
+        <Button label={tr.photos.choose} variant="outline" onPress={() => sendPhoto('library')} disabled={!photoConsent} />
+        {photoMsg && (
+          <Text style={styles.photoMsg} accessibilityLiveRegion="polite">
+            {photoMsg}
+          </Text>
+        )}
+        <Text style={styles.small}>{tr.photos.tip}</Text>
+      </View>
     </Screen>
   );
 }
@@ -134,5 +165,9 @@ const styles = StyleSheet.create({
   error: { fontSize: 14, fontWeight: '600', color: colors.error },
   link: { minHeight: MIN_TOUCH, justifyContent: 'center' },
   linkText: { fontSize: 14, fontWeight: '600', color: colors.accentDark },
+  photoCard: { backgroundColor: colors.peach, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm, marginTop: spacing.md },
+  photoTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
+  photoText: { fontSize: 15, lineHeight: 22, color: colors.text },
+  photoMsg: { fontSize: 14, fontWeight: '600', color: colors.accentDark },
   small: { fontSize: 13, lineHeight: 19, color: colors.textMuted },
 });

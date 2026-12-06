@@ -232,6 +232,10 @@ export default function ClientScreen() {
         ))}
       </Section>
 
+      <Text style={styles.small}>
+        {tr.photos.title}: {tr.photos.trainerHint}
+      </Text>
+
       <Pressable onPress={remove} accessibilityRole="button" style={styles.remove}>
         <Text style={styles.removeText}>{t.removeClient}</Text>
       </Pressable>
