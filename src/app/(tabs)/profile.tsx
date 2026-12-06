@@ -139,6 +139,16 @@ export default function ProfileTab() {
         </Link>
       </View>
 
+      <Link href="/coaching" asChild>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr.share.hubButton} style={[styles.privacyCard, styles.coachingCard]}>
+          <View style={styles.flex}>
+            <Text style={styles.aiTitle}>{tr.share.hubButton}</Text>
+            <Text style={styles.muted}>{tr.share.hubHint}</Text>
+          </View>
+          <Text style={styles.chevron}>›</Text>
+        </Pressable>
+      </Link>
+
       <Link href="/privacy" asChild>
         <Pressable accessibilityRole="button" accessibilityLabel={tr.privacy.openButton} style={styles.privacyCard}>
           <Text style={styles.privacyIcon}>🔒</Text>
@@ -229,5 +239,6 @@ const styles = StyleSheet.create({
     minHeight: 64,
   },
   privacyIcon: { fontSize: 24 },
+  coachingCard: { backgroundColor: colors.mint },
   chevron: { fontSize: 24, fontWeight: '600', color: colors.accentDark },
 });
