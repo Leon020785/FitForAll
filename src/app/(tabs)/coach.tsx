@@ -34,6 +34,11 @@ import { useRecords } from '@/hooks/useRecords';
 import { getValue } from '@/lib/db';
 import { parseGoal } from '@/lib/goals';
 import { BODY_PHOTO_RULES } from '@/lib/ai/body-photo';
+import { buildClientPlanSystemPrompt } from '@/lib/ai/client-plan';
+import { loadClients } from '@/lib/share/clients';
+import { setPendingClientPlan } from '@/lib/share/pending';
+import type { ClientReport } from '@/lib/share/report';
+import { useShareSettings } from '@/hooks/useShareSettings';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { buildFoodLogInstruction, describeFoodLog, parseFoodLogReply } from '@/lib/ai/food-log-chat';
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
@@ -102,12 +107,23 @@ const TRAINING_PLAN_HREF = { pathname: '/training', params: { view: 'plan' } } a
  * Med ?mode=log fortæller brugeren, hvad de har spist, og gemmer det i "Spist i dag" (US-14).
  */
 export default function CoachScreen() {
-  const { mode, photo: photoParam, q } = useLocalSearchParams<{ mode?: string; photo?: string; q?: string }>();
+  const { mode, photo: photoParam, q, client: clientParam } = useLocalSearchParams<{ mode?: string; photo?: string; q?: string; client?: string }>();
   const planMode = mode === 'plan';
   const logMode = mode === 'log';
   const trainingMode = mode === 'training';
   const trainingPlanMode = mode === 'trainingplan';
   const bodyMode = mode === 'body';
+  // Træner-tilstand: AI'en laver en plan til en klient ud fra klientens rapport.
+  const clientPlanMode = mode === 'clientplan';
+  const [shareSettings] = useShareSettings();
+  const [clientInfo, setClientInfo] = useState<{ id: string; name: string; report: ClientReport } | null>(null);
+  useEffect(() => {
+    if (!clientPlanMode || !clientParam) return setClientInfo(null);
+    loadClients().then((list) => {
+      const c = list.find((x) => x.clientId === clientParam);
+      setClientInfo(c ? { id: c.clientId, name: c.name, report: c.reports[0] } : null);
+    });
+  }, [clientPlanMode, clientParam]);
   const { values, setValues, activity, setActivity, diet, setDiet, sports } = useProfile();
   const { level } = useDetailLevel();
   const { plan, selected, setPlan } = useMealPlan();
@@ -121,7 +137,7 @@ export default function CoachScreen() {
     loadRange,
     revision,
   } = useTraining();
-  const normalMode = !planMode && !logMode && !trainingMode && !trainingPlanMode && !bodyMode;
+  const normalMode = !planMode && !logMode && !trainingMode && !trainingPlanMode && !bodyMode && !clientPlanMode;
 
   // De sidste 14 dages træning og fremgang – så coachen kender brugeren uden at spørge.
   const [recentText, setRecentText] = useState('');
@@ -242,6 +258,7 @@ export default function CoachScreen() {
       if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow) + '\n' + PLAN_PHOTO_NOTE;
       else if (logMode) system += '\n' + buildFoodLogInstruction(foodToday, targetKcal) + '\n' + describeTraining(trainingToday);
       else if (trainingMode) system += '\n' + buildTrainingInstruction(trainingToday, weightKg);
+      else if (clientPlanMode && clientInfo) system = buildClientPlanSystemPrompt(clientInfo.report, shareSettings?.myName ?? '');
       else if (bodyMode)
         system += '\n' + [BODY_PHOTO_RULES, describeTrainingPlan(trainingPlan), recentText].join('\n');
       else if (trainingPlanMode)
@@ -269,7 +286,7 @@ export default function CoachScreen() {
         chosenModel,
         system,
         apiMessages,
-        planMode || trainingPlanMode
+        planMode || trainingPlanMode || clientPlanMode
           ? { json: true, maxTokens: 6000 }
           : logMode || trainingMode
             ? { json: true, maxTokens: 3000 }
@@ -294,7 +311,7 @@ export default function CoachScreen() {
           ...history,
           { role: 'assistant', content: result.reply, foodSuggestion: result.foods ?? undefined },
         ]);
-      } else if (trainingPlanMode) {
+      } else if (trainingPlanMode || clientPlanMode) {
         const result = parseTrainingPlanReply(reply);
         setMessages([
           ...history,
@@ -388,7 +405,7 @@ export default function CoachScreen() {
     setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, trainingPlanSaved: true } : m)));
   };
 
-  const showBack = planMode || logMode || trainingMode || trainingPlanMode || bodyMode;
+  const showBack = planMode || logMode || trainingMode || trainingPlanMode || bodyMode || clientPlanMode;
   const backTo = logMode
     ? LOG_HREF
     : trainingMode
@@ -397,7 +414,9 @@ export default function CoachScreen() {
         ? TRAINING_PLAN_HREF
         : bodyMode
           ? '/coach'
-          : '/plan';
+          : clientPlanMode && clientParam
+            ? ({ pathname: '/client', params: { id: clientParam } } as const)
+            : '/plan';
 
   if (connection === undefined) {
     return <ActivityIndicator style={styles.center} accessibilityLabel={tr.ai.loading} />;
@@ -430,7 +449,9 @@ export default function CoachScreen() {
                   ? t.planChatTitle
                   : bodyMode
                     ? t.bodyTitle
-                    : t.title
+                    : clientPlanMode
+                      ? tr.share.aiTitle(clientInfo?.name ?? '')
+                      : t.title
         }
         // Fra Kostplan eller "Spist i dag" er der en vej tilbage dertil.
         back={showBack}
@@ -499,7 +520,9 @@ export default function CoachScreen() {
                       ? t.trainingWelcome
                       : trainingPlanMode
                         ? t.planChatWelcome
-                        : t.welcome}</Text>
+                        : clientPlanMode
+                          ? tr.share.aiWelcome(clientInfo?.name ?? '')
+                          : t.welcome}</Text>
             </View>
             )
           }
@@ -577,7 +600,13 @@ export default function CoachScreen() {
                 <TrainingPlanCard
                   plan={item.trainingPlanSuggestion}
                   saved={item.trainingPlanSaved === true}
-                  onSave={() => saveTrainingPlan(index, item.trainingPlanSuggestion!)}
+                  onSave={() =>
+                    clientPlanMode && clientInfo
+                      ? (setPendingClientPlan({ training: item.trainingPlanSuggestion!, clientName: clientInfo.name }),
+                        router.push({ pathname: '/share-plan', params: { pending: '1' } }))
+                      : saveTrainingPlan(index, item.trainingPlanSuggestion!)
+                  }
+                  shareLabel={clientPlanMode && clientInfo ? tr.share.shareWith(clientInfo.name) : undefined}
                   onEdit={() => inputRef.current?.focus()}
                 />
               )}
@@ -802,16 +831,19 @@ function TrainingPlanCard({
   saved,
   onSave,
   onEdit,
+  shareLabel,
 }: {
   plan: TrainingPlan;
   saved: boolean;
   onSave: () => void;
   onEdit: () => void;
+  /** Træner-tilstand: knappen deler planen med klienten i stedet for at gemme den. */
+  shareLabel?: string;
 }) {
   const tp = tr.trainingPlan;
   return (
     <View style={styles.foodCard}>
-      <Text style={styles.cardTitle}>{saved ? t.planSaved : t.savePlanQuestion}</Text>
+      <Text style={styles.cardTitle}>{shareLabel ? plan.name : saved ? t.planSaved : t.savePlanQuestion}</Text>
       <Text style={styles.foodName}>{plan.name}</Text>
       <View style={styles.pills}>
         <Pill label={tp.levels[plan.level]} />
@@ -838,7 +870,7 @@ function TrainingPlanCard({
       ) : (
         <>
           <View style={styles.cardButtons}>
-            <Button label={t.save} variant="dark" style={styles.flex} onPress={onSave} />
+            <Button label={shareLabel ?? t.save} variant="dark" style={styles.flex} onPress={onSave} />
             <Button label={t.edit} variant="outline" style={styles.flex} onPress={onEdit} />
           </View>
           <Text style={styles.foodMeta}>{t.editPlanHint}</Text>
