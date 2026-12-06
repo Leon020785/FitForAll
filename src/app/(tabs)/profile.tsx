@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import { DetailLevelPicker } from '@/components/DetailLevelPicker';
+import { StepsToggle } from '@/components/StepsCard';
 import { DietPreferencesForm } from '@/components/DietPreferencesForm';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { SportPicker } from '@/components/SportPicker';
@@ -129,6 +130,7 @@ export default function ProfileTab() {
       <DetailLevelPicker />
       <DietPreferencesForm value={diet} onChange={setDiet} />
       <EatingTimesPicker />
+      <StepsToggle />
 
       <View style={styles.aiCard}>
         <View style={styles.aiText}>

@@ -53,6 +53,12 @@
         {
           "locationWhenInUsePermission": "FitForAll bruger din position, mens du optager en tur, så den kan måle distance og tempo. Ruten gemmes kun på din telefon."
         }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "FitForAll tæller dine skridt for at vise dagens forbrænding. Tallet bliver på telefonen."
+        }
       ]
     ],
     "experiments": {

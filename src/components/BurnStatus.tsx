@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
+import { useStepBurn } from '@/hooks/useSteps';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useTraining } from '@/context/TrainingContext';
 import { tr } from '@/i18n';
@@ -26,7 +27,10 @@ export function BurnStatus() {
     loadRange(weekStart(today), today).then(setWeek);
   }, [today, revision, loadRange]);
 
-  const day = sumBurned(entries);
+  const stepBurn = useStepBurn();
+  const trained = sumBurned(entries);
+  // Ekstra skridt tæller med i dagens forbrænding (ikke i ugen – Android kender kun dagens skridt).
+  const day = { ...trained, kcal: trained.kcal + stepBurn.extraKcal };
   const wk = sumBurned(week);
   return (
     <View style={styles.card} accessible accessibilityLabel={`${t.title}. ${t.today}: ${day.kcal} kcal. ${t.week}: ${wk.kcal} kcal`}>

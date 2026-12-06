@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { FoodLogView } from '@/components/FoodLogView';
+import { useStepBurn } from '@/hooks/useSteps';
 import { MealTimelineRow } from '@/components/MealTimelineRow';
 import { TipCard } from '@/components/TipCard';
 import { Button } from '@/components/ui/Button';
@@ -71,6 +72,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
   // Første gang: spørg om spisetider, før planen laves. Kortet bliver stående, så tiderne kan justeres.
   const [askTimes, setAskTimes] = useState(eatingTimes === undefined);
   const mealName = useMealName();
+  const stepBurn = useStepBurn();
   const { isEaten, toggle } = useMealEating();
 
   const [loading, setLoading] = useState(false);
@@ -173,7 +175,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
   }
 
   const totals = sumSelected(plan, selected);
-  const burnedToday = sumBurned(trainingToday).kcal;
+  const burnedToday = sumBurned(trainingToday).kcal + stepBurn.extraKcal;
   const eatenCount = plan.meals.filter((_, i) => isEaten(i)).length;
   const nextIndex = plan.meals.findIndex((_, i) => !isEaten(i));
   const nextMeal = nextIndex >= 0 ? plan.meals[nextIndex] : null;

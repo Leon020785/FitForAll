@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
+import { useStepBurn } from '@/hooks/useSteps';
 import { CalorieRing } from '@/components/ui/CalorieRing';
 import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
@@ -42,7 +43,8 @@ export function FoodLogView({ header }: { header: ReactNode }) {
 
   const profile = validateProfile(values);
   const { entries: workouts } = useTraining();
-  const burned = sumBurned(workouts).kcal;
+  const stepBurn = useStepBurn();
+  const burned = sumBurned(workouts).kcal + stepBurn.extraKcal;
   const baseTarget = profile.ok ? roundKcal(calculateTdee(profile.body, activity)) : null;
   // Valgmulighed A: dagsbehov (hverdag) + dagens loggede træning.
   const target = baseTarget === null ? null : baseTarget + roundKcal(burned);

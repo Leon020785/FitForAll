@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 
 import { LinkText } from '@/components/LinkText';
+import { useStepBurn } from '@/hooks/useSteps';
 import { ThinkingDots } from '@/components/ThinkingDots';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
@@ -145,6 +146,7 @@ export default function CoachScreen() {
   }, [trainerMode, clientParam]);
   const { values, setValues, activity, setActivity, diet, setDiet, sports, eatingTimes, setEatingTimes } = useProfile();
   const { level } = useDetailLevel();
+  const stepBurn = useStepBurn();
   const { plan, selected, setPlan } = useMealPlan();
   const { entries: foodToday, addItems } = useFoodLog();
   const {
@@ -212,7 +214,7 @@ export default function CoachScreen() {
     const parts: string[] = [t.welcomeHello];
     if (nextDay) parts.push(t.welcomeTraining(nextDay.name));
     if (p.ok) {
-      const target = roundKcal(calculateTdee(p.body, activity) + sumBurned(trainingToday).kcal);
+      const target = roundKcal(calculateTdee(p.body, activity) + sumBurned(trainingToday).kcal + stepBurn.extraKcal);
       const left = target - sumEntries(foodToday).kcal;
       if (left > 0) parts.push(t.welcomeKcal(formatNumber(roundKcal(left))));
     }
@@ -294,6 +296,7 @@ export default function CoachScreen() {
         sports,
         eatingTimes,
       });
+      if (stepBurn.on) system += '\n' + tr.steps.coach(formatNumber(stepBurn.steps), formatNumber(stepBurn.extraKcal));
       if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow) + '\n' + PLAN_PHOTO_NOTE;
       else if (logMode) system += '\n' + buildFoodLogInstruction(foodToday, targetKcal) + '\n' + describeTraining(trainingToday);
       else if (trainingMode) system += '\n' + buildTrainingInstruction(trainingToday, weightKg);

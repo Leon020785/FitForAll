@@ -6,6 +6,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Button } from '@/components/ui/Button';
+import { StepsCard } from '@/components/StepsCard';
+import { useStepBurn } from '@/hooks/useSteps';
 import { CalorieRing } from '@/components/ui/CalorieRing';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -38,6 +40,7 @@ export default function HomeScreen() {
   const { entries: food } = useFoodLog();
   const { entries: workouts, plan, active, loadRecentStrength, revision } = useTraining();
   const streak = useStreak();
+  const stepBurn = useStepBurn();
   const profile = validateProfile(values);
 
   const [hasAi, setHasAi] = useState(true);
@@ -60,7 +63,7 @@ export default function HomeScreen() {
   }, [plan, revision, loadRecentStrength]);
 
   const eaten = sumEntries(food);
-  const burned = sumBurned(workouts).kcal;
+  const burned = sumBurned(workouts).kcal + stepBurn.extraKcal;
   const target = profile.ok ? roundKcal(calculateTdee(profile.body, activity) + burned) : null;
   const left = target === null ? 0 : target - eaten.kcal;
   const animatedLeft = useCountUp(Math.abs(left));
@@ -94,6 +97,8 @@ export default function HomeScreen() {
           </Link>
         </View>
       )}
+
+      <StepsCard />
 
       <Text style={styles.eyebrowDark} accessibilityRole="header">
         {t.nextStep.toUpperCase()}
