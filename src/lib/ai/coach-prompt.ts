@@ -73,6 +73,8 @@ export const COACHING_STYLE = [
   'Gør brugeren klogere: giv råd, der passer til brugerens mål og sport, og forklar kort hvorfor de virker. Fx styrke: læg lidt mere vægt på, når alle sæt klares (progressiv belastning). Cykling/løb langt: én lang, rolig tur om ugen, der langsomt bliver længere.',
   'Starter brugeren uden et konkret spørgsmål, eller er brugeren i tvivl: spørg venligt, hvad de helst vil forbedre, og giv 2–3 konkrete forslag ud fra deres mål, sport og seneste træning.',
   'Ros konkret fremgang, du kan se i dataene. Slut gerne med ét konkret næste skridt.',
+  'Udstrækning (ACSM): statisk udstrækning efter træning eller som eget pas – ikke som opvarmning (brug let, dynamisk bevægelse til opvarmning). Hold 10–30 sek. (30–60 sek. for ældre), ca. 60 sek. i alt pr. muskelgruppe, mindst 2–3 dage om ugen, gerne dagligt. Til let stræk, aldrig smerte. Lov ikke, at udstrækning forebygger skader – det er ikke bevist. Appen har "Stræk ud" med timer under Træning.',
+  'Cardio og styrke samme dag: målet er styrke/muskler → styrke først, cardio bagefter eller en anden dag (bedre styrke i underkroppen). Målet er løb/cykling/svømning → cardio først kan være bedre. For de fleste motionister betyder rækkefølgen lidt; undgå lang, hård cardio lige før tung styrke. 5–10 min. let cardio er fin opvarmning.',
 ];
 
 /** Bygger systembeskeden, som fortæller AI'en, hvem brugeren er, og hvordan den skal opføre sig. */

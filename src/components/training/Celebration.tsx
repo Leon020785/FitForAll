@@ -19,6 +19,8 @@ export interface CelebrationData {
   record: PersonalRecord | null;
   weekDone: number;
   weekPlanned: number | null;
+  /** Udstrækninger til de trænede muskler ("Stræk ud"). */
+  stretches: string[];
 }
 
 const CONFETTI_COLORS = [colors.ringStart, colors.ringEnd, colors.gold, colors.burn];
@@ -68,7 +70,7 @@ function Confetti() {
 }
 
 /** Skærmen efter "Færdig": fejrer passet og en evt. ny rekord. */
-export function Celebration({ data, onDone }: { data: CelebrationData; onDone: () => void }) {
+export function Celebration({ data, onDone, onStretch }: { data: CelebrationData; onDone: () => void; onStretch?: () => void }) {
   const t = tr.workout;
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
@@ -123,8 +125,13 @@ export function Celebration({ data, onDone }: { data: CelebrationData; onDone: (
       </View>
 
       <View style={styles.buttons}>
-        <Pressable onPress={onDone} accessibilityRole="button" style={styles.primary}>
-          <Text style={styles.primaryText}>{t.finish}</Text>
+        {onStretch && (
+          <Pressable onPress={onStretch} accessibilityRole="button" style={styles.stretch}>
+            <Text style={styles.primaryText}>{tr.stretch.celebrationButton}</Text>
+          </Pressable>
+        )}
+        <Pressable onPress={onDone} accessibilityRole="button" style={onStretch ? styles.secondary : styles.primary}>
+          <Text style={onStretch ? styles.secondaryText : styles.primaryText}>{t.finish}</Text>
         </Pressable>
         <Pressable
           onPress={() => Share.share({ message: t.shareMessage(data.name, data.minutes) }).catch(() => undefined)}
@@ -165,6 +172,7 @@ const styles = StyleSheet.create({
   buttons: { gap: 10 },
   primary: { minHeight: 56, borderRadius: radius.md, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   primaryText: { fontSize: 17, fontWeight: '600', color: colors.ink },
+  stretch: { minHeight: 56, borderRadius: radius.md, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   secondary: { minHeight: MIN_TOUCH + 4, borderRadius: 16, borderWidth: 1.5, borderColor: '#4A5056', alignItems: 'center', justifyContent: 'center' },
   secondaryText: { fontSize: 15, fontWeight: '600', color: '#FFFFFF' },
 });

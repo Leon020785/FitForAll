@@ -27,6 +27,8 @@ import {
   type ActiveSet,
   type ActiveWorkout,
 } from '@/lib/training/active';
+import { resolveExercise } from '@/lib/exercises/library';
+import { stretchesFor } from '@/lib/stretches';
 
 const t = tr.workout;
 
@@ -140,6 +142,17 @@ export default function WorkoutScreen() {
       record,
       weekDone: week.filter((e) => e.planDayId !== null).length,
       weekPlanned: plan?.daysPerWeek ?? null,
+      stretches: stretchesFor(
+        // Planens øvelser har engelsk navn/id, så de findes sikrest i biblioteket.
+        [
+          ...new Set(
+            [...(plan?.days.find((d) => d.id === active.planDayId)?.exercises ?? []), ...workout.exercises.map((e) => ({ name: e.name }))].flatMap(
+              (e) => resolveExercise(e)?.primary ?? [],
+            ),
+          ),
+        ],
+        workout.type === 'cardio',
+      ),
     });
     setActive(null);
   };
@@ -159,7 +172,13 @@ export default function WorkoutScreen() {
     ]);
 
   if (saved) {
-    return <Celebration data={saved} onDone={() => router.navigate('/training')} />;
+    return (
+      <Celebration
+        data={saved}
+        onDone={() => router.navigate('/training')}
+        onStretch={() => router.replace({ pathname: '/stretch', params: { s: saved.stretches.join(',') } })}
+      />
+    );
   }
 
   if (notFound && !active) {
