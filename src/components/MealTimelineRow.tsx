@@ -5,6 +5,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, radius } from '@/constants/theme';
 import { tr } from '@/i18n';
+import { useMealName } from '@/hooks/useMealName';
 import { formatNumber } from '@/lib/format';
 import type { Meal, MealOption, MealSlot } from '@/lib/meal-plan/types';
 
@@ -80,6 +81,7 @@ export function MealTimelineRow({ index, meal, option, eaten, isNext, showProtei
   const optionCount = meal.options.length;
   const optionIndex = Math.max(0, meal.options.indexOf(option));
   const style = SLOT_STYLE[meal.slot];
+  const name = useMealName()(meal.slot, index);
   return (
     <View style={styles.row}>
       <View style={styles.rail}>
@@ -89,13 +91,13 @@ export function MealTimelineRow({ index, meal, option, eaten, isNext, showProtei
       <View style={[styles.card, isNext && styles.cardNext, eaten && styles.cardDone]}>
         <View style={styles.top}>
           <Link href={{ pathname: '/meal', params: { index: String(index) } }} asChild>
-            <Pressable accessibilityRole="button" accessibilityLabel={`${t.slots[meal.slot]}: ${option.name}`} style={styles.main}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`${name}: ${option.name}`} style={styles.main}>
               <View style={[styles.icon, { backgroundColor: style.bg }]}>
                 <SlotIcon slot={meal.slot} />
               </View>
               <View style={styles.flex}>
                 <View style={styles.slotRow}>
-                  <Text style={styles.slot}>{t.slots[meal.slot]}</Text>
+                  <Text style={styles.slot}>{name}</Text>
                   {isNext && (
                     <View style={styles.nextPill}>
                       <Text style={styles.nextText}>{t.nextMeal}</Text>
@@ -146,14 +148,14 @@ const styles = StyleSheet.create({
   card: { flex: 1, gap: 6, backgroundColor: colors.card, borderRadius: radius.md, padding: 12, borderWidth: 2, borderColor: 'transparent' },
   top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   swap: { alignSelf: 'flex-start', minHeight: 40, paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.lavender, justifyContent: 'center' },
-  swapText: { fontSize: 13, fontWeight: '600', color: '#5B3FA0' },
-  cardNext: { borderColor: colors.ink },
+  swapText: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
+  cardNext: { borderColor: colors.accent },
   cardDone: { opacity: 0.75 },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH },
   icon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   slotRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   slot: { fontSize: 12, color: colors.textMuted },
-  nextPill: { paddingHorizontal: 8, paddingVertical: 1, borderRadius: 999, backgroundColor: colors.ink },
+  nextPill: { paddingHorizontal: 8, paddingVertical: 1, borderRadius: 999, backgroundColor: colors.accent },
   nextText: { fontSize: 11, fontWeight: '600', color: '#FFFFFF' },
   name: { fontSize: 15, fontWeight: '600', lineHeight: 20 },
   meta: { fontSize: 12, color: colors.textMuted },

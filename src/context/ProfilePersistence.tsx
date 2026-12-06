@@ -2,6 +2,8 @@ import * as SecureStore from 'expo-secure-store';
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { parseStoredProfile, serializeProfile } from '@/lib/profile-storage';
+import { setAiAgeGate } from '@/lib/ai/key-store';
+import { parseAge } from '@/lib/age';
 
 import { useDetailLevel } from './DetailLevelContext';
 import { useProfile } from './ProfileContext';
@@ -13,7 +15,7 @@ const STORAGE_KEY = 'profile_v1';
  * indlæser den ved opstart. Profilen indeholder sundhedsdata, derfor krypteret.
  */
 export function ProfilePersistence({ children }: { children: ReactNode }) {
-  const { values, setValues, activity, setActivity, diet, setDiet, sports, setSports } = useProfile();
+  const { values, setValues, activity, setActivity, diet, setDiet, sports, setSports, eatingTimes, setEatingTimes } = useProfile();
   const { level, setLevel } = useDetailLevel();
   const [loaded, setLoaded] = useState(false);
 
@@ -28,6 +30,7 @@ export function ProfilePersistence({ children }: { children: ReactNode }) {
           setDiet(stored.diet);
           setLevel(stored.detailLevel);
           setSports(stored.sports);
+          setEatingTimes(stored.eatingTimes);
         }
       })
       .catch(() => {
@@ -43,11 +46,16 @@ export function ProfilePersistence({ children }: { children: ReactNode }) {
     if (!loaded) return;
     SecureStore.setItemAsync(
       STORAGE_KEY,
-      serializeProfile({ values, activity, diet, detailLevel: level, sports }),
+      serializeProfile({ values, activity, diet, detailLevel: level, sports, eatingTimes }),
     ).catch(() => {
       // Fejl ved gem må ikke vælte appen; næste ændring prøver igen.
     });
-  }, [loaded, values, activity, diet, level, sports]);
+  }, [loaded, values, activity, diet, level, sports, eatingTimes]);
+
+  // AI-spærring for børn følger altid profilens alder.
+  useEffect(() => {
+    setAiAgeGate(parseAge(values.age));
+  }, [values.age]);
 
   // Vis først appen, når profilen er indlæst (tager typisk få millisekunder).
   return loaded ? <>{children}</> : null;

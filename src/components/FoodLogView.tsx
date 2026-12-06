@@ -3,6 +3,8 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
+import { isMinor } from '@/lib/age';
+import { useStepBurn } from '@/hooks/useSteps';
 import { CalorieRing } from '@/components/ui/CalorieRing';
 import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
@@ -10,13 +12,15 @@ import { Text } from '@/components/ui/Text';
 import { colors, fonts, MIN_TOUCH, radius, shadow, spacing } from '@/constants/theme';
 import { useDetailLevel } from '@/context/DetailLevelContext';
 import { useFoodLog } from '@/context/FoodLogContext';
-import { useMealPlan } from '@/context/MealPlanContext';
+import { useMealName } from '@/hooks/useMealName';
 import { useProfile } from '@/context/ProfileContext';
+import { dayOffsetHours, isShiftedDay } from '@/lib/eating-times';
+import { useMealPlan } from '@/context/MealPlanContext';
 import { useTraining } from '@/context/TrainingContext';
 import { useMealEating } from '@/hooks/useMealEating';
 import { tr } from '@/i18n';
-import { calculateTdee } from '@/lib/energy';
-import { groupByDayPart, sumEntries, validateManualEntry, type ManualInput } from '@/lib/food-log/food-log';
+import { energyTarget } from '@/lib/energy';
+import { DAY_PARTS, entryPart, groupByDayPart, sumEntries, validateManualEntry, type ManualInput } from '@/lib/food-log/food-log';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { validateProfile } from '@/lib/profile-validation';
 import { sumBurned } from '@/lib/training/training';
@@ -29,8 +33,9 @@ const EMPTY_FORM: ManualInput = { name: '', kcal: '', protein: '', carbs: '', fa
  * Viser dagens total i forhold til dagsbehovet – fx for dem, der tror, de spiser nok.
  */
 export function FoodLogView({ header }: { header: ReactNode }) {
-  const { entries, addItems, removeEntry } = useFoodLog();
-  const { values, activity } = useProfile();
+  const { entries, addItems, removeEntry, moveEntry } = useFoodLog();
+  const [moving, setMoving] = useState<string | null>(null);
+  const { values, activity, eatingTimes } = useProfile();
   const { level } = useDetailLevel();
 
   const [adding, setAdding] = useState(false);
@@ -39,8 +44,12 @@ export function FoodLogView({ header }: { header: ReactNode }) {
 
   const profile = validateProfile(values);
   const { entries: workouts } = useTraining();
-  const burned = sumBurned(workouts).kcal;
-  const baseTarget = profile.ok ? roundKcal(calculateTdee(profile.body, activity)) : null;
+  const stepBurn = useStepBurn();
+  const burned = sumBurned(workouts).kcal + stepBurn.extraKcal;
+  const base = profile.ok ? energyTarget(profile.body, activity) : null;
+  const baseTarget = base === null ? null : roundKcal(base);
+  // Under 18: intet kaloriemål – kun hvad man har spist (se lib/age.ts).
+  const minor = profile.ok && isMinor(profile.body.ageYears);
   // Valgmulighed A: dagsbehov (hverdag) + dagens loggede træning.
   const target = baseTarget === null ? null : baseTarget + roundKcal(burned);
   const total = sumEntries(entries);
@@ -50,6 +59,10 @@ export function FoodLogView({ header }: { header: ReactNode }) {
 
   // Forslag: det første måltid i kostplanen, der ikke er krydset af endnu.
   const { plan, selected } = useMealPlan();
+  const mealName = useMealName();
+  const offset = dayOffsetHours(eatingTimes);
+  // Forskudt dag: "Start på dagen" i stedet for "Morgen" osv.
+  const partNames = isShiftedDay(eatingTimes) ? tr.eatingTimes.relativeParts : t.parts;
   const { isEaten, toggle } = useMealEating();
   const nextIndex = plan ? plan.meals.findIndex((_, i) => !isEaten(i)) : -1;
   const suggestion =
@@ -57,7 +70,7 @@ export function FoodLogView({ header }: { header: ReactNode }) {
       ? (() => {
           const meal = plan.meals[nextIndex];
           const option = meal.options[selected[nextIndex] ?? 0] ?? meal.options[0];
-          return { index: nextIndex, text: t.suggestion(tr.plan.slots[meal.slot], option.name, formatNumber(option.kcal)) };
+          return { index: nextIndex, text: t.suggestion(mealName(meal.slot, nextIndex), option.name, formatNumber(option.kcal)) };
         })()
       : null;
 
@@ -122,7 +135,8 @@ export function FoodLogView({ header }: { header: ReactNode }) {
             {level === 'detailed' ? t.macros(total.proteinG, total.carbsG, total.fatG) : t.protein(total.proteinG)}
           </Text>
         )}
-        {target === null && (
+        {minor && <Text style={styles.small}>{tr.youth.noTarget}</Text>}
+        {target === null && !minor && (
           <>
             <Text style={styles.small}>{t.noProfile}</Text>
             <Link href="/profile-edit" asChild>
@@ -200,11 +214,12 @@ export function FoodLogView({ header }: { header: ReactNode }) {
       {entries.length === 0 ? (
         <Text style={styles.empty}>{t.empty}</Text>
       ) : (
-        groupByDayPart(entries).map(({ part, entries: rows }) => (
+        groupByDayPart(entries, offset).map(({ part, entries: rows }) => (
           <View key={part} style={styles.list}>
-            <Text style={styles.part}>{t.parts[part]}</Text>
+            <Text style={styles.part}>{partNames[part]}</Text>
             {rows.map((e) => (
-              <View key={e.id} style={styles.entry}>
+              <View key={e.id}>
+                <View style={styles.entry}>
                 <View style={styles.flex}>
                   <Text style={styles.entryName}>{e.name}</Text>
                   <Text style={styles.small}>
@@ -226,6 +241,32 @@ export function FoodLogView({ header }: { header: ReactNode }) {
                 >
                   <Text style={styles.removeText}>×</Text>
                 </Pressable>
+                </View>
+                <Pressable
+                  onPress={() => setMoving(moving === e.id ? null : e.id)}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: moving === e.id }}
+                  style={styles.moveBtn}
+                >
+                  <Text style={styles.moveText}>↕ {t.move}</Text>
+                </Pressable>
+                {moving === e.id && (
+                  <View style={styles.moveRow} accessibilityLabel={t.moveTo(e.name)}>
+                    {DAY_PARTS.filter((p) => p !== entryPart(e, offset)).map((p) => (
+                      <Pressable
+                        key={p}
+                        onPress={() => {
+                          moveEntry(e.id, p);
+                          setMoving(null);
+                        }}
+                        accessibilityRole="button"
+                        style={styles.moveChip}
+                      >
+                        <Text style={styles.moveChipText}>{partNames[p]}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                )}
               </View>
             ))}
           </View>
@@ -239,13 +280,18 @@ export function FoodLogView({ header }: { header: ReactNode }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  moveBtn: { alignSelf: 'flex-start', minHeight: 36, justifyContent: 'center', paddingHorizontal: 4 },
+  moveText: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
+  moveRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, paddingBottom: spacing.sm },
+  moveChip: { minHeight: 40, paddingHorizontal: 12, borderRadius: 20, backgroundColor: colors.lavender, justifyContent: 'center' },
+  moveChipText: { fontSize: 13, fontWeight: '700', color: colors.accentDark },
   small: { fontSize: 13, color: colors.textMuted },
   totalCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm, ...shadow },
   ringRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   ringText: { flex: 1, gap: 4 },
   actions: { flexDirection: 'row', gap: spacing.sm },
   action: { flex: 1, minHeight: 72, borderRadius: radius.md, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', gap: 4, padding: spacing.sm },
-  actionDark: { backgroundColor: colors.ink },
+  actionDark: { backgroundColor: colors.accent },
   actionOn: { backgroundColor: colors.mint },
   actionIcon: { fontSize: 20 },
   actionText: { fontSize: 13, fontWeight: '600', textAlign: 'center' },

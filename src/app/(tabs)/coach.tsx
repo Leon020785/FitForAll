@@ -1,11 +1,11 @@
 import { Link, router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   FlatList,
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -16,6 +16,9 @@ import {
 } from 'react-native';
 
 import { LinkText } from '@/components/LinkText';
+import { AiAvatar } from '@/components/AiAvatar';
+import { isMinor } from '@/lib/age';
+import { useStepBurn } from '@/hooks/useSteps';
 import { ThinkingDots } from '@/components/ThinkingDots';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
@@ -29,7 +32,29 @@ import { useTraining } from '@/context/TrainingContext';
 import { useProfile } from '@/context/ProfileContext';
 import { tr } from '@/i18n';
 import { ChatError, pickModel, sendChat, type ChatErrorCode, type ChatMessage } from '@/lib/ai/chat';
+import { formatRecord } from '@/components/RecordsCard';
+import { useRecords } from '@/hooks/useRecords';
+import { getValue } from '@/lib/db';
+import { parseGoal } from '@/lib/goals';
+import { BODY_PHOTO_RULES } from '@/lib/ai/body-photo';
+import { buildClientPlanSystemPrompt, buildTrainerMealSystemPrompt, parseTrainerMealReply } from '@/lib/ai/client-plan';
+import { storeInLibrary } from '@/lib/share/library';
+import type { MealPlan } from '@/lib/meal-plan/types';
+import { loadClients } from '@/lib/share/clients';
+import type { ClientReport } from '@/lib/share/report';
+import { useShareSettings } from '@/hooks/useShareSettings';
+import { ClientsSection } from '@/components/ClientsSection';
+import { TrainerHub } from '@/components/TrainerHub';
+import { Segmented } from '@/components/ui/Segmented';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
+import { getWaterToday } from '@/hooks/useWater';
+import { getSleepForCoach } from '@/hooks/useSleep';
+import { addSupplement, loadSupplements } from '@/hooks/useSupplements';
+import { describeSupplements, extractSupplementTags, SUPPLEMENT_PROMPT, type SupplementTime } from '@/lib/supplements';
+import { splitMinutes } from '@/lib/sleep';
+import { formatLiters, waterGoalMl } from '@/lib/water';
+import { extractFeatureTag, featurePromptLines, type FeatureId } from '@/lib/discover';
+import { openFeature } from '@/components/DiscoverCard';
 import { buildFoodLogInstruction, describeFoodLog, parseFoodLogReply } from '@/lib/ai/food-log-chat';
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
 import {
@@ -41,19 +66,25 @@ import {
   type ProfileSuggestion,
 } from '@/lib/ai/plan-chat';
 import { PROVIDERS } from '@/lib/ai/providers';
-import { buildTrainingInstruction, describeTraining, parseTrainingReply } from '@/lib/ai/training-chat';
+import { buildTrainingInstruction, describeRecentTraining, describeTraining, parseTrainingReply } from '@/lib/ai/training-chat';
+import { buildReport } from '@/lib/training/report';
+import { addDays } from '@/lib/training/calendar';
+import { todayKey } from '@/lib/food-log/food-log';
 import {
   buildTrainingPlanInstruction,
   describeTrainingPlan,
   parseTrainingPlanReply,
 } from '@/lib/ai/training-plan-chat';
-import { calculateTdee } from '@/lib/energy';
+import { energyTarget } from '@/lib/energy';
 import { sumEntries, type FoodItem } from '@/lib/food-log/food-log';
 import { pickFoodPhoto, type FoodPhoto } from '@/lib/food-photo';
 import { nextPlanDay, type PlanDay, type TrainingPlan } from '@/lib/training/plan';
 import { sumBurned, totalVolume, workoutKcal, type Workout } from '@/lib/training/training';
-import { formatNumber, roundKcal } from '@/lib/format';
+import { formatNumber, getNumberLocale, roundKcal } from '@/lib/format';
 import { validateProfile, type ProfileFormValues } from '@/lib/profile-validation';
+
+/** Coach-fanens tre visninger. */
+type CoachView = 'ai' | 'trainer' | 'clients';
 
 const t = tr.coach;
 
@@ -62,12 +93,21 @@ type UiMessage = ChatMessage & {
   planUpdated?: boolean;
   profileSuggestion?: ProfileSuggestion;
   profileSaved?: boolean;
+  eatingTimesSuggestion?: { first: string; last: string };
+  eatingTimesSaved?: boolean;
   foodSuggestion?: FoodItem[];
   foodSaved?: boolean;
   trainingSuggestion?: Workout[];
   trainingSaved?: boolean;
   trainingPlanSuggestion?: TrainingPlan;
   trainingPlanSaved?: boolean;
+  /** Træner-tilstand: kostplan foreslået af AI'en. */
+  mealPlanSuggestion?: MealPlan;
+  /** Funktion i appen, som coachen foreslår at åbne ([[open:id]]). */
+  feature?: FeatureId;
+  /** Vitaminer, som coachen foreslår ([[supplement:…]]). */
+  supplementSuggestions?: { name: string; amount: string; time: SupplementTime }[];
+  supplementsAdded?: string[];
   /** Lokal sti til et madfoto, der blev sendt med (kun til visning). */
   imageUri?: string;
 };
@@ -77,6 +117,8 @@ const TRAINING_HREF = { pathname: '/training', params: { view: 'today' } } as co
 
 /** Forslag i den almindelige chat. Nogle sendes som besked, andre åbner den rette chat. */
 const SUGGESTIONS: { key: keyof typeof tr.coach.suggestions; href?: Href }[] = [
+  { key: 'improve' },
+  { key: 'body', href: { pathname: '/coach', params: { mode: 'body' } } },
   { key: 'dinner' },
   { key: 'logFood', href: { pathname: '/coach', params: { mode: 'log' } } },
   { key: 'warmup' },
@@ -92,13 +134,38 @@ const TRAINING_PLAN_HREF = { pathname: '/training', params: { view: 'plan' } } a
  * Med ?mode=log fortæller brugeren, hvad de har spist, og gemmer det i "Spist i dag" (US-14).
  */
 export default function CoachScreen() {
-  const { mode, photo: photoParam, q } = useLocalSearchParams<{ mode?: string; photo?: string; q?: string }>();
+  const { mode, photo: photoParam, q, client: clientParam, view: viewParam } = useLocalSearchParams<{
+    mode?: string;
+    photo?: string;
+    q?: string;
+    client?: string;
+    view?: string;
+  }>();
   const planMode = mode === 'plan';
   const logMode = mode === 'log';
   const trainingMode = mode === 'training';
   const trainingPlanMode = mode === 'trainingplan';
-  const { values, setValues, activity, setActivity, diet, setDiet, sports } = useProfile();
+  const bodyMode = mode === 'body';
+  // Træner-tilstand: AI'en laver en plan til en klient ud fra klientens rapport.
+  const clientPlanMode = mode === 'clientplan' || mode === 'trainerplan';
+  const trainerMealMode = mode === 'trainermeal';
+  const trainerMode = clientPlanMode || trainerMealMode;
+  const [shareSettings] = useShareSettings();
+  const [clientInfo, setClientInfo] = useState<{ id: string; name: string; report: ClientReport } | null>(null);
+  useEffect(() => {
+    if (!trainerMode || !clientParam) return setClientInfo(null);
+    loadClients().then((list) => {
+      const c = list.find((x) => x.clientId === clientParam);
+      setClientInfo(c ? { id: c.clientId, name: c.name, report: c.reports[0] } : null);
+    });
+  }, [trainerMode, clientParam]);
+  const { values, setValues, activity, setActivity, diet, setDiet, sports, eatingTimes, setEatingTimes } = useProfile();
+  const youngUser = (() => {
+    const p = validateProfile(values);
+    return p.ok && isMinor(p.body.ageYears);
+  })();
   const { level } = useDetailLevel();
+  const stepBurn = useStepBurn();
   const { plan, selected, setPlan } = useMealPlan();
   const { entries: foodToday, addItems } = useFoodLog();
   const {
@@ -107,8 +174,53 @@ export default function CoachScreen() {
     plan: trainingPlan,
     setPlan: setTrainingPlan,
     loadRecentStrength,
+    loadRange,
+    revision,
   } = useTraining();
-  const normalMode = !planMode && !logMode && !trainingMode && !trainingPlanMode;
+  const normalMode = !planMode && !logMode && !trainingMode && !trainingPlanMode && !bodyMode && !trainerMode;
+
+  // Coach-fanen samler al hjælp: AI-coach, din træner og (for trænere) klienter.
+  const [view, setView] = useState<CoachView>('ai');
+  useEffect(() => {
+    if (viewParam === 'ai' || viewParam === 'trainer' || viewParam === 'clients') setView(viewParam);
+  }, [viewParam]);
+  const isTrainer = shareSettings?.isTrainer === true;
+  const activeView: CoachView = view === 'clients' && !isTrainer ? 'trainer' : view;
+  const viewSwitch = (
+    <Segmented<CoachView>
+      options={[
+        { value: 'ai', label: tr.coachTabs.ai },
+        { value: 'trainer', label: tr.coachTabs.trainer },
+        ...(isTrainer ? [{ value: 'clients' as const, label: tr.coachTabs.clients }] : []),
+      ]}
+      value={activeView}
+      onChange={setView}
+    />
+  );
+
+  // De sidste 14 dages træning og fremgang – så coachen kender brugeren uden at spørge.
+  const [recentText, setRecentText] = useState('');
+  const { records } = useRecords();
+  const [goalText, setGoalText] = useState('');
+  useEffect(() => {
+    getValue('weekly_goal')
+      .then((raw) => {
+        const g = parseGoal(raw);
+        setGoalText(g ? `Brugerens ugemål: ${g.target} ${g.kind === 'all' ? 'min træning' : `km ${g.kind}`} om ugen.` : '');
+      })
+      .catch(() => undefined);
+  }, [revision]);
+  const recordsText =
+    records.length > 0
+      ? `Personlige rekorder (GPS): ${records.map((r) => `${tr.records.names[r.key]} ${formatRecord(r)} (${r.date})`).join(', ')}.`
+      : '';
+  useEffect(() => {
+    const to = todayKey();
+    const from = addDays(to, -13);
+    loadRange(from, to)
+      .then((entries) => setRecentText(describeRecentTraining(buildReport(entries, trainingPlan, from, to), sumBurned(entries).kcal)))
+      .catch(() => setRecentText(''));
+  }, [loadRange, revision, trainingPlan]);
 
   // Personlig velkomst: dagens pas og hvor mange kcal der mangler.
   const [nextDay, setNextDay] = useState<PlanDay | null>(null);
@@ -120,8 +232,9 @@ export default function CoachScreen() {
     const p = validateProfile(values);
     const parts: string[] = [t.welcomeHello];
     if (nextDay) parts.push(t.welcomeTraining(nextDay.name));
-    if (p.ok) {
-      const target = roundKcal(calculateTdee(p.body, activity) + sumBurned(trainingToday).kcal);
+    const base = p.ok ? energyTarget(p.body, activity) : null;
+    if (base !== null) {
+      const target = roundKcal(base + sumBurned(trainingToday).kcal + stepBurn.extraKcal);
       const left = target - sumEntries(foodToday).kcal;
       if (left > 0) parts.push(t.welcomeKcal(formatNumber(roundKcal(left))));
     }
@@ -164,6 +277,8 @@ export default function CoachScreen() {
     text: string,
     override?: { values: ProfileFormValues; activity: typeof activity; diet: typeof diet },
   ) => {
+    // Luk tastaturet, så man kan se svaret uden at trykke på skærmen først.
+    Keyboard.dismiss();
     const attached = photo;
     const defaultPhotoText = logMode
       ? t.photoDefaultText
@@ -171,7 +286,9 @@ export default function CoachScreen() {
         ? t.photoDefaultTraining
         : planMode
           ? t.photoDefaultPlan
-          : t.photoDefaultChat;
+          : bodyMode
+            ? t.photoDefaultBody
+            : t.photoDefaultChat;
     const content = text.trim() || (attached ? defaultPhotoText : '');
     if (!content || !connection) return;
     const history: UiMessage[] = [...messages, { role: 'user', content, imageUri: attached?.uri }];
@@ -191,7 +308,9 @@ export default function CoachScreen() {
       setModel(chosenModel);
 
       const profile = validateProfile(v);
-      const targetKcal = profile.ok ? roundKcal(calculateTdee(profile.body, act)) : null;
+      const minor = profile.ok && isMinor(profile.body.ageYears);
+      const base = profile.ok ? energyTarget(profile.body, act) : null;
+      const targetKcal = base === null ? null : roundKcal(base);
       let system = buildCoachSystemPrompt({
         body: profile.ok ? profile.body : null,
         activity: act,
@@ -199,11 +318,30 @@ export default function CoachScreen() {
         detailLevel: level,
         mealPlan: plan ? { plan, selected } : null,
         sports,
+        eatingTimes,
       });
-      if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow) + '\n' + PLAN_PHOTO_NOTE;
+      const supp = await loadSupplements();
+      const sleepMin = await getSleepForCoach();
+      if (sleepMin !== null) {
+        const sm = splitMinutes(sleepMin);
+        system += '\n' + tr.sleep.coach(tr.sleep.hm(sm.h, sm.m));
+      }
+      const waterMl = await getWaterToday();
+      if (waterMl > 0) {
+        const loc = getNumberLocale();
+        system += '\n' + tr.water.coach(formatLiters(waterMl, loc), formatLiters(waterGoalMl(profile.ok ? profile.body : null), loc));
+      }
+      if (stepBurn.on) system += '\n' + tr.steps.coach(formatNumber(stepBurn.steps), formatNumber(stepBurn.extraKcal));
+      if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow, minor) + '\n' + PLAN_PHOTO_NOTE;
       else if (logMode) system += '\n' + buildFoodLogInstruction(foodToday, targetKcal) + '\n' + describeTraining(trainingToday);
       else if (trainingMode) system += '\n' + buildTrainingInstruction(trainingToday, weightKg);
-      else if (trainingPlanMode) system += '\n' + buildTrainingPlanInstruction(trainingPlan) + '\n' + CHAT_PHOTO_NOTE;
+      else if (clientPlanMode) system = buildClientPlanSystemPrompt(clientInfo?.report ?? null, shareSettings?.myName ?? '');
+      else if (trainerMealMode) system = buildTrainerMealSystemPrompt(clientInfo?.report ?? null, shareSettings?.myName ?? '');
+      // Under 18: ingen kropsbillede-analyse – børnereglerne i coach-prompten gælder.
+      else if (bodyMode && !minor)
+        system += '\n' + [BODY_PHOTO_RULES, describeTrainingPlan(trainingPlan), recentText].join('\n');
+      else if (trainingPlanMode)
+        system += '\n' + buildTrainingPlanInstruction(trainingPlan) + '\n' + recentText + '\n' + recordsText + '\n' + CHAT_PHOTO_NOTE;
       else
         system +=
           '\n' + [
@@ -211,7 +349,13 @@ export default function CoachScreen() {
             describeFoodLog(foodToday),
             describeTraining(trainingToday),
             describeTrainingPlan(trainingPlan),
+            recentText,
+            recordsText,
+            goalText,
             CHAT_PHOTO_NOTE,
+            ...featurePromptLines({ minor, hasAi: true, hasMealPlan: plan !== null }),
+            ...(minor ? [] : SUPPLEMENT_PROMPT),
+            ...(supp.shareWithAi ? [describeSupplements(supp.list, supp.taken)] : []),
           ].join('\n');
 
       // Billedet sendes kun med den nye besked – ikke igen ved hver besked (sparer data og tokens).
@@ -224,7 +368,7 @@ export default function CoachScreen() {
         chosenModel,
         system,
         apiMessages,
-        planMode || trainingPlanMode
+        planMode || trainingPlanMode || trainerMode
           ? { json: true, maxTokens: 6000 }
           : logMode || trainingMode
             ? { json: true, maxTokens: 3000 }
@@ -241,6 +385,12 @@ export default function CoachScreen() {
             content: result.reply || (result.parsed ? t.planUpdated : ''),
             planUpdated: result.parsed !== null,
             profileSuggestion: result.profile ?? undefined,
+            // Kun hvis tiderne er nye – ellers ingen grund til at spørge.
+            eatingTimesSuggestion:
+              result.eatingTimes &&
+              !(eatingTimes?.mode === 'set' && eatingTimes.first === result.eatingTimes.first && eatingTimes.last === result.eatingTimes.last)
+                ? result.eatingTimes
+                : undefined,
           },
         ]);
       } else if (logMode) {
@@ -249,7 +399,10 @@ export default function CoachScreen() {
           ...history,
           { role: 'assistant', content: result.reply, foodSuggestion: result.foods ?? undefined },
         ]);
-      } else if (trainingPlanMode) {
+      } else if (trainerMealMode) {
+        const result = parseTrainerMealReply(reply);
+        setMessages([...history, { role: 'assistant', content: result.reply, mealPlanSuggestion: result.plan ?? undefined }]);
+      } else if (trainingPlanMode || clientPlanMode) {
         const result = parseTrainingPlanReply(reply);
         setMessages([
           ...history,
@@ -262,7 +415,18 @@ export default function CoachScreen() {
           { role: 'assistant', content: result.reply, trainingSuggestion: result.workouts ?? undefined },
         ]);
       } else {
-        setMessages([...history, { role: 'assistant', content: reply }]);
+        const result = extractFeatureTag(reply);
+        // Under 18 foreslår coachen ikke tilskud – koder fjernes alligevel fra teksten.
+        const supps = extractSupplementTags(result.text);
+        setMessages([
+          ...history,
+          {
+            role: 'assistant',
+            content: supps.text,
+            feature: result.feature ?? undefined,
+            supplementSuggestions: !minor && supps.suggestions.length > 0 ? supps.suggestions : undefined,
+          },
+        ]);
       }
     } catch (e) {
       setError(e instanceof ChatError ? e.code : 'unknown');
@@ -314,12 +478,14 @@ export default function CoachScreen() {
       { text: t.cancel, style: 'cancel' },
     ]);
 
-  // Kommer man fra "Tag et billede af maden", åbner kameraet med det samme (én gang).
+  // Kommer man fra "Tag et billede af maden" (kamera) eller "Importér fra dit ur" (billeder),
+  // åbner kameraet eller billedvælgeren med det samme (én gang).
   useEffect(() => {
-    if (!(logMode || trainingMode) || photoParam !== 'camera' || !connection || cameraOpened.current) return;
+    const source = photoParam === 'camera' ? 'camera' : photoParam === 'library' ? 'library' : null;
+    if (!(logMode || trainingMode) || !source || !connection || cameraOpened.current) return;
     cameraOpened.current = true;
     router.setParams({ photo: undefined });
-    choosePhoto('camera');
+    choosePhoto(source);
     // choosePhoto er stabil nok her; vi vil kun reagere på parametre og forbindelse.
   }, [logMode, trainingMode, photoParam, connection]);
 
@@ -335,20 +501,43 @@ export default function CoachScreen() {
     setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, trainingSaved: true } : m)));
   };
 
+  /** Træner-tilstand: gem AI-planen under "Mine planer" og gå til deling med den valgt. */
+  const saveForSharing = async (kind: 'training' | 'meal', p: TrainingPlan | MealPlan, name: string) => {
+    const id =
+      kind === 'training'
+        ? await storeInLibrary('training', p as TrainingPlan, name, todayKey(), clientInfo?.name)
+        : await storeInLibrary('meal', p as MealPlan, name, todayKey(), clientInfo?.name);
+    router.replace({ pathname: '/share-plan', params: { [kind]: id, ...(clientParam ? { client: clientParam } : {}) } });
+  };
+
   /** Brugeren trykker "Gem" på coachens træningsplan. */
   const saveTrainingPlan = (index: number, p: TrainingPlan) => {
     setTrainingPlan(p);
     setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, trainingPlanSaved: true } : m)));
   };
 
-  const showBack = planMode || logMode || trainingMode || trainingPlanMode;
+  const showBack = planMode || logMode || trainingMode || trainingPlanMode || bodyMode || trainerMode;
   const backTo = logMode
     ? LOG_HREF
     : trainingMode
       ? TRAINING_HREF
       : trainingPlanMode
         ? TRAINING_PLAN_HREF
-        : '/plan';
+        : bodyMode
+          ? '/coach'
+          : trainerMode
+            ? ({ pathname: '/share-plan', params: clientParam ? { client: clientParam } : {} } as const)
+            : '/plan';
+
+  // "Din træner" og "Klienter" virker uden AI – de vises før tjekket af AI-forbindelsen.
+  if (normalMode && activeView !== 'ai') {
+    return (
+      <Screen title={t.title}>
+        {viewSwitch}
+        {activeView === 'trainer' ? <TrainerHub /> : <ClientsSection />}
+      </Screen>
+    );
+  }
 
   if (connection === undefined) {
     return <ActivityIndicator style={styles.center} accessibilityLabel={tr.ai.loading} />;
@@ -357,7 +546,11 @@ export default function CoachScreen() {
   if (connection === null) {
     return (
       <Screen title={t.title} back={showBack} backTo={backTo}>
-        <Text style={styles.emptyText}>{t.notConnected}</Text>
+        {normalMode && viewSwitch}
+        <View style={styles.coachRow}>
+          <AiAvatar size={52} />
+          <Text style={[styles.emptyText, styles.flex]}>{t.notConnected}</Text>
+        </View>
         <Link href="/ai" asChild>
           <Button label={tr.ai.openButton} variant="dark" />
         </Link>
@@ -379,7 +572,15 @@ export default function CoachScreen() {
                 ? t.trainingTitle
                 : trainingPlanMode
                   ? t.planChatTitle
-                  : t.title
+                  : bodyMode
+                    ? t.bodyTitle
+                    : clientPlanMode
+                      ? clientInfo
+                        ? tr.share.aiTitle(clientInfo.name)
+                        : tr.share.aiTrainerTitle
+                      : trainerMealMode
+                        ? tr.share.aiMealTitle
+                        : t.title
         }
         // Fra Kostplan eller "Spist i dag" er der en vej tilbage dertil.
         back={showBack}
@@ -387,19 +588,20 @@ export default function CoachScreen() {
         right={<Pill label={t.via(providerLabel)} strong />}
         scroll={false}
       >
+        {normalMode && <View style={styles.viewSwitch}>{viewSwitch}</View>}
         <FlatList
           ref={listRef}
           data={messages}
           keyExtractor={(_, i) => String(i)}
           contentContainerStyle={styles.list}
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
+          // Når tastaturet lukker, bliver listen større – rul igen, så det nyeste svar ses.
+          onLayout={() => listRef.current?.scrollToEnd({ animated: true })}
           ListEmptyComponent={
             normalMode ? (
               <View style={styles.messageGroup}>
                 <View style={styles.coachHead}>
-                  <LinearGradient colors={[colors.ringStart, colors.ringEnd]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.avatar}>
-                    <Text style={styles.avatarText}>✦</Text>
-                  </LinearGradient>
+                  <AiAvatar size={52} />
                   <View style={styles.flex}>
                     <Text style={styles.cardTitle}>{t.title}</Text>
                     <View style={styles.statusRow}>
@@ -415,7 +617,7 @@ export default function CoachScreen() {
                 </View>
                 <Text style={styles.suggestTitle}>{t.suggestionsTitle}</Text>
                 <View style={styles.chips}>
-                  {SUGGESTIONS.map((sug, i) => (
+                  {SUGGESTIONS.filter((sug) => !(sug.key === 'body' && youngUser)).map((sug, i) => (
                     <Pressable
                       key={sug.key}
                       onPress={() => (sug.href ? router.push(sug.href) : send(t.suggestions[sug.key]))}
@@ -427,6 +629,17 @@ export default function CoachScreen() {
                   ))}
                 </View>
               </View>
+            ) : bodyMode ? (
+              <View style={styles.messageGroup}>
+                <View style={styles.bubbleCoach}>
+                  <Text style={styles.bubbleText}>{t.bodyWelcome}</Text>
+                </View>
+                <View style={styles.bodyPrivacy}>
+                  <Text style={styles.bodyPrivacyText}>{t.bodyPrivacy}</Text>
+                </View>
+                <Button label={`📷 ${t.takePhoto}`} onPress={() => choosePhoto('camera')} />
+                <Button label={t.choosePhoto} variant="outline" onPress={() => choosePhoto('library')} />
+              </View>
             ) : (
             <View style={styles.bubbleCoach}>
               <Text style={styles.bubbleText}>{planMode
@@ -437,22 +650,34 @@ export default function CoachScreen() {
                       ? t.trainingWelcome
                       : trainingPlanMode
                         ? t.planChatWelcome
-                        : t.welcome}</Text>
+                        : clientPlanMode
+                          ? clientInfo
+                            ? tr.share.aiWelcome(clientInfo.name)
+                            : tr.share.aiTrainerWelcome
+                          : trainerMealMode
+                            ? clientInfo
+                              ? tr.share.aiMealWelcomeFor(clientInfo.name)
+                              : tr.share.aiMealWelcome
+                            : t.welcome}</Text>
             </View>
             )
           }
           renderItem={({ item, index }) => (
             <View style={styles.messageGroup}>
               {item.content !== '' && (
-                <View style={item.role === 'user' ? styles.bubbleUser : styles.bubbleCoach}>
-                  {item.imageUri && (
-                    <Image source={{ uri: item.imageUri }} style={styles.bubbleImage} accessibilityLabel={t.photo} />
-                  )}
-                  <LinkText
-                    text={item.content}
-                    style={[styles.bubbleText, item.role === 'user' && styles.userText]}
-                    linkStyle={item.role === 'user' ? styles.userText : undefined}
-                  />
+                <View style={item.role === 'user' ? undefined : styles.coachRow}>
+                  {/* AI-træneren ved hvert AI-svar, så det altid er tydeligt, hvem der svarer. */}
+                  {item.role !== 'user' && <AiAvatar size={30} />}
+                  <View style={item.role === 'user' ? styles.bubbleUser : styles.bubbleCoach}>
+                    {item.imageUri && (
+                      <Image source={{ uri: item.imageUri }} style={styles.bubbleImage} accessibilityLabel={t.photo} />
+                    )}
+                    <LinkText
+                      text={item.content}
+                      style={[styles.bubbleText, item.role === 'user' && styles.userText]}
+                      linkStyle={item.role === 'user' ? styles.userText : undefined}
+                    />
+                  </View>
                 </View>
               )}
 
@@ -489,6 +714,52 @@ export default function CoachScreen() {
                 </View>
               )}
 
+              {item.supplementSuggestions?.map((sug) =>
+                item.supplementsAdded?.includes(sug.name) ? (
+                  <Text key={sug.name} style={styles.addedText}>
+                    ✓ {tr.supplements.added(sug.name)}
+                  </Text>
+                ) : (
+                  <Button
+                    key={sug.name}
+                    label={tr.supplements.addSuggestion(sug.amount ? `${sug.name} (${sug.amount})` : sug.name)}
+                    variant="outline"
+                    onPress={async () => {
+                      if (await addSupplement({ ...sug, from: 'coach' })) {
+                        setMessages((prev) =>
+                          prev.map((m, i) => (i === index ? { ...m, supplementsAdded: [...(m.supplementsAdded ?? []), sug.name] } : m)),
+                        );
+                      }
+                    }}
+                  />
+                ),
+              )}
+
+              {item.feature && (
+                <Button
+                  label={tr.discover.open(tr.discover.items[item.feature].title)}
+                  variant="outline"
+                  onPress={() => openFeature(item.feature!)}
+                />
+              )}
+
+              {item.eatingTimesSuggestion && (
+                <View style={styles.profileCard}>
+                  {item.eatingTimesSaved ? (
+                    <Text style={styles.cardTitle}>{tr.eatingTimes.saved}</Text>
+                  ) : (
+                    <Button
+                      label={tr.eatingTimes.save(item.eatingTimesSuggestion.first, item.eatingTimesSuggestion.last)}
+                      variant="dark"
+                      onPress={() => {
+                        setEatingTimes({ mode: 'set', ...item.eatingTimesSuggestion! });
+                        setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, eatingTimesSaved: true } : m)));
+                      }}
+                    />
+                  )}
+                </View>
+              )}
+
               {item.foodSuggestion && (
                 <FoodCard
                   foods={item.foodSuggestion}
@@ -515,7 +786,20 @@ export default function CoachScreen() {
                 <TrainingPlanCard
                   plan={item.trainingPlanSuggestion}
                   saved={item.trainingPlanSaved === true}
-                  onSave={() => saveTrainingPlan(index, item.trainingPlanSuggestion!)}
+                  onSave={() =>
+                    clientPlanMode
+                      ? saveForSharing('training', item.trainingPlanSuggestion!, item.trainingPlanSuggestion!.name)
+                      : saveTrainingPlan(index, item.trainingPlanSuggestion!)
+                  }
+                  shareLabel={clientPlanMode ? tr.share.saveAndShare : undefined}
+                  onEdit={() => inputRef.current?.focus()}
+                />
+              )}
+
+              {item.mealPlanSuggestion && (
+                <TrainerMealCard
+                  plan={item.mealPlanSuggestion}
+                  onSave={() => saveForSharing('meal', item.mealPlanSuggestion!, `${tr.share.includeMeal} ${item.mealPlanSuggestion!.targetKcal} kcal`)}
                   onEdit={() => inputRef.current?.focus()}
                 />
               )}
@@ -578,6 +862,12 @@ export default function CoachScreen() {
             placeholder={t.placeholder}
             placeholderTextColor={colors.textMuted}
             multiline
+            // Enter sender beskeden (i stedet for en ny linje) og lukker tastaturet.
+            returnKeyType="send"
+            submitBehavior="blurAndSubmit"
+            onSubmitEditing={() => {
+              if (!sending && (input.trim() !== '' || photo)) send(input);
+            }}
             accessibilityLabel={t.placeholder}
             style={styles.input}
           />
@@ -735,21 +1025,51 @@ function TrainingCard({
 }
 
 /** Coachens træningsplan som kort: pas, øvelser og sæt – brugeren gemmer med "Gem". */
+/** Kostplan fra AI'en til træneren: måltider og valgmuligheder + "Gem og del". */
+function TrainerMealCard({ plan, onSave, onEdit }: { plan: MealPlan; onSave: () => void; onEdit: () => void }) {
+  return (
+    <View style={styles.foodCard}>
+      <Text style={styles.cardTitle}>{tr.share.mealPreview(plan.meals.length, plan.targetKcal)}</Text>
+      {plan.meals.map((m, i) => (
+        <View key={m.slot + i} style={styles.planDay}>
+          <Text style={styles.foodName}>
+            {tr.plan.slots[m.slot]}
+            {m.time ? ` · ${m.time}` : ''}
+          </Text>
+          {m.options.map((o) => (
+            <Text key={o.name} style={styles.foodMeta}>
+              • {o.name} – {o.kcal} kcal · P {o.proteinG} g
+            </Text>
+          ))}
+        </View>
+      ))}
+      <View style={styles.cardButtons}>
+        <Button label={tr.share.saveAndShare} variant="dark" style={styles.flex} onPress={onSave} />
+        <Button label={t.edit} variant="outline" style={styles.flex} onPress={onEdit} />
+      </View>
+      <Text style={styles.foodMeta}>{t.editPlanHint}</Text>
+    </View>
+  );
+}
+
 function TrainingPlanCard({
   plan,
   saved,
   onSave,
   onEdit,
+  shareLabel,
 }: {
   plan: TrainingPlan;
   saved: boolean;
   onSave: () => void;
   onEdit: () => void;
+  /** Træner-tilstand: knappen deler planen med klienten i stedet for at gemme den. */
+  shareLabel?: string;
 }) {
   const tp = tr.trainingPlan;
   return (
     <View style={styles.foodCard}>
-      <Text style={styles.cardTitle}>{saved ? t.planSaved : t.savePlanQuestion}</Text>
+      <Text style={styles.cardTitle}>{shareLabel ? plan.name : saved ? t.planSaved : t.savePlanQuestion}</Text>
       <Text style={styles.foodName}>{plan.name}</Text>
       <View style={styles.pills}>
         <Pill label={tp.levels[plan.level]} />
@@ -776,7 +1096,7 @@ function TrainingPlanCard({
       ) : (
         <>
           <View style={styles.cardButtons}>
-            <Button label={t.save} variant="dark" style={styles.flex} onPress={onSave} />
+            <Button label={shareLabel ?? t.save} variant="dark" style={styles.flex} onPress={onSave} />
             <Button label={t.edit} variant="outline" style={styles.flex} onPress={onEdit} />
           </View>
           <Text style={styles.foodMeta}>{t.editPlanHint}</Text>
@@ -787,6 +1107,9 @@ function TrainingPlanCard({
 }
 
 const styles = StyleSheet.create({
+  viewSwitch: { paddingBottom: spacing.sm },
+  bodyPrivacy: { backgroundColor: colors.lavender, borderRadius: radius.md, padding: spacing.md },
+  bodyPrivacyText: { fontSize: 13, lineHeight: 20, color: colors.text },
   fill: { flex: 1 },
   flex: { flex: 1 },
   center: { flex: 1 },
@@ -796,14 +1119,17 @@ const styles = StyleSheet.create({
   bubbleUser: {
     alignSelf: 'flex-end',
     maxWidth: '85%',
-    backgroundColor: colors.ink,
+    backgroundColor: colors.accent,
     borderRadius: 20,
     borderBottomRightRadius: 6,
     padding: 12,
   },
+  coachRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
+  addedText: { fontSize: 14, fontWeight: '600', color: '#2E9E83', paddingVertical: 6 },
   bubbleCoach: {
     alignSelf: 'flex-start',
-    maxWidth: '88%',
+    flexShrink: 1,
+    maxWidth: '86%',
     backgroundColor: colors.card,
     borderRadius: 20,
     borderBottomLeftRadius: 6,
@@ -845,8 +1171,6 @@ const styles = StyleSheet.create({
   foodKcal: { fontSize: 15, fontWeight: '600' },
   foodTotal: { fontSize: 15, fontWeight: '700', marginTop: 4 },
   coachHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  avatar: { width: 52, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontSize: 24, color: '#FFFFFF' },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   statusDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.ringEnd },
   statusText: { fontSize: 13, color: colors.accentDark },

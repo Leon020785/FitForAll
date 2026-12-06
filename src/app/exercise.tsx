@@ -10,7 +10,7 @@ import { colors, radius, spacing } from '@/constants/theme';
 import { useTraining } from '@/context/TrainingContext';
 import { useExerciseGuide } from '@/hooks/useExerciseGuide';
 import { tr } from '@/i18n';
-import { resolveExercise, videoSearchUrl, type Muscle } from '@/lib/exercises/library';
+import { EXERCISE_IMAGES_ENABLED, resolveExercise, videoSearchUrl, type Muscle } from '@/lib/exercises/library';
 
 /**
  * Guide til én øvelse: billeder af start og slut, muskler, trin og typiske fejl.
@@ -57,11 +57,11 @@ export default function ExerciseScreen() {
     <Screen back backFallback="/training" withTabBar={false} title={name}>
       {library ? (
         <ExerciseImages id={library.id} name={name} />
-      ) : (
+      ) : EXERCISE_IMAGES_ENABLED ? (
         <View style={styles.noImages}>
           <Text style={styles.muted}>{t.noImages}</Text>
         </View>
-      )}
+      ) : null}
 
       {planExercise.sets > 0 && <Text style={styles.muted}>{t.setsReps(planExercise.sets, planExercise.reps)}</Text>}
 
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 15, fontWeight: '600' },
   loading: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   step: { flexDirection: 'row', gap: 10 },
-  stepNumber: { width: 24, height: 24, borderRadius: 8, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  stepNumber: { width: 24, height: 24, borderRadius: 8, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   stepNumberText: { fontSize: 12, fontWeight: '700', color: '#FFFFFF' },
   stepText: { flex: 1, fontSize: 14, lineHeight: 20 },
   note: { fontSize: 13, color: colors.textMuted },

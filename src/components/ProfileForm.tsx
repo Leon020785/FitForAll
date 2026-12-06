@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     borderColor: '#C9CEC6',
     backgroundColor: colors.card,
   },
-  chipSelected: { borderColor: colors.ink, borderWidth: 2, backgroundColor: colors.ink },
+  chipSelected: { borderColor: colors.accent, borderWidth: 2, backgroundColor: colors.accent },
   chipText: { fontSize: 15, color: colors.text },
   chipTextSelected: { fontWeight: '600', color: '#FFFFFF' },
 });

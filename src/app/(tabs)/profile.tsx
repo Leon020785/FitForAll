@@ -5,22 +5,31 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import { DetailLevelPicker } from '@/components/DetailLevelPicker';
+import { AiAvatar } from '@/components/AiAvatar';
+import { isMinor } from '@/lib/age';
+import { DiscoverToggle } from '@/components/DiscoverToggle';
+import { StepsToggle } from '@/components/StepsCard';
 import { DietPreferencesForm } from '@/components/DietPreferencesForm';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { SportPicker } from '@/components/SportPicker';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
+import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
 import { WeekCard } from '@/components/WeekCard';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
+import { useMonthUsage } from '@/hooks/useMonthUsage';
+import { useShareSettings } from '@/hooks/useShareSettings';
 import { useStreak } from '@/hooks/useStreak';
 import { tr } from '@/i18n';
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
 import { PROVIDERS } from '@/lib/ai/providers';
+import { EatingTimesPicker } from '@/components/EatingTimesPicker';
+import { useMoney } from '@/hooks/useMoney';
 import { calculateTdee } from '@/lib/energy';
-import { formatNumber, roundKcal } from '@/lib/format';
+import { formatNumber, getNumberLocale, roundKcal } from '@/lib/format';
 import { todayKey } from '@/lib/food-log/food-log';
 import { validateProfile } from '@/lib/profile-validation';
 import { computeBadges, type Badge } from '@/lib/streak';
@@ -34,6 +43,9 @@ export default function ProfileTab() {
   const { values, activity, diet, setDiet } = useProfile();
   const [connection, setConnection] = useState<AiConnection | null>(null);
   const profile = validateProfile(values);
+  const usage = useMonthUsage();
+  const money = useMoney();
+  const [share, updateShare] = useShareSettings();
 
   // Opdatér AI-status, hver gang fanen vises (fx efter man har forbundet).
   useFocusEffect(
@@ -80,7 +92,10 @@ export default function ProfileTab() {
         {profile.ok ? (
           <View style={styles.heroStats}>
             <HeroStat value={formatNumber(profile.body.weightKg)} label={t.kg} />
-            <HeroStat value={formatNumber(roundKcal(calculateTdee(profile.body, activity)))} label={t.tdeeShort} />
+            {/* Under 18: intet kaloriemål (se lib/age.ts). */}
+            {!isMinor(profile.body.ageYears) && (
+              <HeroStat value={formatNumber(roundKcal(calculateTdee(profile.body, activity)))} label={t.tdeeShort} />
+            )}
             <HeroStat value={String(streak)} label={t.streakShort} accent />
           </View>
         ) : (
@@ -120,18 +135,66 @@ export default function ProfileTab() {
       <LanguagePicker />
       <DetailLevelPicker />
       <DietPreferencesForm value={diet} onChange={setDiet} />
+      <EatingTimesPicker />
+      <StepsToggle />
+      <DiscoverToggle />
 
       <View style={styles.aiCard}>
+        <AiAvatar size={44} />
         <View style={styles.aiText}>
           <Text style={styles.aiTitle}>{t.yourAi}</Text>
           <Text style={connection ? styles.aiOn : styles.muted}>
             {connection ? t.aiConnected(PROVIDERS[connection.provider].label) : t.aiNotConnected}
           </Text>
+          {connection && usage.replies > 0 && (
+            <Text style={styles.muted}>{tr.privacy.usageShort(money(usage.usd))}</Text>
+          )}
         </View>
         <Link href="/ai" asChild>
           <Button label={connection ? t.change : t.connect} variant="light" />
         </Link>
       </View>
+
+      <Link href="/vitamins" asChild>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr.supplements.title} style={styles.privacyCard}>
+          <Text style={styles.privacyIcon}>💊</Text>
+          <View style={styles.flex}>
+            <Text style={styles.aiTitle}>{tr.supplements.title}</Text>
+            <Text style={styles.muted}>{tr.supplements.profileHint}</Text>
+          </View>
+          <Text style={styles.chevron}>›</Text>
+        </Pressable>
+      </Link>
+
+      <Link href={{ pathname: '/coach', params: { view: 'trainer' } }} asChild>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr.coachTabs.moved} style={StyleSheet.flatten([styles.privacyCard, styles.coachingCard])}>
+          <View style={styles.flex}>
+            <Text style={styles.aiTitle}>{tr.coachTabs.moved}</Text>
+            <Text style={styles.muted}>{tr.coachTabs.movedHint}</Text>
+          </View>
+          <Text style={styles.chevron}>›</Text>
+        </Pressable>
+      </Link>
+      {share && (
+        <View style={styles.trainerRow}>
+          <View style={styles.flex}>
+            <Text style={styles.aiTitle}>{tr.share.iAmTrainer}</Text>
+            <Text style={styles.muted}>{tr.share.iAmTrainerHint}</Text>
+          </View>
+          <ToggleSwitch value={share.isTrainer} onChange={(isTrainer) => updateShare({ isTrainer })} label={tr.share.iAmTrainer} />
+        </View>
+      )}
+
+      <Link href="/privacy" asChild>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr.privacy.openButton} style={styles.privacyCard}>
+          <Text style={styles.privacyIcon}>🔒</Text>
+          <View style={styles.flex}>
+            <Text style={styles.aiTitle}>{tr.privacy.openButton}</Text>
+            <Text style={styles.muted}>{tr.privacy.openHint}</Text>
+          </View>
+          <Text style={styles.chevron}>›</Text>
+        </Pressable>
+      </Link>
     </Screen>
   );
 }
@@ -202,4 +265,17 @@ const styles = StyleSheet.create({
   aiText: { flex: 1 },
   aiTitle: { fontSize: 15, fontWeight: '600' },
   aiOn: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
+  privacyCard: {
+    backgroundColor: colors.lavender,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 64,
+  },
+  privacyIcon: { fontSize: 24 },
+  coachingCard: { backgroundColor: colors.mint },
+  trainerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md },
+  chevron: { fontSize: 24, fontWeight: '600', color: colors.accentDark },
 });

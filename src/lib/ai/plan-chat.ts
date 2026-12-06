@@ -1,4 +1,5 @@
 import { DIET_EXCLUDES, DIET_TYPES, type DietPreferences, type DietType } from '../diet';
+import { isTime } from '../eating-times';
 import { ACTIVITY_FACTORS, type ActivityLevel, type Sex } from '../energy';
 import { extractJson, parseMealPlan, type ParsedPlan } from '../meal-plan/parse';
 import { getReplyLanguage } from './language';
@@ -14,7 +15,8 @@ const PROFILE_FORMAT =
  * targetKcal = null betyder, at profilen mangler: så skal coachen først spørge ind
  * og returnere profilen, som brugeren gemmer med ét tryk, før planen laves.
  */
-export function buildPlanChatInstruction(targetKcal: number | null, diet: DietPreferences): string {
+/** minor: brugeren er under 18 – så ingen kostplan med kalorier, kun madråd (se lib/age.ts). */
+export function buildPlanChatInstruction(targetKcal: number | null, diet: DietPreferences, minor = false): string {
   const avoid = [...DIET_EXCLUDES[diet.diet], ...diet.excludedFoods];
   const lines = [
     '',
@@ -22,7 +24,13 @@ export function buildPlanChatInstruction(targetKcal: number | null, diet: DietPr
     'Hjælp brugeren med at sammensætte eller ændre dagens kostplan gennem en kort, venlig samtale.',
   ];
 
-  if (targetKcal === null) {
+  if (minor) {
+    lines.push(
+      'Brugeren er under 18 år. Lav IKKE en kostplan med kalorier, og "plan" er altid null.',
+      'Giv i stedet enkle, gode madråd og eksempler på måltider og mellemmåltider til en ung, der træner: nok mad, varieret, frugt og grønt, vand, og mad før og efter træning.',
+      avoid.length > 0 ? `Foreslå IKKE: ${avoid.join(', ')}.` : '',
+    );
+  } else if (targetKcal === null) {
     lines.push(
       'Brugerens profil mangler. Spørg kort efter: køn, alder, højde, vægt, hvor aktiv deres hverdag er (job og daglig gang – IKKE træning), kostform og mad de ikke tåler eller ikke kan lide. Spørg gerne om flere ting i samme besked.',
       'Når du har det hele, så opsummér kort og returnér det i "profile". Lav IKKE en plan endnu – vent til brugeren har gemt profilen.',
@@ -34,13 +42,15 @@ export function buildPlanChatInstruction(targetKcal: number | null, diet: DietPr
       avoid.length > 0 ? `Planen må IKKE indeholde: ${avoid.join(', ')}.` : '',
       'Ønsker brugeren en ændring, så returnér HELE den opdaterede plan med ændringen.',
       'Fortæller brugeren noget nyt om sig selv (fx ny vægt eller kostform), så returnér den opdaterede profil i "profile".',
+      'Nævner brugeren selv sine spisetider (fx "jeg spiser først kl. 13" eller "jeg arbejder om natten"), så byg planen efter dem OG returnér første og sidste måltid i "eatingTimes". Ellers er "eatingTimes" null.',
     );
   }
 
   lines.push(
     '',
     'Svar ALTID med JSON (ingen anden tekst) i dette format:',
-    `{"reply":"din korte besked til brugeren på ${getReplyLanguage()}","profile":null,"plan":null}`,
+    `{"reply":"din korte besked til brugeren på ${getReplyLanguage()}","profile":null,"plan":null,"eatingTimes":null}`,
+    '"eatingTimes" er enten null eller {"first":"13:00","last":"23:00"} (24-timers ur).',
     `"profile" er enten null eller: ${PROFILE_FORMAT}`,
     'activity beskriver hverdagen uden træning og er én af: sedentary, light, moderate, active, veryActive. diet er én af: omnivore, vegetarian, vegan, pescetarian, carnivore, keto, other.',
     '"plan" er enten null eller:',
@@ -95,6 +105,8 @@ export interface PlanChatReply {
   parsed: ParsedPlan | null;
   /** Profilforslag, som brugeren skal bekræfte – eller null. */
   profile: ProfileSuggestion | null;
+  /** Spisetider, brugeren selv nævnte i chatten – vises som "Gem som mine spisetider". */
+  eatingTimes: { first: string; last: string } | null;
 }
 
 /**
@@ -106,11 +118,11 @@ export function parsePlanChatReply(
   targetKcal: number | null,
   diet: DietPreferences,
 ): PlanChatReply {
-  let envelope: { reply?: unknown; plan?: unknown; profile?: unknown };
+  let envelope: { reply?: unknown; plan?: unknown; profile?: unknown; eatingTimes?: unknown };
   try {
-    envelope = extractJson(text) as { reply?: unknown; plan?: unknown; profile?: unknown };
+    envelope = extractJson(text) as typeof envelope;
   } catch {
-    return { reply: text.trim(), parsed: null, profile: null };
+    return { reply: text.trim(), parsed: null, profile: null, eatingTimes: null };
   }
 
   const reply = typeof envelope.reply === 'string' ? envelope.reply.trim() : '';
@@ -122,7 +134,9 @@ export function parsePlanChatReply(
       parsed = null;
     }
   }
-  return { reply, parsed, profile: parseProfileSuggestion(envelope.profile) };
+  const et = envelope.eatingTimes as { first?: unknown; last?: unknown } | null | undefined;
+  const eatingTimes = et && isTime(et.first) && isTime(et.last) ? { first: et.first, last: et.last } : null;
+  return { reply, parsed, profile: parseProfileSuggestion(envelope.profile), eatingTimes };
 }
 
 /**

@@ -38,7 +38,7 @@ describe('buildShoppingList', () => {
 
 describe('dayPart', () => {
   it('grupperer efter tid på dagen', () => {
-    expect(['07:30', '12:00', '15:10', '19:45'].map(dayPart)).toEqual(['morning', 'midday', 'afternoon', 'evening']);
+    expect(['07:30', '12:00', '15:10', '19:45'].map((x) => dayPart(x))).toEqual(['morning', 'midday', 'afternoon', 'evening']);
     const entries = [
       ...toEntries([{ name: 'A', amount: '', kcal: 1, proteinG: 0, carbsG: 0, fatG: 0 }], 'plan', new Date(2026, 0, 1, 7, 0)),
       ...toEntries([{ name: 'B', amount: '', kcal: 1, proteinG: 0, carbsG: 0, fatG: 0 }], 'ai', new Date(2026, 0, 1, 19, 0)),

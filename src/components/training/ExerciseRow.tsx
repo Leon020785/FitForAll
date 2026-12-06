@@ -7,7 +7,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, radius } from '@/constants/theme';
 import { tr } from '@/i18n';
-import { exerciseImage, resolveExercise } from '@/lib/exercises/library';
+import { EXERCISE_IMAGES_ENABLED, exerciseImage, resolveExercise } from '@/lib/exercises/library';
 import type { PlanExercise } from '@/lib/training/plan';
 
 /**
@@ -20,7 +20,7 @@ export function ExerciseRow({ dayId, index, exercise, meta }: { dayId: string; i
   return (
     <Link href={{ pathname: '/exercise', params: { day: dayId, index: String(index) } }} asChild>
       <Pressable accessibilityRole="button" accessibilityLabel={`${t.guideA11y(exercise.name)}. ${meta}`} style={styles.row}>
-        {library ? (
+        {library && EXERCISE_IMAGES_ENABLED ? (
           <Image source={{ uri: exerciseImage(library.id, 0) }} style={styles.thumb} contentFit="cover" cachePolicy="disk" />
         ) : (
           <View style={[styles.thumb, styles.thumbEmpty]}>

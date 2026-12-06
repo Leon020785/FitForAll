@@ -35,13 +35,13 @@ export interface WorkoutEntry extends Workout {
   time: string;
   /** Forbrænding beregnet ved gem med brugerens vægt. null = vægt mangler. */
   kcal: number | null;
-  /** ai = via coachen, manual = "Tilføj selv", plan = gennemført pas fra træningsplanen. */
-  source: 'ai' | 'manual' | 'plan';
+  /** ai = via coachen, manual = "Tilføj selv", plan = gennemført pas fra træningsplanen, gps = optaget tur. */
+  source: 'ai' | 'manual' | 'plan' | 'gps';
   /** Hvilket pas i træningsplanen det var, ellers null. */
   planDayId: string | null;
 }
 
-const SOURCES: WorkoutEntry['source'][] = ['ai', 'manual', 'plan'];
+const SOURCES: WorkoutEntry['source'][] = ['ai', 'manual', 'plan', 'gps'];
 
 export interface TrainingDay {
   date: string;

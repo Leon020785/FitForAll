@@ -3,7 +3,10 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { FoodLogView } from '@/components/FoodLogView';
+import { AiAvatar } from '@/components/AiAvatar';
+import { useStepBurn } from '@/hooks/useSteps';
 import { MealTimelineRow } from '@/components/MealTimelineRow';
+import { TipCard } from '@/components/TipCard';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
@@ -12,16 +15,22 @@ import { colors, MIN_TOUCH, radius, shadow, spacing } from '@/constants/theme';
 import { useDetailLevel } from '@/context/DetailLevelContext';
 import { useMealPlan } from '@/context/MealPlanContext';
 import { useProfile } from '@/context/ProfileContext';
+import { useTraining } from '@/context/TrainingContext';
 import { useMealEating } from '@/hooks/useMealEating';
 import { tr } from '@/i18n';
 import { ChatError, pickModel, sendChat } from '@/lib/ai/chat';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { getAiConnection } from '@/lib/ai/key-store';
+import { useMealName } from '@/hooks/useMealName';
+import { EatingTimesPicker } from '@/components/EatingTimesPicker';
 import { buildMealPlanRequest } from '@/lib/ai/meal-plan-prompt';
-import { calculateTdee } from '@/lib/energy';
+import { isMinor } from '@/lib/age';
+import { energyTarget } from '@/lib/energy';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { MealPlanParseError, parseMealPlan, sumSelected } from '@/lib/meal-plan/parse';
 import { validateProfile } from '@/lib/profile-validation';
+import { foodTips } from '@/lib/tips';
+import { sumBurned } from '@/lib/training/training';
 
 const t = tr.plan;
 const s = tr.start;
@@ -58,9 +67,14 @@ function ViewSwitch({ log }: { log: boolean }) {
 }
 
 function MealPlanView({ header }: { header: ReactNode }) {
-  const { values, activity, diet, sports } = useProfile();
+  const { entries: trainingToday, plan: trainingPlan } = useTraining();
+  const { values, activity, diet, sports, eatingTimes } = useProfile();
   const { level } = useDetailLevel();
   const { plan, selected, select, setPlan } = useMealPlan();
+  // Første gang: spørg om spisetider, før planen laves. Kortet bliver stående, så tiderne kan justeres.
+  const [askTimes, setAskTimes] = useState(eatingTimes === undefined);
+  const mealName = useMealName();
+  const stepBurn = useStepBurn();
   const { isEaten, toggle } = useMealEating();
 
   const [loading, setLoading] = useState(false);
@@ -71,7 +85,9 @@ function MealPlanView({ header }: { header: ReactNode }) {
 
   const generate = async () => {
     if (!profile.ok) return;
-    const targetKcal = roundKcal(calculateTdee(profile.body, activity));
+    const base = energyTarget(profile.body, activity);
+    if (base === null) return; // Under 18: ingen kostplan med kalorier.
+    const targetKcal = roundKcal(base);
     setLoading(true);
     setError(null);
     try {
@@ -81,13 +97,13 @@ function MealPlanView({ header }: { header: ReactNode }) {
         return;
       }
       const model = await pickModel(connection.provider, connection.apiKey);
-      const system = buildCoachSystemPrompt({ body: profile.body, activity, diet, detailLevel: level, sports });
+      const system = buildCoachSystemPrompt({ body: profile.body, activity, diet, detailLevel: level, sports, eatingTimes });
       const reply = await sendChat(
         connection.provider,
         connection.apiKey,
         model,
         system,
-        [{ role: 'user', content: buildMealPlanRequest(targetKcal, diet, false) }],
+        [{ role: 'user', content: buildMealPlanRequest(targetKcal, diet, false, eatingTimes) }],
         { json: true, maxTokens: 6000 },
       );
       const parsed = parseMealPlan(reply, targetKcal, diet);
@@ -109,12 +125,23 @@ function MealPlanView({ header }: { header: ReactNode }) {
         {header}
         <Text style={styles.intro}>{s.intro}</Text>
 
+        {askTimes && (
+          <View style={styles.askTimes}>
+            <Text style={styles.askTitle} accessibilityRole="header">
+              {tr.eatingTimes.askTitle}
+            </Text>
+            <Text style={styles.intro}>{tr.eatingTimes.askHint}</Text>
+            <EatingTimesPicker embedded />
+            {eatingTimes === undefined && (
+              <Button label={tr.eatingTimes.skip} variant="light" onPress={() => setAskTimes(false)} />
+            )}
+          </View>
+        )}
+
         <Link href={{ pathname: '/coach', params: { mode: 'plan' } }} asChild>
           <Pressable accessibilityRole="button" style={styles.choiceMain}>
             <View style={styles.choiceTop}>
-              <View style={styles.iconDark}>
-                <Text style={styles.iconDarkText}>🎙</Text>
-              </View>
+              <AiAvatar size={48} />
               <Pill label={s.recommended} />
             </View>
             <Text style={styles.choiceTitle}>{s.chatTitle}</Text>
@@ -140,9 +167,10 @@ function MealPlanView({ header }: { header: ReactNode }) {
           </Pressable>
         </Link>
 
-        {profile.ok && (
+        {profile.ok && !isMinor(profile.body.ageYears) && (
           <Button label={t.makePlan} variant="dark" onPress={generate} loading={loading} />
         )}
+        {profile.ok && isMinor(profile.body.ageYears) && <Text style={styles.hint}>{tr.youth.noTarget}</Text>}
         {loading && <Text style={styles.hint}>{t.generating}</Text>}
         <ErrorText error={error} />
       </Screen>
@@ -150,6 +178,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
   }
 
   const totals = sumSelected(plan, selected);
+  const burnedToday = sumBurned(trainingToday).kcal + stepBurn.extraKcal;
   const eatenCount = plan.meals.filter((_, i) => isEaten(i)).length;
   const nextIndex = plan.meals.findIndex((_, i) => !isEaten(i));
   const nextMeal = nextIndex >= 0 ? plan.meals[nextIndex] : null;
@@ -167,6 +196,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
         {t.mealsEaten(eatenCount, plan.meals.length)} · {t.kcalOf(formatNumber(totals.kcal), formatNumber(plan.targetKcal))}
       </Text>
 
+      {burnedToday > 0 && <Text style={styles.burnHint}>{tr.burn.foodHint(formatNumber(burnedToday))}</Text>}
       {removed > 0 && <Text style={styles.hint}>{t.removed(removed)}</Text>}
 
       {nextMeal && nextOption ? (
@@ -177,7 +207,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
           <View>
             <Text style={styles.nextName}>{nextOption.name}</Text>
             <Text style={styles.small}>
-              {tr.plan.slots[nextMeal.slot]} · {formatNumber(nextOption.kcal)} kcal
+              {mealName(nextMeal.slot, nextIndex)} · {formatNumber(nextOption.kcal)} kcal
               {level !== 'simple' ? ` · protein ${nextOption.proteinG} g` : ''}
             </Text>
           </View>
@@ -229,6 +259,8 @@ function MealPlanView({ header }: { header: ReactNode }) {
         </Link>
       </View>
 
+      <TipCard ids={foodTips(trainingPlan?.goal ?? null)} />
+
       <Text style={styles.hint}>{t.estimateNote}</Text>
       <Button label={t.newPlan} variant="light" onPress={() => setPlan(null)} />
       <ErrorText error={error} />
@@ -253,6 +285,9 @@ function ErrorText({ error }: { error: PlanError | null }) {
 }
 
 const styles = StyleSheet.create({
+  askTimes: { backgroundColor: colors.lavender, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
+  askTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
+  burnHint: { fontSize: 14, lineHeight: 20, color: colors.text, backgroundColor: colors.peach, borderRadius: radius.sm, padding: 12 },
   switch: { flexDirection: 'row', gap: 6, backgroundColor: '#E9EBF0', borderRadius: 18, padding: 5 },
   switchOption: {
     flex: 1,
@@ -271,7 +306,7 @@ const styles = StyleSheet.create({
   nextCard: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, gap: 12, borderWidth: 2, borderColor: colors.accent, ...shadow },
   nextEyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: colors.accent },
   swap: { alignSelf: 'flex-start', minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 14, backgroundColor: colors.lavender, justifyContent: 'center' },
-  swapText: { fontSize: 14, fontWeight: '600', color: '#5B3FA0' },
+  swapText: { fontSize: 14, fontWeight: '600', color: colors.accentDark },
   nextName: { fontSize: 19, fontWeight: '700', lineHeight: 25 },
   doneCard: { backgroundColor: colors.mint, borderRadius: radius.lg, padding: spacing.md },
   doneText: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
@@ -283,7 +318,7 @@ const styles = StyleSheet.create({
     padding: 20,
     gap: 10,
     borderWidth: 2,
-    borderColor: colors.ink,
+    borderColor: colors.accent,
   },
   choiceForm: { backgroundColor: colors.mint, borderRadius: 28, padding: 20, gap: 10 },
   choiceTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
@@ -291,7 +326,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 18,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },

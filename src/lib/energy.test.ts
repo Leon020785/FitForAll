@@ -44,3 +44,11 @@ describe('calculateTdee', () => {
     expect(values).toEqual(sorted);
   });
 });
+
+describe('energimål kun for voksne', () => {
+  const { energyTarget } = jest.requireActual('./energy') as typeof import('./energy');
+  it('giver null under 18', () => {
+    expect(energyTarget({ sex: 'male', ageYears: 16, heightCm: 175, weightKg: 65 }, 'moderate')).toBeNull();
+    expect(energyTarget({ sex: 'male', ageYears: 18, heightCm: 175, weightKg: 65 }, 'moderate')).toBeGreaterThan(0);
+  });
+});

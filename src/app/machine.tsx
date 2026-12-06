@@ -18,6 +18,7 @@ import { guideKey } from '@/lib/exercises/guide';
 import { resolveExercise, videoSearchUrl } from '@/lib/exercises/library';
 import { addExerciseToPlan, buildMachineSystemPrompt, parseMachineReply, type MachineResult } from '@/lib/exercises/machine';
 import { pickFoodPhoto, type FoodPhoto } from '@/lib/food-photo';
+import { useMarkFeature } from '@/hooks/useDiscover';
 
 type Step =
   | { kind: 'start' }
@@ -32,6 +33,7 @@ const t = tr.machine;
  * og hvordan den bruges, og brugeren kan lægge den ind i sit program.
  */
 export default function MachineScreen() {
+  useMarkFeature('machine');
   const { plan, setPlan } = useTraining();
   const [connection, setConnection] = useState<AiConnection | null | undefined>(undefined);
   const [step, setStep] = useState<Step>({ kind: 'start' });
@@ -327,7 +329,7 @@ const styles = StyleSheet.create({
   addCard: { backgroundColor: colors.mint, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   days: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   day: { minHeight: MIN_TOUCH, paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.card, justifyContent: 'center' },
-  dayOn: { backgroundColor: colors.ink },
+  dayOn: { backgroundColor: colors.accent },
   dayText: { fontSize: 14, fontWeight: '600' },
   dayTextOn: { color: '#FFFFFF' },
 });

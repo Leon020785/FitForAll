@@ -16,10 +16,12 @@ interface Props {
   caption: string;
   size?: number;
   accessibilityLabel: string;
+  /** Valgfri indre ring (fx vand), 0–1. */
+  inner?: { progress: number; color: string; track: string };
 }
 
 /** Kalorie-ring med farveovergang. Fylder sig op, når den vises. */
-export function CalorieRing({ progress, value, caption, size = 170, accessibilityLabel }: Props) {
+export function CalorieRing({ progress, value, caption, size = 170, accessibilityLabel, inner }: Props) {
   const reduced = useReducedMotion();
   const stroke = Math.round(size * 0.09);
   const r = (size - stroke) / 2;
@@ -34,11 +36,19 @@ export function CalorieRing({ progress, value, caption, size = 170, accessibilit
       easing: Easing.out(Easing.cubic),
       useNativeDriver: false,
     }).start();
-  }, [progress, reduced, anim]);
+  }, [progress, inner?.progress, reduced, anim]);
 
   const clamp = (v: number) => Math.max(0, Math.min(v, 1));
   const outerOffset = anim.interpolate({ inputRange: [0, 1], outputRange: [circumference, circumference * (1 - clamp(progress))] });
   const c = size / 2;
+  // Indre ring: tyndere, lige inden for den ydre.
+  const innerStroke = Math.round(stroke * 0.6);
+  const innerR = r - stroke / 2 - innerStroke / 2 - 4;
+  const innerCirc = 2 * Math.PI * innerR;
+  const innerOffset = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [innerCirc, innerCirc * (1 - clamp(inner?.progress ?? 0))],
+  });
 
   return (
     <View style={{ width: size, height: size }} accessible accessibilityLabel={accessibilityLabel}>
@@ -62,6 +72,23 @@ export function CalorieRing({ progress, value, caption, size = 170, accessibilit
           strokeDashoffset={outerOffset}
           transform={`rotate(-90 ${c} ${c})`}
         />
+        {inner && (
+          <>
+            <Circle cx={c} cy={c} r={innerR} stroke={inner.track} strokeWidth={innerStroke} fill="none" />
+            <AnimatedCircle
+              cx={c}
+              cy={c}
+              r={innerR}
+              stroke={inner.color}
+              strokeWidth={innerStroke}
+              strokeLinecap="round"
+              fill="none"
+              strokeDasharray={`${innerCirc} ${innerCirc}`}
+              strokeDashoffset={innerOffset}
+              transform={`rotate(-90 ${c} ${c})`}
+            />
+          </>
+        )}
       </Svg>
       <View style={StyleSheet.absoluteFill}>
         <View style={styles.center}>

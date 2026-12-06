@@ -11,11 +11,13 @@ import { useMealPlan } from '@/context/MealPlanContext';
 import { tr } from '@/i18n';
 import { getValue, setValue } from '@/lib/db';
 import { buildShoppingList, CATEGORIES, type ShoppingItem } from '@/lib/meal-plan/ingredients';
+import { useMarkFeature } from '@/hooks/useDiscover';
 
 const CHECKED_KEY = 'shopping_checked';
 
 /** Indkøbsliste lavet ud fra de valgte retter i dagens kostplan. */
 export default function ShoppingScreen() {
+  useMarkFeature('shopping');
   const { plan, selected } = useMealPlan();
   const t = tr.shopping;
   const [checked, setChecked] = useState<Set<string>>(new Set());

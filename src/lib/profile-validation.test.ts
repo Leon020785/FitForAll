@@ -37,8 +37,9 @@ describe('validateProfile', () => {
     }
   });
 
-  it('afviser alder under 18', () => {
-    const result = validateProfile({ ...valid, age: '16' });
-    expect(result.ok).toBe(false);
+  it('tillader børn fra 6 år, men ikke yngre', () => {
+    expect(validateProfile({ ...valid, age: '16' }).ok).toBe(true);
+    expect(validateProfile({ ...valid, age: '6', weight: '20', height: '115' }).ok).toBe(true);
+    expect(validateProfile({ ...valid, age: '5' }).ok).toBe(false);
   });
 });

@@ -3,7 +3,7 @@
  * Uret starter, når passet startes, og varigheden gemmes, når man trykker "Færdig".
  */
 import type { PlanDay } from './plan';
-import type { StrengthSet, Workout, WorkoutEntry } from './training';
+import type { StrengthSet, Workout, WorkoutEntry, WorkoutType } from './training';
 
 /** Styrketræning: MET-skøn mellem moderat og hård indsats (Compendium of Physical Activities). */
 export const STRENGTH_MET = 5;
@@ -21,6 +21,8 @@ export interface ActiveExercise {
   note?: string;
   /** Fx "3×8 · 80 kg" fra sidste gang. */
   last?: string;
+  /** Tidsbaseret (fx løbetur): kun afkrydsning, ingen kg. */
+  timed?: boolean;
   sets: ActiveSet[];
 }
 
@@ -29,6 +31,9 @@ export interface ActiveWorkout {
   dayName: string;
   startedAt: number;
   exercises: ActiveExercise[];
+  /** Fra passet i planen (fx løb). Mangler = styrketræning. */
+  met?: number;
+  type?: WorkoutType;
 }
 
 const key = (name: string) => name.trim().toLowerCase();
@@ -61,6 +66,8 @@ export function startActive(day: PlanDay, last: Map<string, StrengthSet[]>, now:
     planDayId: day.id,
     dayName: day.name,
     startedAt: now,
+    ...(day.met ? { met: day.met } : {}),
+    ...(day.type ? { type: day.type } : {}),
     exercises: day.exercises.map((e) => {
       const previous = last.get(key(e.name));
       return {
@@ -69,6 +76,7 @@ export function startActive(day: PlanDay, last: Map<string, StrengthSet[]>, now:
         restSec: e.restSec,
         ...(e.note ? { note: e.note } : {}),
         ...(previous ? { last: describeSets(previous) } : {}),
+        ...(e.minutes ? { timed: true } : {}),
         sets: Array.from({ length: e.sets }, (_, i) => ({
           reps: firstNumber(e.reps),
           // Forslag: samme kg som sidst (samme sæt-nummer, ellers sidste sæt).
@@ -81,6 +89,41 @@ export function startActive(day: PlanDay, last: Map<string, StrengthSet[]>, now:
 }
 
 const parseNumber = (text: string): number => Number(text.trim().replace(',', '.'));
+
+export interface CustomExerciseInput {
+  name: string;
+  /** Tid (fx planke): kun afkrydsning. Ellers sæt med gentagelser og evt. kg (maskine eller kropsvægt). */
+  timed: boolean;
+  sets: number;
+  /** Minutter pr. sæt, når timed. */
+  minutes?: number;
+}
+
+/**
+ * Brugeren tilføjer selv en øvelse midt i passet (fx mave eller en maskine, der ikke er i planen).
+ * Returnerer null, hvis navnet mangler. Gemmes i historikken som enhver anden øvelse.
+ */
+export function addCustomExercise(active: ActiveWorkout, input: CustomExerciseInput): ActiveWorkout | null {
+  const name = input.name.trim().slice(0, 60);
+  if (!name) return null;
+  const sets = Math.min(10, Math.max(1, Math.round(input.sets) || 1));
+  const minutes = Math.min(120, Math.max(1, Math.round(input.minutes ?? 1)));
+  const exercise: ActiveExercise = input.timed
+    ? {
+        name,
+        targetReps: `${minutes} min`,
+        restSec: 60,
+        timed: true,
+        sets: Array.from({ length: sets }, () => ({ reps: String(minutes), kg: '', done: false })),
+      }
+    : {
+        name,
+        targetReps: '',
+        restSec: 90,
+        sets: Array.from({ length: sets }, () => ({ reps: '', kg: '', done: false })),
+      };
+  return { ...active, exercises: [...active.exercises, exercise] };
+}
 
 /** Varighed i hele minutter (mindst 1). */
 export function elapsedMinutes(active: ActiveWorkout, now: number = Date.now()): number {
@@ -110,7 +153,13 @@ export function finishActive(active: ActiveWorkout, now: number = Date.now()): W
     }))
     .filter((e) => e.sets.length > 0);
   if (exercises.length === 0) return null;
-  return { name: active.dayName, type: 'strength', minutes: elapsedMinutes(active, now), met: STRENGTH_MET, exercises };
+  return {
+    name: active.dayName,
+    type: active.type ?? 'strength',
+    minutes: elapsedMinutes(active, now),
+    met: active.met ?? STRENGTH_MET,
+    exercises,
+  };
 }
 
 export function doneSets(active: ActiveWorkout): { done: number; total: number } {
@@ -130,7 +179,11 @@ export function parseActive(raw: string | null): ActiveWorkout | null {
         Array.isArray(e.sets) &&
         e.sets.every((s) => typeof s.reps === 'string' && typeof s.kg === 'string' && typeof s.done === 'boolean'),
     );
-    return ok ? a : null;
+    if (!ok) return null;
+    // Gamle eller ugyldige værdier ignoreres (så bruges styrke som standard).
+    if (typeof a.met !== 'number' || a.met < 1 || a.met > 20) delete a.met;
+    if (a.type !== undefined && !['cardio', 'strength', 'sport', 'other'].includes(a.type)) delete a.type;
+    return a;
   } catch {
     return null;
   }

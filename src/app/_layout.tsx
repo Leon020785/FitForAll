@@ -9,6 +9,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 
+import { AppErrorBoundary } from '@/components/AppErrorBoundary';
 import { DetailLevelProvider } from '@/context/DetailLevelContext';
 import { FoodLogProvider } from '@/context/FoodLogContext';
 import { MealPlanProvider } from '@/context/MealPlanContext';
@@ -16,14 +17,42 @@ import { TrainingProvider } from '@/context/TrainingContext';
 import { ProfilePersistence } from '@/context/ProfilePersistence';
 import { ProfileProvider } from '@/context/ProfileContext';
 import { subscribeLanguage } from '@/i18n';
+import { resetShareSettings } from '@/hooks/useShareSettings';
+import { resetDiscover } from '@/hooks/useDiscover';
+import { resetSteps } from '@/hooks/useSteps';
+import { resetWater } from '@/hooks/useWater';
+import { resetSleep } from '@/hooks/useSleep';
+import { resetSupplements } from '@/hooks/useSupplements';
+import { startUsageTracking } from '@/lib/ai/usage-store';
+import { subscribeDataReset } from '@/lib/privacy';
+
+startUsageTracking();
 
 SplashScreen.preventAutoHideAsync();
+
+/** Expo Router viser denne skærm, hvis en skærm går ned. */
+export { AppErrorBoundary as ErrorBoundary };
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold });
   // Tegn alle skærme forfra, når sproget skifter (data i providers bevares).
   const [languageVersion, setLanguageVersion] = useState(0);
   useEffect(() => subscribeLanguage(() => setLanguageVersion((v) => v + 1)), []);
+  // Efter "Slet alle mine data" starter alle providers forfra med tomme data.
+  const [dataVersion, setDataVersion] = useState(0);
+  useEffect(
+    () =>
+      subscribeDataReset(() => {
+        resetShareSettings();
+        resetSteps();
+        resetDiscover();
+        resetWater();
+        resetSleep();
+        resetSupplements();
+        setDataVersion((v) => v + 1);
+      }),
+    [],
+  );
 
   useEffect(() => {
     if (fontsLoaded) SplashScreen.hideAsync();
@@ -32,7 +61,7 @@ export default function RootLayout() {
   if (!fontsLoaded) return null;
 
   return (
-    <DetailLevelProvider>
+    <DetailLevelProvider key={dataVersion}>
       <ProfileProvider>
         <ProfilePersistence>
           <MealPlanProvider>

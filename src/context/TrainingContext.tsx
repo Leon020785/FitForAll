@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import {
   deleteWorkout,
@@ -10,6 +10,7 @@ import {
   workoutsBetween,
 } from '@/lib/db';
 import { todayKey } from '@/lib/food-log/food-log';
+import { storeInLibrary } from '@/lib/share/library';
 import { clearChunked, loadChunked } from '@/lib/secure-chunks';
 import { parseActive, type ActiveWorkout } from '@/lib/training/active';
 import { parsePlan, type TrainingPlan } from '@/lib/training/plan';
@@ -36,7 +37,7 @@ interface TrainingValue {
     weightKg: number | null,
     source: WorkoutEntry['source'],
     planDayId?: string | null,
-  ) => Promise<void>;
+  ) => Promise<WorkoutEntry[]>;
   removeWorkout: (id: string) => Promise<void>;
   /** Historik fra og med `from` til og med `to`, ældste først. */
   loadRange: (from: string, to: string) => Promise<WorkoutEntry[]>;
@@ -68,6 +69,7 @@ export function TrainingProvider({ children }: { children: ReactNode }) {
   const [recent, setRecent] = useState<WorkoutEntry[]>([]);
   const [revision, setRevision] = useState(0);
   const [plan, setPlanState] = useState<TrainingPlan | null>(null);
+  const planRef = useRef<TrainingPlan | null>(null);
   const [active, setActiveState] = useState<ActiveWorkout | null>(null);
 
   useEffect(() => {
@@ -76,7 +78,9 @@ export function TrainingProvider({ children }: { children: ReactNode }) {
         await migrateLegacy().catch(() => undefined);
         const today = todayKey();
         setRecent(await workoutsBetween(today, today));
-        setPlanState(parsePlan(JSON.parse((await getValue(PLAN_KEY)) ?? 'null')));
+        const stored = parsePlan(JSON.parse((await getValue(PLAN_KEY)) ?? 'null'));
+        planRef.current = stored;
+        setPlanState(stored);
         setActiveState(parseActive(await getValue(ACTIVE_KEY)));
       } catch {
         // Kan databasen ikke åbnes, kører appen videre uden historik.
@@ -92,6 +96,7 @@ export function TrainingProvider({ children }: { children: ReactNode }) {
     setRevision((r) => r + 1);
     await insertWorkouts(newEntries).catch(() => undefined);
     await markActiveDay(todayKey()).catch(() => undefined);
+    return newEntries;
   }, []);
 
   const removeWorkout = useCallback(async (id: string) => {
@@ -101,6 +106,10 @@ export function TrainingProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setPlan = useCallback((p: TrainingPlan | null) => {
+    // Den gamle plan gemmes under "Mine planer", så den kan genbruges eller deles senere.
+    const previous = planRef.current;
+    if (previous && previous !== p) storeInLibrary('training', previous, previous.name, todayKey()).catch(() => undefined);
+    planRef.current = p;
     setPlanState(p);
     setValue(PLAN_KEY, p ? JSON.stringify(p) : null).catch(() => undefined);
   }, []);

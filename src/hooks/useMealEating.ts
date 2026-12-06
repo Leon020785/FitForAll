@@ -1,5 +1,8 @@
 import { useFoodLog } from '@/context/FoodLogContext';
 import { useMealPlan } from '@/context/MealPlanContext';
+import { useProfile } from '@/context/ProfileContext';
+import { dayOffsetHours } from '@/lib/eating-times';
+import { slotPart } from '@/lib/food-log/food-log';
 
 /**
  * Kobler kostplanen til "Spist i dag": når et måltid krydses af,
@@ -8,6 +11,7 @@ import { useMealPlan } from '@/context/MealPlanContext';
 export function useMealEating() {
   const { plan, selected, eaten, setEaten } = useMealPlan();
   const { entries, addItems, removeEntry } = useFoodLog();
+  const { eatingTimes } = useProfile();
 
   // En linje, brugeren selv har slettet i "Spist i dag", tæller ikke længere som spist.
   const isEaten = (mealIndex: number): boolean => {
@@ -37,6 +41,7 @@ export function useMealEating() {
         },
       ],
       'plan',
+      slotPart(meal.slot, meal.time, dayOffsetHours(eatingTimes)),
     );
     setEaten(mealIndex, newId);
   };

@@ -6,19 +6,34 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Button } from '@/components/ui/Button';
+import { AiAvatar } from '@/components/AiAvatar';
+import { isMinor } from '@/lib/age';
+import { DiscoverCard } from '@/components/DiscoverCard';
+import { StepsCard } from '@/components/StepsCard';
+import { SleepCard } from '@/components/SleepCard';
+import { MacroSummary } from '@/components/MacroSummary';
+import { VitaminsCard } from '@/components/VitaminsCard';
+import { WaterCard } from '@/components/WaterCard';
+import { useWater } from '@/hooks/useWater';
+import { getNumberLocale } from '@/lib/format';
+import { formatLiters } from '@/lib/water';
+import { sleepRangeHours } from '@/lib/sleep';
+import { waterGoalMl } from '@/lib/water';
+import { useStepBurn } from '@/hooks/useSteps';
 import { CalorieRing } from '@/components/ui/CalorieRing';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { trainingPhoto } from '@/constants/photos';
 import { colors, MIN_TOUCH, radius, shadow, spacing } from '@/constants/theme';
 import { useFoodLog } from '@/context/FoodLogContext';
+import { useMealPlan } from '@/context/MealPlanContext';
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
 import { useCountUp } from '@/hooks/useCountUp';
 import { useStreak } from '@/hooks/useStreak';
 import { tr } from '@/i18n';
 import { getAiConnection } from '@/lib/ai/key-store';
-import { calculateTdee } from '@/lib/energy';
+import { energyTarget } from '@/lib/energy';
 import { sumEntries } from '@/lib/food-log/food-log';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { validateProfile } from '@/lib/profile-validation';
@@ -26,6 +41,7 @@ import { estimateMinutes, nextPlanDay, type PlanDay } from '@/lib/training/plan'
 import { sumBurned } from '@/lib/training/training';
 
 const t = tr.home;
+const WATER_BLUE = '#2F80C9';
 
 function timeOfDay(): 'morning' | 'day' | 'evening' {
   const h = new Date().getHours();
@@ -38,6 +54,9 @@ export default function HomeScreen() {
   const { entries: food } = useFoodLog();
   const { entries: workouts, plan, active, loadRecentStrength, revision } = useTraining();
   const streak = useStreak();
+  const stepBurn = useStepBurn();
+  const { plan: mealPlan } = useMealPlan();
+  const waterMl = useWater();
   const profile = validateProfile(values);
 
   const [hasAi, setHasAi] = useState(true);
@@ -60,10 +79,15 @@ export default function HomeScreen() {
   }, [plan, revision, loadRecentStrength]);
 
   const eaten = sumEntries(food);
-  const burned = sumBurned(workouts).kcal;
-  const target = profile.ok ? roundKcal(calculateTdee(profile.body, activity) + burned) : null;
+  const burned = sumBurned(workouts).kcal + stepBurn.extraKcal;
+  // Under 18: intet kaloriemål – i stedet et kort med dagens energi (se lib/age.ts).
+  const minor = profile.ok && isMinor(profile.body.ageYears);
+  const base = profile.ok ? energyTarget(profile.body, activity) : null;
+  const target = base === null ? null : roundKcal(base + burned);
   const left = target === null ? 0 : target - eaten.kcal;
   const animatedLeft = useCountUp(Math.abs(left));
+  const waterGoal = waterGoalMl(profile.ok ? profile.body : null);
+  const liters = (ml: number) => formatLiters(ml, getNumberLocale());
   const ratio = target ? eaten.kcal / target : 0;
   const status = left < 0 ? t.status.over : ratio < 0.4 ? t.status.start : ratio < 0.75 ? t.status.half : t.status.almost;
 
@@ -71,18 +95,32 @@ export default function HomeScreen() {
     <Screen subtitle={t.greeting(timeOfDay())} title={t.title} right={streak > 0 ? <StreakChip days={streak} /> : undefined}>
       {target !== null ? (
         <View style={styles.ringCard}>
-          <CalorieRing
-            size={116}
-            progress={ratio}
-            value={formatNumber(animatedLeft)}
-            caption={left >= 0 ? t.left : t.overBy}
-            accessibilityLabel={`${tr.foodLog.a11yOf(eaten.kcal, target)}`}
-          />
-          <View style={styles.ringText}>
-            <Text style={styles.status}>{status}</Text>
-            <Text style={styles.muted}>{t.kcalLine(formatNumber(eaten.kcal), formatNumber(target))}</Text>
-            <Text style={styles.muted}>{t.proteinLine(eaten.proteinG)}</Text>
+          <View style={styles.ringRow}>
+            <CalorieRing
+              size={150}
+              progress={ratio}
+              value={formatNumber(animatedLeft)}
+              caption={left >= 0 ? t.left : t.overBy}
+              accessibilityLabel={`${tr.foodLog.a11yOf(eaten.kcal, target)}. ${tr.water.ringLegend(liters(waterMl), liters(waterGoal))}`}
+              inner={{ progress: waterMl / waterGoal, color: WATER_BLUE, track: '#E3EFFA' }}
+            />
+            <View style={styles.ringText}>
+              <Text style={styles.status}>{status}</Text>
+              <RingStat color={colors.ringStart} label={t.eaten} value={formatNumber(eaten.kcal)} extra={t.of(formatNumber(target))} />
+              <RingStat color={colors.burn} label={t.burned} value={formatNumber(burned)} extra="kcal" />
+              <RingStat color={WATER_BLUE} label={tr.water.short} value={liters(waterMl)} extra={t.of(`${liters(waterGoal)} l`)} />
+            </View>
           </View>
+          <MacroSummary totals={eaten} />
+        </View>
+      ) : minor ? (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>{tr.youth.title}</Text>
+          <RingStat color={colors.ringStart} label={t.eaten} value={formatNumber(eaten.kcal)} extra="kcal" />
+          <RingStat color={colors.burn} label={t.burned} value={formatNumber(burned)} extra="kcal" />
+          <RingStat color={WATER_BLUE} label={tr.water.short} value={liters(waterMl)} extra={t.of(`${liters(waterGoal)} l`)} />
+          <Text style={styles.cardText}>{tr.youth.text}</Text>
+          <MacroSummary totals={eaten} />
         </View>
       ) : (
         <View style={[styles.card, styles.center]}>
@@ -93,6 +131,11 @@ export default function HomeScreen() {
           </Link>
         </View>
       )}
+
+      <WaterCard goalMl={waterGoal} />
+      <SleepCard range={sleepRangeHours(profile.ok ? profile.body.ageYears : null)} />
+      <VitaminsCard />
+      <StepsCard />
 
       <Text style={styles.eyebrowDark} accessibilityRole="header">
         {t.nextStep.toUpperCase()}
@@ -141,9 +184,14 @@ export default function HomeScreen() {
         <QuickAction href="/coach" label={t.askCoach} icon="coach" />
       </View>
 
+      <DiscoverCard minor={minor} hasAi={hasAi} hasMealPlan={mealPlan !== null} />
+
       {!hasAi && (
         <View style={styles.aiCard}>
-          <Text style={styles.cardTitleLeft}>✦ {tr.ai.homeTitle}</Text>
+          <View style={styles.aiHead}>
+            <AiAvatar size={44} />
+            <Text style={[styles.cardTitleLeft, styles.flex1]}>{tr.ai.homeTitle}</Text>
+          </View>
           <Text style={styles.cardTextLeft}>{tr.ai.homeText}</Text>
           <Link href="/ai" asChild>
             <Button label={tr.ai.homeButton} variant="dark" />
@@ -199,7 +247,7 @@ function QuickAction({ href, label, icon }: { href: Href; label: string; icon: I
   return (
     <Link href={href} asChild>
       <Pressable accessibilityRole="button" style={styles.quick}>
-        <QuickIcon name={icon} />
+        {icon === 'coach' ? <AiAvatar size={36} /> : <QuickIcon name={icon} />}
         <Text style={styles.quickText}>{label}</Text>
       </Pressable>
     </Link>
@@ -236,29 +284,51 @@ function PhotoCard(props: { photoIndex: number; href: Href; eyebrow: string; tit
   );
 }
 
+/** Spist / forbrændt med farveprik – samme farver som i ringen. */
+function RingStat({ color, label, value, extra }: { color: string; label: string; value: string; extra: string }) {
+  return (
+    <View style={styles.statRow} accessible accessibilityLabel={`${label}: ${value} ${extra}`}>
+      <View style={[styles.dot, { backgroundColor: color }]} />
+      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={styles.statValue}>
+        {value} <Text style={styles.statExtra}>{extra}</Text>
+      </Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  aiHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  flex1: { flex: 1 },
+  statRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dot: { width: 10, height: 10, borderRadius: 3 },
+  statLabel: { fontSize: 13, color: colors.textMuted },
+  statValue: { fontSize: 15, fontWeight: '700', color: colors.text },
+  statExtra: { fontSize: 12, fontWeight: '400', color: colors.textMuted },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm, ...shadow },
   center: { alignItems: 'center' },
   small: { fontSize: 12, color: colors.textMuted },
   cardTitle: { fontSize: 18, fontWeight: '700', textAlign: 'center' },
   cardText: { fontSize: 14, color: colors.textMuted, textAlign: 'center', lineHeight: 21 },
   full: { alignSelf: 'stretch' },
-  streak: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.ink },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.accent },
   streakText: { fontSize: 13, fontWeight: '600', color: '#FFFFFF' },
-  ringCard: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, ...shadow },
+  ringCard: { gap: spacing.md, backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, ...shadow },
+  ringRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   ringText: { flex: 1, gap: 4 },
   status: { fontSize: 16, fontWeight: '600' },
   muted: { fontSize: 13, color: colors.textMuted, lineHeight: 19 },
   eyebrowDark: { fontSize: 13, fontWeight: '700', letterSpacing: 0.6, color: colors.textMuted, marginTop: 4 },
-  photoButton: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderRadius: 18, backgroundColor: colors.ink },
+  photoButton: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, borderRadius: 18, backgroundColor: colors.accent },
   photoButtonText: { fontSize: 15, fontWeight: '600', color: '#FFFFFF' },
   quickRow: { flexDirection: 'row', gap: 8 },
   quick: { flex: 1, minHeight: 52, borderRadius: 18, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 8 },
   quickText: { fontSize: 14, fontWeight: '600', flexShrink: 1 },
-  photoCard: { height: 180, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.ink },
-  photoContent: { flex: 1, padding: 18, paddingRight: 110, justifyContent: 'space-between' },
+  photoCard: { minHeight: 180, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.ink },
+  // Kortet vokser med teksten, så knappen aldrig bliver skåret af (lange titler, store skriftstørrelser).
+  photoContent: { flex: 1, padding: 18, paddingRight: 72, gap: 14, justifyContent: 'space-between' },
   eyebrow: { fontSize: 12, fontWeight: '600', letterSpacing: 0.4, color: '#8CC3A6' },
-  photoTitle: { fontSize: 24, fontWeight: '700', color: '#FFFFFF' },
+  photoTitle: { fontSize: 22, fontWeight: '700', color: '#FFFFFF' },
   photoMeta: { fontSize: 13, color: '#D6DAD3' },
   startButton: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH, paddingHorizontal: 16, borderRadius: 14, backgroundColor: '#FFFFFF' },
   startText: { fontSize: 15, fontWeight: '600' },

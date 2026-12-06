@@ -1,5 +1,6 @@
 import { DIET_TYPES, type DietPreferences, type DietType } from './diet';
 import { ACTIVITY_FACTORS, type ActivityLevel } from './energy';
+import { parseEatingTimes, type EatingTimes } from './eating-times';
 import type { ProfileFormValues } from './profile-validation';
 import { parseSports, type Sport } from './sports';
 
@@ -12,6 +13,8 @@ export interface StoredProfile {
   detailLevel: 'simple' | 'medium' | 'detailed';
   /** Tilføjet senere – mangler i ældre gemte profiler (så bliver listen tom). */
   sports: Sport[];
+  /** Tilføjet senere. Mangler = ikke valgt endnu. */
+  eatingTimes?: EatingTimes;
 }
 
 export function serializeProfile(profile: Omit<StoredProfile, 'version'>): string {
@@ -58,5 +61,6 @@ export function parseStoredProfile(raw: string | null): StoredProfile | null {
     diet: { diet: diet.diet as DietType, excludedFoods: diet.excludedFoods.filter(isString) },
     detailLevel,
     sports: parseSports(d.sports),
+    ...(parseEatingTimes(d.eatingTimes) ? { eatingTimes: parseEatingTimes(d.eatingTimes) } : {}),
   };
 }

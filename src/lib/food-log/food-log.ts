@@ -20,6 +20,8 @@ export interface FoodEntry extends FoodItem {
   time: string;
   /** 'ai' = anslået af coachen, 'manual' = brugeren skrev selv, 'plan' = afkrydset fra kostplanen. */
   source: 'ai' | 'manual' | 'plan';
+  /** Dagsdel valgt af brugeren eller kostplanen. Mangler den, regnes den ud fra klokkeslættet. */
+  part?: DayPart;
 }
 
 export interface DayLog {
@@ -97,9 +99,9 @@ export function parseFoodItems(raw: unknown): FoodItem[] | null {
 }
 
 /** Gør madvarer til log-linjer med id og klokkeslæt. */
-export function toEntries(items: FoodItem[], source: FoodEntry['source'], now: Date = new Date()): FoodEntry[] {
+export function toEntries(items: FoodItem[], source: FoodEntry['source'], now: Date = new Date(), part?: DayPart): FoodEntry[] {
   const time = timeOfDay(now);
-  return items.map((item, i) => ({ ...item, id: `${now.getTime()}-${i}`, time, source }));
+  return items.map((item, i) => ({ ...item, id: `${now.getTime()}-${i}`, time, source, ...(part ? { part } : {}) }));
 }
 
 export interface ManualInput {
@@ -136,7 +138,7 @@ export function validateManualEntry(input: ManualInput): ManualResult {
 
 /* ---------- Gem på telefonen ---------- */
 
-type Row = [string, string, string, number, number, number, number, string, 'a' | 'm' | 'p'];
+type Row = (string | number)[];
 
 /** Kompakt format, fordi krypteret lager (SecureStore) har små pladser. */
 export function serializeLog(log: DayLog): string {
@@ -150,6 +152,8 @@ export function serializeLog(log: DayLog): string {
     e.fatG,
     e.time,
     e.source === 'ai' ? 'a' : e.source === 'plan' ? 'p' : 'm',
+    // Valgfri 10. kolonne: dagsdel. Gamle logs uden den kan stadig læses.
+    ...(e.part ? [e.part] : []),
   ]);
   return JSON.stringify({ v: 1, d: log.date, e: rows });
 }
@@ -170,14 +174,14 @@ export function parseStoredLog(raw: string | null, today: string): DayLog | null
 
   const entries: FoodEntry[] = [];
   for (const r of d.e) {
-    if (!Array.isArray(r) || r.length !== 9) continue;
-    const [id, name, amount, kcal, p, c, f, time, src] = r as unknown[];
+    if (!Array.isArray(r) || (r.length !== 9 && r.length !== 10)) continue;
+    const [id, name, amount, kcal, p, c, f, time, src, part] = r as unknown[];
     if (typeof id !== 'string' || typeof name !== 'string' || typeof amount !== 'string') continue;
     if (typeof time !== 'string' || (src !== 'a' && src !== 'm' && src !== 'p')) continue;
     const nums = [kcal, p, c, f].map((n) => clampNumber(n, MAX_KCAL));
     if (nums.some((n) => n === null)) continue;
     const [k, pp, cc, ff] = nums as number[];
-    entries.push({ id, name, amount, kcal: k, proteinG: pp, carbsG: cc, fatG: ff, time, source: src === 'a' ? 'ai' : src === 'p' ? 'plan' : 'manual' });
+    entries.push({ id, name, amount, kcal: k, proteinG: pp, carbsG: cc, fatG: ff, time, source: src === 'a' ? 'ai' : src === 'p' ? 'plan' : 'manual', ...(isDayPart(part) ? { part } : {}) });
   }
   return { date: today, entries };
 }
@@ -192,21 +196,45 @@ export function splitIntoChunks(text: string, size: number = CHUNK_SIZE): string
   return chunks;
 }
 
-export type DayPart = 'morning' | 'midday' | 'afternoon' | 'evening';
+export const DAY_PARTS = ['morning', 'midday', 'afternoon', 'evening'] as const;
+export type DayPart = (typeof DAY_PARTS)[number];
 
-/** Hvilken del af dagen et klokkeslæt "HH:MM" hører til. */
-export function dayPart(time: string): DayPart {
-  const h = Number(time.slice(0, 2));
+export function isDayPart(v: unknown): v is DayPart {
+  return typeof v === 'string' && (DAY_PARTS as readonly string[]).includes(v);
+}
+
+/**
+ * Hvilken del af dagen et klokkeslæt "HH:MM" hører til. Kl. 00–04 er sen aften, ikke morgen.
+ * offsetHours forskyder dagen for brugere, der fx arbejder om natten (første måltid kl. 16 → offset 9).
+ */
+export function dayPart(time: string, offsetHours = 0): DayPart {
+  const h = (((Number(time.slice(0, 2)) - offsetHours) % 24) + 24) % 24;
+  if (h < 4) return 'evening';
   if (h < 10) return 'morning';
   if (h < 14) return 'midday';
   if (h < 17) return 'afternoon';
   return 'evening';
 }
 
+/** Linjens dagsdel: brugerens/kostplanens valg, ellers klokkeslættet. */
+export function entryPart(e: FoodEntry, offsetHours = 0): DayPart {
+  return e.part ?? dayPart(e.time, offsetHours);
+}
+
+/**
+ * Dagsdel for et måltid fra kostplanen. Morgenmad, frokost og aftensmad er entydige;
+ * de andre følger planens vejledende tid, hvis den findes.
+ */
+export function slotPart(slot: string, planTime?: string, offsetHours = 0): DayPart {
+  if (slot === 'breakfast') return 'morning';
+  if (slot === 'lunch') return 'midday';
+  if (slot === 'dinner') return 'evening';
+  if (planTime && /^\d{2}:\d{2}$/.test(planTime)) return dayPart(planTime, offsetHours);
+  return 'afternoon';
+}
+
 /** Grupperer dagens linjer efter tid på dagen, i rækkefølge. Tomme grupper udelades. */
-export function groupByDayPart(entries: FoodEntry[]): { part: DayPart; entries: FoodEntry[] }[] {
-  const order: DayPart[] = ['morning', 'midday', 'afternoon', 'evening'];
-  return order
-    .map((part) => ({ part, entries: entries.filter((e) => dayPart(e.time) === part) }))
+export function groupByDayPart(entries: FoodEntry[], offsetHours = 0): { part: DayPart; entries: FoodEntry[] }[] {
+  return DAY_PARTS.map((part) => ({ part, entries: entries.filter((e) => entryPart(e, offsetHours) === part) }))
     .filter((g) => g.entries.length > 0);
 }

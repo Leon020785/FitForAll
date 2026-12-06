@@ -1,0 +1,110 @@
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Text } from '@/components/ui/Text';
+import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
+import { changeWater, getWaterToday, useWater } from '@/hooks/useWater';
+import { tr } from '@/i18n';
+import { getNumberLocale } from '@/lib/format';
+import { BOTTLE_ML, formatLiters, GLASS_ML } from '@/lib/water';
+
+const BLUE = '#2F80C9';
+
+/** "💧 Vand i dag": tryk for et glas eller en flaske, se hvor langt du er. */
+export function WaterCard({ goalMl }: { goalMl: number }) {
+  const t = tr.water;
+  const ml = useWater();
+  const [why, setWhy] = useState(false);
+  // Hent forfra, når man kommer tilbage til skærmen (fx en ny dag).
+  useFocusEffect(
+    useCallback(() => {
+      getWaterToday();
+    }, []),
+  );
+
+  const locale = getNumberLocale();
+  const progress = Math.min(1, ml / goalMl);
+  const done = ml >= goalMl;
+
+  return (
+    <View style={styles.card}>
+      <View style={styles.head}>
+        <Text style={styles.title} accessibilityRole="header">
+          {t.title}
+        </Text>
+        <Text style={styles.amount}>{t.amount(formatLiters(ml, locale), formatLiters(goalMl, locale))}</Text>
+      </View>
+      <View
+        style={styles.bar}
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityLabel={t.a11y(formatLiters(ml, locale), formatLiters(goalMl, locale))}
+        accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}
+      >
+        <View style={[styles.fill, { width: `${progress * 100}%` }]} />
+      </View>
+      <Text style={styles.small}>{done ? t.done : t.left(formatLiters(goalMl - ml, locale))}</Text>
+
+      <View style={styles.row}>
+        <Pressable onPress={() => changeWater(GLASS_ML)} accessibilityRole="button" style={[styles.button, styles.primary]}>
+          <Text style={[styles.buttonText, styles.primaryText]}>{t.glass}</Text>
+        </Pressable>
+        <Pressable onPress={() => changeWater(BOTTLE_ML)} accessibilityRole="button" style={styles.button}>
+          <Text style={styles.buttonText}>{t.bottle}</Text>
+        </Pressable>
+        {ml > 0 && (
+          <Pressable
+            onPress={() => changeWater(-GLASS_ML)}
+            accessibilityRole="button"
+            accessibilityLabel={t.undoA11y}
+            style={[styles.button, styles.undo]}
+          >
+            <Text style={styles.buttonText}>−</Text>
+          </Pressable>
+        )}
+      </View>
+
+      <Pressable onPress={() => setWhy((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: why }} style={styles.whyButton}>
+        <Text style={styles.whyLink}>{why ? t.whyHide : t.why}</Text>
+      </Pressable>
+      {why && (
+        <View style={styles.whyBox}>
+          {t.whyPoints.map((p) => (
+            <Text key={p} style={styles.whyText}>
+              • {p}
+            </Text>
+          ))}
+          <Text style={styles.small}>{t.source}</Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
+  head: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
+  title: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text },
+  amount: { fontSize: 15, fontWeight: '700', color: BLUE },
+  bar: { height: 12, borderRadius: 6, backgroundColor: '#E3EFFA', overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: 6, backgroundColor: BLUE },
+  small: { fontSize: 12, lineHeight: 18, color: colors.textMuted },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  button: {
+    minHeight: MIN_TOUCH,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    backgroundColor: '#E3EFFA',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  primary: { backgroundColor: BLUE },
+  undo: { minWidth: MIN_TOUCH },
+  buttonText: { fontSize: 14, fontWeight: '600', color: '#1D5F9C' },
+  primaryText: { color: '#FFFFFF' },
+  whyButton: { minHeight: 32, justifyContent: 'center', alignSelf: 'flex-start' },
+  whyLink: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
+  whyBox: { backgroundColor: '#F0F6FC', borderRadius: radius.sm, padding: spacing.sm, gap: 4 },
+  whyText: { fontSize: 13, lineHeight: 19, color: colors.text },
+});

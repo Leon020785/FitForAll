@@ -1,6 +1,12 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { getValue, setValue } from '@/lib/db';
+import { todayKey } from '@/lib/food-log/food-log';
+import { tr } from '@/i18n';
+import { storeInLibrary } from '@/lib/share/library';
 import type { MealPlan } from '@/lib/meal-plan/types';
+
+const KEY = 'meal_plan';
 
 interface MealPlanValue {
   plan: MealPlan | null;
@@ -15,17 +21,39 @@ interface MealPlanValue {
 
 const MealPlanContext = createContext<MealPlanValue | null>(null);
 
-/** Holder dagens kostplan i hukommelsen. Gemmes i Supabase senere. */
+/** Dagens kostplan og valgte retter. Gemmes på telefonen, så den er der efter genstart. */
 export function MealPlanProvider({ children }: { children: ReactNode }) {
   const [plan, setPlanState] = useState<MealPlan | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
   const [eaten, setEatenState] = useState<(string | null)[]>([]);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    getValue(KEY)
+      .then((raw) => {
+        if (!raw) return;
+        const o = JSON.parse(raw) as { plan: MealPlan; selected: number[] };
+        if (!o.plan || !Array.isArray(o.plan.meals)) return;
+        setPlanState(o.plan);
+        setSelected(o.plan.meals.map((_, i) => (Number.isInteger(o.selected?.[i]) ? o.selected[i] : 0)));
+        setEatenState(o.plan.meals.map(() => null));
+      })
+      .catch(() => undefined)
+      .finally(() => setLoaded(true));
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
+    setValue(KEY, plan ? JSON.stringify({ plan, selected }) : null).catch(() => undefined);
+  }, [loaded, plan, selected]);
 
   const value = useMemo<MealPlanValue>(
     () => ({
       plan,
       selected,
       setPlan: (p) => {
+        // Den gamle kostplan gemmes under "Mine planer", så den kan genbruges eller deles senere.
+        if (plan && plan !== p) storeInLibrary('meal', plan, `${tr.share.includeMeal} ${plan.targetKcal} kcal`, todayKey()).catch(() => undefined);
         setPlanState(p);
         setSelected(p ? p.meals.map(() => 0) : []);
         setEatenState(p ? p.meals.map(() => null) : []);

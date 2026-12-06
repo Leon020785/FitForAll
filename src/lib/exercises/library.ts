@@ -1,7 +1,6 @@
 /**
  * Øvelsesbibliotek fra free-exercise-db (public domain): navn, muskler, udstyr,
- * instruktioner (engelsk) og to billeder (start og slut) pr. øvelse.
- * Billederne hentes fra GitHub, når en øvelse åbnes.
+ * instruktioner (engelsk). Billederne er slået fra, se EXERCISE_IMAGES_ENABLED.
  */
 import type { ExerciseId, PlanExercise } from '../training/plan';
 
@@ -34,6 +33,13 @@ export interface LibraryExercise {
 }
 
 const IMAGE_BASE = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
+
+/**
+ * Billederne er slået fra: vedligeholderen af free-exercise-db ved ikke, hvor de
+ * kommer fra, eller om de må bruges frit (issue #2 og #12). Teksten er public domain.
+ * Sæt til true igen, hvis billederne får en klar licens eller skiftes ud.
+ */
+export const EXERCISE_IMAGES_ENABLED = false;
 
 const isMuscle = (m: string): m is Muscle => (MUSCLES as readonly string[]).includes(m);
 
@@ -183,6 +189,49 @@ export const TEMPLATE_REFS: Record<ExerciseId, string | null> = {
   singleLegStand: null,
   heelToeWalk: null,
   bandRow: null,
+  easyRun: null,
+  warmupJog: null,
+  intervalRun: null,
+  cooldownJog: null,
+  strides: "Wind_Sprints",
+  sideBridge: "Side_Bridge",
+  singleLegBridge: "Single_Leg_Glute_Bridge",
+  stepUps: "Dumbbell_Step_Ups",
+  easyRide: null,
+  warmupRide: null,
+  intervalRide: "Bicycling_Stationary",
+  warmupSwim: null,
+  swimDrills: null,
+  steadySwim: null,
+  intervalSwim: null,
+  externalRotation: "External_Rotation_with_Band",
+  ropeJumping: "Rope_Jumping",
+  shadowBoxing: null,
+  bagWork: null,
+  mountainClimbers: "Mountain_Climbers",
+  russianTwist: "Russian_Twist",
+  jumpSquat: "Freehand_Jump_Squat",
+  medBallSlam: "One-Arm_Medicine_Ball_Slam",
+  sprints: "Single-Cone_Sprint_Drill",
+  lateralBound: "Lateral_Bound",
+  fastSkipping: "Fast_Skipping",
+  nordicCurl: "Natural_Glute_Ham_Raise",
+  gobletSquat: "Goblet_Squat",
+  catStretch: "Cat_Stretch",
+  childsPose: "Childs_Pose",
+  downwardDog: null,
+  worldsGreatest: "Worlds_Greatest_Stretch",
+  hipFlexorStretch: "Kneeling_Hip_Flexor",
+  hamstringStretch: "Hamstring_Stretch",
+  briskWalk: null,
+  kbSwing: "One-Arm_Kettlebell_Swings",
+  boxJump: "Front_Box_Jump",
+  burpees: null,
+  kbThruster: "Kettlebell_Thruster",
+  rowing: "Rowing_Stationary",
+  pushPress: "Push_Press",
+  frontSquat: "Front_Squat_Clean_Grip",
+  sitUps: "Sit-Up",
 };
 
 /** Øvelsen i biblioteket for en øvelse i planen: fast kobling, engelsk navn eller det viste navn. */

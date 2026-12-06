@@ -4,6 +4,11 @@ import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { CostBox } from '@/components/CostBox';
+import { AiAvatar } from '@/components/AiAvatar';
+import { useProfile } from '@/context/ProfileContext';
+import { ageGroup, parseAge } from '@/lib/age';
+import { AiConsent, providerName } from '@/components/AiConsent';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -12,7 +17,9 @@ import { colors, MIN_TOUCH, spacing, fonts } from '@/constants/theme';
 import { tr } from '@/i18n';
 import {
   deleteAiConnection,
-  getAiConnection,
+  getStoredAiConnection,
+  hasAiConsent,
+  saveAiConsent,
   maskApiKey,
   saveAiConnection,
   type AiConnection,
@@ -59,6 +66,15 @@ export default function AiScreen() {
   const [showStuck, setShowStuck] = useState(false);
   const [copied, setCopied] = useState(false);
   const [pasteEmpty, setPasteEmpty] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [parentOk, setParentOk] = useState(false);
+  // Aldersregler (lib/age.ts): under 15 ingen AI, 15–17 kun med en forælders samtykke.
+  const { values } = useProfile();
+  const group = ageGroup(parseAge(values.age));
+  const teen = group === 'teen';
+  const consentOk = consent && (!teen || parentOk);
+  // Forbundet før samtykket fandtes (fx testere): kun fluebenet mangler.
+  const [needsConsent, setNeedsConsent] = useState(false);
 
   const p = PROVIDERS[provider];
 
@@ -74,8 +90,11 @@ export default function AiScreen() {
   };
 
   useEffect(() => {
-    getAiConnection()
-      .then(setConnection)
+    getStoredAiConnection()
+      .then(async (stored) => {
+        setConnection(stored);
+        if (stored) setNeedsConsent(!(await hasAiConsent(stored.provider)));
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -88,6 +107,8 @@ export default function AiScreen() {
     if (verdict === 'valid') {
       const newConnection = { provider, apiKey };
       await saveAiConnection(newConnection);
+      await saveAiConsent(provider);
+      setNeedsConsent(false);
       setConnection(newConnection);
       setKeyInput('');
     }
@@ -97,6 +118,8 @@ export default function AiScreen() {
   const disconnect = async () => {
     await deleteAiConnection();
     setConnection(null);
+    setConsent(false);
+    setNeedsConsent(false);
     setResult(null);
   };
 
@@ -104,14 +127,39 @@ export default function AiScreen() {
     return <ActivityIndicator style={styles.center} accessibilityLabel={t.loading} />;
   }
 
+  if (group === 'child') {
+    return (
+      <Screen title={t.title} back backFallback="/profile" withTabBar={false}>
+        <View style={styles.card}>
+          <Text style={styles.connectedTitle}>{tr.youth.noAiTitle}</Text>
+          <Text style={styles.body}>{tr.youth.noAi}</Text>
+          <Button label={t.done} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        </View>
+      </Screen>
+    );
+  }
+
   return (
     <Screen title={t.title} back backFallback="/profile" withTabBar={false}>
-        <Text style={styles.intro}>{t.intro}</Text>
+        <View style={styles.introRow}>
+          <AiAvatar size={56} />
+          <Text style={[styles.intro, styles.flexText]}>{t.intro}</Text>
+        </View>
 
         <View style={styles.securityBox}>
           <Text style={styles.securityTitle}>{t.securityTitle}</Text>
           <Text style={styles.body}>{t.securityText}</Text>
+          <Pressable
+            onPress={() => router.push('/privacy')}
+            accessibilityRole="link"
+            hitSlop={8}
+            style={styles.readMore}
+          >
+            <Text style={styles.readMoreText}>{tr.privacy.readMore}</Text>
+          </Pressable>
         </View>
+
+        <CostBox />
 
         {connection ? (
           <View style={styles.card}>
@@ -119,13 +167,37 @@ export default function AiScreen() {
               {t.connectedTo(PROVIDERS[connection.provider].label)}
             </Text>
             <Text style={styles.body}>{t.keyEnding(maskApiKey(connection.apiKey))}</Text>
+            {needsConsent ? (
+              <>
+                <Text style={styles.connectedTitle}>{tr.aiConsent.needTitle}</Text>
+                <Text style={styles.body}>{tr.aiConsent.needText}</Text>
+                <AiConsent
+                  provider={connection.provider}
+                  on={consent}
+                  onToggle={() => setConsent((c) => !c)}
+                  parent={teen ? { on: parentOk, onToggle: () => setParentOk((c) => !c) } : undefined}
+                />
+                <Button
+                  label={tr.aiConsent.give}
+                  disabled={!consentOk}
+                  onPress={async () => {
+                    await saveAiConsent(connection.provider);
+                    setNeedsConsent(false);
+                  }}
+                />
+              </>
+            ) : (
+              <Text style={styles.body}>{tr.aiConsent.given(providerName(connection.provider))}</Text>
+            )}
             <Pressable onPress={disconnect} accessibilityRole="button" style={styles.secondaryButton}>
               <Text style={styles.secondaryButtonText}>{t.disconnect}</Text>
             </Pressable>
-            <Button
-              label={t.done}
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-            />
+            {!needsConsent && (
+              <Button
+                label={t.done}
+                onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+              />
+            )}
           </View>
         ) : (
           <>
@@ -143,6 +215,8 @@ export default function AiScreen() {
                       key={id}
                       onPress={() => {
                         setProvider(id);
+                        setConsent(false);
+                        setParentOk(false);
                         setCopied(false);
                       }}
                       accessibilityRole="radio"
@@ -206,11 +280,20 @@ export default function AiScreen() {
                 </Text>
               )}
 
+              <AiConsent
+                provider={provider}
+                on={consent}
+                onToggle={() => setConsent((c) => !c)}
+                parent={teen ? { on: parentOk, onToggle: () => setParentOk((c) => !c) } : undefined}
+              />
+              {!consentOk && keyInput.trim() !== '' && <Text style={styles.error}>{tr.aiConsent.first}</Text>}
+
               <Pressable
                 onPress={connect}
-                disabled={checking || keyInput.trim() === ''}
+                disabled={checking || keyInput.trim() === '' || !consentOk}
                 accessibilityRole="button"
-                style={[styles.primaryButton, (checking || keyInput.trim() === '') && styles.disabled]}
+                accessibilityState={{ disabled: checking || keyInput.trim() === '' || !consentOk }}
+                style={StyleSheet.flatten([styles.primaryButton, (checking || keyInput.trim() === '' || !consentOk) && styles.disabled])}
               >
                 {checking ? (
                   <ActivityIndicator color="#FFFFFF" accessibilityLabel={t.checking} />
@@ -252,6 +335,8 @@ export default function AiScreen() {
 }
 
 const styles = StyleSheet.create({
+  introRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  flexText: { flex: 1 },
   center: { flex: 1 },
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md, gap: spacing.md, paddingBottom: 48 },
@@ -266,6 +351,8 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   securityTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
+  readMore: { minHeight: MIN_TOUCH, justifyContent: 'center' },
+  readMoreText: { fontSize: 14, fontWeight: '600', color: colors.accentDark, textDecorationLine: 'underline' },
   providerRow: { flexDirection: 'row', gap: spacing.sm },
   providerCard: {
     flex: 1,
@@ -329,7 +416,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: colors.ink,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
