@@ -19,6 +19,8 @@ export interface HistoryItem {
   channel?: 'whatsapp' | 'sms';
   planNames?: string[];
   to?: string;
+  /** Fremskridtsbillede gemt i appen – så det kan åbnes fra historikken. */
+  photoId?: string;
 }
 
 const KEY = 'sent_history';

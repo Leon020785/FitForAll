@@ -44,6 +44,7 @@ export function TrainerHub() {
 
       <Action href="/import" title={t.importCode} hint={t.importHint} color={colors.mint} />
       <Action href="/share-report" title={t.sendReport} hint={t.sendReportHint} color={colors.lavender} />
+      <Action href={{ pathname: '/photos', params: { owner: 'mine' } }} title={tr.gallery.mineTitle} hint={tr.gallery.mineHint} color={colors.sky} />
       <Action href="/contact-trainer" title={tr.contact.title} hint={tr.contact.hint} color={colors.rose} />
       <Action href="/share-health" title={tr.health.title} hint={tr.health.hubHint} color={colors.card} />
 

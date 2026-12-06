@@ -1,6 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 
 import { deleteDatabase } from './db';
+import { deleteAllPhotoFiles } from './progress-photos';
 import { clearChunked } from './secure-chunks';
 
 /** Har brugeren læst "Sikkerhed og privatliv" første gang? Husket på telefonen. */
@@ -42,6 +43,8 @@ export function subscribeDataReset(listener: Listener): () => void {
  * Det, der allerede er sendt til OpenAI/Anthropic, styres af deres egne regler.
  */
 export async function deleteAllData(): Promise<void> {
+  // Fremskridtsbilleder ligger som filer i appens mappe – de slettes også.
+  deleteAllPhotoFiles();
   const results = await Promise.allSettled([
     ...SECURE_KEYS.map((k) => SecureStore.deleteItemAsync(k)),
     ...CHUNKED_KEYS.map((k) => clearChunked(k)),

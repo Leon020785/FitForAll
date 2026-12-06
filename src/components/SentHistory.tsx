@@ -53,6 +53,15 @@ export function SentHistory({ kinds, title }: { kinds: HistoryKind[]; title: str
               {detail(h) ? ` · ${detail(h)}` : ''}
             </Text>
           </View>
+          {h.kind === 'photo' && h.photoId && (
+            <Pressable
+              onPress={() => router.push({ pathname: '/photos', params: { owner: 'mine', focus: h.photoId } })}
+              accessibilityRole="button"
+              style={styles.again}
+            >
+              <Text style={styles.againText}>{tr.gallery.open}</Text>
+            </Pressable>
+          )}
           {h.kind === 'report' && (
             <Pressable
               onPress={() =>

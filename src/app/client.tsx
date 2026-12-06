@@ -12,6 +12,7 @@ import { tr } from '@/i18n';
 import { formatDuration, formatPace, paceSecPerKm } from '@/lib/gps/track';
 import { formatNumber, getNumberLocale } from '@/lib/format';
 import { RECORD_KEYS, type RecordKey } from '@/lib/gps/records';
+import { deleteClientPhotos } from '@/lib/progress-photos';
 import { loadClients, removeClient, type Client } from '@/lib/share/clients';
 import { pickModel, sendChat } from '@/lib/ai/chat';
 import { buildProgressReviewPrompt } from '@/lib/ai/client-plan';
@@ -85,6 +86,7 @@ export default function ClientScreen() {
         style: 'destructive',
         onPress: async () => {
           await removeClient(client.clientId);
+          await deleteClientPhotos(client.clientId);
           router.back();
         },
       },
@@ -235,6 +237,12 @@ export default function ClientScreen() {
       <Text style={styles.small}>
         {tr.photos.title}: {tr.photos.trainerHint}
       </Text>
+
+      <Button
+        label={tr.gallery.clientTitle}
+        variant="outline"
+        onPress={() => router.push({ pathname: '/photos', params: { owner: client.clientId } })}
+      />
 
       <Pressable onPress={remove} accessibilityRole="button" style={styles.remove}>
         <Text style={styles.removeText}>{t.removeClient}</Text>

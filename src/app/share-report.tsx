@@ -22,6 +22,7 @@ import { formatNumber } from '@/lib/format';
 import { encodeShareCode } from '@/lib/share/code';
 import { buildReportHtml } from '@/lib/share/report-html';
 import { recordSent } from '@/lib/share/history';
+import { savePhoto } from '@/lib/progress-photos';
 import { shareProgressPhoto } from '@/lib/share/photo-share';
 import { buildReport, REPORT_PARTS, REPORT_PERIODS, type ReportPart } from '@/lib/share/report';
 import { addDays } from '@/lib/training/calendar';
@@ -47,15 +48,19 @@ export default function ShareReportScreen() {
   const [error, setError] = useState(false);
   // Fremskridtsbilleder: kræver flueben ved "på eget ansvar".
   const [photoConsent, setPhotoConsent] = useState(false);
+  const [keepPhoto, setKeepPhoto] = useState(true);
   const [photoMsg, setPhotoMsg] = useState<string | null>(null);
   const sendPhoto = async (source: 'camera' | 'library') => {
     const p = tr.photos;
     if (!photoConsent) return setPhotoMsg(p.needConsent);
     setPhotoMsg(null);
-    const result = await shareProgressPhoto(source, p.dialogTitle).catch(() => 'unavailable' as const);
+    let photoId: string | undefined;
+    const result = await shareProgressPhoto(source, p.dialogTitle, async (base64) => {
+      if (keepPhoto) photoId = (await savePhoto('mine', base64, todayKey())).id;
+    }).catch(() => 'unavailable' as const);
     if (result === 'shared') {
       setPhotoMsg(p.sent);
-      await recordSent({ kind: 'photo' });
+      await recordSent({ kind: 'photo', ...(photoId ? { photoId } : {}) });
     }
     else if (result === 'denied') setPhotoMsg(p.denied);
     else if (result === 'unavailable') setPhotoMsg(p.unavailable);
@@ -202,6 +207,7 @@ export default function ShareReportScreen() {
         <Text style={styles.photoText}>{tr.photos.text}</Text>
         <CheckRow label={tr.photos.consent} hint={tr.photos.consentHint} on={photoConsent} onPress={() => setPhotoConsent((v) => !v)} />
         <Text style={styles.small}>{tr.photos.rules}</Text>
+        <CheckRow label={tr.gallery.keep} hint={tr.gallery.keepHint} on={keepPhoto} onPress={() => setKeepPhoto((v) => !v)} />
         <Button label={tr.photos.take} onPress={() => sendPhoto('camera')} disabled={!photoConsent} />
         <Button label={tr.photos.choose} variant="outline" onPress={() => sendPhoto('library')} disabled={!photoConsent} />
         {photoMsg && (
