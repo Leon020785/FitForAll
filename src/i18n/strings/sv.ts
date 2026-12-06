@@ -521,6 +521,13 @@ export const sv: Strings = {
     settings: "Öppna inställningar",
     coach: (n: string, kcal: string) => `Steg i dag: ${n} (ca +${kcal} kcal utöver vardagen, redan tillagt i förbränningen).`,
   },
+  errorScreen: {
+    title: 'Oj, något gick fel',
+    text: 'Appen stötte på ett fel. Dina data är sparade i telefonen och är inte borta.',
+    retry: 'Försök igen',
+    home: 'Gå till startsidan',
+    details: 'Teknisk info',
+  },
   foodLog: {
     switchPlan: 'Mitt schema',
     switchLog: 'Ätit i dag',

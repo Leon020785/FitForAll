@@ -9,6 +9,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 
+import { AppErrorBoundary } from '@/components/AppErrorBoundary';
 import { DetailLevelProvider } from '@/context/DetailLevelContext';
 import { FoodLogProvider } from '@/context/FoodLogContext';
 import { MealPlanProvider } from '@/context/MealPlanContext';
@@ -24,6 +25,9 @@ import { subscribeDataReset } from '@/lib/privacy';
 startUsageTracking();
 
 SplashScreen.preventAutoHideAsync();
+
+/** Expo Router viser denne skærm, hvis en skærm går ned. */
+export { AppErrorBoundary as ErrorBoundary };
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold });

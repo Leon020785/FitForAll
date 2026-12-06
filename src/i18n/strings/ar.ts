@@ -525,6 +525,13 @@ export const ar: Strings = {
     settings: "فتح الإعدادات",
     coach: (n: string, kcal: string) => `الخطوات اليوم: ${n} (نحو +${kcal} سعرة فوق اليوم المعتاد، مضافة بالفعل إلى الحرق).`,
   },
+  errorScreen: {
+    title: 'عذرًا، حدث خطأ ما',
+    text: 'واجه التطبيق خطأ. بياناتك محفوظة على هاتفك ولم تُفقد.',
+    retry: 'حاول مرة أخرى',
+    home: 'اذهب إلى الصفحة الرئيسية',
+    details: 'معلومات تقنية',
+  },
   foodLog: {
     switchPlan: 'خطتي',
     switchLog: 'أكلت اليوم',

@@ -521,6 +521,13 @@ export const en: Strings = {
     settings: "Open settings",
     coach: (n: string, kcal: string) => `Steps today: ${n} (about +${kcal} kcal beyond a normal day, already added to the burn).`,
   },
+  errorScreen: {
+    title: 'Oops, something went wrong',
+    text: 'The app hit an error. Your data is saved on your phone and is not lost.',
+    retry: 'Try again',
+    home: 'Go to the home screen',
+    details: 'Technical info',
+  },
   foodLog: {
     switchPlan: 'My plan',
     switchLog: 'Eaten today',

@@ -527,6 +527,13 @@ export const da = {
     settings: "Åbn indstillinger",
     coach: (n: string, kcal: string) => `Skridt i dag: ${n} (ca. +${kcal} kcal ud over hverdagen, allerede lagt til forbrændingen).`,
   },
+  errorScreen: {
+    title: 'Ups, noget gik galt',
+    text: 'Appen ramte en fejl. Dine data er gemt på telefonen og er ikke væk.',
+    retry: 'Prøv igen',
+    home: 'Gå til forsiden',
+    details: 'Teknisk info',
+  },
   foodLog: {
     switchPlan: 'Min plan',
     switchLog: 'Spist i dag',
