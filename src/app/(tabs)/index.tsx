@@ -11,7 +11,11 @@ import { isMinor } from '@/lib/age';
 import { DiscoverCard } from '@/components/DiscoverCard';
 import { StepsCard } from '@/components/StepsCard';
 import { SleepCard } from '@/components/SleepCard';
+import { MacroSummary } from '@/components/MacroSummary';
 import { WaterCard } from '@/components/WaterCard';
+import { useWater } from '@/hooks/useWater';
+import { getNumberLocale } from '@/lib/format';
+import { formatLiters } from '@/lib/water';
 import { sleepRangeHours } from '@/lib/sleep';
 import { waterGoalMl } from '@/lib/water';
 import { useStepBurn } from '@/hooks/useSteps';
@@ -36,6 +40,7 @@ import { estimateMinutes, nextPlanDay, type PlanDay } from '@/lib/training/plan'
 import { sumBurned } from '@/lib/training/training';
 
 const t = tr.home;
+const WATER_BLUE = '#2F80C9';
 
 function timeOfDay(): 'morning' | 'day' | 'evening' {
   const h = new Date().getHours();
@@ -50,6 +55,7 @@ export default function HomeScreen() {
   const streak = useStreak();
   const stepBurn = useStepBurn();
   const { plan: mealPlan } = useMealPlan();
+  const waterMl = useWater();
   const profile = validateProfile(values);
 
   const [hasAi, setHasAi] = useState(true);
@@ -79,6 +85,8 @@ export default function HomeScreen() {
   const target = base === null ? null : roundKcal(base + burned);
   const left = target === null ? 0 : target - eaten.kcal;
   const animatedLeft = useCountUp(Math.abs(left));
+  const waterGoal = waterGoalMl(profile.ok ? profile.body : null);
+  const liters = (ml: number) => formatLiters(ml, getNumberLocale());
   const ratio = target ? eaten.kcal / target : 0;
   const status = left < 0 ? t.status.over : ratio < 0.4 ? t.status.start : ratio < 0.75 ? t.status.half : t.status.almost;
 
@@ -86,26 +94,32 @@ export default function HomeScreen() {
     <Screen subtitle={t.greeting(timeOfDay())} title={t.title} right={streak > 0 ? <StreakChip days={streak} /> : undefined}>
       {target !== null ? (
         <View style={styles.ringCard}>
-          <CalorieRing
-            size={116}
-            progress={ratio}
-            value={formatNumber(animatedLeft)}
-            caption={left >= 0 ? t.left : t.overBy}
-            accessibilityLabel={`${tr.foodLog.a11yOf(eaten.kcal, target)}`}
-          />
-          <View style={styles.ringText}>
-            <Text style={styles.status}>{status}</Text>
-            <RingStat color={colors.ringStart} label={t.eaten} value={formatNumber(eaten.kcal)} extra={t.of(formatNumber(target))} />
-            <RingStat color={colors.burn} label={t.burned} value={formatNumber(burned)} extra="kcal" />
-            <Text style={styles.muted}>{t.proteinLine(eaten.proteinG)}</Text>
+          <View style={styles.ringRow}>
+            <CalorieRing
+              size={150}
+              progress={ratio}
+              value={formatNumber(animatedLeft)}
+              caption={left >= 0 ? t.left : t.overBy}
+              accessibilityLabel={`${tr.foodLog.a11yOf(eaten.kcal, target)}. ${tr.water.ringLegend(liters(waterMl), liters(waterGoal))}`}
+              inner={{ progress: waterMl / waterGoal, color: WATER_BLUE, track: '#E3EFFA' }}
+            />
+            <View style={styles.ringText}>
+              <Text style={styles.status}>{status}</Text>
+              <RingStat color={colors.ringStart} label={t.eaten} value={formatNumber(eaten.kcal)} extra={t.of(formatNumber(target))} />
+              <RingStat color={colors.burn} label={t.burned} value={formatNumber(burned)} extra="kcal" />
+              <RingStat color={WATER_BLUE} label={tr.water.short} value={liters(waterMl)} extra={t.of(`${liters(waterGoal)} l`)} />
+            </View>
           </View>
+          <MacroSummary totals={eaten} />
         </View>
       ) : minor ? (
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{tr.youth.title}</Text>
           <RingStat color={colors.ringStart} label={t.eaten} value={formatNumber(eaten.kcal)} extra="kcal" />
           <RingStat color={colors.burn} label={t.burned} value={formatNumber(burned)} extra="kcal" />
+          <RingStat color={WATER_BLUE} label={tr.water.short} value={liters(waterMl)} extra={t.of(`${liters(waterGoal)} l`)} />
           <Text style={styles.cardText}>{tr.youth.text}</Text>
+          <MacroSummary totals={eaten} />
         </View>
       ) : (
         <View style={[styles.card, styles.center]}>
@@ -117,7 +131,7 @@ export default function HomeScreen() {
         </View>
       )}
 
-      <WaterCard goalMl={waterGoalMl(profile.ok ? profile.body : null)} />
+      <WaterCard goalMl={waterGoal} />
       <SleepCard range={sleepRangeHours(profile.ok ? profile.body.ageYears : null)} />
       <StepsCard />
 
@@ -297,7 +311,8 @@ const styles = StyleSheet.create({
   full: { alignSelf: 'stretch' },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.accent },
   streakText: { fontSize: 13, fontWeight: '600', color: '#FFFFFF' },
-  ringCard: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, ...shadow },
+  ringCard: { gap: spacing.md, backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, ...shadow },
+  ringRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   ringText: { flex: 1, gap: 4 },
   status: { fontSize: 16, fontWeight: '600' },
   muted: { fontSize: 13, color: colors.textMuted, lineHeight: 19 },
