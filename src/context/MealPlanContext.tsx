@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { getValue, setValue } from '@/lib/db';
+import { todayKey } from '@/lib/food-log/food-log';
+import { tr } from '@/i18n';
+import { storeInLibrary } from '@/lib/share/library';
 import type { MealPlan } from '@/lib/meal-plan/types';
 
 const KEY = 'meal_plan';
@@ -49,6 +52,8 @@ export function MealPlanProvider({ children }: { children: ReactNode }) {
       plan,
       selected,
       setPlan: (p) => {
+        // Den gamle kostplan gemmes under "Mine planer", så den kan genbruges eller deles senere.
+        if (plan && plan !== p) storeInLibrary('meal', plan, `${tr.share.includeMeal} ${plan.targetKcal} kcal`, todayKey()).catch(() => undefined);
         setPlanState(p);
         setSelected(p ? p.meals.map(() => 0) : []);
         setEatenState(p ? p.meals.map(() => null) : []);

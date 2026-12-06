@@ -52,11 +52,11 @@ export default function ClientScreen() {
 
   return (
     <Screen subtitle={t.reportFrom(r.name, r.days, r.createdDate)} title={client.name} back backFallback="/clients" withTabBar={false}>
-      <Link href={{ pathname: '/coach', params: { mode: 'clientplan', client: client.clientId } }} asChild>
-        <Button label={t.makePlanAi(client.name)} />
+      <Link href={{ pathname: '/share-plan', params: { client: client.clientId } }} asChild>
+        <Button label={t.shareWith(client.name)} />
       </Link>
-      <Link href="/share-plan" asChild>
-        <Button label={t.sharePlanTo} variant="outline" />
+      <Link href={{ pathname: '/coach', params: { mode: 'trainerplan', client: client.clientId } }} asChild>
+        <Button label={t.makePlanAi(client.name)} variant="outline" />
       </Link>
 
       {client.reports.length > 1 && (

@@ -2,6 +2,8 @@
  * Træner-AI: træneren skriver sine idéer, og AI'en laver en plan til en bestemt klient
  * ud fra klientens seneste rapport. Planen gemmes ikke hos træneren – den deles med klienten.
  */
+import { extractJson, parseMealPlan } from '../meal-plan/parse';
+import type { MealPlan } from '../meal-plan/types';
 import type { ClientReport } from '../share/report';
 import { GUARDRAILS } from './coach-prompt';
 import { getReplyLanguage } from './language';
@@ -39,18 +41,68 @@ export function describeClientReport(r: ClientReport): string[] {
   return lines;
 }
 
-export function buildClientPlanSystemPrompt(report: ClientReport, trainerName: string): string {
+function trainerIntro(report: ClientReport | null, trainerName: string, what: string): string[] {
   return [
     `Du er FitForAll-assistenten for en personlig træner${trainerName ? ` (${trainerName})` : ''}. Svar altid på ${getReplyLanguage()}.`,
-    `Træneren laver en træningsplan til sin klient ${report.name}. Træneren er fagpersonen: følg trænerens idéer og ønsker, og foreslå kun ændringer, hvis noget er risikabelt – forklar så kort hvorfor.`,
-    'Spørg ikke om oplysninger, der står i klientens rapport herunder. Spørg kun kort, hvis noget vigtigt mangler.',
-    'Lav planen konkret og klar til at dele: tilpas den til klientens sport, niveau og seneste træning.',
-    '',
-    'Klientens rapport:',
-    ...describeClientReport(report),
+    report
+      ? `Træneren laver en ${what} til sin klient ${report.name}. Træneren er fagpersonen: følg trænerens idéer og ønsker, og foreslå kun ændringer, hvis noget er risikabelt – forklar så kort hvorfor.`
+      : `Træneren laver en ${what}, som kan deles med en eller flere klienter. Træneren er fagpersonen: følg trænerens idéer og ønsker, og foreslå kun ændringer, hvis noget er risikabelt – forklar så kort hvorfor.`,
+    report
+      ? 'Spørg ikke om oplysninger, der står i klientens rapport herunder. Spørg kun kort, hvis noget vigtigt mangler.'
+      : 'Spørg kun kort, hvis noget vigtigt mangler (fx niveau, mål eller dage om ugen).',
+    ...(report ? ['', 'Klientens rapport:', ...describeClientReport(report)] : []),
+  ];
+}
+
+export function buildClientPlanSystemPrompt(report: ClientReport | null, trainerName: string): string {
+  return [
+    ...trainerIntro(report, trainerName, 'træningsplan'),
+    'Lav planen konkret og klar til at dele' + (report ? ': tilpas den til klientens sport, niveau og seneste træning.' : '.'),
     '',
     'Regler, du altid skal følge:',
     ...GUARDRAILS.map((g) => `- ${g}`),
     buildTrainingPlanInstruction(null).replace('Hjælp brugeren', 'Hjælp træneren'),
   ].join('\n');
+}
+
+/** Kostplan lavet af træneren. Kostplanen tilpasses alligevel klientens fravalg, når den modtages. */
+export function buildTrainerMealSystemPrompt(report: ClientReport | null, trainerName: string): string {
+  return [
+    ...trainerIntro(report, trainerName, 'kostplan'),
+    '',
+    'Regler, du altid skal følge:',
+    ...GUARDRAILS.map((g) => `- ${g}`),
+    '',
+    'DU ER I KOSTPLAN-TILSTAND FOR EN TRÆNER.',
+    'Kender du ikke kcal-målet, så spørg træneren om det (eller om klientens køn, alder, højde, vægt og aktivitet, så du kan regne det ud). Spørg også om kostform, fravalg og antal måltider, hvis træneren ikke har nævnt det – højst ét kort spørgsmål ad gangen.',
+    'Lav 3 valgmuligheder pr. måltid, og ram samlet ca. kcal-målet. Gå aldrig under en sund grænse – foreslå aldrig et meget lavt indtag.',
+    'Ønsker træneren en ændring, så returnér HELE den opdaterede plan.',
+    '',
+    'Svar ALTID med JSON (ingen anden tekst) i dette format:',
+    `{"reply":"din korte besked til træneren på ${getReplyLanguage()}","plan":null}`,
+    '"plan" er enten null eller:',
+    '{"targetKcal":2200,"meals":[{"slot":"breakfast","time":"07:00","options":[{"name":"...","kcal":420,"proteinG":20,"carbsG":55,"fatG":12,"ingredients":["60 g havregryn"],"tags":["dairy","plant","highCarb"]}]}]}',
+    'slot er én af: breakfast, lunch, preWorkout, postWorkout, snack, dinner.',
+  ].join('\n');
+}
+
+export function parseTrainerMealReply(text: string): { reply: string; plan: MealPlan | null } {
+  let env: { reply?: unknown; plan?: unknown };
+  try {
+    env = extractJson(text) as { reply?: unknown; plan?: unknown };
+  } catch {
+    return { reply: text.trim(), plan: null };
+  }
+  const reply = typeof env.reply === 'string' ? env.reply.trim() : '';
+  const raw = env.plan as { targetKcal?: unknown } | null | undefined;
+  if (!raw || typeof raw !== 'object' || typeof raw.targetKcal !== 'number' || raw.targetKcal < 800 || raw.targetKcal > 8000) {
+    return { reply, plan: null };
+  }
+  try {
+    // Ingen fravalg her: klientens egen app fjerner det, klienten ikke må spise, ved import.
+    const parsed = parseMealPlan(JSON.stringify(raw), Math.round(raw.targetKcal), { diet: 'omnivore', excludedFoods: [] });
+    return { reply, plan: parsed.plan };
+  } catch {
+    return { reply, plan: null };
+  }
 }

@@ -1,5 +1,5 @@
 import type { ClientReport } from '../share/report';
-import { buildClientPlanSystemPrompt, describeClientReport } from './client-plan';
+import { buildClientPlanSystemPrompt, buildTrainerMealSystemPrompt, describeClientReport, parseTrainerMealReply } from './client-plan';
 
 const report: ClientReport = {
   clientId: 'a',
@@ -27,5 +27,21 @@ describe('træner-AI', () => {
     expect(s).toContain('følg trænerens idéer');
     expect(s).toContain('Stil aldrig diagnoser');
     expect(s).toContain('"plan"');
+  });
+
+  it('virker også uden en bestemt klient', () => {
+    const s = buildClientPlanSystemPrompt(null, 'Mads');
+    expect(s).toContain('deles med en eller flere klienter');
+    expect(s).not.toContain('Klientens rapport');
+  });
+
+  it('kostplan fra træneren: læser plan med kcal-mål og afviser urealistiske mål', () => {
+    expect(buildTrainerMealSystemPrompt(report, 'Mads')).toContain('KOSTPLAN-TILSTAND FOR EN TRÆNER');
+    const ok = parseTrainerMealReply(
+      JSON.stringify({ reply: 'Her er planen', plan: { targetKcal: 2200, meals: [{ slot: 'lunch', options: [{ name: 'Kylling og ris', kcal: 700, proteinG: 50, carbsG: 80, fatG: 15, ingredients: ['kylling'], tags: ['meat'] }] }] } }),
+    );
+    expect(ok.plan?.targetKcal).toBe(2200);
+    expect(parseTrainerMealReply(JSON.stringify({ reply: 'x', plan: { targetKcal: 300, meals: [] } })).plan).toBeNull();
+    expect(parseTrainerMealReply('bare tekst').reply).toBe('bare tekst');
   });
 });
