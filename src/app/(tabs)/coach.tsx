@@ -47,6 +47,8 @@ import { ClientsSection } from '@/components/ClientsSection';
 import { TrainerHub } from '@/components/TrainerHub';
 import { Segmented } from '@/components/ui/Segmented';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
+import { getWaterToday } from '@/hooks/useWater';
+import { formatLiters, waterGoalMl } from '@/lib/water';
 import { extractFeatureTag, featurePromptLines, type FeatureId } from '@/lib/discover';
 import { openFeature } from '@/components/DiscoverCard';
 import { buildFoodLogInstruction, describeFoodLog, parseFoodLogReply } from '@/lib/ai/food-log-chat';
@@ -74,7 +76,7 @@ import { sumEntries, type FoodItem } from '@/lib/food-log/food-log';
 import { pickFoodPhoto, type FoodPhoto } from '@/lib/food-photo';
 import { nextPlanDay, type PlanDay, type TrainingPlan } from '@/lib/training/plan';
 import { sumBurned, totalVolume, workoutKcal, type Workout } from '@/lib/training/training';
-import { formatNumber, roundKcal } from '@/lib/format';
+import { formatNumber, getNumberLocale, roundKcal } from '@/lib/format';
 import { validateProfile, type ProfileFormValues } from '@/lib/profile-validation';
 
 /** Coach-fanens tre visninger. */
@@ -311,6 +313,11 @@ export default function CoachScreen() {
         sports,
         eatingTimes,
       });
+      const waterMl = await getWaterToday();
+      if (waterMl > 0) {
+        const loc = getNumberLocale();
+        system += '\n' + tr.water.coach(formatLiters(waterMl, loc), formatLiters(waterGoalMl(profile.ok ? profile.body : null), loc));
+      }
       if (stepBurn.on) system += '\n' + tr.steps.coach(formatNumber(stepBurn.steps), formatNumber(stepBurn.extraKcal));
       if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow, minor) + '\n' + PLAN_PHOTO_NOTE;
       else if (logMode) system += '\n' + buildFoodLogInstruction(foodToday, targetKcal) + '\n' + describeTraining(trainingToday);
