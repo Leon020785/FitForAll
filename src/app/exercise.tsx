@@ -10,7 +10,7 @@ import { colors, radius, spacing } from '@/constants/theme';
 import { useTraining } from '@/context/TrainingContext';
 import { useExerciseGuide } from '@/hooks/useExerciseGuide';
 import { tr } from '@/i18n';
-import { resolveExercise, videoSearchUrl, type Muscle } from '@/lib/exercises/library';
+import { EXERCISE_IMAGES_ENABLED, resolveExercise, videoSearchUrl, type Muscle } from '@/lib/exercises/library';
 
 /**
  * Guide til én øvelse: billeder af start og slut, muskler, trin og typiske fejl.
@@ -57,11 +57,11 @@ export default function ExerciseScreen() {
     <Screen back backFallback="/training" withTabBar={false} title={name}>
       {library ? (
         <ExerciseImages id={library.id} name={name} />
-      ) : (
+      ) : EXERCISE_IMAGES_ENABLED ? (
         <View style={styles.noImages}>
           <Text style={styles.muted}>{t.noImages}</Text>
         </View>
-      )}
+      ) : null}
 
       {planExercise.sets > 0 && <Text style={styles.muted}>{t.setsReps(planExercise.sets, planExercise.reps)}</Text>}
 

@@ -1,7 +1,6 @@
 /**
  * Øvelsesbibliotek fra free-exercise-db (public domain): navn, muskler, udstyr,
- * instruktioner (engelsk) og to billeder (start og slut) pr. øvelse.
- * Billederne hentes fra GitHub, når en øvelse åbnes.
+ * instruktioner (engelsk). Billederne er slået fra, se EXERCISE_IMAGES_ENABLED.
  */
 import type { ExerciseId, PlanExercise } from '../training/plan';
 
@@ -34,6 +33,13 @@ export interface LibraryExercise {
 }
 
 const IMAGE_BASE = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
+
+/**
+ * Billederne er slået fra: vedligeholderen af free-exercise-db ved ikke, hvor de
+ * kommer fra, eller om de må bruges frit (issue #2 og #12). Teksten er public domain.
+ * Sæt til true igen, hvis billederne får en klar licens eller skiftes ud.
+ */
+export const EXERCISE_IMAGES_ENABLED = false;
 
 const isMuscle = (m: string): m is Muscle => (MUSCLES as readonly string[]).includes(m);
 

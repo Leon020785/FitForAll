@@ -5,10 +5,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/theme';
 import { tr } from '@/i18n';
-import { exerciseImage } from '@/lib/exercises/library';
+import { EXERCISE_IMAGES_ENABLED, exerciseImage } from '@/lib/exercises/library';
 
 /** Start- og slutbillede af en øvelse med knapper til at skifte mellem dem. */
-export function ExerciseImages({ id, name, height = 270 }: { id: string; name: string; height?: number }) {
+export function ExerciseImages(props: { id: string; name: string; height?: number }) {
+  return EXERCISE_IMAGES_ENABLED ? <ImageSwitcher {...props} /> : null;
+}
+
+function ImageSwitcher({ id, name, height = 270 }: { id: string; name: string; height?: number }) {
   const t = tr.exercise;
   const [index, setIndex] = useState<0 | 1>(0);
   const [failed, setFailed] = useState(false);
