@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { CostBox } from '@/components/CostBox';
+import { AiAvatar } from '@/components/AiAvatar';
 import { useProfile } from '@/context/ProfileContext';
 import { ageGroup, parseAge } from '@/lib/age';
 import { AiConsent, providerName } from '@/components/AiConsent';
@@ -140,7 +141,10 @@ export default function AiScreen() {
 
   return (
     <Screen title={t.title} back backFallback="/profile" withTabBar={false}>
-        <Text style={styles.intro}>{t.intro}</Text>
+        <View style={styles.introRow}>
+          <AiAvatar size={56} />
+          <Text style={[styles.intro, styles.flexText]}>{t.intro}</Text>
+        </View>
 
         <View style={styles.securityBox}>
           <Text style={styles.securityTitle}>{t.securityTitle}</Text>
@@ -331,6 +335,8 @@ export default function AiScreen() {
 }
 
 const styles = StyleSheet.create({
+  introRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  flexText: { flex: 1 },
   center: { flex: 1 },
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md, gap: spacing.md, paddingBottom: 48 },

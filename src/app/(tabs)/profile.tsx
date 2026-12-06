@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import { DetailLevelPicker } from '@/components/DetailLevelPicker';
+import { AiAvatar } from '@/components/AiAvatar';
 import { isMinor } from '@/lib/age';
 import { StepsToggle } from '@/components/StepsCard';
 import { DietPreferencesForm } from '@/components/DietPreferencesForm';
@@ -137,6 +138,7 @@ export default function ProfileTab() {
       <StepsToggle />
 
       <View style={styles.aiCard}>
+        <AiAvatar size={44} />
         <View style={styles.aiText}>
           <Text style={styles.aiTitle}>{t.yourAi}</Text>
           <Text style={connection ? styles.aiOn : styles.muted}>

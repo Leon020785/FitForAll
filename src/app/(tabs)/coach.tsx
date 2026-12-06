@@ -1,11 +1,11 @@
 import { Link, router, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   FlatList,
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 
 import { LinkText } from '@/components/LinkText';
+import { AiAvatar } from '@/components/AiAvatar';
 import { isMinor } from '@/lib/age';
 import { useStepBurn } from '@/hooks/useSteps';
 import { ThinkingDots } from '@/components/ThinkingDots';
@@ -263,6 +264,8 @@ export default function CoachScreen() {
     text: string,
     override?: { values: ProfileFormValues; activity: typeof activity; diet: typeof diet },
   ) => {
+    // Luk tastaturet, så man kan se svaret uden at trykke på skærmen først.
+    Keyboard.dismiss();
     const attached = photo;
     const defaultPhotoText = logMode
       ? t.photoDefaultText
@@ -506,7 +509,10 @@ export default function CoachScreen() {
     return (
       <Screen title={t.title} back={showBack} backTo={backTo}>
         {normalMode && viewSwitch}
-        <Text style={styles.emptyText}>{t.notConnected}</Text>
+        <View style={styles.coachRow}>
+          <AiAvatar size={52} />
+          <Text style={[styles.emptyText, styles.flex]}>{t.notConnected}</Text>
+        </View>
         <Link href="/ai" asChild>
           <Button label={tr.ai.openButton} variant="dark" />
         </Link>
@@ -551,13 +557,13 @@ export default function CoachScreen() {
           keyExtractor={(_, i) => String(i)}
           contentContainerStyle={styles.list}
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
+          // Når tastaturet lukker, bliver listen større – rul igen, så det nyeste svar ses.
+          onLayout={() => listRef.current?.scrollToEnd({ animated: true })}
           ListEmptyComponent={
             normalMode ? (
               <View style={styles.messageGroup}>
                 <View style={styles.coachHead}>
-                  <LinearGradient colors={[colors.ringStart, colors.ringEnd]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.avatar}>
-                    <Text style={styles.avatarText}>✦</Text>
-                  </LinearGradient>
+                  <AiAvatar size={52} />
                   <View style={styles.flex}>
                     <Text style={styles.cardTitle}>{t.title}</Text>
                     <View style={styles.statusRow}>
@@ -621,15 +627,19 @@ export default function CoachScreen() {
           renderItem={({ item, index }) => (
             <View style={styles.messageGroup}>
               {item.content !== '' && (
-                <View style={item.role === 'user' ? styles.bubbleUser : styles.bubbleCoach}>
-                  {item.imageUri && (
-                    <Image source={{ uri: item.imageUri }} style={styles.bubbleImage} accessibilityLabel={t.photo} />
-                  )}
-                  <LinkText
-                    text={item.content}
-                    style={[styles.bubbleText, item.role === 'user' && styles.userText]}
-                    linkStyle={item.role === 'user' ? styles.userText : undefined}
-                  />
+                <View style={item.role === 'user' ? undefined : styles.coachRow}>
+                  {/* AI-træneren ved hvert AI-svar, så det altid er tydeligt, hvem der svarer. */}
+                  {item.role !== 'user' && <AiAvatar size={30} />}
+                  <View style={item.role === 'user' ? styles.bubbleUser : styles.bubbleCoach}>
+                    {item.imageUri && (
+                      <Image source={{ uri: item.imageUri }} style={styles.bubbleImage} accessibilityLabel={t.photo} />
+                    )}
+                    <LinkText
+                      text={item.content}
+                      style={[styles.bubbleText, item.role === 'user' && styles.userText]}
+                      linkStyle={item.role === 'user' ? styles.userText : undefined}
+                    />
+                  </View>
                 </View>
               )}
 
@@ -785,6 +795,12 @@ export default function CoachScreen() {
             placeholder={t.placeholder}
             placeholderTextColor={colors.textMuted}
             multiline
+            // Enter sender beskeden (i stedet for en ny linje) og lukker tastaturet.
+            returnKeyType="send"
+            submitBehavior="blurAndSubmit"
+            onSubmitEditing={() => {
+              if (!sending && (input.trim() !== '' || photo)) send(input);
+            }}
             accessibilityLabel={t.placeholder}
             style={styles.input}
           />
@@ -1041,9 +1057,11 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 6,
     padding: 12,
   },
+  coachRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   bubbleCoach: {
     alignSelf: 'flex-start',
-    maxWidth: '88%',
+    flexShrink: 1,
+    maxWidth: '86%',
     backgroundColor: colors.card,
     borderRadius: 20,
     borderBottomLeftRadius: 6,
@@ -1085,8 +1103,6 @@ const styles = StyleSheet.create({
   foodKcal: { fontSize: 15, fontWeight: '600' },
   foodTotal: { fontSize: 15, fontWeight: '700', marginTop: 4 },
   coachHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  avatar: { width: 52, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontSize: 24, color: '#FFFFFF' },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   statusDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.ringEnd },
   statusText: { fontSize: 13, color: colors.accentDark },

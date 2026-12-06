@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { FoodLogView } from '@/components/FoodLogView';
+import { AiAvatar } from '@/components/AiAvatar';
 import { useStepBurn } from '@/hooks/useSteps';
 import { MealTimelineRow } from '@/components/MealTimelineRow';
 import { TipCard } from '@/components/TipCard';
@@ -140,9 +141,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
         <Link href={{ pathname: '/coach', params: { mode: 'plan' } }} asChild>
           <Pressable accessibilityRole="button" style={styles.choiceMain}>
             <View style={styles.choiceTop}>
-              <View style={styles.iconDark}>
-                <Text style={styles.iconDarkText}>🎙</Text>
-              </View>
+              <AiAvatar size={48} />
               <Pill label={s.recommended} />
             </View>
             <Text style={styles.choiceTitle}>{s.chatTitle}</Text>

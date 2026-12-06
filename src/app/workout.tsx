@@ -22,6 +22,7 @@ import {
   finishActive,
   formatClock,
   lastSetsByExercise,
+  addCustomExercise,
   startActive,
   type ActiveSet,
   type ActiveWorkout,
@@ -45,6 +46,13 @@ export default function WorkoutScreen() {
   const [message, setMessage] = useState<string | null>(null);
   const [saved, setSaved] = useState<CelebrationData | null>(null);
   const [notFound, setNotFound] = useState(false);
+  // Egen øvelse (fx mave eller en maskine, der ikke er i planen).
+  const [adding, setAdding] = useState(false);
+  const [customName, setCustomName] = useState('');
+  const [customTimed, setCustomTimed] = useState(false);
+  const [customSets, setCustomSets] = useState(3);
+  const [customMinutes, setCustomMinutes] = useState(1);
+  const [customError, setCustomError] = useState(false);
   // Når passet afbrydes, må det ikke startes igen, mens skærmen lukker.
   const stopped = useRef(false);
 
@@ -94,6 +102,19 @@ export default function WorkoutScreen() {
         return { ...e, sets: [...e.sets, { reps: last?.reps ?? '', kg: last?.kg ?? '', done: false }] };
       }),
     });
+  };
+
+  const addCustom = () => {
+    if (!active) return;
+    const next = addCustomExercise(active, { name: customName, timed: customTimed, sets: customSets, minutes: customMinutes });
+    if (!next) return setCustomError(true);
+    setActive(next);
+    setAdding(false);
+    setCustomName('');
+    setCustomTimed(false);
+    setCustomSets(3);
+    setCustomMinutes(1);
+    setCustomError(false);
   };
 
   const finish = async () => {
@@ -155,7 +176,21 @@ export default function WorkoutScreen() {
   const restLeft = restEndsAt ? restEndsAt - now : 0;
 
   return (
-    <Screen title={active.dayName} back backTo="/training" withTabBar={false}>
+    <Screen
+      title={active.dayName}
+      back
+      backTo="/training"
+      withTabBar={false}
+      floating={
+        // Pausen svæver nederst, så den ses, uanset hvor man er rullet hen.
+        restLeft > 0 ? (
+          <View style={styles.restCard} accessibilityLiveRegion="polite">
+            <Text style={styles.restText}>{t.rest(formatClock(restLeft))}</Text>
+            <Button label={t.skipRest} variant="light" onPress={() => setRestEndsAt(null)} />
+          </View>
+        ) : undefined
+      }
+    >
       <View style={styles.clockCard} accessible accessibilityLabel={`${t.clock} ${formatClock(now - active.startedAt)}`}>
         <View>
           <Text style={styles.muted}>{t.clock}</Text>
@@ -163,13 +198,6 @@ export default function WorkoutScreen() {
         </View>
         <Pill label={t.sets(progress.done, progress.total)} strong />
       </View>
-
-      {restLeft > 0 && (
-        <View style={styles.restCard} accessibilityLiveRegion="polite">
-          <Text style={styles.restText}>{t.rest(formatClock(restLeft))}</Text>
-          <Button label={t.skipRest} variant="light" onPress={() => setRestEndsAt(null)} />
-        </View>
-      )}
 
       {active.exercises.map((e, ei) => (
         <View key={`${e.name}-${ei}`} style={[styles.exercise, { backgroundColor: pastels[ei % pastels.length] }]}>
@@ -181,10 +209,13 @@ export default function WorkoutScreen() {
               </Pressable>
             </Link>
           </View>
-          <Text style={styles.muted}>
-            {t.target(e.targetReps)}
-            {e.last ? ` · ${t.last(e.last)}` : ''}
-          </Text>
+          {(e.targetReps !== '' || e.last) && (
+            <Text style={styles.muted}>
+              {e.targetReps !== '' ? t.target(e.targetReps) : ''}
+              {e.targetReps !== '' && e.last ? ' · ' : ''}
+              {e.last ? t.last(e.last) : ''}
+            </Text>
+          )}
           {e.note && <Text style={styles.note}>{e.note}</Text>}
 
           {e.sets.map((s, si) =>
@@ -244,6 +275,71 @@ export default function WorkoutScreen() {
         </View>
       ))}
 
+      {adding ? (
+        <View style={styles.customCard}>
+          <Text style={styles.exerciseName} accessibilityRole="header">
+            {t.customTitle}
+          </Text>
+          <Text style={styles.muted}>{t.customName}</Text>
+          <TextInput
+            value={customName}
+            onChangeText={(v) => {
+              setCustomName(v);
+              setCustomError(false);
+            }}
+            placeholder={t.customPlaceholder}
+            placeholderTextColor={colors.textMuted}
+            accessibilityLabel={t.customName}
+            style={styles.nameInput}
+            autoFocus
+          />
+          <View style={styles.chips}>
+            {t.customSuggestions.map((sug) => (
+              <Pressable
+                key={sug}
+                onPress={() => {
+                  setCustomName(sug);
+                  setCustomError(false);
+                  if (sug === t.customSuggestions[1]) setCustomTimed(true);
+                }}
+                accessibilityRole="button"
+                style={styles.chip}
+              >
+                <Text style={styles.chipText}>{sug}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <View style={styles.kindRow} accessibilityRole="radiogroup">
+            {([false, true] as const).map((timed) => (
+              <Pressable
+                key={String(timed)}
+                onPress={() => setCustomTimed(timed)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: customTimed === timed }}
+                style={StyleSheet.flatten([styles.kind, customTimed === timed && styles.kindOn])}
+              >
+                <Text style={StyleSheet.flatten([styles.kindText, customTimed === timed && styles.kindTextOn])}>
+                  {timed ? t.kindTime : t.kindReps}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          <Stepper label={t.customSets} value={customSets} onChange={setCustomSets} min={1} max={10} />
+          {customTimed ? (
+            <Stepper label={t.customMinutes} value={customMinutes} onChange={setCustomMinutes} min={1} max={60} />
+          ) : (
+            <Text style={styles.muted}>{t.kgOptional}</Text>
+          )}
+          {customError && <Text style={styles.error}>{t.customMissing}</Text>}
+          <View style={styles.kindRow}>
+            <Button label={t.customCancel} variant="outline" style={styles.fill} onPress={() => setAdding(false)} />
+            <Button label={t.customAdd} style={styles.fill} onPress={addCustom} />
+          </View>
+        </View>
+      ) : (
+        <Button label={t.addExercise} variant="outline" onPress={() => setAdding(true)} />
+      )}
+
       {message && (
         <Text style={styles.error} accessibilityLiveRegion="polite">
           {message}
@@ -256,8 +352,59 @@ export default function WorkoutScreen() {
   );
 }
 
+/** − tal + med store knapper (nemme at ramme med svedige fingre). */
+function Stepper({ label, value, onChange, min, max }: { label: string; value: number; onChange: (v: number) => void; min: number; max: number }) {
+  return (
+    <View style={styles.stepRow}>
+      <Text style={[styles.fill, styles.stepLabel]}>{label}</Text>
+      <Pressable
+        onPress={() => onChange(Math.max(min, value - 1))}
+        accessibilityRole="button"
+        accessibilityLabel={`${label}: ${t.fewer}`}
+        style={styles.stepBtn}
+      >
+        <Text style={styles.stepBtnText}>−</Text>
+      </Pressable>
+      <Text style={styles.stepValue} accessibilityLiveRegion="polite">
+        {value}
+      </Text>
+      <Pressable
+        onPress={() => onChange(Math.min(max, value + 1))}
+        accessibilityRole="button"
+        accessibilityLabel={`${label}: ${t.more}`}
+        style={styles.stepBtn}
+      >
+        <Text style={styles.stepBtnText}>+</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  customCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm, ...shadow },
+  nameInput: {
+    minHeight: MIN_TOUCH,
+    borderRadius: 12,
+    backgroundColor: colors.lavender,
+    paddingHorizontal: 14,
+    fontSize: 16,
+    fontFamily: fonts.medium,
+    color: colors.text,
+  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { minHeight: 40, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.lavender, justifyContent: 'center' },
+  chipText: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
+  kindRow: { flexDirection: 'row', gap: spacing.sm },
+  kind: { flex: 1, minHeight: MIN_TOUCH, borderRadius: 12, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  kindOn: { borderColor: colors.accent, backgroundColor: colors.accentTint },
+  kindText: { fontSize: 14, color: colors.text, textAlign: 'center' },
+  kindTextOn: { fontWeight: '700', color: colors.accentDark },
+  stepRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  stepLabel: { fontSize: 15, color: colors.text },
+  stepBtn: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, backgroundColor: colors.lavender, alignItems: 'center', justifyContent: 'center' },
+  stepBtnText: { fontSize: 22, fontWeight: '700', color: colors.accentDark },
+  stepValue: { minWidth: 36, textAlign: 'center', fontSize: 20, fontWeight: '700', color: colors.text },
   muted: { fontSize: 14, color: colors.textMuted },
   note: { fontSize: 13, color: colors.textMuted, fontStyle: 'italic' },
   clockCard: {
@@ -278,6 +425,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
     borderRadius: radius.md,
     padding: spacing.md,
+    ...shadow,
   },
   restText: { fontSize: 18, fontWeight: '700', color: '#FFFFFF', fontVariant: ['tabular-nums'] },
   exercise: { borderRadius: radius.md, padding: spacing.md, gap: 6 },

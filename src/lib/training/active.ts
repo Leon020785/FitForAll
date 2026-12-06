@@ -90,6 +90,41 @@ export function startActive(day: PlanDay, last: Map<string, StrengthSet[]>, now:
 
 const parseNumber = (text: string): number => Number(text.trim().replace(',', '.'));
 
+export interface CustomExerciseInput {
+  name: string;
+  /** Tid (fx planke): kun afkrydsning. Ellers sæt med gentagelser og evt. kg (maskine eller kropsvægt). */
+  timed: boolean;
+  sets: number;
+  /** Minutter pr. sæt, når timed. */
+  minutes?: number;
+}
+
+/**
+ * Brugeren tilføjer selv en øvelse midt i passet (fx mave eller en maskine, der ikke er i planen).
+ * Returnerer null, hvis navnet mangler. Gemmes i historikken som enhver anden øvelse.
+ */
+export function addCustomExercise(active: ActiveWorkout, input: CustomExerciseInput): ActiveWorkout | null {
+  const name = input.name.trim().slice(0, 60);
+  if (!name) return null;
+  const sets = Math.min(10, Math.max(1, Math.round(input.sets) || 1));
+  const minutes = Math.min(120, Math.max(1, Math.round(input.minutes ?? 1)));
+  const exercise: ActiveExercise = input.timed
+    ? {
+        name,
+        targetReps: `${minutes} min`,
+        restSec: 60,
+        timed: true,
+        sets: Array.from({ length: sets }, () => ({ reps: String(minutes), kg: '', done: false })),
+      }
+    : {
+        name,
+        targetReps: '',
+        restSec: 90,
+        sets: Array.from({ length: sets }, () => ({ reps: '', kg: '', done: false })),
+      };
+  return { ...active, exercises: [...active.exercises, exercise] };
+}
+
 /** Varighed i hele minutter (mindst 1). */
 export function elapsedMinutes(active: ActiveWorkout, now: number = Date.now()): number {
   return Math.max(1, Math.round((now - active.startedAt) / 60000));

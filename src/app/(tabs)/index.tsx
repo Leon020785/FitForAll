@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Button } from '@/components/ui/Button';
+import { AiAvatar } from '@/components/AiAvatar';
 import { isMinor } from '@/lib/age';
 import { StepsCard } from '@/components/StepsCard';
 import { useStepBurn } from '@/hooks/useSteps';
@@ -160,7 +161,10 @@ export default function HomeScreen() {
 
       {!hasAi && (
         <View style={styles.aiCard}>
-          <Text style={styles.cardTitleLeft}>✦ {tr.ai.homeTitle}</Text>
+          <View style={styles.aiHead}>
+            <AiAvatar size={44} />
+            <Text style={[styles.cardTitleLeft, styles.flex1]}>{tr.ai.homeTitle}</Text>
+          </View>
           <Text style={styles.cardTextLeft}>{tr.ai.homeText}</Text>
           <Link href="/ai" asChild>
             <Button label={tr.ai.homeButton} variant="dark" />
@@ -216,7 +220,7 @@ function QuickAction({ href, label, icon }: { href: Href; label: string; icon: I
   return (
     <Link href={href} asChild>
       <Pressable accessibilityRole="button" style={styles.quick}>
-        <QuickIcon name={icon} />
+        {icon === 'coach' ? <AiAvatar size={36} /> : <QuickIcon name={icon} />}
         <Text style={styles.quickText}>{label}</Text>
       </Pressable>
     </Link>
@@ -267,6 +271,8 @@ function RingStat({ color, label, value, extra }: { color: string; label: string
 }
 
 const styles = StyleSheet.create({
+  aiHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  flex1: { flex: 1 },
   statRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 10, height: 10, borderRadius: 3 },
   statLabel: { fontSize: 13, color: colors.textMuted },

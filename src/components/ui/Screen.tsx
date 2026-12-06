@@ -28,6 +28,8 @@ interface Props {
   scroll?: boolean;
   /** Plads i bunden til bundmenuen. */
   withTabBar?: boolean;
+  /** Svæver nederst over indholdet og ses altid, også når man ruller (fx pausetimeren). */
+  floating?: ReactNode;
   children: ReactNode;
 }
 
@@ -44,10 +46,11 @@ export function Screen({
   right,
   scroll = true,
   withTabBar = true,
+  floating,
   children,
 }: Props) {
   const insets = useSafeAreaInsets();
-  const bottom = withTabBar ? TAB_BAR_SPACE : insets.bottom + spacing.lg;
+  const bottom = (withTabBar ? TAB_BAR_SPACE : insets.bottom + spacing.lg) + (floating ? FLOATING_SPACE : 0);
 
   const header =
     title || back ? (
@@ -100,12 +103,21 @@ export function Screen({
           {children}
         </View>
       )}
+      {floating && (
+        <View pointerEvents="box-none" style={[styles.floating, { bottom: (withTabBar ? TAB_BAR_SPACE : insets.bottom) + spacing.sm }]}>
+          {floating}
+        </View>
+      )}
     </LinearGradient>
   );
 }
 
+/** Ekstra plads i bunden, så det svævende element ikke dækker det sidste indhold. */
+const FLOATING_SPACE = 96;
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  floating: { position: 'absolute', left: 16, right: 16 },
   content: { paddingHorizontal: 22, gap: spacing.md },
   fixedHeader: { paddingHorizontal: 22 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xs },
