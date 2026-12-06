@@ -51,3 +51,14 @@ describe('træner-AI', () => {
     expect(p).toContain('gæt aldrig');
   });
 });
+
+describe('klient under 18', () => {
+  const { describeClientReport: describe18 } = jest.requireActual('./client-plan') as typeof import('./client-plan');
+  it('tilføjer børneregler', () => {
+    const base = { name: 'Ali', createdDate: '2026-12-01', days: 7, parts: [] } as unknown as Parameters<typeof describe18>[0];
+    const young = describe18({ ...base, body: { sex: 'male', ageYears: 14, heightCm: 165, weightKg: 52 } } as typeof base).join('\n');
+    const adult = describe18({ ...base, body: { sex: 'male', ageYears: 30, heightCm: 180, weightKg: 80 } } as typeof base).join('\n');
+    expect(young).toContain('under 18');
+    expect(adult).not.toContain('under 18');
+  });
+});

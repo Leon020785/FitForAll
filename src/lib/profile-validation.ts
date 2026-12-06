@@ -15,11 +15,11 @@ export type ValidationResult =
   | { ok: true; body: BodyInput }
   | { ok: false; errors: Partial<Record<ProfileField, ProfileErrorCode>> };
 
-/** Tilladte intervaller. Alder fra 18, indtil aldersgrænsen for unge er afklaret. */
+/** Tilladte intervaller. Appen er for alle fra 6 år – børn og unge får særlige regler (se lib/age.ts). */
 export const PROFILE_LIMITS = {
-  age: { min: 18, max: 100 },
+  age: { min: 6, max: 100 },
   height: { min: 100, max: 250 },
-  weight: { min: 30, max: 300 },
+  weight: { min: 15, max: 300 },
 } as const;
 
 /** Læser et tal, og tillader dansk decimalkomma ("70,5"). */

@@ -23,7 +23,8 @@ import { getAiConnection } from '@/lib/ai/key-store';
 import { useMealName } from '@/hooks/useMealName';
 import { EatingTimesPicker } from '@/components/EatingTimesPicker';
 import { buildMealPlanRequest } from '@/lib/ai/meal-plan-prompt';
-import { calculateTdee } from '@/lib/energy';
+import { isMinor } from '@/lib/age';
+import { energyTarget } from '@/lib/energy';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { MealPlanParseError, parseMealPlan, sumSelected } from '@/lib/meal-plan/parse';
 import { validateProfile } from '@/lib/profile-validation';
@@ -83,7 +84,9 @@ function MealPlanView({ header }: { header: ReactNode }) {
 
   const generate = async () => {
     if (!profile.ok) return;
-    const targetKcal = roundKcal(calculateTdee(profile.body, activity));
+    const base = energyTarget(profile.body, activity);
+    if (base === null) return; // Under 18: ingen kostplan med kalorier.
+    const targetKcal = roundKcal(base);
     setLoading(true);
     setError(null);
     try {
@@ -165,9 +168,10 @@ function MealPlanView({ header }: { header: ReactNode }) {
           </Pressable>
         </Link>
 
-        {profile.ok && (
+        {profile.ok && !isMinor(profile.body.ageYears) && (
           <Button label={t.makePlan} variant="dark" onPress={generate} loading={loading} />
         )}
+        {profile.ok && isMinor(profile.body.ageYears) && <Text style={styles.hint}>{tr.youth.noTarget}</Text>}
         {loading && <Text style={styles.hint}>{t.generating}</Text>}
         <ErrorText error={error} />
       </Screen>

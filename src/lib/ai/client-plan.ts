@@ -6,6 +6,7 @@ import { extractJson, parseMealPlan } from '../meal-plan/parse';
 import type { MealPlan } from '../meal-plan/types';
 import type { ClientReport } from '../share/report';
 import { GUARDRAILS } from './coach-prompt';
+import { ADULT_AGE } from '../age';
 import { getReplyLanguage } from './language';
 import { buildTrainingPlanInstruction } from './training-plan-chat';
 
@@ -14,6 +15,12 @@ export function describeClientReport(r: ClientReport): string[] {
   const lines = [`Klient: ${r.name}. Rapport fra ${r.createdDate} for de sidste ${r.days} dage. Delt: ${r.parts.join(', ') || 'intet'}.`];
   if (r.sports?.length) lines.push(`Sport: ${r.sports.join(', ')}.`);
   if (r.body) lines.push(`Krop: ${r.body.sex === 'female' ? 'kvinde' : 'mand'}, ${r.body.ageYears} år, ${r.body.heightCm} cm, ${r.body.weightKg} kg.`);
+  // Klient under 18: samme børneregler som i coachen (se lib/age.ts).
+  if (r.body && r.body.ageYears < ADULT_AGE) {
+    lines.push(
+      'VIGTIGT: Klienten er under 18 år. Ingen kaloriemål, intet kalorieunderskud og ingen vægttab. Tal ikke om kropsfedt eller udseende. Kostplaner: nok mad til vækst og sport. Træning: alderssvarende, god teknik, under opsyn. Ved bekymring: henvis til forældre, skolesundhedsplejerske eller læge.',
+    );
+  }
   if (r.activity) {
     const byType = Object.entries(r.activity.byType)
       .map(([k, v]) => `${k} ${v} min`)

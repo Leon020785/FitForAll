@@ -16,7 +16,18 @@ export function providerName(provider: AiProvider): string {
  * Samtykke før data sendes til AI-udbyderen (Apple 5.1.2(i)): hvad sendes, til hvem,
  * hvad sendes aldrig, og et flueben, brugeren selv skal sætte.
  */
-export function AiConsent({ provider, on, onToggle }: { provider: AiProvider; on: boolean; onToggle: () => void }) {
+/** parent: brugeren er 15–17 – så skal en forælder eller værge også sætte sit flueben. */
+export function AiConsent({
+  provider,
+  on,
+  onToggle,
+  parent,
+}: {
+  provider: AiProvider;
+  on: boolean;
+  onToggle: () => void;
+  parent?: { on: boolean; onToggle: () => void };
+}) {
   const t = tr.aiConsent;
   const who = providerName(provider);
   return (
@@ -37,7 +48,9 @@ export function AiConsent({ provider, on, onToggle }: { provider: AiProvider; on
       <Text style={styles.body}>{t.never}</Text>
       <Text style={styles.small}>{t.policy(PROVIDERS[provider].company)}</Text>
       <Text style={styles.small}>{t.withdraw}</Text>
+      {parent && <Text style={styles.body}>{tr.youth.teenConsent}</Text>}
       <CheckRow label={t.check(who)} on={on} onPress={onToggle} />
+      {parent && <CheckRow label={tr.youth.parentCheck(who)} on={parent.on} onPress={parent.onToggle} />}
     </View>
   );
 }

@@ -85,6 +85,15 @@ export const en: Strings = {
     add: 'Add',
     removeLabel: (food: string) => `Remove ${food}`,
   },
+  youth: {
+    title: "Your energy today",
+    text: "Eat enough and a good variety so you can grow and have energy for your sport. Listen to your hunger – you don’t need a calorie goal.",
+    noTarget: "No calorie goals for under-18s – eat by hunger and training.",
+    noAiTitle: "The AI coach is for ages 15 and up",
+    noAi: "You can use everything else in FitForAll: training plans, activities, steps, records and food log. Ask an adult or your coach if you have questions.",
+    teenConsent: "You’re under 18. A parent or guardian must connect the AI with their own key and tick both boxes.",
+    parentCheck: (who: string) => `I’m a parent or guardian and allow FitForAll to send this information about my child to ${who}`,
+  },
   aiConsent: {
     title: "Your consent",
     intro: (who: string) => `When you use the AI, FitForAll sends the following directly from your phone to ${who}:`,
@@ -933,6 +942,7 @@ export const en: Strings = {
     history: "See the last 8 weeks",
     hideHistory: "Hide",
     whoHint: "The WHO recommends adults get at least 150 min of activity a week.",
+    whoHintYouth: "WHO recommends children and teens (5–17) get at least 60 minutes of activity a day on average – about 420 min a week.",
     kinds: { all: "All training", run: "Running", ride: "Cycling", walk: "Walking" },
     units: { km: "km", min: "min" },
     what: { all: "training", run: "running", ride: "cycling", walk: "walking" },

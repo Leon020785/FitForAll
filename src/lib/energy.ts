@@ -1,3 +1,5 @@
+import { ADULT_AGE } from './age';
+
 /**
  * Energiberegninger for FitForAll (issue #4).
  *
@@ -55,4 +57,13 @@ export function calculateBmr({ sex, weightKg, heightCm, ageYears }: BodyInput): 
  */
 export function calculateTdee(body: BodyInput, activity: ActivityLevel): number {
   return calculateBmr(body) * ACTIVITY_FACTORS[activity];
+}
+
+/**
+ * Dagens energimål – kun for voksne. Formlen (Mifflin-St Jeor) er lavet til voksne, og kaloriemål
+ * til børn og unge kan skabe et usundt forhold til mad. Under 18: null (appen viser intet mål).
+ */
+export function energyTarget(body: BodyInput, activity: ActivityLevel): number | null {
+  if (body.ageYears < ADULT_AGE) return null;
+  return calculateTdee(body, activity);
 }

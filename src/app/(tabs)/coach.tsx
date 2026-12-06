@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 
 import { LinkText } from '@/components/LinkText';
+import { isMinor } from '@/lib/age';
 import { useStepBurn } from '@/hooks/useSteps';
 import { ThinkingDots } from '@/components/ThinkingDots';
 import { Button } from '@/components/ui/Button';
@@ -65,7 +66,7 @@ import {
   describeTrainingPlan,
   parseTrainingPlanReply,
 } from '@/lib/ai/training-plan-chat';
-import { calculateTdee } from '@/lib/energy';
+import { energyTarget } from '@/lib/energy';
 import { sumEntries, type FoodItem } from '@/lib/food-log/food-log';
 import { pickFoodPhoto, type FoodPhoto } from '@/lib/food-photo';
 import { nextPlanDay, type PlanDay, type TrainingPlan } from '@/lib/training/plan';
@@ -145,6 +146,10 @@ export default function CoachScreen() {
     });
   }, [trainerMode, clientParam]);
   const { values, setValues, activity, setActivity, diet, setDiet, sports, eatingTimes, setEatingTimes } = useProfile();
+  const youngUser = (() => {
+    const p = validateProfile(values);
+    return p.ok && isMinor(p.body.ageYears);
+  })();
   const { level } = useDetailLevel();
   const stepBurn = useStepBurn();
   const { plan, selected, setPlan } = useMealPlan();
@@ -213,8 +218,9 @@ export default function CoachScreen() {
     const p = validateProfile(values);
     const parts: string[] = [t.welcomeHello];
     if (nextDay) parts.push(t.welcomeTraining(nextDay.name));
-    if (p.ok) {
-      const target = roundKcal(calculateTdee(p.body, activity) + sumBurned(trainingToday).kcal + stepBurn.extraKcal);
+    const base = p.ok ? energyTarget(p.body, activity) : null;
+    if (base !== null) {
+      const target = roundKcal(base + sumBurned(trainingToday).kcal + stepBurn.extraKcal);
       const left = target - sumEntries(foodToday).kcal;
       if (left > 0) parts.push(t.welcomeKcal(formatNumber(roundKcal(left))));
     }
@@ -286,7 +292,9 @@ export default function CoachScreen() {
       setModel(chosenModel);
 
       const profile = validateProfile(v);
-      const targetKcal = profile.ok ? roundKcal(calculateTdee(profile.body, act)) : null;
+      const minor = profile.ok && isMinor(profile.body.ageYears);
+      const base = profile.ok ? energyTarget(profile.body, act) : null;
+      const targetKcal = base === null ? null : roundKcal(base);
       let system = buildCoachSystemPrompt({
         body: profile.ok ? profile.body : null,
         activity: act,
@@ -297,12 +305,13 @@ export default function CoachScreen() {
         eatingTimes,
       });
       if (stepBurn.on) system += '\n' + tr.steps.coach(formatNumber(stepBurn.steps), formatNumber(stepBurn.extraKcal));
-      if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow) + '\n' + PLAN_PHOTO_NOTE;
+      if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow, minor) + '\n' + PLAN_PHOTO_NOTE;
       else if (logMode) system += '\n' + buildFoodLogInstruction(foodToday, targetKcal) + '\n' + describeTraining(trainingToday);
       else if (trainingMode) system += '\n' + buildTrainingInstruction(trainingToday, weightKg);
       else if (clientPlanMode) system = buildClientPlanSystemPrompt(clientInfo?.report ?? null, shareSettings?.myName ?? '');
       else if (trainerMealMode) system = buildTrainerMealSystemPrompt(clientInfo?.report ?? null, shareSettings?.myName ?? '');
-      else if (bodyMode)
+      // Under 18: ingen kropsbillede-analyse – børnereglerne i coach-prompten gælder.
+      else if (bodyMode && !minor)
         system += '\n' + [BODY_PHOTO_RULES, describeTrainingPlan(trainingPlan), recentText].join('\n');
       else if (trainingPlanMode)
         system += '\n' + buildTrainingPlanInstruction(trainingPlan) + '\n' + recentText + '\n' + recordsText + '\n' + CHAT_PHOTO_NOTE;
@@ -564,7 +573,7 @@ export default function CoachScreen() {
                 </View>
                 <Text style={styles.suggestTitle}>{t.suggestionsTitle}</Text>
                 <View style={styles.chips}>
-                  {SUGGESTIONS.map((sug, i) => (
+                  {SUGGESTIONS.filter((sug) => !(sug.key === 'body' && youngUser)).map((sug, i) => (
                     <Pressable
                       key={sug.key}
                       onPress={() => (sug.href ? router.push(sug.href) : send(t.suggestions[sug.key]))}

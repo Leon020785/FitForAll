@@ -2,6 +2,8 @@ import * as SecureStore from 'expo-secure-store';
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { parseStoredProfile, serializeProfile } from '@/lib/profile-storage';
+import { setAiAgeGate } from '@/lib/ai/key-store';
+import { parseAge } from '@/lib/age';
 
 import { useDetailLevel } from './DetailLevelContext';
 import { useProfile } from './ProfileContext';
@@ -49,6 +51,11 @@ export function ProfilePersistence({ children }: { children: ReactNode }) {
       // Fejl ved gem må ikke vælte appen; næste ændring prøver igen.
     });
   }, [loaded, values, activity, diet, level, sports, eatingTimes]);
+
+  // AI-spærring for børn følger altid profilens alder.
+  useEffect(() => {
+    setAiAgeGate(parseAge(values.age));
+  }, [values.age]);
 
   // Vis først appen, når profilen er indlæst (tager typisk få millisekunder).
   return loaded ? <>{children}</> : null;

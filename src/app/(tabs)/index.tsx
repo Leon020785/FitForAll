@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Button } from '@/components/ui/Button';
+import { isMinor } from '@/lib/age';
 import { StepsCard } from '@/components/StepsCard';
 import { useStepBurn } from '@/hooks/useSteps';
 import { CalorieRing } from '@/components/ui/CalorieRing';
@@ -20,7 +21,7 @@ import { useCountUp } from '@/hooks/useCountUp';
 import { useStreak } from '@/hooks/useStreak';
 import { tr } from '@/i18n';
 import { getAiConnection } from '@/lib/ai/key-store';
-import { calculateTdee } from '@/lib/energy';
+import { energyTarget } from '@/lib/energy';
 import { sumEntries } from '@/lib/food-log/food-log';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { validateProfile } from '@/lib/profile-validation';
@@ -64,7 +65,10 @@ export default function HomeScreen() {
 
   const eaten = sumEntries(food);
   const burned = sumBurned(workouts).kcal + stepBurn.extraKcal;
-  const target = profile.ok ? roundKcal(calculateTdee(profile.body, activity) + burned) : null;
+  // Under 18: intet kaloriemål – i stedet et kort med dagens energi (se lib/age.ts).
+  const minor = profile.ok && isMinor(profile.body.ageYears);
+  const base = profile.ok ? energyTarget(profile.body, activity) : null;
+  const target = base === null ? null : roundKcal(base + burned);
   const left = target === null ? 0 : target - eaten.kcal;
   const animatedLeft = useCountUp(Math.abs(left));
   const ratio = target ? eaten.kcal / target : 0;
@@ -87,6 +91,13 @@ export default function HomeScreen() {
             <RingStat color={colors.burn} label={t.burned} value={formatNumber(burned)} extra="kcal" />
             <Text style={styles.muted}>{t.proteinLine(eaten.proteinG)}</Text>
           </View>
+        </View>
+      ) : minor ? (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>{tr.youth.title}</Text>
+          <RingStat color={colors.ringStart} label={t.eaten} value={formatNumber(eaten.kcal)} extra="kcal" />
+          <RingStat color={colors.burn} label={t.burned} value={formatNumber(burned)} extra="kcal" />
+          <Text style={styles.cardText}>{tr.youth.text}</Text>
         </View>
       ) : (
         <View style={[styles.card, styles.center]}>

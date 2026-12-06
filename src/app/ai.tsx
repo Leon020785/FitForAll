@@ -5,6 +5,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { CostBox } from '@/components/CostBox';
+import { useProfile } from '@/context/ProfileContext';
+import { ageGroup, parseAge } from '@/lib/age';
 import { AiConsent, providerName } from '@/components/AiConsent';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
@@ -64,6 +66,12 @@ export default function AiScreen() {
   const [copied, setCopied] = useState(false);
   const [pasteEmpty, setPasteEmpty] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [parentOk, setParentOk] = useState(false);
+  // Aldersregler (lib/age.ts): under 15 ingen AI, 15–17 kun med en forælders samtykke.
+  const { values } = useProfile();
+  const group = ageGroup(parseAge(values.age));
+  const teen = group === 'teen';
+  const consentOk = consent && (!teen || parentOk);
   // Forbundet før samtykket fandtes (fx testere): kun fluebenet mangler.
   const [needsConsent, setNeedsConsent] = useState(false);
 
@@ -118,6 +126,18 @@ export default function AiScreen() {
     return <ActivityIndicator style={styles.center} accessibilityLabel={t.loading} />;
   }
 
+  if (group === 'child') {
+    return (
+      <Screen title={t.title} back backFallback="/profile" withTabBar={false}>
+        <View style={styles.card}>
+          <Text style={styles.connectedTitle}>{tr.youth.noAiTitle}</Text>
+          <Text style={styles.body}>{tr.youth.noAi}</Text>
+          <Button label={t.done} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        </View>
+      </Screen>
+    );
+  }
+
   return (
     <Screen title={t.title} back backFallback="/profile" withTabBar={false}>
         <Text style={styles.intro}>{t.intro}</Text>
@@ -147,10 +167,15 @@ export default function AiScreen() {
               <>
                 <Text style={styles.connectedTitle}>{tr.aiConsent.needTitle}</Text>
                 <Text style={styles.body}>{tr.aiConsent.needText}</Text>
-                <AiConsent provider={connection.provider} on={consent} onToggle={() => setConsent((c) => !c)} />
+                <AiConsent
+                  provider={connection.provider}
+                  on={consent}
+                  onToggle={() => setConsent((c) => !c)}
+                  parent={teen ? { on: parentOk, onToggle: () => setParentOk((c) => !c) } : undefined}
+                />
                 <Button
                   label={tr.aiConsent.give}
-                  disabled={!consent}
+                  disabled={!consentOk}
                   onPress={async () => {
                     await saveAiConsent(connection.provider);
                     setNeedsConsent(false);
@@ -187,6 +212,7 @@ export default function AiScreen() {
                       onPress={() => {
                         setProvider(id);
                         setConsent(false);
+                        setParentOk(false);
                         setCopied(false);
                       }}
                       accessibilityRole="radio"
@@ -250,15 +276,20 @@ export default function AiScreen() {
                 </Text>
               )}
 
-              <AiConsent provider={provider} on={consent} onToggle={() => setConsent((c) => !c)} />
-              {!consent && keyInput.trim() !== '' && <Text style={styles.error}>{tr.aiConsent.first}</Text>}
+              <AiConsent
+                provider={provider}
+                on={consent}
+                onToggle={() => setConsent((c) => !c)}
+                parent={teen ? { on: parentOk, onToggle: () => setParentOk((c) => !c) } : undefined}
+              />
+              {!consentOk && keyInput.trim() !== '' && <Text style={styles.error}>{tr.aiConsent.first}</Text>}
 
               <Pressable
                 onPress={connect}
-                disabled={checking || keyInput.trim() === '' || !consent}
+                disabled={checking || keyInput.trim() === '' || !consentOk}
                 accessibilityRole="button"
-                accessibilityState={{ disabled: checking || keyInput.trim() === '' || !consent }}
-                style={StyleSheet.flatten([styles.primaryButton, (checking || keyInput.trim() === '' || !consent) && styles.disabled])}
+                accessibilityState={{ disabled: checking || keyInput.trim() === '' || !consentOk }}
+                style={StyleSheet.flatten([styles.primaryButton, (checking || keyInput.trim() === '' || !consentOk) && styles.disabled])}
               >
                 {checking ? (
                   <ActivityIndicator color="#FFFFFF" accessibilityLabel={t.checking} />

@@ -1,4 +1,5 @@
 import type { DietPreferences } from '../diet';
+import { ADULT_AGE, MINOR_COACH_RULES } from '../age';
 import { describeEatingTimes, type EatingTimes } from '../eating-times';
 import { calculateBmr, calculateTdee, type ActivityLevel, type BodyInput } from '../energy';
 import { roundKcal } from '../format';
@@ -89,9 +90,16 @@ export function buildCoachSystemPrompt(ctx: CoachContext): string {
     lines.push(
       `- ${sex === 'female' ? 'Kvinde' : 'Mand'}, ${ageYears} år, ${heightCm} cm, ${weightKg} kg`,
       `- Hverdagsaktivitet (uden træning): ${ctx.activity}`,
-      `- Hvileforbrænding: ca. ${roundKcal(calculateBmr(ctx.body))} kcal/dag`,
-      `- Ligevægtsindtag: ca. ${roundKcal(calculateTdee(ctx.body, ctx.activity))} kcal/dag`,
     );
+    if (ageYears < ADULT_AGE) {
+      // Under 18: ingen kalorietal (formlen er til voksne) og faste børneregler.
+      lines.push('', MINOR_COACH_RULES, '');
+    } else {
+      lines.push(
+        `- Hvileforbrænding: ca. ${roundKcal(calculateBmr(ctx.body))} kcal/dag`,
+        `- Ligevægtsindtag: ca. ${roundKcal(calculateTdee(ctx.body, ctx.activity))} kcal/dag`,
+      );
+    }
   } else {
     lines.push('- Profilen er ikke udfyldt endnu. Spørg venligt efter køn, alder, højde, vægt og aktivitet, hvis det er relevant.');
   }

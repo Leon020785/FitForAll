@@ -15,7 +15,8 @@ const PROFILE_FORMAT =
  * targetKcal = null betyder, at profilen mangler: så skal coachen først spørge ind
  * og returnere profilen, som brugeren gemmer med ét tryk, før planen laves.
  */
-export function buildPlanChatInstruction(targetKcal: number | null, diet: DietPreferences): string {
+/** minor: brugeren er under 18 – så ingen kostplan med kalorier, kun madråd (se lib/age.ts). */
+export function buildPlanChatInstruction(targetKcal: number | null, diet: DietPreferences, minor = false): string {
   const avoid = [...DIET_EXCLUDES[diet.diet], ...diet.excludedFoods];
   const lines = [
     '',
@@ -23,7 +24,13 @@ export function buildPlanChatInstruction(targetKcal: number | null, diet: DietPr
     'Hjælp brugeren med at sammensætte eller ændre dagens kostplan gennem en kort, venlig samtale.',
   ];
 
-  if (targetKcal === null) {
+  if (minor) {
+    lines.push(
+      'Brugeren er under 18 år. Lav IKKE en kostplan med kalorier, og "plan" er altid null.',
+      'Giv i stedet enkle, gode madråd og eksempler på måltider og mellemmåltider til en ung, der træner: nok mad, varieret, frugt og grønt, vand, og mad før og efter træning.',
+      avoid.length > 0 ? `Foreslå IKKE: ${avoid.join(', ')}.` : '',
+    );
+  } else if (targetKcal === null) {
     lines.push(
       'Brugerens profil mangler. Spørg kort efter: køn, alder, højde, vægt, hvor aktiv deres hverdag er (job og daglig gang – IKKE træning), kostform og mad de ikke tåler eller ikke kan lide. Spørg gerne om flere ting i samme besked.',
       'Når du har det hele, så opsummér kort og returnér det i "profile". Lav IKKE en plan endnu – vent til brugeren har gemt profilen.',

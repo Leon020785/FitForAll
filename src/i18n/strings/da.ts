@@ -91,6 +91,15 @@ export const da = {
     add: 'Tilføj',
     removeLabel: (food: string) => `Fjern ${food}`,
   },
+  youth: {
+    title: "Din energi i dag",
+    text: "Spis nok og varieret, så du kan vokse og have energi til din sport. Lyt til din sult – du har ikke brug for et kaloriemål.",
+    noTarget: "Ingen kaloriemål for unge under 18 – spis efter sult og træning.",
+    noAiTitle: "AI-coachen er for 15 år og op",
+    noAi: "Alt andet i FitForAll kan du bruge: træningsplaner, ture, skridt, rekorder og madlog. Spørg en voksen eller din træner, hvis du har spørgsmål.",
+    teenConsent: "Du er under 18. En forælder eller værge skal forbinde AI'en med sin egen nøgle og sætte begge flueben.",
+    parentCheck: (who: string) => `Jeg er forælder eller værge og giver lov til, at FitForAll sender disse oplysninger om mit barn til ${who}`,
+  },
   aiConsent: {
     title: "Dit samtykke",
     intro: (who: string) => `Når du bruger AI'en, sender FitForAll følgende direkte fra din telefon til ${who}:`,
@@ -939,6 +948,7 @@ export const da = {
     history: "Se de sidste 8 uger",
     hideHistory: "Skjul",
     whoHint: "WHO anbefaler voksne mindst 150 min aktivitet om ugen.",
+    whoHintYouth: "WHO anbefaler børn og unge (5–17 år) mindst 60 minutters aktivitet om dagen i gennemsnit – ca. 420 min om ugen.",
     kinds: { all: "Al træning", run: "Løb", ride: "Cykling", walk: "Gåtur" },
     units: { km: "km", min: "min" },
     what: { all: "træning", run: "løb", ride: "på cykel", walk: "gang" },

@@ -85,6 +85,15 @@ export const sv: Strings = {
     add: 'Lägg till',
     removeLabel: (food: string) => `Ta bort ${food}`,
   },
+  youth: {
+    title: "Din energi i dag",
+    text: "Ät tillräckligt och varierat så att du kan växa och ha energi till din sport. Lyssna på din hunger – du behöver inget kalorimål.",
+    noTarget: "Inga kalorimål för unga under 18 – ät efter hunger och träning.",
+    noAiTitle: "AI-coachen är för 15 år och uppåt",
+    noAi: "Allt annat i FitForAll kan du använda: träningsplaner, turer, steg, rekord och matlogg. Fråga en vuxen eller din tränare om du har frågor.",
+    teenConsent: "Du är under 18. En förälder eller vårdnadshavare ska ansluta AI:n med sin egen nyckel och kryssa i båda rutorna.",
+    parentCheck: (who: string) => `Jag är förälder eller vårdnadshavare och ger FitForAll tillåtelse att skicka dessa uppgifter om mitt barn till ${who}`,
+  },
   aiConsent: {
     title: "Ditt samtycke",
     intro: (who: string) => `När du använder AI:n skickar FitForAll följande direkt från din telefon till ${who}:`,
@@ -933,6 +942,7 @@ export const sv: Strings = {
     history: "Se de senaste 8 veckorna",
     hideHistory: "Dölj",
     whoHint: "WHO rekommenderar vuxna minst 150 min aktivitet i veckan.",
+    whoHintYouth: "WHO rekommenderar barn och unga (5–17 år) minst 60 minuters aktivitet per dag i genomsnitt – ca 420 min i veckan.",
     kinds: { all: "All träning", run: "Löpning", ride: "Cykling", walk: "Promenad" },
     units: { km: "km", min: "min" },
     what: { all: "träning", run: "löpning", ride: "cykling", walk: "promenad" },

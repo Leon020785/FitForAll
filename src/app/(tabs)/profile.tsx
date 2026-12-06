@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import { DetailLevelPicker } from '@/components/DetailLevelPicker';
+import { isMinor } from '@/lib/age';
 import { StepsToggle } from '@/components/StepsCard';
 import { DietPreferencesForm } from '@/components/DietPreferencesForm';
 import { LanguagePicker } from '@/components/LanguagePicker';
@@ -89,7 +90,10 @@ export default function ProfileTab() {
         {profile.ok ? (
           <View style={styles.heroStats}>
             <HeroStat value={formatNumber(profile.body.weightKg)} label={t.kg} />
-            <HeroStat value={formatNumber(roundKcal(calculateTdee(profile.body, activity)))} label={t.tdeeShort} />
+            {/* Under 18: intet kaloriemål (se lib/age.ts). */}
+            {!isMinor(profile.body.ageYears) && (
+              <HeroStat value={formatNumber(roundKcal(calculateTdee(profile.body, activity)))} label={t.tdeeShort} />
+            )}
             <HeroStat value={String(streak)} label={t.streakShort} accent />
           </View>
         ) : (

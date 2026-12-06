@@ -2,11 +2,12 @@ import { router } from 'expo-router';
 import { KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 
 import { ProfileForm } from '@/components/ProfileForm';
+import { isMinor } from '@/lib/age';
 import { TdeeCard } from '@/components/TdeeCard';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { colors } from '@/constants/theme';
+import { colors, radius, spacing } from '@/constants/theme';
 import { useProfile } from '@/context/ProfileContext';
 import { tr } from '@/i18n';
 import { validateProfile } from '@/lib/profile-validation';
@@ -28,7 +29,11 @@ export default function ProfileEditScreen() {
         />
         {result.ok ? (
           <>
-            <TdeeCard body={result.body} activity={activity} />
+            {isMinor(result.body.ageYears) ? (
+              <Text style={styles.youth}>{tr.youth.noTarget}</Text>
+            ) : (
+              <TdeeCard body={result.body} activity={activity} />
+            )}
             <Button label={tr.profileEdit.toPlan} onPress={() => router.navigate('/plan')} />
           </>
         ) : (
@@ -40,6 +45,7 @@ export default function ProfileEditScreen() {
 }
 
 const styles = StyleSheet.create({
+  youth: { fontSize: 15, lineHeight: 22, color: colors.text, backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md },
   fill: { flex: 1 },
   hint: { fontSize: 15, color: colors.textMuted },
 });

@@ -17,11 +17,13 @@ export const GOAL_PRESETS: Record<GoalKind, number[]> = {
   run: [5, 10, 20, 30, 50],
   ride: [20, 50, 100, 150, 200],
   walk: [5, 10, 20, 30, 50],
-  all: [60, 90, 150, 200, 300],
+  all: [60, 150, 300, 420, 600],
 };
 
 /** WHO's anbefaling for voksne er mindst 150 min moderat aktivitet om ugen – et godt standardmål. */
 export const DEFAULT_GOAL: WeeklyGoal = { kind: 'all', target: 150 };
+/** WHO: børn og unge 5–17 år mindst 60 min om dagen i gennemsnit = 420 min om ugen. */
+export const DEFAULT_GOAL_YOUTH: WeeklyGoal = { kind: 'all', target: 420 };
 
 export function parseGoal(raw: string | null): WeeklyGoal | null {
   if (!raw) return null;

@@ -1,5 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
+import { aiBlockedForAge } from '../age';
 import type { AiProvider } from './providers';
 
 /**
@@ -33,6 +34,12 @@ export async function getStoredAiConnection(): Promise<AiConnection | null> {
   return { provider, apiKey };
 }
 
+/** Profilens alder – sat af appen, når profilen ændres. Børn under 15 får ingen AI (se lib/age.ts). */
+let profileAge: number | null = null;
+export function setAiAgeGate(age: number | null): void {
+  profileAge = age;
+}
+
 export function consentValue(provider: AiProvider): string {
   return `${provider}:${CONSENT_VERSION}`;
 }
@@ -50,6 +57,7 @@ export async function saveAiConsent(provider: AiProvider): Promise<void> {
  * IKKE forbundet – så kan intet sendes, før brugeren har sagt ja.
  */
 export async function getAiConnection(): Promise<AiConnection | null> {
+  if (aiBlockedForAge(profileAge)) return null;
   const stored = await getStoredAiConnection();
   if (!stored || !(await hasAiConsent(stored.provider))) return null;
   return stored;

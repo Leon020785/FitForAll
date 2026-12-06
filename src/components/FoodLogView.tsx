@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
+import { isMinor } from '@/lib/age';
 import { useStepBurn } from '@/hooks/useSteps';
 import { CalorieRing } from '@/components/ui/CalorieRing';
 import { Pill } from '@/components/ui/Pill';
@@ -18,7 +19,7 @@ import { useMealPlan } from '@/context/MealPlanContext';
 import { useTraining } from '@/context/TrainingContext';
 import { useMealEating } from '@/hooks/useMealEating';
 import { tr } from '@/i18n';
-import { calculateTdee } from '@/lib/energy';
+import { energyTarget } from '@/lib/energy';
 import { DAY_PARTS, entryPart, groupByDayPart, sumEntries, validateManualEntry, type ManualInput } from '@/lib/food-log/food-log';
 import { formatNumber, roundKcal } from '@/lib/format';
 import { validateProfile } from '@/lib/profile-validation';
@@ -45,7 +46,10 @@ export function FoodLogView({ header }: { header: ReactNode }) {
   const { entries: workouts } = useTraining();
   const stepBurn = useStepBurn();
   const burned = sumBurned(workouts).kcal + stepBurn.extraKcal;
-  const baseTarget = profile.ok ? roundKcal(calculateTdee(profile.body, activity)) : null;
+  const base = profile.ok ? energyTarget(profile.body, activity) : null;
+  const baseTarget = base === null ? null : roundKcal(base);
+  // Under 18: intet kaloriemål – kun hvad man har spist (se lib/age.ts).
+  const minor = profile.ok && isMinor(profile.body.ageYears);
   // Valgmulighed A: dagsbehov (hverdag) + dagens loggede træning.
   const target = baseTarget === null ? null : baseTarget + roundKcal(burned);
   const total = sumEntries(entries);
@@ -131,7 +135,8 @@ export function FoodLogView({ header }: { header: ReactNode }) {
             {level === 'detailed' ? t.macros(total.proteinG, total.carbsG, total.fatG) : t.protein(total.proteinG)}
           </Text>
         )}
-        {target === null && (
+        {minor && <Text style={styles.small}>{tr.youth.noTarget}</Text>}
+        {target === null && !minor && (
           <>
             <Text style={styles.small}>{t.noProfile}</Text>
             <Link href="/profile-edit" asChild>

@@ -9,7 +9,9 @@ import { tr } from '@/i18n';
 import { getValue, setValue } from '@/lib/db';
 import { todayKey } from '@/lib/food-log/food-log';
 import { getNumberLocale } from '@/lib/format';
-import { DEFAULT_GOAL, GOAL_PRESETS, lastWeeks, parseGoal, totalsByWeek, weekStart, type GoalKind, type WeeklyGoal } from '@/lib/goals';
+import { useProfile } from '@/context/ProfileContext';
+import { isMinor, parseAge } from '@/lib/age';
+import { DEFAULT_GOAL, DEFAULT_GOAL_YOUTH, GOAL_PRESETS, lastWeeks, parseGoal, totalsByWeek, weekStart, type GoalKind, type WeeklyGoal } from '@/lib/goals';
 import { addDays } from '@/lib/training/calendar';
 import type { WorkoutEntry } from '@/lib/training/training';
 
@@ -22,6 +24,9 @@ const fmt = (n: number) => new Intl.NumberFormat(getNumberLocale(), { maximumFra
 /** "🎯 Ugemål": fremdrift denne uge + de sidste 8 uger. Målet kan skiftes direkte på kortet. */
 export function WeeklyGoalCard() {
   const t = tr.goal;
+  const { values } = useProfile();
+  const youth = isMinor(parseAge(values.age));
+  const fallback = youth ? DEFAULT_GOAL_YOUTH : DEFAULT_GOAL;
   const { loadRange, revision } = useTraining();
   const { activities } = useRecords();
   const [goal, setGoal] = useState<WeeklyGoal>(DEFAULT_GOAL);
@@ -35,7 +40,7 @@ export function WeeklyGoalCard() {
 
   useEffect(() => {
     getValue(KEY)
-      .then((raw) => setGoal(parseGoal(raw) ?? DEFAULT_GOAL))
+      .then((raw) => setGoal(parseGoal(raw) ?? fallback))
       .catch(() => undefined);
   }, []);
   useEffect(() => {
@@ -98,7 +103,7 @@ export function WeeklyGoalCard() {
               <Chip key={v} label={`${v} ${unit}`} on={goal.target === v} onPress={() => save({ ...goal, target: v })} />
             ))}
           </View>
-          {goal.kind === 'all' && <Text style={styles.small}>{t.whoHint}</Text>}
+          {goal.kind === 'all' && <Text style={styles.small}>{youth ? t.whoHintYouth : t.whoHint}</Text>}
         </View>
       )}
 
