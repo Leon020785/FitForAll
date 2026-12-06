@@ -726,6 +726,8 @@ export const en: Strings = {
     bestLift: (exercise: string, kg: string) => `Most progress: ${exercise} +${kg} kg`,
   },
   share: {
+    openTraining: "🏋️ See the training plan – with pictures and guides ›",
+    openMeal: "🥗 See the meal plan – with recipes ›",
     libTraining: "🏋️ Training plan",
     libMeal: "🥗 Meal plan",
     noneOption: "None",

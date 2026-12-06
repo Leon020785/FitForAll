@@ -732,6 +732,8 @@ export const da = {
     bestLift: (exercise: string, kg: string) => `Mest fremgang: ${exercise} +${kg} kg`,
   },
   share: {
+    openTraining: "🏋️ Se træningsplanen – med billeder og guide ›",
+    openMeal: "🥗 Se kostplanen – med opskrifter ›",
     libTraining: "🏋️ Træningsplan",
     libMeal: "🥗 Kostplan",
     noneOption: "Ingen",

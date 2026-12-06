@@ -730,6 +730,8 @@ export const ar: Strings = {
     bestLift: (exercise: string, kg: string) => `أكبر تقدم: ${exercise} +${kg} كغ`,
   },
   share: {
+    openTraining: "🏋️ اعرض خطة التمرين – مع الصور والدليل ›",
+    openMeal: "🥗 اعرض خطة الطعام – مع الوصفات ›",
     libTraining: "🏋️ خطة التمرين",
     libMeal: "🥗 خطة الطعام",
     noneOption: "لا شيء",

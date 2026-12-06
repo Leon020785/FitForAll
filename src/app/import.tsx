@@ -31,9 +31,12 @@ export default function ImportScreen() {
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<ErrorKey | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  // Hvad der lige er taget i brug, så vi kan vise genveje til planen.
+  const [applied, setApplied] = useState<{ training: boolean; meal: boolean } | null>(null);
 
   const read = (value: string) => {
     setDone(null);
+    setApplied(null);
     const decoded = decodeShareCode(value);
     if (!decoded.ok) {
       setResult(null);
@@ -63,6 +66,7 @@ export default function ImportScreen() {
     const apply = () => {
       if (plan.training) setTrainingPlan(plan.training);
       if (plan.meal) setMealPlan(plan.meal);
+      setApplied({ training: !!plan.training, meal: !!plan.meal });
       setDone(t.planUsed);
       setResult(null);
       setText('');
@@ -109,6 +113,11 @@ export default function ImportScreen() {
           {done}
         </Text>
       )}
+
+      {applied?.training && (
+        <Button label={tr.share.openTraining} onPress={() => router.push({ pathname: '/training', params: { view: 'plan' } })} />
+      )}
+      {applied?.meal && <Button label={tr.share.openMeal} variant="outline" onPress={() => router.push('/plan')} />}
 
       {result?.kind === 'plan' && (
         <View style={styles.card}>

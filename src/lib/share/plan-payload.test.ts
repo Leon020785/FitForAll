@@ -40,4 +40,25 @@ describe('plan fra træner', () => {
     expect(readPlanPayload({ from: 'x' }, { diet: 'omnivore', excludedFoods: [] })).toBeNull();
     expect(readPlanPayload('tekst', { diet: 'omnivore', excludedFoods: [] })).toBeNull();
   });
+
+  it('bevarer alt til billeder, guide og video (ref, engelsk navn, tid, sport) og opskriftens ingredienser', () => {
+    const training = planFromTemplate('running', da.templateText)!;
+    const code = encodeShareCode('plan', buildPlanPayload('Mads', '', training, meal as never));
+    const decoded = decodeShareCode(code);
+    const plan = readPlanPayload(decoded.ok ? decoded.data : null, { diet: 'omnivore', excludedFoods: [] })!;
+    const day = plan.training!.days.find((d) => d.id === 'strength')!;
+    expect(day.exercises[0].ref).toBe(training.days.find((d) => d.id === 'strength')!.exercises[0].ref);
+    expect(plan.training!.days[0].exercises[0].minutes).toBe(35);
+    expect(plan.training!.days[0].met).toBe(8);
+    expect(plan.training!.sport).toBe('running');
+    expect(plan.meal!.meals[0].options[0].ingredients).toEqual(['laks', 'kartofler']);
+  });
+
+  it('bevarer det engelske navn fra en AI-plan, så billeder findes', () => {
+    const aiPlan = { name: 'Ben', level: 'beginner', goal: 'strength', daysPerWeek: 2, equipment: 'gym', notes: '', days: [{ id: 'a', name: 'Ben', focus: '', exercises: [{ name: 'Benpres', en: 'Leg Press', sets: 3, reps: '10', restSec: 90 }] }] };
+    const code = encodeShareCode('plan', { from: 'Mads', training: aiPlan });
+    const decoded = decodeShareCode(code);
+    const plan = readPlanPayload(decoded.ok ? decoded.data : null, { diet: 'omnivore', excludedFoods: [] })!;
+    expect(plan.training!.days[0].exercises[0].en).toBe('Leg Press');
+  });
 });
