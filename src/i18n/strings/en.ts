@@ -51,6 +51,7 @@ export const en: Strings = {
       active: 'Physical job',
       veryActive: 'Hard physical job',
     },
+    activityLine: (level: string) => `Everyday: ${level}`,
     activityShort: {
       sedentary: 'Sitting',
       light: 'Light',
