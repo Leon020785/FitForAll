@@ -1,8 +1,11 @@
-import { router } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { ProfileForm } from '@/components/ProfileForm';
+import { Icon } from '@/components/ui/Icon';
+import { useIdentity } from '@/hooks/useIdentity';
 import { isMinor } from '@/lib/age';
 import { TdeeCard } from '@/components/TdeeCard';
 import { Button } from '@/components/ui/Button';
@@ -17,6 +20,7 @@ import { validateProfile } from '@/lib/profile-validation';
 export default function ProfileEditScreen() {
   const { values, setValues, activity, setActivity } = useProfile();
   const result = validateProfile(values);
+  const identity = useIdentity();
   const [showErrors, setShowErrors] = useState(false);
 
   // Profilen gemmes allerede ved hver ændring (ProfilePersistence). "Gem" bekræfter og går tilbage –
@@ -33,6 +37,16 @@ export default function ProfileEditScreen() {
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen title={tr.profileEdit.title} back backFallback="/plan" withTabBar={false}>
+        <Link href="/profile-identity" asChild>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr.identity.profileRow} style={styles.identityRow}>
+            <ProfileAvatar identity={identity} size={48} />
+            <View style={styles.flex}>
+              <Text style={styles.identityTitle}>{tr.identity.profileRow}</Text>
+              <Text style={styles.hint}>{tr.identity.profileHint}</Text>
+            </View>
+            <Icon name="camera" size={20} />
+          </Pressable>
+        </Link>
         <ProfileForm
           values={values}
           onChange={setValues}
@@ -69,4 +83,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   hint: { fontSize: 15, color: colors.textMuted },
   hintError: { color: colors.error, fontWeight: '600' },
+  identityRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md },
+  identityTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
+  flex: { flex: 1 },
 });
