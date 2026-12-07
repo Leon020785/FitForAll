@@ -20,6 +20,7 @@ import { tr } from '@/i18n';
 import { isMinor } from '@/lib/age';
 import { validateProfile } from '@/lib/profile-validation';
 import { byTime, SUPPLEMENT_TIMES, type Supplement, type SupplementTime } from '@/lib/supplements';
+import { Icon } from '@/components/ui/Icon';
 
 /** Mine vitaminer: egen liste, kryds af hver dag. */
 export default function VitaminsScreen() {
@@ -90,7 +91,7 @@ export default function VitaminsScreen() {
                   accessibilityLabel={t.removeTitle(s.name)}
                   style={styles.remove}
                 >
-                  <Text style={styles.removeText}>×</Text>
+                  <Icon name="close" size={18} color={colors.textMuted} />
                 </Pressable>
               </View>
             ))}
@@ -164,7 +165,6 @@ const styles = StyleSheet.create({
   groupTitle: { fontSize: 13, fontWeight: '700', letterSpacing: 0.4, color: colors.textMuted, textTransform: 'uppercase' },
   itemRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   remove: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
-  removeText: { fontSize: 22, color: colors.textMuted },
   form: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   label: { fontSize: 14, fontWeight: '600', color: colors.text },
   input: {

@@ -8,6 +8,7 @@ import { tr } from '@/i18n';
 import type { PersonalRecord } from '@/lib/gps/records';
 import { formatDuration } from '@/lib/gps/track';
 import { formatNumber, getNumberLocale } from '@/lib/format';
+import { Icon } from '@/components/ui/Icon';
 
 /** "8:12", "12,40 km" eller "85 m" – rekordens værdi i en læsbar form. */
 export function formatRecord(r: PersonalRecord): string {
@@ -17,15 +18,16 @@ export function formatRecord(r: PersonalRecord): string {
   return `${km} ${tr.gps.km}`;
 }
 
-/** "🏆 Dine rekorder" på Træning. Vises først, når der er mindst én rekord. Tryk åbner turen. */
+/** "Dine rekorder" på Træning. Vises først, når der er mindst én rekord. Tryk åbner turen. */
 export function RecordsCard() {
   const { records } = useRecords();
   if (records.length === 0) return null;
   return (
     <View style={styles.card}>
-      <Text style={styles.title} accessibilityRole="header">
-        {tr.records.title}
-      </Text>
+      <View style={styles.iconTitle}>
+        <Icon name="trophy" size={18} />
+        <Text style={styles.title} accessibilityRole="header">{tr.records.title}</Text>
+      </View>
       {records.map((r) => (
         <Link key={r.key} href={{ pathname: '/activity', params: { id: r.activityId } }} asChild>
           <Pressable
@@ -50,4 +52,5 @@ const styles = StyleSheet.create({
   name: { flex: 1, fontSize: 14, color: colors.text },
   value: { fontSize: 16, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
   chevron: { fontSize: 20, color: colors.textMuted },
+  iconTitle: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
 });

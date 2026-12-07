@@ -8,6 +8,7 @@ import { useMealEating } from '@/hooks/useMealEating';
 import { tr } from '@/i18n';
 import { macrosOver, planTotals } from '@/lib/macro-check';
 import type { MacroGrams } from '@/lib/macros';
+import { Icon } from '@/components/ui/Icon';
 
 /**
  * Under dagens cirkel: påmindelse, hvis man har spist mere protein, kulhydrat eller fedt
@@ -44,9 +45,10 @@ export function AdjustDayCard({ eaten, hasAi }: { eaten: MacroGrams; hasAi: bool
 
   return (
     <View style={styles.card} accessibilityLiveRegion="polite">
-      <Text style={styles.title} accessibilityRole="header">
-        {t.overTitle}
-      </Text>
+      <View style={styles.iconTitle}>
+        <Icon name="warning" size={18} />
+        <Text style={styles.title} accessibilityRole="header">{t.overTitle}</Text>
+      </View>
       {over.map((o) => (
         <Text key={o.macro} style={styles.text}>
           {t.over(tr.macros.names[o.macro], o.eatenG, o.planG)}
@@ -76,4 +78,5 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   buttonText: { fontSize: 15, fontWeight: '600', color: colors.accentDark },
+  iconTitle: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
 });

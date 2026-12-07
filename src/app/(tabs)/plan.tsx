@@ -31,6 +31,7 @@ import { MealPlanParseError, parseMealPlan, sumSelected } from '@/lib/meal-plan/
 import { validateProfile } from '@/lib/profile-validation';
 import { foodTips } from '@/lib/tips';
 import { sumBurned } from '@/lib/training/training';
+import { Icon } from '@/components/ui/Icon';
 
 const t = tr.plan;
 const s = tr.start;
@@ -156,7 +157,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
         <Link href="/profile-edit" asChild>
           <Pressable accessibilityRole="button" style={styles.choiceForm}>
             <View style={styles.iconLight}>
-              <Text style={styles.iconLightText}>✎</Text>
+              <Icon name="edit" size={22} />
             </View>
             <Text style={styles.choiceTitle}>{s.formTitle}</Text>
             <Text style={styles.choiceText}>{s.formText}</Text>
@@ -217,7 +218,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
             </Pressable>
           )}
           <View style={styles.row}>
-            <Button label={`✓ ${t.iAteIt}`} style={styles.grow} onPress={() => toggle(nextIndex)} />
+            <Button label={t.iAteIt} icon="check" style={styles.grow} onPress={() => toggle(nextIndex)} />
             <Link href={{ pathname: '/meal', params: { index: String(nextIndex) } }} asChild>
               <Button label={t.seeRecipe} variant="outline" style={styles.flex} />
             </Link>
@@ -252,10 +253,10 @@ function MealPlanView({ header }: { header: ReactNode }) {
 
       <View style={styles.row}>
         <Link href="/shopping" asChild>
-          <Button label={`🛒 ${t.shopping}`} variant="outline" style={styles.flex} />
+          <Button label={t.shopping} icon="cart" variant="outline" style={styles.flex} />
         </Link>
         <Link href={{ pathname: '/coach', params: { mode: 'plan' } }} asChild>
-          <Button label={`💬 ${t.editShort}`} variant="outline" style={styles.flex} />
+          <Button label={t.editShort} icon="chat" variant="outline" style={styles.flex} />
         </Link>
       </View>
 
@@ -339,7 +340,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconLightText: { fontSize: 22 },
   choiceTitle: { fontSize: 20, fontWeight: '700' },
   choiceText: { fontSize: 14, lineHeight: 21, color: colors.textMuted },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

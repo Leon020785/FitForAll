@@ -23,6 +23,7 @@ import {
   validateManualWorkout,
   type Intensity,
 } from '@/lib/training/training';
+import { Icon } from '@/components/ui/Icon';
 
 const t = tr.training;
 const INTENSITIES = Object.keys(INTENSITY_MET) as Intensity[];
@@ -112,7 +113,7 @@ export function TodayView({ header }: { header: ReactNode }) {
       </View>
 
       <Link href={{ pathname: '/coach', params: { mode: 'training' } }} asChild>
-        <Button label={`💬 ${t.tellCoach}`} variant="dark" />
+        <Button label={t.tellCoach} icon="chat" variant="dark" />
       </Link>
       <Link href={{ pathname: '/coach', params: { mode: 'training', photo: 'camera' } }} asChild>
         <Button label={t.photoCoach} />
@@ -219,7 +220,7 @@ export function TodayView({ header }: { header: ReactNode }) {
                 accessibilityLabel={t.remove(e.name)}
                 style={styles.remove}
               >
-                <Text style={styles.removeText}>×</Text>
+                <Icon name="close" size={18} color={colors.textMuted} />
               </Pressable>
             </View>
             {e.source === 'gps' && (
@@ -295,6 +296,5 @@ const styles = StyleSheet.create({
   entryName: { fontSize: 16, fontWeight: '600' },
   exercise: { fontSize: 14, lineHeight: 20 },
   remove: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
-  removeText: { fontSize: 22, color: colors.textMuted },
   note: { fontSize: 13, lineHeight: 19, color: colors.textMuted, textAlign: 'center' },
 });

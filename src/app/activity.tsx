@@ -15,6 +15,7 @@ import { recordsSetBy } from '@/lib/gps/records';
 import { loadRoute, type RouteSummary } from '@/lib/gps/store';
 import { formatDuration, formatPace, paceSecPerKm, speedKmh, type Track } from '@/lib/gps/track';
 import { formatNumber, getNumberLocale } from '@/lib/format';
+import { Icon } from '@/components/ui/Icon';
 
 const km = (m: number) =>
   new Intl.NumberFormat(getNumberLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(m / 1000);
@@ -87,8 +88,9 @@ export default function ActivityScreen() {
         <View style={styles.badges}>
           {holds.map((r) => (
             <View key={r.key} style={styles.badge}>
+              <Icon name="trophy" size={14} />
               <Text style={styles.badgeText}>
-                🏆 {tr.records.names[r.key]} · {formatRecord(r)}
+                {tr.records.names[r.key]} · {formatRecord(r)}
               </Text>
             </View>
           ))}
@@ -126,12 +128,11 @@ export default function ActivityScreen() {
                 </View>
                 <Text style={styles.splitPace}>
                   {ride ? `${new Intl.NumberFormat(getNumberLocale(), { maximumFractionDigits: 1 }).format(3600 / perKm)}` : formatPace(perKm)}
-                  {isFastest ? ` ⚡` : ''}
+                  {isFastest ? ` · ${t.fastest}` : ''}
                 </Text>
               </View>
             );
           })}
-          {fastest !== null && <Text style={styles.small}>⚡ = {t.fastest}</Text>}
         </View>
       )}
 
@@ -161,7 +162,7 @@ const styles = StyleSheet.create({
   celebrateTitle: { fontSize: 22, fontWeight: '700', color: colors.text },
   celebrateLine: { fontSize: 16, fontWeight: '700', color: colors.text },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  badge: { backgroundColor: colors.peach, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6 },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.peach, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6 },
   badgeText: { fontSize: 13, fontWeight: '600', color: colors.text },
   center: { flex: 1 },
   text: { fontSize: 15, color: colors.text },

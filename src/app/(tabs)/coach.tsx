@@ -88,6 +88,7 @@ import { addToPlanDay, exerciseSuggestPrompt, extractExerciseTags, type Exercise
 import { addCustomExercise } from '@/lib/training/active';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { applyWorkoutFix, extractWorkoutFixes, workoutFixPrompt, type WorkoutFix } from '@/lib/ai/workout-fix';
+import { Icon } from '@/components/ui/Icon';
 
 /** Coach-fanens tre visninger. */
 type CoachView = 'ai' | 'trainer' | 'clients';
@@ -681,7 +682,7 @@ export default function CoachScreen() {
                 <View style={styles.bodyPrivacy}>
                   <Text style={styles.bodyPrivacyText}>{t.bodyPrivacy}</Text>
                 </View>
-                <Button label={`📷 ${t.takePhoto}`} onPress={() => choosePhoto('camera')} />
+                <Button label={t.takePhoto} icon="camera" onPress={() => choosePhoto('camera')} />
                 <Button label={t.choosePhoto} variant="outline" onPress={() => choosePhoto('library')} />
               </View>
             ) : (
@@ -760,9 +761,7 @@ export default function CoachScreen() {
 
               {item.supplementSuggestions?.map((sug) =>
                 item.supplementsAdded?.includes(sug.name) ? (
-                  <Text key={sug.name} style={styles.addedText}>
-                    ✓ {tr.supplements.added(sug.name)}
-                  </Text>
+                  <AddedNote key={sug.name} text={tr.supplements.added(sug.name)} />
                 ) : (
                   <Button
                     key={sug.name}
@@ -783,9 +782,7 @@ export default function CoachScreen() {
                 const entry = fixableRef.current.find((w) => w.id === fix.id);
                 if (!entry) return null;
                 return item.workoutFixed?.includes(fix.id) ? (
-                  <Text key={fix.id} style={styles.addedText}>
-                    ✓ {tr.workoutFix.done(entry.name, fix.minutes)}
-                  </Text>
+                  <AddedNote key={fix.id} text={tr.workoutFix.done(entry.name, fix.minutes)} />
                 ) : (
                   <Button
                     key={fix.id}
@@ -810,11 +807,12 @@ export default function CoachScreen() {
                 const added = item.exercisesAdded?.filter((k) => k.startsWith(`${sug.name}@`)) ?? [];
                 return (
                   <View key={sug.name} style={styles.exerciseBox}>
-                    <Text style={styles.exerciseTitle}>🏋️ {label}</Text>
+                    <View style={styles.addedRow}>
+                      <Icon name="dumbbell" size={16} />
+                      <Text style={styles.exerciseTitle}>{label}</Text>
+                    </View>
                     {added.map((k) => (
-                      <Text key={k} style={styles.addedText}>
-                        ✓ {tr.addExercise.added(k.split('@')[1])}
-                      </Text>
+                      <AddedNote key={k} text={tr.addExercise.added(k.split('@')[1])} />
                     ))}
                     {activeWorkout && !added.includes(`${sug.name}@${activeWorkout.dayName}`) && (
                       <Button
@@ -970,7 +968,7 @@ export default function CoachScreen() {
               accessibilityLabel={t.removePhoto}
               style={styles.previewRemove}
             >
-              <Text style={styles.previewRemoveText}>×</Text>
+              <Icon name="close" size={18} color={colors.textMuted} />
             </Pressable>
           </View>
         )}
@@ -981,7 +979,7 @@ export default function CoachScreen() {
             accessibilityLabel={logMode ? t.photoTitle : t.photoTitleAny}
             style={styles.photoButton}
           >
-            <Text style={styles.roundButtonText}>📷</Text>
+            <Icon name="camera" size={22} color="#FFFFFF" />
           </Pressable>
           <TextInput
             ref={inputRef}
@@ -1016,7 +1014,7 @@ export default function CoachScreen() {
               accessibilityState={{ busy: voice.listening }}
               style={StyleSheet.flatten([styles.roundButton, voice.listening && styles.micOn])}
             >
-              <Text style={styles.roundButtonText}>{voice.listening ? '■' : '🎙'}</Text>
+              <Icon name={voice.listening ? 'stop' : 'mic'} size={22} color="#FFFFFF" />
             </Pressable>
           ) : (
             <Pressable
@@ -1241,6 +1239,16 @@ function TrainingPlanCard({
   );
 }
 
+/** Grøn bekræftelse med flueben-ikon, fx "Tilføjet til din vitaminliste". */
+function AddedNote({ text }: { text: string }) {
+  return (
+    <View style={styles.addedRow}>
+      <Icon name="check" size={15} color="#2E9E83" />
+      <Text style={styles.addedText}>{text}</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   viewSwitch: { paddingBottom: spacing.sm },
   bodyPrivacy: { backgroundColor: colors.lavender, borderRadius: radius.md, padding: spacing.md },
@@ -1357,7 +1365,6 @@ const styles = StyleSheet.create({
   },
   previewImage: { width: 56, height: 56, borderRadius: 12 },
   previewRemove: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
-  previewRemoveText: { fontSize: 22, color: colors.textMuted },
   photoButton: {
     width: MIN_TOUCH + 8,
     height: MIN_TOUCH + 8,
@@ -1376,4 +1383,5 @@ const styles = StyleSheet.create({
   },
   roundButtonText: { fontSize: 20, color: '#FFFFFF', fontWeight: '600' },
   disabled: { opacity: 0.5 },
+  addedRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });

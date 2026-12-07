@@ -12,6 +12,7 @@ import { parseSleepMin, sleepKey, splitMinutes } from '@/lib/sleep';
 import { addDays } from '@/lib/training/calendar';
 import { sumBurned, type WorkoutEntry } from '@/lib/training/training';
 import { formatLiters, parseWaterMl, waterKey } from '@/lib/water';
+import { Icon } from '@/components/ui/Icon';
 
 const t = tr.week;
 
@@ -147,15 +148,20 @@ export function WeekCard() {
             ))
           )}
           <View style={styles.extras}>
-            <Text style={styles.extra}>
-              💧 {water[selIndex] ? `${formatLiters(water[selIndex], getNumberLocale())} l` : t.notLogged}
+            <View style={styles.chipRow}>
+              <Icon name="water" size={15} />
+              <Text style={styles.extra}>
+              {water[selIndex] ? `${formatLiters(water[selIndex], getNumberLocale())} l` : t.notLogged}
             </Text>
-            <Text style={styles.extra}>
-              😴{' '}
-              {sleep[selIndex] != null
-                ? tr.sleep.hm(splitMinutes(sleep[selIndex]!).h, splitMinutes(sleep[selIndex]!).m)
-                : t.notLogged}
-            </Text>
+            </View>
+            <View style={styles.chipRow}>
+              <Icon name="sleep" size={15} />
+              <Text style={styles.extra}>
+                {sleep[selIndex] != null
+                  ? tr.sleep.hm(splitMinutes(sleep[selIndex]!).h, splitMinutes(sleep[selIndex]!).m)
+                  : t.notLogged}
+              </Text>
+            </View>
           </View>
         </View>
       ) : (
@@ -210,4 +216,5 @@ const styles = StyleSheet.create({
   extras: { flexDirection: 'row', gap: spacing.md, marginTop: 2 },
   extra: { fontSize: 13, color: colors.text },
   muted: { fontSize: 13, color: colors.textMuted },
+  chipRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });

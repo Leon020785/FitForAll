@@ -8,10 +8,11 @@ import { getSleepToday, saveSleep, useSleep, useSleepSource } from '@/hooks/useS
 import { healthSleepSupported, readSleepFromHealth } from '@/lib/health-sleep';
 import { tr } from '@/i18n';
 import { DEFAULT_SLEEP_MIN, SLEEP_STEP_MIN, clampSleep, sleepStatus, splitMinutes } from '@/lib/sleep';
+import { Icon } from '@/components/ui/Icon';
 
 const NIGHT = '#4B4FA8';
 
-/** "😴 Søvn i nat": skriv hvor længe du har sovet, og se om det er nok til din alder. */
+/** "Søvn i nat": skriv hvor længe du har sovet, og se om det er nok til din alder. */
 export function SleepCard({ range }: { range: [number, number] }) {
   const t = tr.sleep;
   const saved = useSleep();
@@ -62,9 +63,10 @@ export function SleepCard({ range }: { range: [number, number] }) {
   return (
     <View style={styles.card}>
       <View style={styles.head}>
-        <Text style={styles.title} accessibilityRole="header">
-          {t.title}
-        </Text>
+        <View style={styles.iconTitle}>
+          <Icon name="sleep" size={18} />
+          <Text style={styles.title} accessibilityRole="header">{t.title}</Text>
+        </View>
         {!showForm && (
           <Pressable onPress={startEdit} accessibilityRole="button" hitSlop={8} style={styles.edit}>
             <Text style={styles.editText}>{t.edit}</Text>
@@ -141,4 +143,5 @@ const styles = StyleSheet.create({
   health: { minHeight: MIN_TOUCH, borderRadius: 14, borderWidth: 1, borderColor: NIGHT, alignItems: 'center', justifyContent: 'center' },
   healthText: { fontSize: 15, fontWeight: '600', color: NIGHT },
   saveText: { fontSize: 15, fontWeight: '600', color: '#FFFFFF' },
+  iconTitle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

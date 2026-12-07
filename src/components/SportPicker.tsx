@@ -5,6 +5,7 @@ import { colors, MIN_TOUCH, spacing } from '@/constants/theme';
 import { useProfile } from '@/context/ProfileContext';
 import { tr } from '@/i18n';
 import { MAX_SPORTS, SPORTS, toggleSport } from '@/lib/sports';
+import { Icon } from '@/components/ui/Icon';
 
 /** Vælg op til 3 sportsgrene. Coachen tilpasser planer og råd til dem. */
 export function SportPicker() {
@@ -28,10 +29,10 @@ export function SportPicker() {
               accessibilityState={{ checked: selected, disabled }}
               style={[styles.chip, selected && styles.chipOn, disabled && styles.chipDisabled]}
             >
-              <Text style={[styles.chipText, selected && styles.chipTextOn]}>
-                {selected ? '✓ ' : ''}
-                {t.names[sport]}
-              </Text>
+              <View style={styles.chipRow}>
+                {selected && <Icon name="check" size={13} color="#FFFFFF" />}
+                <Text style={[styles.chipText, selected && styles.chipTextOn]}>{t.names[sport]}</Text>
+              </View>
             </Pressable>
           );
         })}
@@ -50,4 +51,5 @@ const styles = StyleSheet.create({
   chipDisabled: { opacity: 0.45 },
   chipText: { fontSize: 14, fontWeight: '600' },
   chipTextOn: { color: '#FFFFFF' },
+  chipRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });

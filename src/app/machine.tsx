@@ -131,7 +131,7 @@ export default function MachineScreen() {
         </View>
       )}
 
-      <Button label={`📷 ${t.takePhoto}`} variant="dark" onPress={() => choosePhoto('camera')} />
+      <Button label={t.takePhoto} icon="camera" variant="dark" onPress={() => choosePhoto('camera')} />
       <Button label={t.pickPhoto} variant="outline" onPress={() => choosePhoto('library')} />
 
       {typing ? (

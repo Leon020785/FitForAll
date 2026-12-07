@@ -20,6 +20,7 @@ import { getAiConnection } from '@/lib/ai/key-store';
 import { useShareSettings } from '@/hooks/useShareSettings';
 import { compareReports } from '@/lib/share/progress';
 import type { ClientReport } from '@/lib/share/report';
+import { Icon } from '@/components/ui/Icon';
 
 const km = (m: number) => new Intl.NumberFormat(getNumberLocale(), { maximumFractionDigits: 1 }).format(m / 1000);
 
@@ -209,7 +210,7 @@ export default function ClientScreen() {
             <Text style={styles.sub}>{t.sections.records}</Text>
             {r.trips.records.map((rec) => (
               <Text key={rec.key} style={styles.text}>
-                🏆 {RECORD_KEYS.includes(rec.key as RecordKey) ? tr.records.names[rec.key as RecordKey] : rec.key}:{' '}
+                {RECORD_KEYS.includes(rec.key as RecordKey) ? tr.records.names[rec.key as RecordKey] : rec.key}:{' '}
                 {rec.unit === 'seconds' ? formatDuration(rec.value) : rec.key === 'mostClimb' ? `${rec.value} m` : `${km(rec.value)} km`}
               </Text>
             ))}

@@ -7,6 +7,7 @@ import { colors, radius, spacing } from '@/constants/theme';
 import { useStepBurn, useSteps } from '@/hooks/useSteps';
 import { tr } from '@/i18n';
 import { formatNumber } from '@/lib/format';
+import { Icon } from '@/components/ui/Icon';
 
 /** Din dag: dagens skridt og ekstra forbrænding. Spørger én gang, om den skal slås til. */
 export function StepsCard() {
@@ -19,7 +20,10 @@ export function StepsCard() {
   if (status === 'undecided') {
     return (
       <View style={styles.card}>
+        <View style={styles.iconTitle}>
+        <Icon name="steps" size={18} />
         <Text style={styles.title}>{t.title}</Text>
+      </View>
         <Text style={styles.text}>{t.ask}</Text>
         {android && <Text style={styles.small}>{t.android}</Text>}
         <View style={styles.row}>
@@ -33,7 +37,10 @@ export function StepsCard() {
   if (status === 'denied') {
     return (
       <View style={styles.card}>
+        <View style={styles.iconTitle}>
+        <Icon name="steps" size={18} />
         <Text style={styles.title}>{t.title}</Text>
+      </View>
         <Text style={styles.small}>{t.denied}</Text>
         <Button label={t.settings} variant="outline" onPress={() => Linking.openSettings()} />
       </View>
@@ -42,7 +49,10 @@ export function StepsCard() {
 
   return (
     <View style={styles.card} accessible accessibilityLabel={`${t.title}: ${t.value(formatNumber(steps))}`}>
-      <Text style={styles.title}>{t.title}</Text>
+      <View style={styles.iconTitle}>
+        <Icon name="steps" size={18} />
+        <Text style={styles.title}>{t.title}</Text>
+      </View>
       <Text style={styles.value}>{t.value(formatNumber(steps))}</Text>
       <Text style={styles.text}>{extraKcal > 0 ? t.extra(formatNumber(extraKcal)) : t.none}</Text>
       {android && <Text style={styles.small}>{t.android}</Text>}
@@ -83,4 +93,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.sm },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   toggleTitle: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.text },
+  iconTitle: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
 });
