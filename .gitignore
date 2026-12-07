@@ -44,3 +44,6 @@ example
 
 # Testdækning (npm run coverage)
 coverage/
+
+# Filer, som Claude-appen lægger i projektmappen på Leons PC
+Claude outputs/
