@@ -840,6 +840,8 @@ export const ar: Strings = {
     minutes: (n: number) => `حوالي ${n} د`,
     ingredients: 'المكونات',
     steps: 'طريقة التحضير',
+    video: 'شاهد فيديو للطبق',
+    videoQuery: 'وصفة',
     wishLabel: 'تريد وصفة مختلفة؟',
     wishPlaceholder: 'مثلًا "نباتي"، "10 دقائق كحد أقصى"، "بدون فرن"، "أكثر حرارة"',
     makeNew: 'أعدّ وصفة جديدة',

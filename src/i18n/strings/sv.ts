@@ -836,6 +836,8 @@ export const sv: Strings = {
     minutes: (n: number) => `ca ${n} min`,
     ingredients: 'Ingredienser',
     steps: 'Så här gör du',
+    video: 'Se video på rätten',
+    videoQuery: 'recept',
     wishLabel: 'Vill du ha ett annat recept?',
     wishPlaceholder: 'T.ex. "vegetariskt", "högst 10 min", "utan ugn", "mer kryddigt"',
     makeNew: 'Gör nytt recept',

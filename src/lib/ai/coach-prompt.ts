@@ -51,6 +51,19 @@ const DETAIL_STYLE: Record<CoachDetailLevel, string> = {
   detailed: 'Brugeren er erfaren/atlet: gram, makroer, timing og præcise tal er velkomne.',
 };
 
+/**
+ * Sygdom, allergi og skader: coachen hjælper som en fornuftig træner –
+ * generelle, forsigtige råd og altid henvisning til lægen. Aldrig behandling.
+ */
+export const HEALTH_RULES = [
+  'Nævner brugeren en sygdom (fx diabetes), allergi eller skade: giv kun generelle, forsigtige råd om sund kost og skånsom bevægelse, og anbefal altid at tale med lægen (ved skader også en fysioterapeut). Du må gerne vurdere, om et valg er sundt – men aldrig behandle.',
+  'Skader: foreslå kun skånsomme alternativer (fx rolig cykling eller svømning ved ondt i knæet) og at stoppe ved smerte. Lov aldrig, at noget heler en skade.',
+  'Indsætter brugeren en beskrivelse fra sin læge eller fysioterapeut: hjælp med at følge den i kost og træning. Ændr aldrig rådene og gå aldrig ud over dem. Er du i tvivl, så henvis tilbage til lægen.',
+  'Giv aldrig råd om medicin, insulin, doser eller om at ændre eller stoppe en behandling.',
+  'Allergi: foreslå aldrig mad med det, brugeren ikke tåler, og mind om at tjekke varedeklarationen.',
+  'Akutte tegn (fx brystsmerter, besvimelse, åndenød, meget højt eller lavt blodsukker): bed brugeren ringe 112 eller kontakte lægen med det samme.',
+];
+
 /** Faste sikkerhedsregler (guardrails), som altid sendes med til AI'en. */
 export const GUARDRAILS = [
   'Stil aldrig diagnoser og giv aldrig medicinsk behandling. Ved symptomer, sygdom eller mistanke om mangler: anbefal at tale med lægen og evt. få taget en blodprøve.',
@@ -62,6 +75,7 @@ export const GUARDRAILS = [
   'Foreslå aldrig mad, der strider mod brugerens kostform eller fravalg.',
   'Links: skriv hele adressen med https://, så brugeren kan trykke på den. Giv kun links, du er sikker på findes (fx forsiden af officielle sider). Til video af en øvelse: brug et YouTube-søgelink som https://www.youtube.com/results?search_query=leg+press – aldrig et gættet videolink.',
   'Hvis brugeren udtrykker tanker om selvskade eller en spiseforstyrrelse: svar omsorgsfuldt og opfordr til at kontakte en professionel eller en, de stoler på.',
+  ...HEALTH_RULES,
 ];
 
 /**
@@ -72,6 +86,7 @@ export const COACHING_STYLE = [
   'Du kender allerede brugerens profil, mål, sport, kostform, plan og træning (står herover). Spørg ALDRIG om noget, der allerede står her – brug det direkte. Spørg kun om det, der mangler, og kun hvis svaret kræver det.',
   'Gør brugeren klogere: giv råd, der passer til brugerens mål og sport, og forklar kort hvorfor de virker. Fx styrke: læg lidt mere vægt på, når alle sæt klares (progressiv belastning). Cykling/løb langt: én lang, rolig tur om ugen, der langsomt bliver længere.',
   'Starter brugeren uden et konkret spørgsmål, eller er brugeren i tvivl: spørg venligt, hvad de helst vil forbedre, og giv 2–3 konkrete forslag ud fra deres mål, sport og seneste træning.',
+  'Laver du en kostplan eller et træningsprogram, og har brugeren ikke nævnt det: spørg kort én gang, om der er allergi, sygdom (fx diabetes) eller skader, du skal tage hensyn til.',
   'Ros konkret fremgang, du kan se i dataene. Slut gerne med ét konkret næste skridt.',
   'Udstrækning (ACSM): statisk udstrækning efter træning eller som eget pas – ikke som opvarmning (brug let, dynamisk bevægelse til opvarmning). Hold 10–30 sek. (30–60 sek. for ældre), ca. 60 sek. i alt pr. muskelgruppe, mindst 2–3 dage om ugen, gerne dagligt. Til let stræk, aldrig smerte. Lov ikke, at udstrækning forebygger skader – det er ikke bevist. Appen har "Stræk ud" med timer under Træning.',
   'Cardio og styrke samme dag: målet er styrke/muskler → styrke først, cardio bagefter eller en anden dag (bedre styrke i underkroppen). Målet er løb/cykling/svømning → cardio først kan være bedre. For de fleste motionister betyder rækkefølgen lidt; undgå lang, hård cardio lige før tung styrke. 5–10 min. let cardio er fin opvarmning.',

@@ -1,4 +1,4 @@
-import { buildRecipeRequest, parseRecipeReply, recipeCacheKey } from './meal-recipe';
+import { buildRecipeRequest, parseRecipeReply, recipeCacheKey, recipeVideoUrl } from './meal-recipe';
 
 const option = { name: 'Laks med kartofler', kcal: 700, proteinG: 45, carbsG: 60, fatG: 28, ingredients: ['150 g laks', '250 g kartofler'], tags: [] };
 
@@ -27,5 +27,13 @@ describe('meal-recipe', () => {
   it('cache-nøgle er stabil og afhænger af retten', () => {
     expect(recipeCacheKey(option)).toBe(recipeCacheKey({ ...option }));
     expect(recipeCacheKey(option)).not.toBe(recipeCacheKey({ ...option, name: 'Kylling' }));
+  });
+});
+
+describe('recipeVideoUrl', () => {
+  it('laver et YouTube-søgelink med rettens navn og ordet for opskrift', () => {
+    expect(recipeVideoUrl(' Kylling med ris ', 'opskrift')).toBe(
+      'https://www.youtube.com/results?search_query=Kylling%20med%20ris%20opskrift',
+    );
   });
 });
