@@ -740,6 +740,10 @@ export const da = {
     failed: 'Talen kunne ikke genkendes. Prøv igen, eller skriv i stedet.',
     denied: 'FitForAll har ikke adgang til mikrofonen. Giv adgang i Indstillinger.',
   },
+  workoutFix: {
+    button: (name: string, from: number, to: number) => `✏️ Ret ${name}: ${from} → ${to} min`,
+    done: (name: string, min: number) => `${name} er rettet til ${min} min`,
+  },
   foodLog: {
     switchPlan: 'Min plan',
     switchLog: 'Spist i dag',

@@ -39,6 +39,8 @@ interface TrainingValue {
     planDayId?: string | null,
   ) => Promise<WorkoutEntry[]>;
   removeWorkout: (id: string) => Promise<void>;
+  /** Gem en rettet træning (fx ny varighed). */
+  updateWorkout: (entry: WorkoutEntry) => Promise<void>;
   /** Historik fra og med `from` til og med `to`, ældste først. */
   loadRange: (from: string, to: string) => Promise<WorkoutEntry[]>;
   /** Seneste styrketræninger (ældste først) – til "Sidst: …" og forslag til kg. */
@@ -105,6 +107,13 @@ export function TrainingProvider({ children }: { children: ReactNode }) {
     await deleteWorkout(id).catch(() => undefined);
   }, []);
 
+  const updateWorkout = useCallback(async (entry: WorkoutEntry) => {
+    setRecent((prev) => prev.map((e) => (e.id === entry.id ? entry : e)));
+    setRevision((r) => r + 1);
+    // INSERT OR REPLACE: samme id overskriver den gamle række.
+    await insertWorkouts([entry]).catch(() => undefined);
+  }, []);
+
   const setPlan = useCallback((p: TrainingPlan | null) => {
     // Den gamle plan gemmes under "Mine planer", så den kan genbruges eller deles senere.
     const previous = planRef.current;
@@ -127,6 +136,7 @@ export function TrainingProvider({ children }: { children: ReactNode }) {
       revision,
       addWorkouts,
       removeWorkout,
+      updateWorkout,
       loadRange: (from, to) => workoutsBetween(from, to).catch(() => []),
       loadRecentStrength: () =>
         recentWorkoutsWithExercises()
@@ -137,7 +147,7 @@ export function TrainingProvider({ children }: { children: ReactNode }) {
       active,
       setActive,
     };
-  }, [ready, recent, revision, addWorkouts, removeWorkout, plan, setPlan, active, setActive]);
+  }, [ready, recent, revision, addWorkouts, removeWorkout, updateWorkout, plan, setPlan, active, setActive]);
 
   return <TrainingContext.Provider value={value}>{children}</TrainingContext.Provider>;
 }
