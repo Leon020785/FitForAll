@@ -1382,6 +1382,10 @@ export const sv: Strings = {
     readMore: "Läs mer om säkerhet ›",
   },
   profileEdit: {
+    save: 'Spara profil',
+    saved: 'Profilen är sparad',
+    sexRequired: 'Välj ditt kön',
+    fixFields: 'Fyll i de röda fälten så kan profilen sparas.',
     title: 'Fyll i själv',
     toPlan: 'Vidare till kostschema',
   },

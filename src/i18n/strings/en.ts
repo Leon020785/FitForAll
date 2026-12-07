@@ -1382,6 +1382,10 @@ export const en: Strings = {
     readMore: "Read more about security ›",
   },
   profileEdit: {
+    save: 'Save profile',
+    saved: 'Profile saved',
+    sexRequired: 'Choose your sex',
+    fixFields: 'Fill in the red fields so the profile can be saved.',
     title: 'Fill in yourself',
     toPlan: 'Continue to meal plan',
   },
