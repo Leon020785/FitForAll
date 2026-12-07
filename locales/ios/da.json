@@ -1,0 +1,12 @@
+{
+  "NSCameraUsageDescription": "FitForAll bruger kameraet, når du selv vælger at tage et billede – fx af dit måltid, en træningsmaskine eller displayet på et løbebånd – så din AI-coach kan hjælpe dig. Fremskridtsbilleder bliver på telefonen.",
+  "NSPhotoLibraryUsageDescription": "FitForAll bruger de billeder, du selv vælger – fx af dit måltid eller et screenshot fra dit ur – så din AI-coach kan hjælpe dig, eller så du kan dele dem med din træner.",
+  "NSLocationWhenInUseUsageDescription": "FitForAll bruger din position, mens du optager en gåtur, løbetur eller cykeltur, så den kan måle distance og tempo. Ruten gemmes kun på din telefon.",
+  "NSLocationAlwaysAndWhenInUseUsageDescription": "FitForAll bruger kun din position, mens du optager en tur, så turen kan optages videre, når telefonen er låst. Ruten gemmes kun på din telefon.",
+  "NSLocationAlwaysUsageDescription": "FitForAll bruger kun din position, mens du optager en tur, så turen kan optages videre, når telefonen er låst. Ruten gemmes kun på din telefon.",
+  "NSMotionUsageDescription": "FitForAll tæller dine skridt for at vise dagens forbrænding. Tallet bliver på telefonen.",
+  "NSHealthShareUsageDescription": "FitForAll læser din søvn fra Sundhed, så du kan se den i appen. Tallet bliver på telefonen og sendes aldrig til AI'en.",
+  "NSHealthUpdateUsageDescription": "FitForAll gemmer ikke noget i Sundhed. Appen læser kun din søvn, og tallet bliver på telefonen.",
+  "NSMicrophoneUsageDescription": "FitForAll bruger mikrofonen, når du trykker på mikrofon-knappen i chatten, så du kan tale i stedet for at skrive. Lyden gemmes ikke.",
+  "NSSpeechRecognitionUsageDescription": "FitForAll laver din tale om til tekst, så du kan skrive til coachen uden tastatur. Det sker på telefonen, når det er muligt – ellers hos Apple."
+}

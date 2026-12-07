@@ -1,0 +1,12 @@
+{
+  "NSCameraUsageDescription": "FitForAll använder kameran när du själv väljer att ta en bild – t.ex. av din måltid, en träningsmaskin eller displayen på ett löpband – så att din AI-coach kan hjälpa dig. Framstegsbilder stannar i telefonen.",
+  "NSPhotoLibraryUsageDescription": "FitForAll använder de bilder du själv väljer – t.ex. av din måltid eller en skärmbild från din klocka – så att din AI-coach kan hjälpa dig, eller så att du kan dela dem med din tränare.",
+  "NSLocationWhenInUseUsageDescription": "FitForAll använder din position medan du spelar in en promenad, löptur eller cykeltur, så att den kan mäta distans och tempo. Rutten sparas bara i din telefon.",
+  "NSLocationAlwaysAndWhenInUseUsageDescription": "FitForAll använder din position bara medan du spelar in en tur, så att turen kan spelas in vidare när telefonen är låst. Rutten sparas bara i din telefon.",
+  "NSLocationAlwaysUsageDescription": "FitForAll använder din position bara medan du spelar in en tur, så att turen kan spelas in vidare när telefonen är låst. Rutten sparas bara i din telefon.",
+  "NSMotionUsageDescription": "FitForAll räknar dina steg för att visa dagens förbränning. Siffran stannar i telefonen.",
+  "NSHealthShareUsageDescription": "FitForAll läser din sömn från Hälsa så att du kan se den i appen. Uppgiften stannar i telefonen och skickas aldrig till AI:n.",
+  "NSHealthUpdateUsageDescription": "FitForAll sparar ingenting i Hälsa. Appen läser bara din sömn, och uppgiften stannar i telefonen.",
+  "NSMicrophoneUsageDescription": "FitForAll använder mikrofonen när du trycker på mikrofonknappen i chatten, så att du kan prata i stället för att skriva. Ljudet sparas inte.",
+  "NSSpeechRecognitionUsageDescription": "FitForAll gör om ditt tal till text så att du kan skriva till coachen utan tangentbord. Det sker i telefonen när det går – annars hos Apple."
+}
