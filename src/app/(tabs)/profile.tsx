@@ -161,6 +161,17 @@ export default function ProfileTab() {
         </Link>
       </View>
 
+      <Link href="/profile-identity" asChild>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr.identity.profileRow} style={styles.privacyCard}>
+          <ProfileAvatar identity={identity} size={40} />
+          <View style={styles.flex}>
+            <Text style={styles.aiTitle}>{tr.identity.profileRow}</Text>
+            <Text style={styles.muted}>{tr.identity.profileHint}</Text>
+          </View>
+          <Text style={styles.chevron}>›</Text>
+        </Pressable>
+      </Link>
+
       <Pressable onPress={showAllNews} accessibilityRole="button" accessibilityLabel={tr.whatsNew.profileRow} style={styles.privacyCard}>
         <View style={styles.iconBox}>
           <Icon name="sparkles" size={22} />
