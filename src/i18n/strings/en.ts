@@ -697,6 +697,16 @@ export const en: Strings = {
     either: 'For most people the order matters little. Just avoid a long, hard cardio session right before heavy strength training.',
     warmup: 'Light cardio for 5–10 minutes is a good warm-up before strength.',
   },
+  adjustDay: {
+    overTitle: '⚠️ Over the plan today',
+    over: (name: string, eaten: number, plan: number) => `${name}: ${eaten} g – the plan for the whole day is ${plan} g.`,
+    overHint: 'That is fine now and then. Let the coach adjust the rest of the day so the day as a whole works out better.',
+    button: '🔄 Adjust the rest of the day',
+    buttonHint: 'The coach changes the meals you have not eaten yet so the day fits your macros.',
+    noAi: 'Connect your AI to have the rest of the day adjusted.',
+    ask: 'Change the meals I have not eaten yet so the day fits my macros.',
+    failed: 'The plan came back with a different number of meals, so I did not change anything. Please try again.',
+  },
   foodLog: {
     switchPlan: 'My plan',
     switchLog: 'Eaten today',

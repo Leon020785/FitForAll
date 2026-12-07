@@ -703,6 +703,16 @@ export const da = {
     either: 'Rækkefølgen betyder ikke så meget for de fleste. Undgå bare en lang, hård cardio-tur lige før tung styrketræning.',
     warmup: 'Let cardio i 5–10 minutter er fin opvarmning før styrke.',
   },
+  adjustDay: {
+    overTitle: '⚠️ Over planen i dag',
+    over: (name: string, eaten: number, plan: number) => `${name}: ${eaten} g – planen for hele dagen er ${plan} g.`,
+    overHint: 'Det er helt okay en gang imellem. Lad coachen tilpasse resten af dagen, så dagen samlet bliver bedre.',
+    button: '🔄 Tilpas resten af dagen',
+    buttonHint: 'Coachen laver de måltider om, du ikke har spist endnu, så dagen passer til dine makroer.',
+    noAi: 'Forbind din AI for at få resten af dagen tilpasset.',
+    ask: 'Lav de måltider om, jeg ikke har spist endnu, så dagen passer til mine makroer.',
+    failed: 'Planen kom tilbage med et andet antal måltider, så jeg har ikke ændret noget. Prøv igen.',
+  },
   foodLog: {
     switchPlan: 'Min plan',
     switchLog: 'Spist i dag',

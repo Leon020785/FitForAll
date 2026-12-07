@@ -13,6 +13,8 @@ interface MealPlanValue {
   /** selected[i] = indeks på den valgte ret i måltid i. */
   selected: number[];
   setPlan: (plan: MealPlan | null) => void;
+  /** "Tilpas resten af dagen": ny plan med samme måltider, hvor det spiste bevares. */
+  adjustPlan: (plan: MealPlan) => void;
   select: (mealIndex: number, optionIndex: number) => void;
   /** eaten[i] = id på linjen i "Spist i dag", hvis måltid i er krydset af som spist. */
   eaten: (string | null)[];
@@ -57,6 +59,11 @@ export function MealPlanProvider({ children }: { children: ReactNode }) {
         setPlanState(p);
         setSelected(p ? p.meals.map(() => 0) : []);
         setEatenState(p ? p.meals.map(() => null) : []);
+      },
+      adjustPlan: (p) => {
+        setPlanState(p);
+        setSelected(p.meals.map(() => 0));
+        setEatenState((prev) => (prev.length === p.meals.length ? prev : p.meals.map(() => null)));
       },
       select: (mealIndex, optionIndex) =>
         setSelected((prev) => prev.map((v, i) => (i === mealIndex ? optionIndex : v))),

@@ -697,6 +697,16 @@ export const sv: Strings = {
     either: 'Ordningen spelar inte så stor roll för de flesta. Undvik bara ett långt, hårt konditionspass precis före tung styrketräning.',
     warmup: 'Lätt kondition i 5–10 minuter är bra uppvärmning före styrka.',
   },
+  adjustDay: {
+    overTitle: '⚠️ Över planen i dag',
+    over: (name: string, eaten: number, plan: number) => `${name}: ${eaten} g – planen för hela dagen är ${plan} g.`,
+    overHint: 'Det är helt okej ibland. Låt coachen anpassa resten av dagen så att dagen blir bättre totalt.',
+    button: '🔄 Anpassa resten av dagen',
+    buttonHint: 'Coachen gör om de måltider du inte har ätit än, så att dagen passar dina makron.',
+    noAi: 'Anslut din AI för att få resten av dagen anpassad.',
+    ask: 'Gör om de måltider jag inte har ätit än, så att dagen passar mina makron.',
+    failed: 'Planen kom tillbaka med ett annat antal måltider, så jag har inte ändrat något. Försök igen.',
+  },
   foodLog: {
     switchPlan: 'Mitt schema',
     switchLog: 'Ätit i dag',

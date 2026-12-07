@@ -82,6 +82,8 @@ import { nextPlanDay, type PlanDay, type TrainingPlan } from '@/lib/training/pla
 import { sumBurned, totalVolume, workoutKcal, type Workout } from '@/lib/training/training';
 import { formatNumber, getNumberLocale, roundKcal } from '@/lib/format';
 import { validateProfile, type ProfileFormValues } from '@/lib/profile-validation';
+import { useMealEating } from '@/hooks/useMealEating';
+import { buildAdjustDayInstruction, mergeAdjustedPlan } from '@/lib/macro-check';
 
 /** Coach-fanens tre visninger. */
 type CoachView = 'ai' | 'trainer' | 'clients';
@@ -134,8 +136,9 @@ const TRAINING_PLAN_HREF = { pathname: '/training', params: { view: 'plan' } } a
  * Med ?mode=log fortæller brugeren, hvad de har spist, og gemmer det i "Spist i dag" (US-14).
  */
 export default function CoachScreen() {
-  const { mode, photo: photoParam, q, client: clientParam, view: viewParam } = useLocalSearchParams<{
+  const { mode, photo: photoParam, q, client: clientParam, view: viewParam, adjust } = useLocalSearchParams<{
     mode?: string;
+    adjust?: string;
     photo?: string;
     q?: string;
     client?: string;
@@ -166,7 +169,10 @@ export default function CoachScreen() {
   })();
   const { level } = useDetailLevel();
   const stepBurn = useStepBurn();
-  const { plan, selected, setPlan } = useMealPlan();
+  const { plan, selected, setPlan, adjustPlan } = useMealPlan();
+  const { isEaten } = useMealEating();
+  // "Tilpas resten af dagen": kun de måltider, der ikke er spist, laves om.
+  const adjustMode = mode === 'plan' && adjust === '1' && plan !== null;
   const { entries: foodToday, addItems } = useFoodLog();
   const {
     entries: trainingToday,
@@ -332,7 +338,11 @@ export default function CoachScreen() {
         system += '\n' + tr.water.coach(formatLiters(waterMl, loc), formatLiters(waterGoalMl(profile.ok ? profile.body : null), loc));
       }
       if (stepBurn.on) system += '\n' + tr.steps.coach(formatNumber(stepBurn.steps), formatNumber(stepBurn.extraKcal));
-      if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow, minor) + '\n' + PLAN_PHOTO_NOTE;
+      if (planMode) {
+        system += '\n' + buildPlanChatInstruction(targetKcal, dietNow, minor) + '\n' + PLAN_PHOTO_NOTE;
+        if (adjustMode && plan)
+          system += '\n' + buildAdjustDayInstruction(plan, selected, plan.meals.map((_, i) => isEaten(i)), sumEntries(foodToday));
+      }
       else if (logMode) system += '\n' + buildFoodLogInstruction(foodToday, targetKcal) + '\n' + describeTraining(trainingToday);
       else if (trainingMode) system += '\n' + buildTrainingInstruction(trainingToday, weightKg);
       else if (clientPlanMode) system = buildClientPlanSystemPrompt(clientInfo?.report ?? null, shareSettings?.myName ?? '');
@@ -377,7 +387,16 @@ export default function CoachScreen() {
 
       if (planMode) {
         const result = parsePlanChatReply(reply, targetKcal, dietNow);
-        if (result.parsed) setPlan(result.parsed.plan);
+        if (result.parsed) {
+          if (adjustMode && plan) {
+            const merged = mergeAdjustedPlan(plan, selected, plan.meals.map((_, i) => isEaten(i)), result.parsed.plan);
+            if (merged) adjustPlan(merged);
+            else {
+              result.parsed = null;
+              result.reply = tr.adjustDay.failed;
+            }
+          } else setPlan(result.parsed.plan);
+        }
         setMessages([
           ...history,
           {
