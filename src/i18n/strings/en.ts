@@ -740,10 +740,10 @@ export const en: Strings = {
   },
   feedback: {
     title: 'Help and feedback',
-    profileRow: '💬 Help and feedback',
+    profileRow: 'Help and feedback',
     profileHint: 'Report a bug, share an idea – or send a request as a trainer.',
     intro: 'We read everything. Write in your own words – your AI can make it clear afterwards.',
-    kinds: { bug: '🐞 Bug', idea: '💡 Idea', trainer: '🏋️ Trainer request' },
+    kinds: { bug: 'Bug', idea: 'Idea', trainer: 'Trainer request' },
     placeholders: {
       bug: 'What happened? Where in the app were you, and what did you tap?',
       idea: 'What are you missing, or what could be better?',
@@ -754,12 +754,12 @@ export const en: Strings = {
     aiWorking: 'Your AI is writing …',
     aiFailed: 'Your AI could not help right now. You can send the text as it is.',
     noAi: 'Tip: connect your AI and it can help you write the message.',
-    send: '✉️ Send to support',
+    send: 'Send to support',
     noMail: (mail: string) => `There is no mail app on this phone. Write to ${mail} instead.`,
     whatTitle: 'What is sent?',
     what: 'Your message and a small block with the app version, phone system and language. It is sent from your own email, so you see everything before you tap send. If you use the AI help, your text is sent to your own AI.',
     direct: (mail: string) => `You can also write directly to ${mail}.`,
-    crashButton: '✉️ Send error report',
+    crashButton: 'Send error report',
     crashIntro: 'The app showed the error screen. It happened right after I:',
   },
   foodLog: {

@@ -740,10 +740,10 @@ export const sv: Strings = {
   },
   feedback: {
     title: 'Hjälp och feedback',
-    profileRow: '💬 Hjälp och feedback',
+    profileRow: 'Hjälp och feedback',
     profileHint: 'Rapportera ett fel, ge en idé – eller skriv ett önskemål som tränare.',
     intro: 'Vi läser allt. Skriv med dina egna ord – din AI kan göra det tydligt efteråt.',
-    kinds: { bug: '🐞 Fel', idea: '💡 Idé', trainer: '🏋️ Önskemål från tränare' },
+    kinds: { bug: 'Fel', idea: 'Idé', trainer: 'Önskemål från tränare' },
     placeholders: {
       bug: 'Vad hände? Var i appen var du och vad tryckte du på?',
       idea: 'Vad saknar du, eller vad kunde vara bättre?',
@@ -754,12 +754,12 @@ export const sv: Strings = {
     aiWorking: 'Din AI skriver …',
     aiFailed: 'AI:n kunde inte hjälpa just nu. Du kan skicka texten som den är.',
     noAi: 'Tips: anslut din AI så kan den hjälpa till att skriva meddelandet.',
-    send: '✉️ Skicka till support',
+    send: 'Skicka till support',
     noMail: (mail: string) => `Det finns ingen mejlapp i telefonen. Skriv i stället till ${mail}.`,
     whatTitle: 'Vad skickas?',
     what: 'Ditt meddelande och en liten ruta med appversion, telefonens system och språk. Det skickas från din egen mejl, så du ser allt innan du trycker skicka. Använder du AI-hjälpen skickas din text till din egen AI.',
     direct: (mail: string) => `Du kan också skriva direkt till ${mail}.`,
-    crashButton: '✉️ Skicka felrapport',
+    crashButton: 'Skicka felrapport',
     crashIntro: 'Appen visade felskärmen. Det hände precis efter att jag:',
   },
   foodLog: {
