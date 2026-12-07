@@ -67,6 +67,8 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
 - ~~App Group `group.dk.leonlorenzen.fitforall` oprettet manuelt og sat på begge App ID'er (app + widget).~~ ✅
   - VIGTIGT: Med API-nøgle synkroniserer EAS ikke capability-ID'er. Nye ting (fx push, flere App Groups) skal oprettes manuelt på developer.apple.com, ellers fejler bygningen.
 - ~~Første iOS-build (production) 7. dec., sendt til TestFlight.~~ ✅
+- ~~Apple afviste build 2 automatisk (ITMS-90683: manglende NSHealthUpdateUsageDescription). Rettet 7. dec. + alle tilladelsestekster gennemgået og oversat (en/da/sv/ar), Face ID-tilladelse fjernet.~~ ✅
+- **Tjek før hver ny native build:** kør `npx expo prebuild --platform ios --no-install` i en kopi og læs Info.plist – ingen standardtekster ("Allow $(PRODUCT_NAME)…") må stå tilbage.
 - **Ny build før indsendelse:** build nr. 2 blev lavet uden "channel", så den kan ikke få opdateringer over nettet (`eas update`). `channel: production` er nu sat i eas.json – næste build har den.
 - **Sådan opdaterer vi efter lancering:**
   - Kun kode/tekst/design (JavaScript): `npx eas-cli update --branch production --message "..."` – brugerne får det næste gang appen åbnes, ingen Apple-godkendelse. Kun til rettelser og små forbedringer (Apple tillader det, så længe appens formål ikke ændres).
