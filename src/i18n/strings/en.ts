@@ -738,6 +738,15 @@ export const en: Strings = {
     button: (name: string, from: number, to: number) => `Fix ${name}: ${from} → ${to} min`,
     done: (name: string, min: number) => `${name} changed to ${min} min`,
   },
+  chatActions: {
+    deleteWorkout: (name: string, date: string, min: number) => `Delete ${name} (${date}, ${min} min)`,
+    deleted: (name: string) => `${name} deleted`,
+    addWater: (liters: string) => `Add ${liters} l water`,
+    waterAdded: (liters: string) => `${liters} l water added`,
+    saveSleep: (hm: string) => `Save sleep: ${hm}`,
+    sleepSaved: (hm: string) => `Sleep saved: ${hm}`,
+    editPlan: 'Open the meal plan and change it',
+  },
   feedback: {
     title: 'Help and feedback',
     profileRow: 'Help and feedback',

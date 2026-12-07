@@ -34,7 +34,7 @@ export function applyWorkoutFix(entry: WorkoutEntry, minutes: number): WorkoutEn
 export function workoutFixPrompt(entries: readonly WorkoutEntry[]): string[] {
   if (entries.length === 0) return [];
   return [
-    'Rettelser: siger brugeren, at en træning er registreret forkert (fx "jeg glemte at stoppe uret, det var kun 70 min"), så find den i listen og skriv [[workout-fix:id|minutter]] på en linje for sig sidst i svaret. Appen viser en knap, så brugeren selv godkender – sig aldrig, at du allerede har rettet den. Er du i tvivl om, hvilken træning det er, så spørg.',
+    'Rettelser: siger brugeren, at en træning er registreret forkert (fx "jeg glemte at stoppe uret, det var kun 70 min"), så find den i listen og skriv [[workout-fix:id|minutter]] på en linje for sig sidst i svaret. Appen viser en knap, så brugeren selv godkender – sig aldrig, at du allerede har rettet den. Er du i tvivl om, hvilken træning det er, så spørg. Skal en træning helt væk (fx registreret to gange), så brug [[workout-delete:id]] – aldrig 0 minutter.',
     'Brugerens seneste træninger (id · dato · navn · minutter):',
     ...entries.slice(-15).map((e) => `- ${e.id} · ${e.date} ${e.time} · ${e.name} · ${e.minutes} min`),
   ];

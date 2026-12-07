@@ -24,6 +24,7 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
 - ~~**AI kan ændre og tilføje i appen**, ikke kun svare: fx tilføje en øvelse, ændre en plan eller et måltid. Altid med en knap, så brugeren selv godkender ændringen.~~ ✅
 - ~~**Tilføj øvelse via coachen:** "Jeg vil træne på den her maskine" → coachen tilføjer den til den igangværende træning eller til et pas i planen.~~ ✅
 - ~~**Tilpas resten af dagen:** efter fx 2 måltider siger man "lav de sidste måltider om, så de passer til mine makroer" → AI laver de resterende måltider om, så dagen rammer protein, kulhydrat og fedt.~~ ✅
+- ~~**AI retter og tilføjer alle steder fra den almindelige chat** (Leon, 7. dec.): mad til "Spist i dag", træning, slet dobbelt-registreret træning, vand, søvn og ønske om at ændre kostplanen – altid med en knap.~~ ✅
 - ~~**Tal med ét tryk:** en mikrofonknap i chatten, man trykker på én gang og taler (ingen tastatur-mikrofon). Kræver et talegenkendelses-modul og et nyt app-build.~~ ✅
 
 ## I dag

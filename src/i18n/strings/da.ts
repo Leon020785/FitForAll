@@ -744,6 +744,15 @@ export const da = {
     button: (name: string, from: number, to: number) => `Ret ${name}: ${from} → ${to} min`,
     done: (name: string, min: number) => `${name} er rettet til ${min} min`,
   },
+  chatActions: {
+    deleteWorkout: (name: string, date: string, min: number) => `Slet ${name} (${date}, ${min} min)`,
+    deleted: (name: string) => `${name} er slettet`,
+    addWater: (liters: string) => `Tilføj ${liters} l vand`,
+    waterAdded: (liters: string) => `${liters} l vand er tilføjet`,
+    saveSleep: (hm: string) => `Gem søvn: ${hm}`,
+    sleepSaved: (hm: string) => `Søvn gemt: ${hm}`,
+    editPlan: 'Åbn kostplanen og ret den',
+  },
   feedback: {
     title: 'Hjælp og feedback',
     profileRow: 'Hjælp og feedback',
