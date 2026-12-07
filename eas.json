@@ -1,9 +1,28 @@
 {
-  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
-  "build": {
-    "development": { "developmentClient": true, "distribution": "internal" },
-    "preview": { "distribution": "internal" },
-    "production": { "autoIncrement": true }
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
   },
-  "submit": { "production": {} }
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal"
+    },
+    "production": {
+      "autoIncrement": true
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "ascAppId": "6844102438",
+        "ascApiKeyPath": "C:/Dev/keys/AuthKey_BGRZQ75W3F.p8",
+        "ascApiKeyId": "BGRZQ75W3F",
+        "ascApiKeyIssuerId": "bb5861b0-172b-4271-9999-9a091802da95"
+      }
+    }
+  }
 }
