@@ -756,6 +756,10 @@ export const sv: Strings = {
     profileRow: 'Nyheter',
     profileHint: 'Se vad som är nytt i appen.',
     items: {
+      'plan-link': {
+        title: 'Åt du något annat än schemat?',
+        text: 'När du registrerar mat frågar appen vilken måltid det var. Schemat visar då vad du faktiskt åt, och du kan göra om resten av dagen med ett tryck.',
+      },
       'coach-actions': {
         title: 'Coachen kan nu göra det åt dig',
         text: 'Skriv t.ex. "lägg till min lunch", "radera det dubbla passet" eller "jag har druckit en halv liter vatten". Coachen förbereder ändringen och du godkänner med ett tryck.',
@@ -765,6 +769,13 @@ export const sv: Strings = {
         text: 'Följ varandras turer och träning, peppa varandra och skicka en utmaning: "Ska vi cykla den här turen tillsammans på lördag?". Du väljer själv vad de andra får se.',
       },
     },
+  },
+  mealLink: {
+    question: (name: string, kcal: string) => `Du har registrerat ${name} (${kcal} kcal). Vilken måltid i schemat var det?`,
+    extra: 'Extra / mellanmål',
+    more: (n: number) => `${n} till väntar`,
+    ateInstead: 'Åt i stället',
+    adjustText: 'Du har ätit något annat än schemat. Vill du göra om resten av dagen så att den passar?',
   },
   feedback: {
     title: 'Hjälp och feedback',

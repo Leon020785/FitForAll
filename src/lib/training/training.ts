@@ -129,9 +129,11 @@ export function toWorkoutEntries(
 ): WorkoutEntry[] {
   const time = timeOfDay(now);
   const date = todayKey(now);
+  // Tilfældig endelse: to gem i samme millisekund må ikke overskrive hinanden.
+  const tag = Math.random().toString(36).slice(2, 7);
   return workouts.map((w, i) => ({
     ...w,
-    id: `${now.getTime()}-${i}`,
+    id: `${now.getTime()}-${i}-${tag}`,
     date,
     time,
     source,

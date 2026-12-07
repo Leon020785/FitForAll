@@ -4,6 +4,7 @@ import { getValue, setValue } from '@/lib/db';
 import { todayKey } from '@/lib/food-log/food-log';
 import { tr } from '@/i18n';
 import { storeInLibrary } from '@/lib/share/library';
+import { emptyLinks, parseLinks, type MealLinks } from '@/lib/meal-plan/linking';
 import type { MealPlan } from '@/lib/meal-plan/types';
 
 const KEY = 'meal_plan';
@@ -16,9 +17,9 @@ interface MealPlanValue {
   /** "Tilpas resten af dagen": ny plan med samme måltider, hvor det spiste bevares. */
   adjustPlan: (plan: MealPlan) => void;
   select: (mealIndex: number, optionIndex: number) => void;
-  /** eaten[i] = id på linjen i "Spist i dag", hvis måltid i er krydset af som spist. */
-  eaten: (string | null)[];
-  setEaten: (mealIndex: number, entryId: string | null) => void;
+  /** Koblinger til "Spist i dag": spist som planlagt, spist noget andet, ekstra. Gælder i dag. */
+  links: MealLinks;
+  setLinks: (fn: (prev: MealLinks) => MealLinks) => void;
 }
 
 const MealPlanContext = createContext<MealPlanValue | null>(null);
@@ -27,18 +28,19 @@ const MealPlanContext = createContext<MealPlanValue | null>(null);
 export function MealPlanProvider({ children }: { children: ReactNode }) {
   const [plan, setPlanState] = useState<MealPlan | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
-  const [eaten, setEatenState] = useState<(string | null)[]>([]);
+  const [links, setLinksState] = useState<MealLinks>(emptyLinks(0));
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     getValue(KEY)
       .then((raw) => {
         if (!raw) return;
-        const o = JSON.parse(raw) as { plan: MealPlan; selected: number[] };
+        const o = JSON.parse(raw) as { plan: MealPlan; selected: number[]; links?: unknown; day?: string };
         if (!o.plan || !Array.isArray(o.plan.meals)) return;
         setPlanState(o.plan);
         setSelected(o.plan.meals.map((_, i) => (Number.isInteger(o.selected?.[i]) ? o.selected[i] : 0)));
-        setEatenState(o.plan.meals.map(() => null));
+        // Koblingerne gælder kun i dag – en ny dag starter med en frisk plan.
+        setLinksState(o.day === todayKey() ? parseLinks(o.links, o.plan.meals.length) : emptyLinks(o.plan.meals.length));
       })
       .catch(() => undefined)
       .finally(() => setLoaded(true));
@@ -46,8 +48,8 @@ export function MealPlanProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!loaded) return;
-    setValue(KEY, plan ? JSON.stringify({ plan, selected }) : null).catch(() => undefined);
-  }, [loaded, plan, selected]);
+    setValue(KEY, plan ? JSON.stringify({ plan, selected, links, day: todayKey() }) : null).catch(() => undefined);
+  }, [loaded, plan, selected, links]);
 
   const value = useMemo<MealPlanValue>(
     () => ({
@@ -58,19 +60,19 @@ export function MealPlanProvider({ children }: { children: ReactNode }) {
         if (plan && plan !== p) storeInLibrary('meal', plan, `${tr.share.includeMeal} ${plan.targetKcal} kcal`, todayKey()).catch(() => undefined);
         setPlanState(p);
         setSelected(p ? p.meals.map(() => 0) : []);
-        setEatenState(p ? p.meals.map(() => null) : []);
+        setLinksState(emptyLinks(p ? p.meals.length : 0));
       },
       adjustPlan: (p) => {
         setPlanState(p);
         setSelected(p.meals.map(() => 0));
-        setEatenState((prev) => (prev.length === p.meals.length ? prev : p.meals.map(() => null)));
+        setLinksState((prev) => (prev.eaten.length === p.meals.length ? prev : emptyLinks(p.meals.length)));
       },
       select: (mealIndex, optionIndex) =>
         setSelected((prev) => prev.map((v, i) => (i === mealIndex ? optionIndex : v))),
-      eaten,
-      setEaten: (mealIndex, entryId) => setEatenState((prev) => prev.map((v, i) => (i === mealIndex ? entryId : v))),
+      links,
+      setLinks: (fn) => setLinksState(fn),
     }),
-    [plan, selected, eaten],
+    [plan, selected, links],
   );
   return <MealPlanContext.Provider value={value}>{children}</MealPlanContext.Provider>;
 }

@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { FoodLogView } from '@/components/FoodLogView';
 import { AiAvatar } from '@/components/AiAvatar';
 import { useStepBurn } from '@/hooks/useSteps';
+import { MealLinkPrompt } from '@/components/MealLinkPrompt';
 import { MealTimelineRow } from '@/components/MealTimelineRow';
 import { TipCard } from '@/components/TipCard';
 import { Button } from '@/components/ui/Button';
@@ -13,6 +14,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, radius, shadow, spacing } from '@/constants/theme';
 import { useDetailLevel } from '@/context/DetailLevelContext';
+import { useFoodLog } from '@/context/FoodLogContext';
 import { useMealPlan } from '@/context/MealPlanContext';
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
@@ -31,6 +33,7 @@ import { MealPlanParseError, parseMealPlan, sumSelected } from '@/lib/meal-plan/
 import { validateProfile } from '@/lib/profile-validation';
 import { foodTips } from '@/lib/tips';
 import { sumBurned } from '@/lib/training/training';
+import { sumEntries } from '@/lib/food-log/food-log';
 import { Icon } from '@/components/ui/Icon';
 
 const t = tr.plan;
@@ -76,7 +79,8 @@ function MealPlanView({ header }: { header: ReactNode }) {
   const [askTimes, setAskTimes] = useState(eatingTimes === undefined);
   const mealName = useMealName();
   const stepBurn = useStepBurn();
-  const { isEaten, toggle } = useMealEating();
+  const { isEaten, toggle, status, ateInstead } = useMealEating();
+  const { entries: foodToday } = useFoodLog();
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<PlanError | null>(null);
@@ -179,6 +183,13 @@ function MealPlanView({ header }: { header: ReactNode }) {
   }
 
   const totals = sumSelected(plan, selected);
+  // Det, brugeren faktisk har spist i dag (også det, der ikke stod i planen).
+  const eatenKcal = sumEntries(foodToday).kcal;
+  const hasOther = plan.meals.some((_, i) => status(i) === 'other');
+  const insteadFor = (i: number) => {
+    const list = ateInstead(i);
+    return list.length > 0 ? { names: list.map((e) => e.name).join(', '), kcal: sumEntries(list).kcal } : undefined;
+  };
   const burnedToday = sumBurned(trainingToday).kcal + stepBurn.extraKcal;
   const eatenCount = plan.meals.filter((_, i) => isEaten(i)).length;
   const nextIndex = plan.meals.findIndex((_, i) => !isEaten(i));
@@ -194,8 +205,19 @@ function MealPlanView({ header }: { header: ReactNode }) {
     <Screen title={t.title}>
       {header}
       <Text style={styles.summary} accessibilityLabel={t.summaryA11y(totals.kcal, plan.targetKcal)}>
-        {t.mealsEaten(eatenCount, plan.meals.length)} · {t.kcalOf(formatNumber(totals.kcal), formatNumber(plan.targetKcal))}
+        {t.mealsEaten(eatenCount, plan.meals.length)} · {t.kcalOf(formatNumber(eatenKcal), formatNumber(plan.targetKcal))}
       </Text>
+
+      <MealLinkPrompt />
+
+      {hasOther && eatenCount < plan.meals.length && (
+        <View style={styles.adjustCard}>
+          <Text style={styles.adjustText}>{tr.mealLink.adjustText}</Text>
+          <Link href={{ pathname: '/coach', params: { mode: 'plan', adjust: '1', q: tr.adjustDay.ask } }} asChild>
+            <Button label={tr.adjustDay.button} icon="sparkles" />
+          </Link>
+        </View>
+      )}
 
       {burnedToday > 0 && <Text style={styles.burnHint}>{tr.burn.foodHint(formatNumber(burnedToday))}</Text>}
       {removed > 0 && <Text style={styles.hint}>{t.removed(removed)}</Text>}
@@ -247,6 +269,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
             showProtein={level !== 'simple'}
             onToggle={() => toggle(index)}
             onSwap={() => swap(index)}
+            instead={insteadFor(index)}
           />
         );
       })}
@@ -347,4 +370,6 @@ const styles = StyleSheet.create({
   small: { fontSize: 13, color: colors.textMuted },
   errorBox: { gap: spacing.sm },
   error: { fontSize: 15, color: colors.error },
+  adjustCard: { backgroundColor: colors.peach, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
+  adjustText: { fontSize: 15, lineHeight: 21, color: colors.text },
 });
