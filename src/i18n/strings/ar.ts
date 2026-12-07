@@ -742,6 +742,15 @@ export const ar: Strings = {
     button: (name: string, from: number, to: number) => `صحّح ${name}: ${from} → ${to} د`,
     done: (name: string, min: number) => `تم تصحيح ${name} إلى ${min} د`,
   },
+  chatActions: {
+    deleteWorkout: (name: string, date: string, min: number) => `احذف ${name} (${date}، ${min} د)`,
+    deleted: (name: string) => `تم حذف ${name}`,
+    addWater: (liters: string) => `أضف ${liters} ل ماء`,
+    waterAdded: (liters: string) => `تمت إضافة ${liters} ل ماء`,
+    saveSleep: (hm: string) => `احفظ النوم: ${hm}`,
+    sleepSaved: (hm: string) => `تم حفظ النوم: ${hm}`,
+    editPlan: 'افتح خطة الطعام وعدّلها',
+  },
   feedback: {
     title: 'المساعدة والملاحظات',
     profileRow: 'المساعدة والملاحظات',

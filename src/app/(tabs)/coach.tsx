@@ -47,8 +47,8 @@ import { ClientsSection } from '@/components/ClientsSection';
 import { TrainerHub } from '@/components/TrainerHub';
 import { Segmented } from '@/components/ui/Segmented';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
-import { getWaterToday } from '@/hooks/useWater';
-import { getSleepForCoach } from '@/hooks/useSleep';
+import { changeWater, getWaterToday } from '@/hooks/useWater';
+import { getSleepForCoach, saveSleep } from '@/hooks/useSleep';
 import { addSupplement, loadSupplements } from '@/hooks/useSupplements';
 import { describeSupplements, extractSupplementTags, SUPPLEMENT_PROMPT, type SupplementTime } from '@/lib/supplements';
 import { splitMinutes } from '@/lib/sleep';
@@ -88,6 +88,7 @@ import { addToPlanDay, exerciseSuggestPrompt, extractExerciseTags, type Exercise
 import { addCustomExercise } from '@/lib/training/active';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { applyWorkoutFix, extractWorkoutFixes, workoutFixPrompt, type WorkoutFix } from '@/lib/ai/workout-fix';
+import { chatActionsPrompt, extractChatActions } from '@/lib/ai/chat-actions';
 import { Icon } from '@/components/ui/Icon';
 
 /** Coach-fanens tre visninger. */
@@ -121,6 +122,14 @@ type UiMessage = ChatMessage & {
   /** Rettelse af en træning ([[workout-fix:…]]). */
   workoutFixes?: WorkoutFix[];
   workoutFixed?: string[];
+  /** Handlinger fra den almindelige chat ([[workout-delete:…]], [[water:…]], [[sleep:…]], [[plan-edit:…]]). */
+  deleteSuggestions?: string[];
+  deleted?: string[];
+  waterSuggestion?: number;
+  waterAdded?: boolean;
+  sleepSuggestion?: number;
+  sleepSaved?: boolean;
+  planEditSuggestion?: string;
   /** Lokal sti til et madfoto, der blev sendt med (kun til visning). */
   imageUri?: string;
 };
@@ -196,6 +205,7 @@ export default function CoachScreen() {
     active: activeWorkout,
     updateActive: updateActiveWorkout,
     updateWorkout,
+    removeWorkout,
   } = useTraining();
   // De seneste træninger med id – coachen kan foreslå at rette en af dem.
   const fixableRef = useRef<WorkoutEntry[]>([]);
@@ -387,6 +397,7 @@ export default function CoachScreen() {
             ...(minor ? [] : SUPPLEMENT_PROMPT),
             ...exerciseSuggestPrompt(activeWorkout?.dayName ?? null, trainingPlan?.days.map((d) => d.name) ?? []),
             ...workoutFixPrompt(fixableRef.current),
+            ...chatActionsPrompt(plan !== null),
             ...(supp.shareWithAi ? [describeSupplements(supp.list, supp.taken)] : []),
           ].join('\n');
 
@@ -461,11 +472,20 @@ export default function CoachScreen() {
         const supps = extractSupplementTags(result.text);
         const exercises = extractExerciseTags(supps.text);
         const fixes = extractWorkoutFixes(exercises.text, fixableRef.current.map((w) => w.id));
+        const acts = extractChatActions(fixes.text, fixableRef.current.map((w) => w.id));
+        const a = acts.actions;
         setMessages([
           ...history,
           {
             role: 'assistant',
-            content: fixes.text,
+            content: acts.text,
+            // Mad og træning vises med de samme kort og "Gem"-knapper som i madlog- og træningslog-chatten.
+            foodSuggestion: a.foods.length > 0 ? a.foods : undefined,
+            trainingSuggestion: a.workouts.length > 0 ? a.workouts : undefined,
+            deleteSuggestions: a.deletes.length > 0 ? a.deletes : undefined,
+            waterSuggestion: a.waterMl ?? undefined,
+            sleepSuggestion: a.sleepMin ?? undefined,
+            planEditSuggestion: a.planEdit ?? undefined,
             workoutFixes: fixes.fixes.length > 0 ? fixes.fixes : undefined,
             exerciseSuggestions: exercises.suggestions.length > 0 ? exercises.suggestions : undefined,
             feature: result.feature ?? undefined,
@@ -535,6 +555,10 @@ export default function CoachScreen() {
   }, [logMode, trainingMode, photoParam, connection]);
 
   /** Brugeren trykker "Gem" på coachens madliste. */
+  /** Opdater én besked i chatten (fx når en handling er udført). */
+  const markMessage = (index: number, fn: (m: UiMessage) => UiMessage) =>
+    setMessages((prev) => prev.map((m, i) => (i === index ? fn(m) : m)));
+
   const saveFoods = (index: number, foods: FoodItem[]) => {
     addItems(foods, 'ai');
     setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, foodSaved: true } : m)));
@@ -776,6 +800,68 @@ export default function CoachScreen() {
                     }}
                   />
                 ),
+              )}
+
+              {item.deleteSuggestions?.map((id) => {
+                const entry = fixableRef.current.find((w) => w.id === id);
+                if (!entry) return null;
+                return item.deleted?.includes(id) ? (
+                  <AddedNote key={id} text={tr.chatActions.deleted(entry.name)} />
+                ) : (
+                  <Button
+                    key={id}
+                    label={tr.chatActions.deleteWorkout(entry.name, entry.date, entry.minutes)}
+                    icon="close"
+                    variant="outline"
+                    onPress={async () => {
+                      await removeWorkout(id);
+                      markMessage(index, (m) => ({ ...m, deleted: [...(m.deleted ?? []), id] }));
+                    }}
+                  />
+                );
+              })}
+
+              {item.waterSuggestion !== undefined &&
+                (item.waterAdded ? (
+                  <AddedNote text={tr.chatActions.waterAdded(formatLiters(item.waterSuggestion, getNumberLocale()))} />
+                ) : (
+                  <Button
+                    label={tr.chatActions.addWater(formatLiters(item.waterSuggestion, getNumberLocale()))}
+                    icon="water"
+                    variant="outline"
+                    onPress={async () => {
+                      await changeWater(item.waterSuggestion!);
+                      markMessage(index, (m) => ({ ...m, waterAdded: true }));
+                    }}
+                  />
+                ))}
+
+              {item.sleepSuggestion !== undefined &&
+                (() => {
+                  const sm = splitMinutes(item.sleepSuggestion);
+                  const hm = tr.sleep.hm(sm.h, sm.m);
+                  return item.sleepSaved ? (
+                    <AddedNote text={tr.chatActions.sleepSaved(hm)} />
+                  ) : (
+                    <Button
+                      label={tr.chatActions.saveSleep(hm)}
+                      icon="sleep"
+                      variant="outline"
+                      onPress={async () => {
+                        await saveSleep(item.sleepSuggestion!, 'manual');
+                        markMessage(index, (m) => ({ ...m, sleepSaved: true }));
+                      }}
+                    />
+                  );
+                })()}
+
+              {item.planEditSuggestion && (
+                <Button
+                  label={tr.chatActions.editPlan}
+                  icon="edit"
+                  variant="outline"
+                  onPress={() => router.push({ pathname: '/coach', params: { mode: 'plan', q: item.planEditSuggestion } })}
+                />
               )}
 
               {item.workoutFixes?.map((fix) => {

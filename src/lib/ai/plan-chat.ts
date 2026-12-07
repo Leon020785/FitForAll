@@ -144,9 +144,9 @@ export function parsePlanChatReply(
  * Uden denne linje kan AI'en finde på at sige "jeg har rettet planen", selvom intet er sket.
  */
 export const NO_PLAN_EDIT_NOTE =
-  'Du kan IKKE ændre kostplanen i denne samtale. Sig aldrig, at du har ændret eller tilføjet noget til planen. ' +
-  'Vil brugeren ændre planen (fx tilføje gram), så henvis til knappen "Ret planen med coachen" under Kostplan. ' +
-  'Du kan heller ikke gemme mad, brugeren har spist. Vil de logge mad, så henvis til "Spist i dag" under Kostplan.';
+  'Du kan ikke selv ændre kostplanen i denne samtale, og sig aldrig, at du har ændret den. ' +
+  'Vil brugeren ændre planen (fx tilføje gram), så brug koden [[plan-edit:ønske]] (se HANDLINGER I APPEN), så åbner appen kostplan-chatten. ' +
+  'Vil brugeren logge mad, træning, vand eller søvn, så brug koderne under HANDLINGER I APPEN – henvis ikke til andre skærme.';
 
 /** Billeder i kostplan-chatten: fx køleskabet, indkøb eller en ret. */
 export const PLAN_PHOTO_NOTE =

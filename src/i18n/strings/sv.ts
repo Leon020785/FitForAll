@@ -738,6 +738,15 @@ export const sv: Strings = {
     button: (name: string, from: number, to: number) => `Ändra ${name}: ${from} → ${to} min`,
     done: (name: string, min: number) => `${name} är ändrad till ${min} min`,
   },
+  chatActions: {
+    deleteWorkout: (name: string, date: string, min: number) => `Radera ${name} (${date}, ${min} min)`,
+    deleted: (name: string) => `${name} är raderad`,
+    addWater: (liters: string) => `Lägg till ${liters} l vatten`,
+    waterAdded: (liters: string) => `${liters} l vatten är tillagt`,
+    saveSleep: (hm: string) => `Spara sömn: ${hm}`,
+    sleepSaved: (hm: string) => `Sömn sparad: ${hm}`,
+    editPlan: 'Öppna kostschemat och ändra det',
+  },
   feedback: {
     title: 'Hjälp och feedback',
     profileRow: 'Hjälp och feedback',
