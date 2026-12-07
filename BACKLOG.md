@@ -65,7 +65,11 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
   - Grund: Apple-login med sms-kode i EAS giver "Invalid code" (kendt fejl).
 - ~~App Group `group.dk.leonlorenzen.fitforall` oprettet manuelt og sat på begge App ID'er (app + widget).~~ ✅
   - VIGTIGT: Med API-nøgle synkroniserer EAS ikke capability-ID'er. Nye ting (fx push, flere App Groups) skal oprettes manuelt på developer.apple.com, ellers fejler bygningen.
-- Første iOS-build (production) – i gang 7. dec.
+- ~~Første iOS-build (production) 7. dec., sendt til TestFlight.~~ ✅
+- **Ny build før indsendelse:** build nr. 2 blev lavet uden "channel", så den kan ikke få opdateringer over nettet (`eas update`). `channel: production` er nu sat i eas.json – næste build har den.
+- **Sådan opdaterer vi efter lancering:**
+  - Kun kode/tekst/design (JavaScript): `npx eas-cli update --branch production --message "..."` – brugerne får det næste gang appen åbnes, ingen Apple-godkendelse. Kun til rettelser og små forbedringer (Apples regel 3.3.1 / 4.7).
+  - Nyt native (nye tilladelser, nye pakker med native kode, app.json-plugins): ny build + `eas submit` + Apple-godkendelse (typisk 1–2 dage). Hæv `version` i app.json (fx 1.0.1).
 
 **TestFlight (test på egen iPhone)**
 - Opret appen i App Store Connect: navn, primært sprog, bundle ID `dk.leonlorenzen.fitforall`, SKU.
