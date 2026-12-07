@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { AiAvatar } from '@/components/AiAvatar';
 import { isMinor } from '@/lib/age';
 import { AdjustDayCard } from '@/components/AdjustDayCard';
+import { GuideCard } from '@/components/GuideCard';
 import { MotivationCard } from '@/components/MotivationCard';
 import { useIdentity } from '@/hooks/useIdentity';
 import { DiscoverCard } from '@/components/DiscoverCard';
@@ -53,7 +54,7 @@ function timeOfDay(): 'morning' | 'day' | 'evening' {
 
 /** Forsiden "Din dag": hvor langt du er, dit næste skridt og hurtige måder at logge på. */
 export default function HomeScreen() {
-  const { values, activity } = useProfile();
+  const { values, activity, sports } = useProfile();
   const { entries: food } = useFoodLog();
   const { entries: workouts, plan, active, loadRecentStrength, revision } = useTraining();
   const streak = useStreak();
@@ -102,6 +103,15 @@ export default function HomeScreen() {
       right={streak > 0 ? <StreakChip days={streak} /> : undefined}
     >
       <MotivationCard streak={streak} trainedToday={workouts.length > 0} />
+      <GuideCard
+        ageYears={profile.ok ? profile.body.ageYears : null}
+        profileOk={profile.ok}
+        hasSport={sports.length > 0}
+        hasTrainingPlan={plan !== null}
+        hasAi={hasAi}
+        hasMealPlan={mealPlan !== null}
+        hasFoodToday={food.length > 0}
+      />
       {target !== null ? (
         <View style={styles.ringCard}>
           <View style={styles.ringRow}>
