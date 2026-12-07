@@ -72,7 +72,7 @@
         "@kingstinct/react-native-healthkit",
         {
           "NSHealthShareUsageDescription": "FitForAll læser din søvn fra Sundhed, så du kan se den i appen. Tallet bliver på telefonen og sendes ikke til AI'en.",
-          "NSHealthUpdateUsageDescription": false,
+          "NSHealthUpdateUsageDescription": "FitForAll gemmer ikke noget i Sundhed. Appen læser kun din søvn, og tallet bliver på telefonen.",
           "background": false
         }
       ],
