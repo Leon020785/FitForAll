@@ -193,7 +193,7 @@ export default function CoachScreen() {
     loadRange,
     revision,
     active: activeWorkout,
-    setActive: setActiveWorkout,
+    updateActive: updateActiveWorkout,
     updateWorkout,
   } = useTraining();
   // De seneste træninger med id – coachen kan foreslå at rette en af dem.
@@ -821,11 +821,8 @@ export default function CoachScreen() {
                         label={tr.addExercise.toActive(activeWorkout.dayName)}
                         variant="outline"
                         onPress={() => {
-                          const next = addCustomExercise(activeWorkout, { name: sug.name, timed: false, sets: sug.sets, reps: sug.reps });
-                          if (next) {
-                            setActiveWorkout(next);
-                            markAdded(`${sug.name}@${activeWorkout.dayName}`);
-                          }
+                          updateActiveWorkout((w) => addCustomExercise(w, { name: sug.name, timed: false, sets: sug.sets, reps: sug.reps }) ?? w);
+                          markAdded(`${sug.name}@${activeWorkout.dayName}`);
                         }}
                       />
                     )}

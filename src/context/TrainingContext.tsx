@@ -49,6 +49,10 @@ interface TrainingValue {
   setPlan: (plan: TrainingPlan | null) => void;
   active: ActiveWorkout | null;
   setActive: (active: ActiveWorkout | null) => void;
+  /** Sikker ændring af passet i gang – brug den til flueben, kg og gentagelser. */
+  updateActive: (fn: (a: ActiveWorkout) => ActiveWorkout) => void;
+  /** Start et nyt pas – men kun hvis der ikke allerede er et i gang (overskriver aldrig). */
+  startActiveIfNone: (a: ActiveWorkout) => void;
 }
 
 const TrainingContext = createContext<TrainingValue | null>(null);
@@ -73,17 +77,31 @@ export function TrainingProvider({ children }: { children: ReactNode }) {
   const [plan, setPlanState] = useState<TrainingPlan | null>(null);
   const planRef = useRef<TrainingPlan | null>(null);
   const [active, setActiveState] = useState<ActiveWorkout | null>(null);
+  // Altid den nyeste udgave af passet, så hurtige tryk bygger videre på hinanden og ikke overskriver.
+  const activeRef = useRef<ActiveWorkout | null>(null);
 
   useEffect(() => {
     (async () => {
+      // Hvert trin for sig: går ét galt, indlæses resten stadig. Især passet i gang må aldrig
+      // forsvinde, for så ville skærmen starte et nyt, tomt pas oven i det gemte.
+      try {
+        const a = parseActive(await getValue(ACTIVE_KEY));
+        activeRef.current = a;
+        setActiveState(a);
+      } catch {
+        // Intet gemt pas.
+      }
+      try {
+        const stored = parsePlan(JSON.parse((await getValue(PLAN_KEY)) ?? 'null'));
+        planRef.current = stored;
+        setPlanState(stored);
+      } catch {
+        // Ingen plan.
+      }
       try {
         await migrateLegacy().catch(() => undefined);
         const today = todayKey();
         setRecent(await workoutsBetween(today, today));
-        const stored = parsePlan(JSON.parse((await getValue(PLAN_KEY)) ?? 'null'));
-        planRef.current = stored;
-        setPlanState(stored);
-        setActiveState(parseActive(await getValue(ACTIVE_KEY)));
       } catch {
         // Kan databasen ikke åbnes, kører appen videre uden historik.
       } finally {
@@ -124,9 +142,28 @@ export function TrainingProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setActive = useCallback((a: ActiveWorkout | null) => {
+    activeRef.current = a;
     setActiveState(a);
     setValue(ACTIVE_KEY, a ? JSON.stringify(a) : null).catch(() => undefined);
   }, []);
+
+  /** Ret passet ud fra den nyeste udgave (ikke den, skærmen viste ved sidste tegning). */
+  const updateActive = useCallback(
+    (fn: (a: ActiveWorkout) => ActiveWorkout) => {
+      const cur = activeRef.current;
+      if (!cur) return;
+      const next = fn(cur);
+      if (next !== cur) setActive(next);
+    },
+    [setActive],
+  );
+
+  const startActiveIfNone = useCallback(
+    (a: ActiveWorkout) => {
+      if (!activeRef.current) setActive(a);
+    },
+    [setActive],
+  );
 
   const value = useMemo<TrainingValue>(() => {
     const today = todayKey();
@@ -146,8 +183,10 @@ export function TrainingProvider({ children }: { children: ReactNode }) {
       setPlan,
       active,
       setActive,
+      updateActive,
+      startActiveIfNone,
     };
-  }, [ready, recent, revision, addWorkouts, removeWorkout, updateWorkout, plan, setPlan, active, setActive]);
+  }, [ready, recent, revision, addWorkouts, removeWorkout, updateWorkout, plan, setPlan, active, setActive, updateActive, startActiveIfNone]);
 
   return <TrainingContext.Provider value={value}>{children}</TrainingContext.Provider>;
 }

@@ -41,7 +41,7 @@ const t = tr.workout;
  */
 export default function WorkoutScreen() {
   const { day } = useLocalSearchParams<{ day?: string }>();
-  const { ready, plan, active, setActive, addWorkouts, loadRecentStrength, loadRange } = useTraining();
+  const { ready, plan, active, setActive, updateActive, startActiveIfNone, addWorkouts, loadRecentStrength, loadRange } = useTraining();
   const { values } = useProfile();
   const profile = validateProfile(values);
   const weightKg = profile.ok ? profile.body.weightKg : null;
@@ -69,8 +69,9 @@ export default function WorkoutScreen() {
       setNotFound(true);
       return;
     }
-    loadRecentStrength().then((history) => setActive(startActive(planDay, lastSetsByExercise(history))));
-  }, [ready, active, saved, plan, day, loadRecentStrength, setActive]);
+    // Et gemt pas må aldrig overskrives – også hvis det dukker op, mens historikken hentes.
+    loadRecentStrength().then((history) => startActiveIfNone(startActive(planDay, lastSetsByExercise(history))));
+  }, [ready, active, saved, plan, day, loadRecentStrength, startActiveIfNone]);
 
   // Uret tikker hvert sekund.
   useEffect(() => {
@@ -89,42 +90,52 @@ export default function WorkoutScreen() {
     return resolveExercise(planEx ?? { name: e.name });
   };
 
-  const update = (exerciseIndex: number, setIndex: number, change: Partial<ActiveSet>) => {
-    if (!active) return;
-    const next: ActiveWorkout = {
-      ...active,
-      exercises: active.exercises.map((e, ei) =>
-        ei !== exerciseIndex ? e : { ...e, sets: e.sets.map((s, si) => (si === setIndex ? { ...s, ...change } : s)) },
-      ),
-    };
-    setActive(next);
-  };
+  // Alle ændringer bygger på den nyeste udgave af passet (updateActive), så et flueben
+  // aldrig bliver overskrevet af en ændring, der kom lige før eller efter.
+  const update = (exerciseIndex: number, setIndex: number, change: Partial<ActiveSet>) =>
+    updateActive(
+      (a): ActiveWorkout => ({
+        ...a,
+        exercises: a.exercises.map((e, ei) =>
+          ei !== exerciseIndex ? e : { ...e, sets: e.sets.map((s, si) => (si === setIndex ? { ...s, ...change } : s)) },
+        ),
+      }),
+    );
 
   const toggle = (exerciseIndex: number, setIndex: number) => {
-    if (!active) return;
-    const set = active.exercises[exerciseIndex].sets[setIndex];
-    update(exerciseIndex, setIndex, { done: !set.done });
-    if (!set.done) setRestEndsAt(Date.now() + active.exercises[exerciseIndex].restSec * 1000);
+    let nowDone = false;
+    let rest = 0;
+    updateActive((a): ActiveWorkout => {
+      const ex = a.exercises[exerciseIndex];
+      const set = ex?.sets[setIndex];
+      if (!set) return a;
+      nowDone = !set.done;
+      rest = ex.restSec;
+      return {
+        ...a,
+        exercises: a.exercises.map((e, ei) =>
+          ei !== exerciseIndex ? e : { ...e, sets: e.sets.map((s, si) => (si === setIndex ? { ...s, done: nowDone } : s)) },
+        ),
+      };
+    });
+    if (nowDone) setRestEndsAt(Date.now() + rest * 1000);
     setMessage(null);
   };
 
-  const addSet = (exerciseIndex: number) => {
-    if (!active) return;
-    setActive({
-      ...active,
-      exercises: active.exercises.map((e, ei) => {
+  const addSet = (exerciseIndex: number) =>
+    updateActive((a) => ({
+      ...a,
+      exercises: a.exercises.map((e, ei) => {
         if (ei !== exerciseIndex) return e;
         const last = e.sets[e.sets.length - 1];
         return { ...e, sets: [...e.sets, { reps: last?.reps ?? '', kg: last?.kg ?? '', done: false }] };
       }),
-    });
-  };
+    }));
 
   const addCustom = () => {
     if (!active) return;
-    const next = addCustomExercise(active, { name: customName, timed: customTimed, sets: customSets, minutes: customMinutes });
-    if (!next) return setCustomError(true);
-    setActive(next);
+    if (!customName.trim()) return setCustomError(true);
+    updateActive((a) => addCustomExercise(a, { name: customName, timed: customTimed, sets: customSets, minutes: customMinutes }) ?? a);
     setAdding(false);
     setCustomName('');
     setCustomTimed(false);
@@ -277,7 +288,7 @@ export default function WorkoutScreen() {
                 })()}
                 actionLabel={tr.alternatives.use}
                 onPick={(alt) => {
-                  setActive(swapExercise(active, ei, { name: alt.name, ref: alt.id }));
+                  updateActive((a) => swapExercise(a, ei, { name: alt.name, ref: alt.id }));
                   setAltOpen(null);
                 }}
               />
