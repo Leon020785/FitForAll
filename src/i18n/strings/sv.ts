@@ -720,6 +720,12 @@ export const sv: Strings = {
     namesNote: 'Namnen är på engelska från övningsbiblioteket.',
     equipment: { machine: 'Maskin', cable: 'Kabeltorn', 'body only': 'Kroppsvikt', dumbbell: 'Hantlar', barbell: 'Skivstång', kettlebells: 'Kettlebell', bands: 'Gummiband', 'e-z curl bar': 'EZ-stång', 'medicine ball': 'Medicinboll', 'exercise ball': 'Träningsboll', 'foam roll': 'Foamroller', other: 'Annan utrustning' },
   },
+  addExercise: {
+    toActive: (day: string) => `+ Lägg till i pågående pass (${day})`,
+    toPlan: 'Eller lägg den i ett pass i schemat:',
+    toDayA11y: (name: string, day: string) => `Lägg till ${name} i ${day}`,
+    added: (where: string) => `Tillagd i ${where}`,
+  },
   foodLog: {
     switchPlan: 'Mitt schema',
     switchLog: 'Ätit i dag',

@@ -84,6 +84,8 @@ import { formatNumber, getNumberLocale, roundKcal } from '@/lib/format';
 import { validateProfile, type ProfileFormValues } from '@/lib/profile-validation';
 import { useMealEating } from '@/hooks/useMealEating';
 import { buildAdjustDayInstruction, mergeAdjustedPlan } from '@/lib/macro-check';
+import { addToPlanDay, exerciseSuggestPrompt, extractExerciseTags, type ExerciseSuggestion } from '@/lib/ai/exercise-suggest';
+import { addCustomExercise } from '@/lib/training/active';
 
 /** Coach-fanens tre visninger. */
 type CoachView = 'ai' | 'trainer' | 'clients';
@@ -110,6 +112,9 @@ type UiMessage = ChatMessage & {
   /** Vitaminer, som coachen foreslår ([[supplement:…]]). */
   supplementSuggestions?: { name: string; amount: string; time: SupplementTime }[];
   supplementsAdded?: string[];
+  /** Øvelser, coachen foreslår ([[exercise:…]]), og hvor de er tilføjet. */
+  exerciseSuggestions?: ExerciseSuggestion[];
+  exercisesAdded?: string[];
   /** Lokal sti til et madfoto, der blev sendt med (kun til visning). */
   imageUri?: string;
 };
@@ -182,6 +187,8 @@ export default function CoachScreen() {
     loadRecentStrength,
     loadRange,
     revision,
+    active: activeWorkout,
+    setActive: setActiveWorkout,
   } = useTraining();
   const normalMode = !planMode && !logMode && !trainingMode && !trainingPlanMode && !bodyMode && !trainerMode;
 
@@ -365,6 +372,7 @@ export default function CoachScreen() {
             CHAT_PHOTO_NOTE,
             ...featurePromptLines({ minor, hasAi: true, hasMealPlan: plan !== null }),
             ...(minor ? [] : SUPPLEMENT_PROMPT),
+            ...exerciseSuggestPrompt(activeWorkout?.dayName ?? null, trainingPlan?.days.map((d) => d.name) ?? []),
             ...(supp.shareWithAi ? [describeSupplements(supp.list, supp.taken)] : []),
           ].join('\n');
 
@@ -437,11 +445,13 @@ export default function CoachScreen() {
         const result = extractFeatureTag(reply);
         // Under 18 foreslår coachen ikke tilskud – koder fjernes alligevel fra teksten.
         const supps = extractSupplementTags(result.text);
+        const exercises = extractExerciseTags(supps.text);
         setMessages([
           ...history,
           {
             role: 'assistant',
-            content: supps.text,
+            content: exercises.text,
+            exerciseSuggestions: exercises.suggestions.length > 0 ? exercises.suggestions : undefined,
             feature: result.feature ?? undefined,
             supplementSuggestions: !minor && supps.suggestions.length > 0 ? supps.suggestions : undefined,
           },
@@ -753,6 +763,61 @@ export default function CoachScreen() {
                   />
                 ),
               )}
+
+              {item.exerciseSuggestions?.map((sug) => {
+                const markAdded = (key: string) =>
+                  setMessages((prev) =>
+                    prev.map((m, i) => (i === index ? { ...m, exercisesAdded: [...(m.exercisesAdded ?? []), key] } : m)),
+                  );
+                const label = `${sug.name} (${sug.sets}×${sug.reps})`;
+                const added = item.exercisesAdded?.filter((k) => k.startsWith(`${sug.name}@`)) ?? [];
+                return (
+                  <View key={sug.name} style={styles.exerciseBox}>
+                    <Text style={styles.exerciseTitle}>🏋️ {label}</Text>
+                    {added.map((k) => (
+                      <Text key={k} style={styles.addedText}>
+                        ✓ {tr.addExercise.added(k.split('@')[1])}
+                      </Text>
+                    ))}
+                    {activeWorkout && !added.includes(`${sug.name}@${activeWorkout.dayName}`) && (
+                      <Button
+                        label={tr.addExercise.toActive(activeWorkout.dayName)}
+                        variant="outline"
+                        onPress={() => {
+                          const next = addCustomExercise(activeWorkout, { name: sug.name, timed: false, sets: sug.sets, reps: sug.reps });
+                          if (next) {
+                            setActiveWorkout(next);
+                            markAdded(`${sug.name}@${activeWorkout.dayName}`);
+                          }
+                        }}
+                      />
+                    )}
+                    {trainingPlan && (
+                      <>
+                        <Text style={styles.exerciseHint}>{tr.addExercise.toPlan}</Text>
+                        <View style={styles.exerciseChips}>
+                          {trainingPlan.days
+                            .filter((d) => !added.includes(`${sug.name}@${d.name}`))
+                            .map((d) => (
+                              <Pressable
+                                key={d.id}
+                                onPress={() => {
+                                  setTrainingPlan(addToPlanDay(trainingPlan, d.id, sug));
+                                  markAdded(`${sug.name}@${d.name}`);
+                                }}
+                                accessibilityRole="button"
+                                accessibilityLabel={tr.addExercise.toDayA11y(sug.name, d.name)}
+                                style={styles.exerciseChip}
+                              >
+                                <Text style={styles.exerciseChipText}>+ {d.name}</Text>
+                              </Pressable>
+                            ))}
+                        </View>
+                      </>
+                    )}
+                  </View>
+                );
+              })}
 
               {item.feature && (
                 <Button
@@ -1144,6 +1209,12 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   coachRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
+  exerciseBox: { gap: 6, backgroundColor: colors.card, borderRadius: 14, padding: 10, borderWidth: 1, borderColor: colors.border },
+  exerciseTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
+  exerciseHint: { fontSize: 12, color: colors.textMuted },
+  exerciseChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  exerciseChip: { minHeight: 40, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.lavender, justifyContent: 'center' },
+  exerciseChipText: { fontSize: 14, fontWeight: '600', color: colors.accentDark },
   addedText: { fontSize: 14, fontWeight: '600', color: '#2E9E83', paddingVertical: 6 },
   bubbleCoach: {
     alignSelf: 'flex-start',

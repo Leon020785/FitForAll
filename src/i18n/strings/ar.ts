@@ -724,6 +724,12 @@ export const ar: Strings = {
     namesNote: 'الأسماء بالإنجليزية من مكتبة التمارين.',
     equipment: { machine: 'جهاز', cable: 'كابل', 'body only': 'وزن الجسم', dumbbell: 'دمبل', barbell: 'بار', kettlebells: 'كيتل بل', bands: 'أحزمة مطاطية', 'e-z curl bar': 'بار EZ', 'medicine ball': 'كرة طبية', 'exercise ball': 'كرة تمارين', 'foam roll': 'أسطوانة فوم', other: 'معدات أخرى' },
   },
+  addExercise: {
+    toActive: (day: string) => `+ أضف إلى التمرين الجاري (${day})`,
+    toPlan: 'أو ضعه في حصة من خطتك:',
+    toDayA11y: (name: string, day: string) => `أضف ${name} إلى ${day}`,
+    added: (where: string) => `أُضيف إلى ${where}`,
+  },
   foodLog: {
     switchPlan: 'خطتي',
     switchLog: 'أكلت اليوم',

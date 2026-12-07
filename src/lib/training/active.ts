@@ -99,6 +99,8 @@ export interface CustomExerciseInput {
   sets: number;
   /** Minutter pr. sæt, når timed. */
   minutes?: number;
+  /** Mål for gentagelser, fx "8-10" (fra coachen). */
+  reps?: string;
 }
 
 /**
@@ -120,7 +122,7 @@ export function addCustomExercise(active: ActiveWorkout, input: CustomExerciseIn
       }
     : {
         name,
-        targetReps: '',
+        targetReps: (input.reps ?? '').trim().slice(0, 20),
         restSec: 90,
         sets: Array.from({ length: sets }, () => ({ reps: '', kg: '', done: false })),
       };

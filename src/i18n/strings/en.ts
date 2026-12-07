@@ -720,6 +720,12 @@ export const en: Strings = {
     namesNote: 'Names come from the exercise library.',
     equipment: { machine: 'Machine', cable: 'Cable', 'body only': 'Bodyweight', dumbbell: 'Dumbbells', barbell: 'Barbell', kettlebells: 'Kettlebell', bands: 'Bands', 'e-z curl bar': 'EZ bar', 'medicine ball': 'Medicine ball', 'exercise ball': 'Exercise ball', 'foam roll': 'Foam roller', other: 'Other equipment' },
   },
+  addExercise: {
+    toActive: (day: string) => `+ Add to current workout (${day})`,
+    toPlan: 'Or put it in a session in your plan:',
+    toDayA11y: (name: string, day: string) => `Add ${name} to ${day}`,
+    added: (where: string) => `Added to ${where}`,
+  },
   foodLog: {
     switchPlan: 'My plan',
     switchLog: 'Eaten today',

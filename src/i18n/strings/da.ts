@@ -726,6 +726,12 @@ export const da = {
     namesNote: 'Navnene er på engelsk fra øvelsesbiblioteket.',
     equipment: { machine: 'Maskine', cable: 'Kabeltårn', 'body only': 'Kropsvægt', dumbbell: 'Håndvægte', barbell: 'Vægtstang', kettlebells: 'Kettlebell', bands: 'Elastik', 'e-z curl bar': 'EZ-stang', 'medicine ball': 'Medicinbold', 'exercise ball': 'Træningsbold', 'foam roll': 'Foamroller', other: 'Andet udstyr' },
   },
+  addExercise: {
+    toActive: (day: string) => `+ Tilføj til træningen i gang (${day})`,
+    toPlan: 'Eller læg den i et pas i planen:',
+    toDayA11y: (name: string, day: string) => `Tilføj ${name} til ${day}`,
+    added: (where: string) => `Tilføjet til ${where}`,
+  },
   foodLog: {
     switchPlan: 'Min plan',
     switchLog: 'Spist i dag',
