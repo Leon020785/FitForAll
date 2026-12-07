@@ -5,6 +5,14 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
 ## Design-regel (Leon, 7. dec.)
 - **Ingen emojis i appen** – brug `Icon` (SF Symbols på iPhone, Material på Android) og ren tekst. Alle emojis er skiftet ud (7. dec.). Nye ikoner tilføjes i `src/components/ui/Icon.tsx`.
 
+## Næste version 1.1 (Leon, 7. dec. aften) – efter lancering
+- **Bedre personlig guide:** en start-guide, der passer til personen og målet (fx vægttab, styrke, løb, komme i gang), med de næste 3 skridt i appen.
+- **Madvideoer:** "Sådan laver du den" ved hver opskrift, ligesom videoerne ved træning (licensfri/indlejrede links, ingen kopieret indhold).
+- **Flere billeder:** billeder, der passer til brugerens valgte motion/sport og alder (licensfri, fx Unsplash). Ingen billeder af kendte personer.
+- **Uden AI-abonnement:** tallene (kalorier, protein, kulhydrat, fedt) regnes allerede uden AI. Tilføj 4–5 færdige kostplaner (fx klassisk, vegetarisk, høj protein, budget, hurtig hverdag), skaleret til brugerens tal. Tydelig anbefaling: med AI eller en rigtig coach får man en mere personlig kost og træning.
+- **Nemt for ældre og folk med skader eller sygdom:** guides/videoer til at komme i gang med ondt i knæ eller skulder, overvægt, diabetes m.m. Større tekst og enkle valg.
+  - *Sikkerhed (Apple 1.4.1 + brugerens helbred):* kun generelle, skånsomme øvelser fra anerkendte kilder (fx Sundhedsstyrelsen, Diabetesforeningen); altid "tal med din læge/fysioterapeut først"; ingen diagnoser, ingen medicin- eller insulinråd. Ved diabetes: ingen ekstreme kure eller faste-råd.
+
 ## Idéer (Leon, 7. dec.) – ikke besluttet rækkefølge
 - ~~**Fejl og feedback i Profil:** "Rapportér en fejl" og "Giv feedback". AI hjælper med at skrive beskeden, som sendes til fitforallapp.support@gmail.com via brugerens egen mail (ingen server). Ved nedbrud: fejlskærmen tilbyder at sende en fejlrapport. Trænere kan skrive ønsker samme vej.~~ ✅
 - **Skift design i Profil:** et ekstra tema (fx mørkt med store tal, som Leon's eksempler), valgt under Profil. Kræver at farver flyttes fra faste konstanter til et tema.
