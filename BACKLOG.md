@@ -2,6 +2,9 @@
 
 Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg ud, når det er lavet.
 
+## Design-regel (Leon, 7. dec.)
+- **Ingen emojis i appen** – brug `Icon` (SF Symbols på iPhone, Material på Android) og ren tekst. Gamle emojis i resten af appen (fx kort på I dag, Profil, vand, søvn, vitaminer) skiftes ud trin for trin.
+
 ## Idéer (Leon, 7. dec.) – ikke besluttet rækkefølge
 - ~~**Fejl og feedback i Profil:** "Rapportér en fejl" og "Giv feedback". AI hjælper med at skrive beskeden, som sendes til fitforallapp.support@gmail.com via brugerens egen mail (ingen server). Ved nedbrud: fejlskærmen tilbyder at sende en fejlrapport. Trænere kan skrive ønsker samme vej.~~ ✅
 - **Skift design i Profil:** et ekstra tema (fx mørkt med store tal, som Leon's eksempler), valgt under Profil. Kræver at farver flyttes fra faste konstanter til et tema.
