@@ -1,3 +1,4 @@
+import { Directory, Paths } from 'expo-file-system';
 import * as SecureStore from 'expo-secure-store';
 
 import { deleteDatabase } from './db';
@@ -24,7 +25,7 @@ export function markPrivacySeen(): void {
 }
 
 /** Alle enkelt-nøgler appen gemmer i telefonens krypterede lager. */
-const SECURE_KEYS = ['ai_provider', 'ai_api_key', 'ai_consent', 'profile_v1', 'onboarding_v1', 'language_v1', SEEN_KEY, 'training_plan', 'active_workout', 'whats_new_v1'];
+const SECURE_KEYS = ['ai_provider', 'ai_api_key', 'ai_consent', 'profile_v1', 'onboarding_v1', 'language_v1', SEEN_KEY, 'training_plan', 'active_workout', 'whats_new_v1', 'identity_v1'];
 /** Lange værdier gemt i flere stykker (se secure-chunks). */
 const CHUNKED_KEYS = ['foodlog_v1', 'training_v1'];
 
@@ -45,6 +46,13 @@ export function subscribeDataReset(listener: Listener): () => void {
 export async function deleteAllData(): Promise<void> {
   // Fremskridtsbilleder ligger som filer i appens mappe – de slettes også.
   deleteAllPhotoFiles();
+  // Profilbilledet ligger også som fil i appens mappe.
+  try {
+    const d = new Directory(Paths.document, 'profile');
+    if (d.exists) d.delete();
+  } catch {
+    // Intet at slette.
+  }
   const results = await Promise.allSettled([
     ...SECURE_KEYS.map((k) => SecureStore.deleteItemAsync(k)),
     ...CHUNKED_KEYS.map((k) => clearChunked(k)),

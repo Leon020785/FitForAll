@@ -45,6 +45,13 @@ const ICONS = {
   nosign: { ios: 'nosign', android: 'block', web: 'block' },
   sparkles: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' },
   people: { ios: 'person.3.fill', android: 'groups', web: 'groups' },
+  bike: { ios: 'figure.outdoor.cycle', android: 'directions_bike', web: 'directions_bike' },
+  swim: { ios: 'figure.pool.swim', android: 'pool', web: 'pool' },
+  football: { ios: 'soccerball', android: 'sports_soccer', web: 'sports_soccer' },
+  heart: { ios: 'heart.fill', android: 'favorite', web: 'favorite' },
+  person: { ios: 'person.fill', android: 'person', web: 'person' },
+  trash: { ios: 'trash', android: 'delete', web: 'delete' },
+  photo: { ios: 'photo', android: 'image', web: 'image' },
 } as const;
 
 export type IconName = keyof typeof ICONS;

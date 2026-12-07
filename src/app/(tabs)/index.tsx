@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/Button';
 import { AiAvatar } from '@/components/AiAvatar';
 import { isMinor } from '@/lib/age';
 import { AdjustDayCard } from '@/components/AdjustDayCard';
+import { MotivationCard } from '@/components/MotivationCard';
+import { useIdentity } from '@/hooks/useIdentity';
 import { DiscoverCard } from '@/components/DiscoverCard';
 import { StepsCard } from '@/components/StepsCard';
 import { SleepCard } from '@/components/SleepCard';
@@ -58,6 +60,7 @@ export default function HomeScreen() {
   const stepBurn = useStepBurn();
   const { plan: mealPlan } = useMealPlan();
   const waterMl = useWater();
+  const identity = useIdentity();
   const profile = validateProfile(values);
 
   const [hasAi, setHasAi] = useState(true);
@@ -93,7 +96,12 @@ export default function HomeScreen() {
   const status = left < 0 ? t.status.over : ratio < 0.4 ? t.status.start : ratio < 0.75 ? t.status.half : t.status.almost;
 
   return (
-    <Screen subtitle={t.greeting(timeOfDay())} title={t.title} right={streak > 0 ? <StreakChip days={streak} /> : undefined}>
+    <Screen
+      subtitle={identity.name.trim() ? tr.identity.greetName(t.greeting(timeOfDay()), identity.name.trim()) : t.greeting(timeOfDay())}
+      title={t.title}
+      right={streak > 0 ? <StreakChip days={streak} /> : undefined}
+    >
+      <MotivationCard streak={streak} trainedToday={workouts.length > 0} />
       {target !== null ? (
         <View style={styles.ringCard}>
           <View style={styles.ringRow}>

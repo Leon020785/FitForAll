@@ -5,7 +5,7 @@
  */
 import type { IconName } from '@/components/ui/Icon';
 
-export type NewsId = 'plan-link' | 'coach-actions' | 'family';
+export type NewsId = 'identity' | 'plan-link' | 'coach-actions' | 'family';
 
 export interface NewsItem {
   id: NewsId;
@@ -20,6 +20,7 @@ export interface NewsItem {
 export const NEWS: readonly NewsItem[] = [
   // Familie og venner er ikke bygget endnu (se BACKLOG). Slå til, når funktionen er klar.
   { id: 'family', icon: 'people', enabled: false },
+  { id: 'identity', icon: 'person', href: '/profile-identity', enabled: true },
   { id: 'plan-link', icon: 'swap', href: '/plan', enabled: true },
   { id: 'coach-actions', icon: 'sparkles', href: '/coach', enabled: true },
 ];
