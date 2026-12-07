@@ -65,10 +65,23 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "test": "jest",
-    "check": "tsc --noEmit && jest --ci"
+    "check": "tsc --noEmit && jest --ci --coverage --coverageReporters=text-summary",
+    "coverage": "jest --coverage --coverageReporters=html --coverageReporters=text-summary"
   },
   "private": true,
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "collectCoverageFrom": [
+      "src/lib/**/*.ts",
+      "!src/lib/**/*.test.ts"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "lines": 75,
+        "statements": 75,
+        "functions": 72,
+        "branches": 70
+      }
+    }
   }
 }
