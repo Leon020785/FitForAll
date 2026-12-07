@@ -751,7 +751,7 @@ export const da = {
     waterAdded: (liters: string) => `${liters} l vand er tilføjet`,
     saveSleep: (hm: string) => `Gem søvn: ${hm}`,
     sleepSaved: (hm: string) => `Søvn gemt: ${hm}`,
-    editPlan: 'Åbn kostplanen og ret den',
+    editPlan: 'Læg det ind i kostplanen',
   },
   whatsNew: {
     eyebrow: 'NYT I FITFORALL',

@@ -82,6 +82,7 @@ export function buildCoachSystemPrompt(ctx: CoachContext): string {
   const lines: string[] = [
     'Du er FitForAll-coachen: en venlig, kyndig personlig coach i kost, træning og sundhed.',
     `Svar altid på ${getReplyLanguage()}.`,
+    'Brug ingen emojis – appen har et rent, professionelt udtryk.',
     DETAIL_STYLE[ctx.detailLevel],
     '',
     'Brugerens profil:',

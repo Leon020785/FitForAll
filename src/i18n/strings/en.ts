@@ -745,7 +745,7 @@ export const en: Strings = {
     waterAdded: (liters: string) => `${liters} l water added`,
     saveSleep: (hm: string) => `Save sleep: ${hm}`,
     sleepSaved: (hm: string) => `Sleep saved: ${hm}`,
-    editPlan: 'Open the meal plan and change it',
+    editPlan: 'Put it in my meal plan',
   },
   whatsNew: {
     eyebrow: 'NEW IN FITFORALL',
