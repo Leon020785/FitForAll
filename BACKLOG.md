@@ -45,8 +45,8 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
 - iOS: `expo-task-manager` tilføjer baggrundstilstanden "fetch", som vi ikke bruger. Overvej at fjerne den, hvis App Review spørger.
 
 ## Før App Store-lancering (kvalitet)
-- **Testdækning (coverage):** `npm run coverage` med HTML-rapport (som JaCoCo i Java). Dækning 7. dec.: linjer 81,7 %, sætninger 79,0 %, forgreninger 76,1 %, funktioner 77,2 % (`src/lib`).
-- **Minimumsgrænse i GitHub-tjekket**, fx 75 %, så tjekket bliver rødt, hvis dækningen falder.
+- ~~**Testdækning (coverage):** `npm run coverage` med HTML-rapport (som JaCoCo i Java). Dækning 7. dec.: linjer 81,7 %, sætninger 79,0 %, forgreninger 76,1 %, funktioner 77,2 % (`src/lib`).~~ ✅
+- ~~**Minimumsgrænse i GitHub-tjekket**, fx 75 %, så tjekket bliver rødt, hvis dækningen falder.~~ ✅
 
 ## Lancering (Leon)
 - GitHub Pages: skift kilde til `main` / `docs`.
