@@ -1,5 +1,4 @@
 import { Link, useFocusEffect } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
@@ -35,6 +34,8 @@ import { validateProfile } from '@/lib/profile-validation';
 import { computeBadges, type Badge } from '@/lib/streak';
 import { addDays } from '@/lib/training/calendar';
 import { buildReport } from '@/lib/training/report';
+import { ProfileAvatar } from '@/components/ProfileAvatar';
+import { useIdentity } from '@/hooks/useIdentity';
 import { Icon } from '@/components/ui/Icon';
 import { showAllNews } from '@/hooks/useWhatsNew';
 
@@ -58,6 +59,7 @@ export default function ProfileTab() {
 
   const { plan, loadRange, revision } = useTraining();
   const streak = useStreak();
+  const identity = useIdentity();
   const [badges, setBadges] = useState<Badge[]>(computeBadges({ workoutCount: 0, streak: 0, hasRecord: false }));
   useEffect(() => {
     const today = todayKey();
@@ -72,13 +74,15 @@ export default function ProfileTab() {
     <Screen title={t.title}>
       <View style={styles.hero}>
         <View style={styles.heroHead}>
-          <LinearGradient colors={[colors.ringStart, colors.ringEnd]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.avatar}>
-            <Svg width={28} height={28} viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round">
-              <Path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" />
-            </Svg>
-          </LinearGradient>
+          <Link href="/profile-identity" asChild>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr.identity.editA11y}>
+              <ProfileAvatar identity={identity} size={56} />
+            </Pressable>
+          </Link>
           <View style={styles.flex}>
-            <Text style={styles.heroTitle}>{t.subtitle}</Text>
+            <Text style={styles.heroTitle} numberOfLines={1}>
+              {identity.name.trim() || t.subtitle}
+            </Text>
             <Text style={styles.heroSub}>
               {plan ? t.planLine(tr.trainingPlan.goals[plan.goal], plan.daysPerWeek) : tr.profile.activityShort[activity]}
             </Text>
@@ -269,7 +273,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   hero: { backgroundColor: colors.ink, borderRadius: radius.lg, padding: 18, gap: 14 },
   heroHead: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  avatar: { width: 60, height: 60, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   heroTitle: { fontSize: 20, fontWeight: '700', color: '#FFFFFF' },
   heroSub: { fontSize: 13, color: '#C9CDD1' },
   editButton: { width: 44, height: 44, borderRadius: 14, backgroundColor: '#2A3036', alignItems: 'center', justifyContent: 'center' },
