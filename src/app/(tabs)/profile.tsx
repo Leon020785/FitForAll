@@ -36,6 +36,7 @@ import { computeBadges, type Badge } from '@/lib/streak';
 import { addDays } from '@/lib/training/calendar';
 import { buildReport } from '@/lib/training/report';
 import { Icon } from '@/components/ui/Icon';
+import { showAllNews } from '@/hooks/useWhatsNew';
 
 const t = tr.profileScreen;
 
@@ -155,6 +156,17 @@ export default function ProfileTab() {
           <Button label={connection ? t.change : t.connect} variant="light" />
         </Link>
       </View>
+
+      <Pressable onPress={showAllNews} accessibilityRole="button" accessibilityLabel={tr.whatsNew.profileRow} style={styles.privacyCard}>
+        <View style={styles.iconBox}>
+          <Icon name="sparkles" size={22} />
+        </View>
+        <View style={styles.flex}>
+          <Text style={styles.aiTitle}>{tr.whatsNew.profileRow}</Text>
+          <Text style={styles.muted}>{tr.whatsNew.profileHint}</Text>
+        </View>
+        <Text style={styles.chevron}>›</Text>
+      </Pressable>
 
       <Link href="/feedback" asChild>
         <Pressable accessibilityRole="button" accessibilityLabel={tr.feedback.title} style={styles.privacyCard}>

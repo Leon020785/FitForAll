@@ -24,7 +24,7 @@ export function markPrivacySeen(): void {
 }
 
 /** Alle enkelt-nøgler appen gemmer i telefonens krypterede lager. */
-const SECURE_KEYS = ['ai_provider', 'ai_api_key', 'ai_consent', 'profile_v1', 'onboarding_v1', 'language_v1', SEEN_KEY, 'training_plan', 'active_workout'];
+const SECURE_KEYS = ['ai_provider', 'ai_api_key', 'ai_consent', 'profile_v1', 'onboarding_v1', 'language_v1', SEEN_KEY, 'training_plan', 'active_workout', 'whats_new_v1'];
 /** Lange værdier gemt i flere stykker (se secure-chunks). */
 const CHUNKED_KEYS = ['foodlog_v1', 'training_v1'];
 

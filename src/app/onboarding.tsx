@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH } from '@/constants/theme';
 import { tr } from '@/i18n';
+import { markAllNewsSeen } from '@/hooks/useWhatsNew';
 import { markOnboardingSeen } from '@/lib/onboarding';
 
 /**
@@ -31,6 +32,8 @@ export default function OnboardingScreen() {
 
   const finish = () => {
     markOnboardingSeen();
+    // Nye brugere: ingen "nyheder" om det, appen allerede kunne.
+    markAllNewsSeen();
     router.replace('/');
   };
 

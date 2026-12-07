@@ -747,6 +747,25 @@ export const en: Strings = {
     sleepSaved: (hm: string) => `Sleep saved: ${hm}`,
     editPlan: 'Open the meal plan and change it',
   },
+  whatsNew: {
+    eyebrow: 'NEW IN FITFORALL',
+    tryIt: 'Try it',
+    close: 'Close',
+    next: 'Next',
+    counter: (n: number, total: number) => `${n} of ${total}`,
+    profileRow: "What's new",
+    profileHint: "See what's new in the app.",
+    items: {
+      'coach-actions': {
+        title: 'Your coach can now do it for you',
+        text: 'Write for example "add my lunch", "delete the double workout" or "I drank half a litre of water". The coach prepares the change, and you approve it with one tap.',
+      },
+      family: {
+        title: 'Train together with family and friends',
+        text: 'Follow each other\'s routes and workouts, cheer each other on and send a challenge: "Let\'s ride this route together on Saturday". You choose what the others can see.',
+      },
+    },
+  },
   feedback: {
     title: 'Help and feedback',
     profileRow: 'Help and feedback',

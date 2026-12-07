@@ -44,6 +44,7 @@ const ICONS = {
   shield: { ios: 'checkmark.shield', android: 'shield', web: 'shield' },
   nosign: { ios: 'nosign', android: 'block', web: 'block' },
   sparkles: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' },
+  people: { ios: 'person.2', android: 'group', web: 'group' },
 } as const;
 
 export type IconName = keyof typeof ICONS;
