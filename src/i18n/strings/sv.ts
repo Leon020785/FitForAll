@@ -757,6 +757,10 @@ export const sv: Strings = {
     profileRow: 'Nyheter',
     profileHint: 'Se vad som är nytt i appen.',
     items: {
+      recipes: {
+        title: 'Recept och ärliga råd till varje måltid',
+        text: 'Tryck på en måltid i kostschemat och få 2 enkla recept, en ärlig bedömning och bästa tiden att äta den. Du kan också be om ett nytt recept efter dina önskemål.',
+      },
       identity: {
         title: 'Ditt namn och din bild',
         text: 'Välj en profilbild eller en avatar och skriv ditt namn om du vill. Helt frivilligt – det stannar i din telefon.',
@@ -818,6 +822,25 @@ export const sv: Strings = {
       'Ha roligt – den bästa träningen är den du har lust med.',
       'Du är på god väg. Ett val i taget.',
     ],
+  },
+  mealRecipes: {
+    title: 'Recept och råd från coachen',
+    get: 'Få 2 enkla recept och ärliga råd',
+    loading: 'Coachen gör recept …',
+    noAi: 'Anslut din AI för att få recept och råd.',
+    failed: 'Det gick inte. Försök igen.',
+    verdict: 'Coachens bedömning',
+    scores: { great: 'Riktigt bra val', good: 'Bra val', ok: 'Okej val', sometimes: 'Fint ibland' },
+    bestTime: 'Bäst',
+    times: { morning: 'på morgonen', beforeTraining: 'före träning', afterTraining: 'efter träning', midday: 'till lunch', afternoon: 'på eftermiddagen', evening: 'på kvällen' },
+    minutes: (n: number) => `ca ${n} min`,
+    ingredients: 'Ingredienser',
+    steps: 'Så här gör du',
+    wishLabel: 'Vill du ha ett annat recept?',
+    wishPlaceholder: 'T.ex. "vegetariskt", "högst 10 min", "utan ugn", "mer kryddigt"',
+    makeNew: 'Gör nytt recept',
+    newBadge: 'Nytt efter ditt önskemål',
+    note: 'Recept och siffror är uppskattningar från din AI. Kontrollera alltid allergier.',
   },
   feedback: {
     title: 'Hjälp och feedback',

@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { MealRecipes } from '@/components/MealRecipes';
 import { SLOT_STYLE, SlotIcon } from '@/components/MealTimelineRow';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
@@ -105,6 +106,8 @@ export default function MealScreen() {
           </View>
         </>
       )}
+
+      <MealRecipes option={option} slot={meal.slot} time={meal.time} />
 
       <Button
         label={eaten ? t.eaten : t.markEaten}
