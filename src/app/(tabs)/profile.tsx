@@ -155,6 +155,17 @@ export default function ProfileTab() {
         </Link>
       </View>
 
+      <Link href="/feedback" asChild>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr.feedback.title} style={styles.privacyCard}>
+          <Text style={styles.privacyIcon}>💬</Text>
+          <View style={styles.flex}>
+            <Text style={styles.aiTitle}>{tr.feedback.title}</Text>
+            <Text style={styles.muted}>{tr.feedback.profileHint}</Text>
+          </View>
+          <Text style={styles.chevron}>›</Text>
+        </Pressable>
+      </Link>
+
       <Link href="/vitamins" asChild>
         <Pressable accessibilityRole="button" accessibilityLabel={tr.supplements.title} style={styles.privacyCard}>
           <Text style={styles.privacyIcon}>💊</Text>

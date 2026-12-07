@@ -2,11 +2,13 @@ import type { ErrorBoundaryProps } from 'expo-router';
 import { router } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AiAvatar } from '@/components/AiAvatar';
 import { colors } from '@/constants/theme';
 import { tr } from '@/i18n';
+import { deviceInfo } from '@/lib/device-info';
+import { crashBody, mailtoUrl } from '@/lib/feedback';
 
 /**
  * Venlig fejlskærm i stedet for et nedbrud. Bruger kun simple byggeklodser
@@ -43,6 +45,17 @@ export function AppErrorBoundary({ error, retry }: ErrorBoundaryProps) {
         </Pressable>
         <Pressable onPress={goHome} accessibilityRole="button" style={styles.button}>
           <Text style={styles.buttonText}>{t.home}</Text>
+        </Pressable>
+
+        <Pressable
+          onPress={() => {
+            const body = crashBody(error?.message ?? String(error), error?.stack, deviceInfo(), tr.feedback.crashIntro);
+            Linking.openURL(mailtoUrl(tr.feedback.subjects.bug, body)).catch(() => undefined);
+          }}
+          accessibilityRole="button"
+          style={styles.button}
+        >
+          <Text style={styles.buttonText}>{tr.feedback.crashButton}</Text>
         </Pressable>
 
         <Pressable onPress={() => setShowDetails((v) => !v)} accessibilityRole="button" style={styles.detailsToggle}>
