@@ -757,6 +757,10 @@ export const en: Strings = {
     profileRow: "What's new",
     profileHint: "See what's new in the app.",
     items: {
+      recipes: {
+        title: 'Recipes and honest advice for every meal',
+        text: 'Tap a meal in your plan to get 2 easy recipes, an honest verdict and the best time to eat it. You can also ask for a new recipe the way you like it.',
+      },
       identity: {
         title: 'Your name and picture',
         text: 'Choose a profile picture or an avatar, and add your name if you like. Completely optional – it stays on your phone.',
@@ -818,6 +822,25 @@ export const en: Strings = {
       'Have fun with it – the best workout is the one you enjoy.',
       "You're on your way. One choice at a time.",
     ],
+  },
+  mealRecipes: {
+    title: 'Recipes and advice from the coach',
+    get: 'Get 2 easy recipes and honest advice',
+    loading: 'The coach is making recipes …',
+    noAi: 'Connect your AI to get recipes and advice.',
+    failed: 'That did not work. Try again.',
+    verdict: "The coach's verdict",
+    scores: { great: 'Great choice', good: 'Good choice', ok: 'Okay choice', sometimes: 'Fine now and then' },
+    bestTime: 'Best',
+    times: { morning: 'in the morning', beforeTraining: 'before training', afterTraining: 'after training', midday: 'for lunch', afternoon: 'in the afternoon', evening: 'in the evening' },
+    minutes: (n: number) => `about ${n} min`,
+    ingredients: 'Ingredients',
+    steps: 'How to make it',
+    wishLabel: 'Want a different recipe?',
+    wishPlaceholder: 'E.g. "vegetarian", "max 10 min", "no oven", "spicier"',
+    makeNew: 'Make a new recipe',
+    newBadge: 'New, as you asked',
+    note: 'Recipes and numbers are estimates from your AI. Always check for allergies.',
   },
   feedback: {
     title: 'Help and feedback',
