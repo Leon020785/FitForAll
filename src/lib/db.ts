@@ -164,6 +164,12 @@ export async function routeSummaries(): Promise<{ workout_id: string; kind: stri
   );
 }
 
+/** Har brugeren nogensinde logget en træning / optaget en tur? (billigt opslag til guiden) */
+export async function hasAnyRow(table: 'workouts' | 'routes'): Promise<boolean> {
+  const db = await getDb();
+  return (await db.getFirstAsync(`SELECT 1 FROM ${table} LIMIT 1`)) !== null;
+}
+
 /* ---------- Små værdier (plan, igangværende træning) ---------- */
 
 export async function getValue(key: string): Promise<string | null> {

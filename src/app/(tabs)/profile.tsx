@@ -38,11 +38,16 @@ import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { useIdentity } from '@/hooks/useIdentity';
 import { Icon } from '@/components/ui/Icon';
 import { showAllNews } from '@/hooks/useWhatsNew';
+import { setGuideHidden, useGuide } from '@/hooks/useGuide';
+import { versionLabel } from '@/lib/app-version';
+import Constants from 'expo-constants';
+import * as Updates from 'expo-updates';
 
 const t = tr.profileScreen;
 
 /** Profil-fanen: dine tal, detaljeniveau, kostform og din AI. */
 export default function ProfileTab() {
+  const guide = useGuide();
   const { values, activity, diet, setDiet } = useProfile();
   const [connection, setConnection] = useState<AiConnection | null>(null);
   const profile = validateProfile(values);
@@ -244,6 +249,14 @@ export default function ProfileTab() {
           <Text style={styles.chevron}>›</Text>
         </Pressable>
       </Link>
+
+      {guide.loaded && guide.hidden && (
+        <Button label={tr.profile.showGuide} icon="compass" variant="outline" onPress={() => setGuideHidden(false)} />
+      )}
+
+      <Text style={styles.version}>
+        {tr.profile.version(versionLabel(Constants.expoConfig?.version, Updates.updateId, Updates.isEmbeddedLaunch))}
+      </Text>
     </Screen>
   );
 }
@@ -303,6 +316,7 @@ const styles = StyleSheet.create({
   badgeLocked: { borderWidth: 2, borderStyle: 'dashed', borderColor: '#B9BEC4' },
   badgeText: { fontSize: 11, color: colors.textMuted, textAlign: 'center' },
   muted: { fontSize: 14, color: colors.textMuted },
+  version: { fontSize: 12, color: colors.textMuted, textAlign: 'center', marginTop: spacing.sm },
   aiCard: {
     backgroundColor: colors.mint,
     borderRadius: radius.md,

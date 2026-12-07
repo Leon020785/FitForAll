@@ -20,6 +20,7 @@ import { ProfilePersistence } from '@/context/ProfilePersistence';
 import { ProfileProvider } from '@/context/ProfileContext';
 import { subscribeLanguage } from '@/i18n';
 import { resetShareSettings } from '@/hooks/useShareSettings';
+import { resetGuide } from '@/hooks/useGuide';
 import { resetDiscover } from '@/hooks/useDiscover';
 import { resetSteps } from '@/hooks/useSteps';
 import { resetWater } from '@/hooks/useWater';
@@ -48,6 +49,7 @@ export default function RootLayout() {
         resetShareSettings();
         resetSteps();
         resetDiscover();
+        resetGuide();
         resetWater();
         resetSleep();
         resetSupplements();

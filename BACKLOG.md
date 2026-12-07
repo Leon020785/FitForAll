@@ -13,7 +13,7 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
   - Svømning: chrissie kremer https://unsplash.com/photos/woman-swimming-on-pool-p9OaUtQTTP0 · Yoga: Alina Rubo https://unsplash.com/photos/person-stretching-on-yoga-mat-TaxQjdfhGQM · Boksning: engin akyurt https://unsplash.com/photos/a-person-wearing-a-red-and-black-boxing-glove-P2aYOmAs5eM · CrossFit: Ryan De Hamer https://unsplash.com/photos/WIPIAJW2-P8 · 60+: micheile henderson https://unsplash.com/photos/man-and-woman-walking-on-road-during-daytime-PpZasS086os
   - Cykling og fodbold: Leon vælger selv et gratis foto. Løb og styrke findes allerede i appen.
   - Status: venter på, at Leon downloader fotoene og sender dem i chatten (shellen kan ikke hente fra Unsplash).
-- **Bedre personlig guide:** en start-guide, der passer til personen og målet (fx vægttab, styrke, løb, komme i gang), med de næste 3 skridt i appen.
+- ✅ (bygget 7. dec., venter på OTA efter godkendelse) **Bedre personlig guide:** en start-guide, der passer til personen og målet (fx vægttab, styrke, løb, komme i gang), med de næste 3 skridt i appen.
 - ✅ (bygget 7. dec., venter på OTA efter godkendelse) **Madvideoer:** "Sådan laver du den" ved hver opskrift, ligesom videoerne ved træning (licensfri/indlejrede links, ingen kopieret indhold).
 - **Flere billeder:** billeder, der passer til brugerens valgte motion/sport og alder (licensfri, fx Unsplash). Ingen billeder af kendte personer.
 - **Uden AI-abonnement:** tallene (kalorier, protein, kulhydrat, fedt) regnes allerede uden AI. Tilføj 4–5 færdige kostplaner (fx klassisk, vegetarisk, høj protein, budget, hurtig hverdag), skaleret til brugerens tal. Tydelig anbefaling: med AI eller en rigtig coach får man en mere personlig kost og træning.
