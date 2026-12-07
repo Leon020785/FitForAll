@@ -88,7 +88,7 @@ export default function ProfileTab() {
               {identity.name.trim() || t.subtitle}
             </Text>
             <Text style={styles.heroSub}>
-              {plan ? t.planLine(tr.trainingPlan.goals[plan.goal], plan.daysPerWeek) : tr.profile.activityShort[activity]}
+              {plan ? t.planLine(tr.trainingPlan.goals[plan.goal], plan.daysPerWeek) : tr.profile.activityLine(tr.profile.activityLevels[activity])}
             </Text>
           </View>
           <Link href="/profile-edit" asChild>

@@ -55,6 +55,7 @@ export const ar: Strings = {
       active: 'عمل بدني',
       veryActive: 'عمل بدني شاق',
     },
+    activityLine: (level: string) => `اليوم العادي: ${level}`,
     activityShort: {
       sedentary: 'جلوس',
       light: 'خفيف',

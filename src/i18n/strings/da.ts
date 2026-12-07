@@ -57,6 +57,7 @@ export const da = {
       active: 'Fysisk arbejde',
       veryActive: 'Hårdt fysisk arbejde',
     },
+    activityLine: (level: string) => `Hverdag: ${level}`,
     activityShort: {
       sedentary: 'Siddende',
       light: 'Let',
