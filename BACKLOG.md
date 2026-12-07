@@ -13,10 +13,10 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
   - Cykling og fodbold: Leon vælger selv et gratis foto. Løb og styrke findes allerede i appen.
   - Status: venter på, at Leon downloader fotoene og sender dem i chatten (shellen kan ikke hente fra Unsplash).
 - **Bedre personlig guide:** en start-guide, der passer til personen og målet (fx vægttab, styrke, løb, komme i gang), med de næste 3 skridt i appen.
-- **Madvideoer:** "Sådan laver du den" ved hver opskrift, ligesom videoerne ved træning (licensfri/indlejrede links, ingen kopieret indhold).
+- ✅ (bygget 7. dec., venter på OTA efter godkendelse) **Madvideoer:** "Sådan laver du den" ved hver opskrift, ligesom videoerne ved træning (licensfri/indlejrede links, ingen kopieret indhold).
 - **Flere billeder:** billeder, der passer til brugerens valgte motion/sport og alder (licensfri, fx Unsplash). Ingen billeder af kendte personer.
 - **Uden AI-abonnement:** tallene (kalorier, protein, kulhydrat, fedt) regnes allerede uden AI. Tilføj 4–5 færdige kostplaner (fx klassisk, vegetarisk, høj protein, budget, hurtig hverdag), skaleret til brugerens tal. Tydelig anbefaling: med AI eller en rigtig coach får man en mere personlig kost og træning.
-- **Nemt for ældre og folk med skader eller sygdom (Leon præciserede 7. dec.):** ingen store guides eller videoer – coachen hjælper bare som normalt:
+- ✅ (coach-regler + privatlivsside bygget 7. dec., venter på OTA efter godkendelse) **Nemt for ældre og folk med skader eller sygdom (Leon præciserede 7. dec.):** ingen store guides eller videoer – coachen hjælper bare som normalt:
   - Coachen spørger om fx allergi, diabetes eller skader og anbefaler altid at tale med lægen. Den kan vurdere, om et valg er sundt (fx en sund kostplan), men ikke mere.
   - Skader: kun forsigtige, generelle forslag (fx "roligt cykling kan være skånsomt for knæet") + "tal med din læge eller fysioterapeut".
   - Brugeren kan selv indsætte lægens beskrivelse i chatten, og coachen hjælper med at følge den. Coachen ændrer aldrig lægens råd og giver ingen medicin- eller insulinråd.

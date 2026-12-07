@@ -110,3 +110,8 @@ export function recipeCacheKey(option: MealOption): string {
   for (let i = 0; i < base.length; i++) h = (h * 31 + base.charCodeAt(i)) | 0;
   return `recipes:${(h >>> 0).toString(36)}`;
 }
+
+/** Søgelink til YouTube for en ret – aldrig et gættet videolink (samme princip som øvelser). */
+export function recipeVideoUrl(title: string, queryWord: string): string {
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${title.trim()} ${queryWord}`)}`;
+}

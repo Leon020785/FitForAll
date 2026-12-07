@@ -836,6 +836,8 @@ export const en: Strings = {
     minutes: (n: number) => `about ${n} min`,
     ingredients: 'Ingredients',
     steps: 'How to make it',
+    video: 'Watch a video of the dish',
+    videoQuery: 'recipe',
     wishLabel: 'Want a different recipe?',
     wishPlaceholder: 'E.g. "vegetarian", "max 10 min", "no oven", "spicier"',
     makeNew: 'Make a new recipe',

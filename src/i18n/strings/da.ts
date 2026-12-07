@@ -842,6 +842,8 @@ export const da = {
     minutes: (n: number) => `ca. ${n} min`,
     ingredients: 'Ingredienser',
     steps: 'Sådan gør du',
+    video: 'Se video af retten',
+    videoQuery: 'opskrift',
     wishLabel: 'Vil du have en anden opskrift?',
     wishPlaceholder: 'Fx "vegetar", "højst 10 min", "uden ovn", "mere krydret"',
     makeNew: 'Lav ny opskrift',

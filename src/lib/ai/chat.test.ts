@@ -1,5 +1,5 @@
 import { ChatError, buildChatRequest, errorFromStatus, parseChatResponse, selectModel, sendChat } from './chat';
-import { buildCoachSystemPrompt, GUARDRAILS } from './coach-prompt';
+import { buildCoachSystemPrompt, GUARDRAILS, HEALTH_RULES } from './coach-prompt';
 
 describe('selectModel', () => {
   it('vælger en foretrukken model, når den findes', () => {
@@ -106,6 +106,11 @@ describe('buildCoachSystemPrompt', () => {
   it('indeholder fravalg og alle sikkerhedsregler', () => {
     expect(prompt).toContain('fisk');
     GUARDRAILS.forEach((rule) => expect(prompt).toContain(rule));
+  });
+  it('indeholder reglerne om sygdom, skader og lægens råd', () => {
+    HEALTH_RULES.forEach((rule) => expect(prompt).toContain(rule));
+    expect(prompt).toContain('insulin');
+    expect(prompt).toContain('112');
   });
 });
 

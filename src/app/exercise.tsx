@@ -122,7 +122,8 @@ export default function ExerciseScreen() {
 
       <View style={styles.actions}>
         <Button
-          label={`▶ ${t.video}`}
+          label={t.video}
+          icon="play"
           variant="outline"
           style={styles.flex}
           onPress={() => Linking.openURL(videoSearchUrl(library?.name ?? planExercise.en ?? name))}

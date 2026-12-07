@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Linking, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
@@ -13,7 +13,7 @@ import { tr } from '@/i18n';
 import { pickModel, sendChat } from '@/lib/ai/chat';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { getAiConnection } from '@/lib/ai/key-store';
-import { buildRecipeRequest, parseRecipeReply, recipeCacheKey, type MealAdvice, type Recipe } from '@/lib/ai/meal-recipe';
+import { buildRecipeRequest, parseRecipeReply, recipeCacheKey, recipeVideoUrl, type MealAdvice, type Recipe } from '@/lib/ai/meal-recipe';
 import { getValue, setValue } from '@/lib/db';
 import type { MealOption, MealSlot } from '@/lib/meal-plan/types';
 import { validateProfile } from '@/lib/profile-validation';
@@ -174,6 +174,12 @@ function RecipeCard({ recipe, badge }: { recipe: Recipe; badge?: string }) {
           <Text style={[styles.text, styles.flex]}>{s}</Text>
         </View>
       ))}
+      <Button
+        label={t.video}
+        icon="play"
+        variant="outline"
+        onPress={() => Linking.openURL(recipeVideoUrl(recipe.title, t.videoQuery)).catch(() => undefined)}
+      />
     </View>
   );
 }

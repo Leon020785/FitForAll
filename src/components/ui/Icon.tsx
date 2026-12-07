@@ -53,6 +53,7 @@ const ICONS = {
   trash: { ios: 'trash', android: 'delete', web: 'delete' },
   photo: { ios: 'photo', android: 'image', web: 'image' },
   recipe: { ios: 'fork.knife', android: 'restaurant', web: 'restaurant' },
+  play: { ios: 'play.rectangle', android: 'smart_display', web: 'smart_display' },
 } as const;
 
 export type IconName = keyof typeof ICONS;
