@@ -756,6 +756,10 @@ export const en: Strings = {
     profileRow: "What's new",
     profileHint: "See what's new in the app.",
     items: {
+      'plan-link': {
+        title: 'Ate something other than the plan?',
+        text: 'When you log food, the app asks which meal it was. Your plan then shows what you actually ate, and you can redo the rest of the day with one tap.',
+      },
       'coach-actions': {
         title: 'Your coach can now do it for you',
         text: 'Write for example "add my lunch", "delete the double workout" or "I drank half a litre of water". The coach prepares the change, and you approve it with one tap.',
@@ -765,6 +769,13 @@ export const en: Strings = {
         text: 'Follow each other\'s routes and workouts, cheer each other on and send a challenge: "Let\'s ride this route together on Saturday". You choose what the others can see.',
       },
     },
+  },
+  mealLink: {
+    question: (name: string, kcal: string) => `You logged ${name} (${kcal} kcal). Which meal in your plan was it?`,
+    extra: 'Extra / snack',
+    more: (n: number) => `${n} more waiting`,
+    ateInstead: 'Ate instead',
+    adjustText: 'You ate something other than the plan. Do you want to redo the rest of the day so it fits?',
   },
   feedback: {
     title: 'Help and feedback',

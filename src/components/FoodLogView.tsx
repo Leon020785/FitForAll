@@ -24,6 +24,7 @@ import { DAY_PARTS, entryPart, groupByDayPart, sumEntries, validateManualEntry, 
 import { formatNumber, roundKcal } from '@/lib/format';
 import { validateProfile } from '@/lib/profile-validation';
 import { sumBurned } from '@/lib/training/training';
+import { MealLinkPrompt } from '@/components/MealLinkPrompt';
 import { Icon } from '@/components/ui/Icon';
 
 const t = tr.foodLog;
@@ -102,6 +103,7 @@ export function FoodLogView({ header }: { header: ReactNode }) {
   return (
     <Screen title={t.title}>
       {header}
+      <MealLinkPrompt />
 
       <View
         style={styles.totalCard}

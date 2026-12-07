@@ -101,7 +101,9 @@ export function parseFoodItems(raw: unknown): FoodItem[] | null {
 /** Gør madvarer til log-linjer med id og klokkeslæt. */
 export function toEntries(items: FoodItem[], source: FoodEntry['source'], now: Date = new Date(), part?: DayPart): FoodEntry[] {
   const time = timeOfDay(now);
-  return items.map((item, i) => ({ ...item, id: `${now.getTime()}-${i}`, time, source, ...(part ? { part } : {}) }));
+  // Tilfældig endelse: to registreringer i samme millisekund må ikke få samme id (kostplanen kobler på id).
+  const tag = Math.random().toString(36).slice(2, 7);
+  return items.map((item, i) => ({ ...item, id: `${now.getTime()}-${i}-${tag}`, time, source, ...(part ? { part } : {}) }));
 }
 
 export interface ManualInput {

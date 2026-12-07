@@ -2,6 +2,7 @@ import { Link } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, radius } from '@/constants/theme';
 import { tr } from '@/i18n';
@@ -73,10 +74,12 @@ interface Props {
   onToggle: () => void;
   /** Skift til næste ret i måltidet. Vises som en knap, når der er flere retter. */
   onSwap?: () => void;
+  /** Spiste brugeren noget andet end planen: det spiste og dets kcal. */
+  instead?: { names: string; kcal: number };
 }
 
 /** Ét måltid på tidslinjen: tid, ikon, ret, kcal, flueben for "spist" og "Byt ret". Tryk åbner detaljer. */
-export function MealTimelineRow({ index, meal, option, eaten, isNext, showProtein, onToggle, onSwap }: Props) {
+export function MealTimelineRow({ index, meal, option, eaten, isNext, showProtein, onToggle, onSwap, instead }: Props) {
   const t = tr.plan;
   const optionCount = meal.options.length;
   const optionIndex = Math.max(0, meal.options.indexOf(option));
@@ -104,12 +107,14 @@ export function MealTimelineRow({ index, meal, option, eaten, isNext, showProtei
                     </View>
                   )}
                 </View>
-                <Text style={styles.name} numberOfLines={2}>
+                <Text style={[styles.name, instead && styles.struck]} numberOfLines={2}>
                   {option.name}
                 </Text>
-                <Text style={styles.meta}>
-                  {formatNumber(option.kcal)} kcal{showProtein ? ` · P ${option.proteinG} g` : ''}
-                </Text>
+                {!instead && (
+                  <Text style={styles.meta}>
+                    {formatNumber(option.kcal)} kcal{showProtein ? ` · P ${option.proteinG} g` : ''}
+                  </Text>
+                )}
               </View>
             </Pressable>
           </Link>
@@ -127,6 +132,15 @@ export function MealTimelineRow({ index, meal, option, eaten, isNext, showProtei
             )}
           </Pressable>
         </View>
+        {instead && (
+          <View style={styles.instead} accessibilityLabel={`${tr.mealLink.ateInstead}: ${instead.names}, ${instead.kcal} kcal`}>
+            <Icon name="swap" size={15} />
+            <Text style={styles.insteadText} numberOfLines={2}>
+              <Text style={styles.insteadLabel}>{tr.mealLink.ateInstead}: </Text>
+              {instead.names} · {formatNumber(instead.kcal)} kcal
+            </Text>
+          </View>
+        )}
         {onSwap && optionCount > 1 && !eaten && (
           <Pressable onPress={onSwap} accessibilityRole="button" accessibilityLabel={t.swapA11y(option.name)} style={styles.swap}>
             <Text style={styles.swapText}>{t.swapButton(optionIndex + 1, optionCount)}</Text>
@@ -158,6 +172,10 @@ const styles = StyleSheet.create({
   nextPill: { paddingHorizontal: 8, paddingVertical: 1, borderRadius: 999, backgroundColor: colors.accent },
   nextText: { fontSize: 11, fontWeight: '600', color: '#FFFFFF' },
   name: { fontSize: 15, fontWeight: '600', lineHeight: 20 },
+  struck: { textDecorationLine: 'line-through', color: colors.textMuted, fontWeight: '500' },
+  instead: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.lavender, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 8 },
+  insteadText: { flex: 1, fontSize: 13, color: colors.text },
+  insteadLabel: { fontWeight: '700', color: colors.accentDark },
   meta: { fontSize: 12, color: colors.textMuted },
   check: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: 14, borderWidth: 2, borderColor: '#C9CEC6', backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   checkDone: { backgroundColor: colors.accent, borderColor: colors.accent },

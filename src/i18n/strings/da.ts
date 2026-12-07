@@ -762,6 +762,10 @@ export const da = {
     profileRow: 'Nyheder',
     profileHint: 'Se, hvad der er nyt i appen.',
     items: {
+      'plan-link': {
+        title: 'Spiste du noget andet end planen?',
+        text: 'Når du registrerer mad, spørger appen, hvilket måltid det var. Planen viser så, hvad du faktisk spiste, og du kan lave resten af dagen om med ét tryk.',
+      },
       'coach-actions': {
         title: 'Coachen kan nu gøre det for dig',
         text: 'Skriv fx "tilføj min frokost", "slet den dobbelte træning" eller "jeg har drukket en halv liter vand". Coachen laver ændringen klar, og du godkender med ét tryk.',
@@ -771,6 +775,13 @@ export const da = {
         text: 'Følg hinandens ture og træning, hep på hinanden, og send en udfordring: "Lad os cykle den her tur sammen lørdag". Du vælger selv, hvad de andre må se.',
       },
     },
+  },
+  mealLink: {
+    question: (name: string, kcal: string) => `Du har registreret ${name} (${kcal} kcal). Hvilket måltid i planen var det?`,
+    extra: 'Ekstra / snack',
+    more: (n: number) => `${n} mere venter`,
+    ateInstead: 'Spist i stedet',
+    adjustText: 'Du har spist noget andet end planen. Vil du lave resten af dagen om, så den passer?',
   },
   feedback: {
     title: 'Hjælp og feedback',

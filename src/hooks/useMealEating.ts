@@ -1,30 +1,46 @@
-import { useFoodLog } from '@/context/FoodLogContext';
 import { useMealPlan } from '@/context/MealPlanContext';
+import { useFoodLog } from '@/context/FoodLogContext';
 import { useProfile } from '@/context/ProfileContext';
 import { dayOffsetHours } from '@/lib/eating-times';
-import { slotPart } from '@/lib/food-log/food-log';
+import { slotPart, type FoodEntry } from '@/lib/food-log/food-log';
+import {
+  clearReplaced,
+  linkEntry,
+  mealStatus,
+  replacedEntries,
+  suggestMeal,
+  unlinkedEntries,
+  type MealStatus,
+} from '@/lib/meal-plan/linking';
 
 /**
- * Kobler kostplanen til "Spist i dag": når et måltid krydses af,
- * logges den valgte ret; fortrydes det, fjernes linjen igen.
+ * Kostplan ↔ "Spist i dag":
+ * - Kryds af = planens ret lægges i "Spist i dag".
+ * - Spiser man noget andet, kobles det spiste til måltidet ("spist noget andet").
  */
 export function useMealEating() {
-  const { plan, selected, eaten, setEaten } = useMealPlan();
+  const { plan, selected, links, setLinks } = useMealPlan();
   const { entries, addItems, removeEntry } = useFoodLog();
   const { eatingTimes } = useProfile();
+  const offset = dayOffsetHours(eatingTimes);
 
-  // En linje, brugeren selv har slettet i "Spist i dag", tæller ikke længere som spist.
-  const isEaten = (mealIndex: number): boolean => {
-    const id = eaten[mealIndex];
-    return id !== null && id !== undefined && entries.some((e) => e.id === id);
-  };
+  const status = (mealIndex: number): MealStatus => mealStatus(mealIndex, links, entries);
+  /** Spist – enten som planlagt eller noget andet i stedet. */
+  const isEaten = (mealIndex: number): boolean => status(mealIndex) !== 'open';
+  const ateInstead = (mealIndex: number): FoodEntry[] => replacedEntries(mealIndex, links, entries);
 
   const toggle = (mealIndex: number) => {
     if (!plan) return;
-    const id = eaten[mealIndex];
-    if (isEaten(mealIndex) && id) {
+    const st = status(mealIndex);
+    if (st === 'other') {
+      // Fjern kun koblingen – det spiste bliver i "Spist i dag".
+      setLinks((prev) => clearReplaced(prev, mealIndex));
+      return;
+    }
+    const id = links.eaten[mealIndex];
+    if (st === 'plan' && id) {
       removeEntry(id);
-      setEaten(mealIndex, null);
+      setLinks((prev) => ({ ...prev, eaten: prev.eaten.map((v, i) => (i === mealIndex ? null : v)) }));
       return;
     }
     const meal = plan.meals[mealIndex];
@@ -41,10 +57,16 @@ export function useMealEating() {
         },
       ],
       'plan',
-      slotPart(meal.slot, meal.time, dayOffsetHours(eatingTimes)),
+      slotPart(meal.slot, meal.time, offset),
     );
-    setEaten(mealIndex, newId);
+    setLinks((prev) => ({ ...prev, eaten: prev.eaten.map((v, i) => (i === mealIndex ? newId : v)) }));
   };
 
-  return { isEaten, toggle };
+  /** Det spiste, som brugeren endnu ikke har koblet til planen. */
+  const unlinked = plan ? unlinkedEntries(links, entries) : [];
+  const suggest = (entry: FoodEntry): number | null => (plan ? suggestMeal(entry, plan, links, entries, offset) : null);
+  /** Kobl en linje til måltid i – eller til "ekstra" (null). */
+  const link = (entryId: string, mealIndex: number | null) => setLinks((prev) => linkEntry(prev, entryId, mealIndex));
+
+  return { isEaten, status, ateInstead, toggle, unlinked, suggest, link };
 }
