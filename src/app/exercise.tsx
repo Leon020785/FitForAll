@@ -1,5 +1,5 @@
-import { Link, useLocalSearchParams } from 'expo-router';
-import { useMemo } from 'react';
+import { Link, router, useLocalSearchParams } from 'expo-router';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
 
 import { ExerciseImages } from '@/components/training/ExerciseImages';
@@ -11,6 +11,8 @@ import { useTraining } from '@/context/TrainingContext';
 import { useExerciseGuide } from '@/hooks/useExerciseGuide';
 import { tr } from '@/i18n';
 import { EXERCISE_IMAGES_ENABLED, resolveExercise, videoSearchUrl, type Muscle } from '@/lib/exercises/library';
+import { Alternatives } from '@/components/training/Alternatives';
+import { alternativesFor } from '@/lib/exercises/alternatives';
 
 /**
  * Guide til én øvelse: billeder af start og slut, muskler, trin og typiske fejl.
@@ -19,7 +21,8 @@ import { EXERCISE_IMAGES_ENABLED, resolveExercise, videoSearchUrl, type Muscle }
 export default function ExerciseScreen() {
   const t = tr.exercise;
   const { day, index, name: nameParam } = useLocalSearchParams<{ day?: string; index?: string; name?: string }>();
-  const { plan } = useTraining();
+  const { plan, setPlan } = useTraining();
+  const [swappedTo, setSwappedTo] = useState<string | null>(null);
 
   const planExercise = useMemo(() => {
     const d = plan?.days.find((x) => x.id === day);
@@ -36,6 +39,9 @@ export default function ExerciseScreen() {
 
   const library = useMemo(() => (planExercise ? resolveExercise(planExercise) : null), [planExercise]);
   const { state, retry } = useExerciseGuide(planExercise?.name ?? null, library);
+  const alternatives = useMemo(() => (library ? alternativesFor(library) : []), [library]);
+  // Åbnet fra planen: et alternativ kan erstatte øvelsen i planen.
+  const inPlan = plan !== null && day !== undefined && plan.days.some((d) => d.id === day && d.exercises[Number(index)]);
 
   if (!planExercise) {
     return (
@@ -125,6 +131,41 @@ export default function ExerciseScreen() {
         </Link>
       </View>
       <Text style={styles.small}>{t.videoNote}</Text>
+
+      {library && (
+        <View style={styles.card}>
+          <Text style={styles.cardTitle} accessibilityRole="header">
+            {tr.alternatives.title}
+          </Text>
+          <Text style={styles.muted}>{tr.alternatives.hint}</Text>
+          {swappedTo && (
+            <Text style={styles.swapped} accessibilityLiveRegion="polite">
+              ✓ {tr.alternatives.swapped(swappedTo)}
+            </Text>
+          )}
+          <Alternatives
+            list={alternatives}
+            actionLabel={inPlan ? tr.alternatives.swapInPlan : tr.alternatives.see}
+            onPick={(alt) => {
+              if (inPlan && plan) {
+                const i = Number(index);
+                setPlan({
+                  ...plan,
+                  days: plan.days.map((d) =>
+                    d.id === day
+                      ? { ...d, exercises: d.exercises.map((x, j) => (j === i ? { ...x, name: alt.name, ref: alt.id, en: alt.name } : x)) }
+                      : d,
+                  ),
+                });
+                setSwappedTo(alt.name);
+              } else {
+                router.push({ pathname: '/exercise', params: { name: alt.name } });
+              }
+            }}
+          />
+          <Text style={styles.small}>{tr.alternatives.namesNote}</Text>
+        </View>
+      )}
     </Screen>
   );
 }
@@ -141,6 +182,7 @@ function Step({ n, text }: { n: number; text: string }) {
 }
 
 const styles = StyleSheet.create({
+  swapped: { fontSize: 14, fontWeight: '600', color: '#1F7A64' },
   flex: { flex: 1 },
   muted: { color: colors.textMuted },
   small: { fontSize: 12, color: colors.textMuted, textAlign: 'center' },

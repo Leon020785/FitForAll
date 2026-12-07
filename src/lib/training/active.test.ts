@@ -23,3 +23,37 @@ describe('egen øvelse', () => {
     expect(addCustomExercise(base, { name: '   ', timed: false, sets: 3 })).toBeNull();
   });
 });
+
+describe('swapExercise', () => {
+  const { swapExercise } = jest.requireActual('./active') as typeof import('./active');
+  const base = {
+    planDayId: 'd1',
+    dayName: 'Ryg',
+    startedAt: 0,
+    exercises: [
+      {
+        name: 'Lat pulldown',
+        targetReps: '8–10',
+        restSec: 90,
+        last: '3×10 · 50 kg',
+        sets: [
+          { reps: '10', kg: '50', done: true },
+          { reps: '10', kg: '50', done: false },
+        ],
+      },
+    ],
+  };
+  it('bytter navn, beholder lavede sæt og rydder kg på resten', () => {
+    const next = swapExercise(base, 0, { name: 'Pull-ups', ref: 'Pullups' });
+    expect(next.exercises[0].name).toBe('Pull-ups');
+    expect(next.exercises[0].ref).toBe('Pullups');
+    expect(next.exercises[0].last).toBeUndefined();
+    expect(next.exercises[0].sets).toEqual([
+      { reps: '10', kg: '50', done: true },
+      { reps: '10', kg: '', done: false },
+    ]);
+  });
+  it('ukendt indeks ændrer intet', () => {
+    expect(swapExercise(base, 5, { name: 'X', ref: 'x' })).toBe(base);
+  });
+});

@@ -23,12 +23,15 @@ import {
   formatClock,
   lastSetsByExercise,
   addCustomExercise,
+  swapExercise,
   startActive,
   type ActiveSet,
   type ActiveWorkout,
 } from '@/lib/training/active';
-import { resolveExercise } from '@/lib/exercises/library';
+import { getExercise, resolveExercise } from '@/lib/exercises/library';
 import { stretchesFor } from '@/lib/stretches';
+import { Alternatives } from '@/components/training/Alternatives';
+import { alternativesFor } from '@/lib/exercises/alternatives';
 
 const t = tr.workout;
 
@@ -74,6 +77,17 @@ export default function WorkoutScreen() {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
+
+  // "↔ Byt": hvilken øvelse viser lige nu sine alternativer.
+  const [altOpen, setAltOpen] = useState<number | null>(null);
+  /** Øvelsen i biblioteket: byttet øvelse via ref, ellers planens øvelse (har engelsk navn/id). */
+  const libraryFor = (ei: number) => {
+    const e = active?.exercises[ei];
+    if (!e) return null;
+    if (e.ref) return getExercise(e.ref);
+    const planEx = plan?.days.find((d) => d.id === active?.planDayId)?.exercises.find((x) => x.name === e.name);
+    return resolveExercise(planEx ?? { name: e.name });
+  };
 
   const update = (exerciseIndex: number, setIndex: number, change: Partial<ActiveSet>) => {
     if (!active) return;
@@ -222,7 +236,24 @@ export default function WorkoutScreen() {
         <View key={`${e.name}-${ei}`} style={[styles.exercise, { backgroundColor: pastels[ei % pastels.length] }]}>
           <View style={styles.exerciseHead}>
             <Text style={[styles.exerciseName, styles.fill]}>{e.name}</Text>
-            <Link href={{ pathname: '/exercise', params: { day: active.planDayId, index: String(ei), name: e.name } }} asChild>
+            {!e.timed && (
+              <Pressable
+                onPress={() => setAltOpen(altOpen === ei ? null : ei)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: altOpen === ei }}
+                style={styles.guideButton}
+              >
+                <Text style={styles.guideText}>{altOpen === ei ? tr.alternatives.swapHide : tr.alternatives.swap}</Text>
+              </Pressable>
+            )}
+            <Link
+              href={{
+                pathname: '/exercise',
+                // En byttet øvelse findes på navnet – ikke på planens plads.
+                params: e.ref ? { name: e.name } : { day: active.planDayId, index: String(ei), name: e.name },
+              }}
+              asChild
+            >
               <Pressable accessibilityRole="button" accessibilityLabel={tr.exercise.guideA11y(e.name)} style={styles.guideButton}>
                 <Text style={styles.guideText}>{tr.exercise.seeGuide} ›</Text>
               </Pressable>
@@ -236,6 +267,22 @@ export default function WorkoutScreen() {
             </Text>
           )}
           {e.note && <Text style={styles.note}>{e.note}</Text>}
+          {altOpen === ei && (
+            <View style={styles.altBox}>
+              <Text style={styles.muted}>{tr.alternatives.hint}</Text>
+              <Alternatives
+                list={(() => {
+                  const lib = libraryFor(ei);
+                  return lib ? alternativesFor(lib) : [];
+                })()}
+                actionLabel={tr.alternatives.use}
+                onPick={(alt) => {
+                  setActive(swapExercise(active, ei, { name: alt.name, ref: alt.id }));
+                  setAltOpen(null);
+                }}
+              />
+            </View>
+          )}
 
           {e.sets.map((s, si) =>
             e.timed ? (
@@ -400,6 +447,7 @@ function Stepper({ label, value, onChange, min, max }: { label: string; value: n
 }
 
 const styles = StyleSheet.create({
+  altBox: { gap: 6, backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: 12, padding: 10 },
   fill: { flex: 1 },
   customCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm, ...shadow },
   nameInput: {
