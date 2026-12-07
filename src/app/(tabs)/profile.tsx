@@ -35,6 +35,7 @@ import { validateProfile } from '@/lib/profile-validation';
 import { computeBadges, type Badge } from '@/lib/streak';
 import { addDays } from '@/lib/training/calendar';
 import { buildReport } from '@/lib/training/report';
+import { Icon } from '@/components/ui/Icon';
 
 const t = tr.profileScreen;
 
@@ -157,7 +158,9 @@ export default function ProfileTab() {
 
       <Link href="/feedback" asChild>
         <Pressable accessibilityRole="button" accessibilityLabel={tr.feedback.title} style={styles.privacyCard}>
-          <Text style={styles.privacyIcon}>💬</Text>
+          <View style={styles.iconBox}>
+            <Icon name="feedback" size={22} />
+          </View>
           <View style={styles.flex}>
             <Text style={styles.aiTitle}>{tr.feedback.title}</Text>
             <Text style={styles.muted}>{tr.feedback.profileHint}</Text>
@@ -246,6 +249,7 @@ function HeroStat({ value, label, accent = false }: { value: string; label: stri
 
 
 const styles = StyleSheet.create({
+  iconBox: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.lavender, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
   hero: { backgroundColor: colors.ink, borderRadius: radius.lg, padding: 18, gap: 14 },
   heroHead: { flexDirection: 'row', alignItems: 'center', gap: 14 },

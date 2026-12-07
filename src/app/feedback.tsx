@@ -4,6 +4,7 @@ import { ActivityIndicator, Linking, Pressable, StyleSheet, TextInput, View } fr
 
 import { AiAvatar } from '@/components/AiAvatar';
 import { Button } from '@/components/ui/Button';
+import { Icon } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
@@ -73,6 +74,7 @@ export default function FeedbackScreen() {
             accessibilityState={{ checked: kind === k }}
             style={[styles.kind, kind === k && styles.kindOn]}
           >
+            <Icon name={k} size={18} color={kind === k ? '#FFFFFF' : colors.accentDark} />
             <Text style={[styles.kindText, kind === k && styles.kindTextOn]}>{t.kinds[k]}</Text>
           </Pressable>
         ))}
@@ -127,7 +129,7 @@ export default function FeedbackScreen() {
 const styles = StyleSheet.create({
   intro: { fontSize: 14, lineHeight: 20, color: colors.textMuted },
   kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  kind: { minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: colors.border, justifyContent: 'center', backgroundColor: colors.card },
+  kind: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: colors.border, justifyContent: 'center', backgroundColor: colors.card },
   kindOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   kindText: { fontSize: 14, fontWeight: '600', color: colors.text },
   kindTextOn: { color: '#FFFFFF' },
