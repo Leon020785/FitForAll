@@ -75,8 +75,12 @@ export default function ProfileTab() {
       <View style={styles.hero}>
         <View style={styles.heroHead}>
           <Link href="/profile-identity" asChild>
-            <Pressable accessibilityRole="button" accessibilityLabel={tr.identity.editA11y}>
+            <Pressable accessibilityRole="button" accessibilityLabel={tr.identity.editA11y} hitSlop={6}>
               <ProfileAvatar identity={identity} size={56} />
+              {/* Lille kamera-mærke, så man kan se, at billedet kan ændres. */}
+              <View style={styles.avatarBadge}>
+                <Icon name="camera" size={12} color="#FFFFFF" />
+              </View>
             </Pressable>
           </Link>
           <View style={styles.flex}>
@@ -322,4 +326,5 @@ const styles = StyleSheet.create({
   coachingCard: { backgroundColor: colors.mint },
   trainerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md },
   chevron: { fontSize: 24, fontWeight: '600', color: colors.accentDark },
+  avatarBadge: { position: 'absolute', right: -4, bottom: -4, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
 });
