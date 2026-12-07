@@ -747,6 +747,25 @@ export const sv: Strings = {
     sleepSaved: (hm: string) => `Sömn sparad: ${hm}`,
     editPlan: 'Öppna kostschemat och ändra det',
   },
+  whatsNew: {
+    eyebrow: 'NYTT I FITFORALL',
+    tryIt: 'Testa',
+    close: 'Stäng',
+    next: 'Nästa',
+    counter: (n: number, total: number) => `${n} av ${total}`,
+    profileRow: 'Nyheter',
+    profileHint: 'Se vad som är nytt i appen.',
+    items: {
+      'coach-actions': {
+        title: 'Coachen kan nu göra det åt dig',
+        text: 'Skriv t.ex. "lägg till min lunch", "radera det dubbla passet" eller "jag har druckit en halv liter vatten". Coachen förbereder ändringen och du godkänner med ett tryck.',
+      },
+      family: {
+        title: 'Träna tillsammans med familj och vänner',
+        text: 'Följ varandras turer och träning, peppa varandra och skicka en utmaning: "Ska vi cykla den här turen tillsammans på lördag?". Du väljer själv vad de andra får se.',
+      },
+    },
+  },
   feedback: {
     title: 'Hjälp och feedback',
     profileRow: 'Hjälp och feedback',

@@ -753,6 +753,25 @@ export const da = {
     sleepSaved: (hm: string) => `Søvn gemt: ${hm}`,
     editPlan: 'Åbn kostplanen og ret den',
   },
+  whatsNew: {
+    eyebrow: 'NYT I FITFORALL',
+    tryIt: 'Prøv det',
+    close: 'Luk',
+    next: 'Næste',
+    counter: (n: number, total: number) => `${n} af ${total}`,
+    profileRow: 'Nyheder',
+    profileHint: 'Se, hvad der er nyt i appen.',
+    items: {
+      'coach-actions': {
+        title: 'Coachen kan nu gøre det for dig',
+        text: 'Skriv fx "tilføj min frokost", "slet den dobbelte træning" eller "jeg har drukket en halv liter vand". Coachen laver ændringen klar, og du godkender med ét tryk.',
+      },
+      family: {
+        title: 'Træn sammen med familie og venner',
+        text: 'Følg hinandens ture og træning, hep på hinanden, og send en udfordring: "Lad os cykle den her tur sammen lørdag". Du vælger selv, hvad de andre må se.',
+      },
+    },
+  },
   feedback: {
     title: 'Hjælp og feedback',
     profileRow: 'Hjælp og feedback',
