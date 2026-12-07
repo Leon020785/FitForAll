@@ -13,7 +13,8 @@
       "bundleIdentifier": "dk.leonlorenzen.fitforall",
       "supportsTablet": false,
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "android": {
@@ -35,14 +36,28 @@
       [
         "expo-localization",
         {
-          "supportsRTL": true
+          "supportsRTL": true,
+          "supportedLocales": {
+            "ios": [
+              "en",
+              "da",
+              "sv",
+              "ar"
+            ],
+            "android": [
+              "en",
+              "da",
+              "sv",
+              "ar"
+            ]
+          }
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "FitForAll bruger dine billeder, så din AI-coach kan vurdere, hvor meget du har spist.",
-          "cameraPermission": "FitForAll bruger kameraet, så du kan tage et billede af din mad til din AI-coach."
+          "photosPermission": "FitForAll uses the photos you choose – for example of your meal or a screenshot from your watch – so your AI coach can help you, or so you can share them with your trainer.",
+          "cameraPermission": "FitForAll uses the camera when you choose to take a photo – for example of your meal, a training machine or a treadmill display – so your AI coach can help you. Progress photos stay on your phone."
         }
       ],
       [
@@ -53,26 +68,33 @@
           "imageWidth": 220
         }
       ],
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "FitForAll bruger din position, mens du optager en tur, så den kan måle distance og tempo. Ruten gemmes kun på din telefon.",
-          "locationAlwaysAndWhenInUsePermission": "Vælg \"Tillad altid\", hvis turen skal optages videre, når telefonen er låst. FitForAll bruger kun din position, mens du optager en tur, og ruten gemmes kun på din telefon.",
-          "isIosBackgroundLocationEnabled": true
+          "locationWhenInUsePermission": "FitForAll uses your location while you record a walk, run or bike ride to measure distance and pace. The route is only stored on your phone.",
+          "locationAlwaysAndWhenInUsePermission": "FitForAll uses your location only while you record a route, so it can keep recording when the phone is locked. The route is only stored on your phone.",
+          "isIosBackgroundLocationEnabled": true,
+          "locationAlwaysPermission": "FitForAll uses your location only while you record a route, so it can keep recording when the phone is locked. The route is only stored on your phone.",
+          "locationFullAccuracyPermission": "FitForAll needs your precise location to measure distance and pace correctly while you record a route."
         }
       ],
       [
         "expo-sensors",
         {
-          "motionPermission": "FitForAll tæller dine skridt for at vise dagens forbrænding. Tallet bliver på telefonen."
+          "motionPermission": "FitForAll counts your steps to show today's calorie burn. The number stays on your phone."
         }
       ],
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "FitForAll læser din søvn fra Sundhed, så du kan se den i appen. Tallet bliver på telefonen og sendes ikke til AI'en.",
-          "NSHealthUpdateUsageDescription": "FitForAll gemmer ikke noget i Sundhed. Appen læser kun din søvn, og tallet bliver på telefonen.",
+          "NSHealthShareUsageDescription": "FitForAll reads your sleep from the Health app so you can see it in the app. The data stays on your phone and is never sent to the AI.",
+          "NSHealthUpdateUsageDescription": "FitForAll does not save anything to the Health app. It only reads your sleep, and the data stays on your phone.",
           "background": false
         }
       ],
@@ -80,8 +102,8 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "FitForAll bruger mikrofonen, når du trykker på 🎙 i chatten, så du kan tale i stedet for at skrive.",
-          "speechRecognitionPermission": "FitForAll laver din tale om til tekst, så du kan skrive til coachen uden tastatur."
+          "microphonePermission": "FitForAll uses the microphone when you tap the microphone button in the chat, so you can talk instead of typing. The audio is not stored.",
+          "speechRecognitionPermission": "FitForAll turns your speech into text so you can write to your coach without the keyboard. When possible this happens on your phone; otherwise Apple processes it."
         }
       ]
     ],
@@ -99,6 +121,11 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
+    },
+    "locales": {
+      "da": "./locales/ios/da.json",
+      "sv": "./locales/ios/sv.json",
+      "ar": "./locales/ios/ar.json"
     }
   }
 }
