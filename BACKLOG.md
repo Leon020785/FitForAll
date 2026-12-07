@@ -3,7 +3,7 @@
 Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg ud, når det er lavet.
 
 ## Idéer (Leon, 7. dec.) – ikke besluttet rækkefølge
-- **Fejl og feedback i Profil:** "Rapportér en fejl" og "Giv feedback". AI hjælper med at skrive beskeden, som sendes til fitforallapp.support@gmail.com via brugerens egen mail (ingen server). Ved nedbrud: fejlskærmen tilbyder at sende en fejlrapport. Trænere kan skrive ønsker samme vej.
+- ~~**Fejl og feedback i Profil:** "Rapportér en fejl" og "Giv feedback". AI hjælper med at skrive beskeden, som sendes til fitforallapp.support@gmail.com via brugerens egen mail (ingen server). Ved nedbrud: fejlskærmen tilbyder at sende en fejlrapport. Trænere kan skrive ønsker samme vej.~~ ✅
 - **Skift design i Profil:** et ekstra tema (fx mørkt med store tal, som Leon's eksempler), valgt under Profil. Kræver at farver flyttes fra faste konstanter til et tema.
 - **Atletprofil og deling:** del et billede af træning/tur/rekord med FitForAll-logo og app-navn til Instagram, TikTok, Facebook (brugerens eget valg via telefonens del-menu). Senere: optag dig selv med tal og logo i videoen.
 - **Billeder i appen:** flere billeder på træningskort (licensfri, fx Unsplash som i velkomstskærmen). Øvelsesbilleder kun med klar licens.
