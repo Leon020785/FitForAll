@@ -1388,6 +1388,10 @@ export const da = {
     readMore: "Læs mere om sikkerhed ›",
   },
   profileEdit: {
+    save: 'Gem profil',
+    saved: 'Profilen er gemt',
+    sexRequired: 'Vælg dit køn',
+    fixFields: 'Udfyld de røde felter, så kan profilen gemmes.',
     title: 'Udfyld selv',
     toPlan: 'Videre til kostplan',
   },

@@ -1386,6 +1386,10 @@ export const ar: Strings = {
     readMore: "اقرأ المزيد عن الأمان ›",
   },
   profileEdit: {
+    save: 'احفظ الملف الشخصي',
+    saved: 'تم حفظ الملف الشخصي',
+    sexRequired: 'اختر جنسك',
+    fixFields: 'املأ الحقول الحمراء حتى يمكن حفظ الملف الشخصي.',
     title: 'املأ بنفسك',
     toPlan: 'تابع إلى خطة الوجبات',
   },

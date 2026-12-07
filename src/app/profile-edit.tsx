@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 
 import { ProfileForm } from '@/components/ProfileForm';
@@ -16,6 +17,18 @@ import { validateProfile } from '@/lib/profile-validation';
 export default function ProfileEditScreen() {
   const { values, setValues, activity, setActivity } = useProfile();
   const result = validateProfile(values);
+  const [showErrors, setShowErrors] = useState(false);
+
+  // Profilen gemmes allerede ved hver ændring (ProfilePersistence). "Gem" bekræfter og går tilbage –
+  // eller viser, hvilke felter der mangler.
+  const save = () => {
+    if (!result.ok) {
+      setShowErrors(true);
+      return;
+    }
+    if (router.canGoBack()) router.back();
+    else router.navigate('/profile');
+  };
 
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -26,6 +39,7 @@ export default function ProfileEditScreen() {
           activity={activity}
           onActivityChange={setActivity}
           errors={result.ok ? {} : result.errors}
+          showAllErrors={showErrors}
         />
         {result.ok ? (
           <>
@@ -34,10 +48,16 @@ export default function ProfileEditScreen() {
             ) : (
               <TdeeCard body={result.body} activity={activity} />
             )}
-            <Button label={tr.profileEdit.toPlan} onPress={() => router.navigate('/plan')} />
+            <Button label={tr.profileEdit.save} icon="check" onPress={save} />
+            <Button label={tr.profileEdit.toPlan} variant="light" onPress={() => router.navigate('/plan')} />
           </>
         ) : (
-          <Text style={styles.hint}>{tr.profile.fillInHint}</Text>
+          <>
+            <Text style={[styles.hint, showErrors && styles.hintError]}>
+              {showErrors ? tr.profileEdit.fixFields : tr.profile.fillInHint}
+            </Text>
+            <Button label={tr.profileEdit.save} icon="check" onPress={save} />
+          </>
         )}
       </Screen>
     </KeyboardAvoidingView>
@@ -48,4 +68,5 @@ const styles = StyleSheet.create({
   youth: { fontSize: 15, lineHeight: 22, color: colors.text, backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md },
   fill: { flex: 1 },
   hint: { fontSize: 15, color: colors.textMuted },
+  hintError: { color: colors.error, fontWeight: '600' },
 });

@@ -16,6 +16,8 @@ import {
 interface Props {
   values: ProfileFormValues;
   onChange: (values: ProfileFormValues) => void;
+  /** Vis alle fejl med det samme (fx når brugeren trykker "Gem"). */
+  showAllErrors?: boolean;
   activity: ActivityLevel;
   onActivityChange: (activity: ActivityLevel) => void;
   errors: Partial<Record<ProfileField, ProfileErrorCode>>;
@@ -25,13 +27,13 @@ const t = tr.profile;
 const ACTIVITY_LEVELS = Object.keys(ACTIVITY_FACTORS) as ActivityLevel[];
 
 /** Profilformular med skrift (US-03a). Validering sker i lib/profile-validation. */
-export function ProfileForm({ values, onChange, activity, onActivityChange, errors }: Props) {
+export function ProfileForm({ values, onChange, activity, onActivityChange, errors, showAllErrors }: Props) {
   // Fejl vises først, når brugeren har forladt et felt – ikke mens man skriver første tegn.
   const [touched, setTouched] = useState<Partial<Record<ProfileField, boolean>>>({});
 
   const errorText = (field: 'age' | 'height' | 'weight'): string | null => {
     const code = errors[field];
-    if (!code || !touched[field]) return null;
+    if (!code || !(touched[field] || showAllErrors)) return null;
     if (code === 'outOfRange') {
       const { min, max } = PROFILE_LIMITS[field];
       return t.errors.outOfRange(min, max);
@@ -87,6 +89,7 @@ export function ProfileForm({ values, onChange, activity, onActivityChange, erro
             chip(values.sex === o.value, o.label, () => onChange({ ...values, sex: o.value })),
           )}
         </View>
+        {showAllErrors && errors.sex && <Text style={styles.error}>{tr.profileEdit.sexRequired}</Text>}
       </View>
 
       {numberField('age', t.age)}
