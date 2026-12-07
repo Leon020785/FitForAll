@@ -102,7 +102,7 @@ export function chatActionsPrompt(hasMealPlan: boolean): string[] {
     `- Vand drukket: [[water:ml]], fx [[water:500]] (${WATER_MIN_ML}–${WATER_MAX_ML} ml).`,
     '- Nattens søvn: [[sleep:minutter]], fx 7 t 30 min = [[sleep:450]].',
     hasMealPlan
-      ? '- Ændring af kostplanen: [[plan-edit:kort beskrivelse af ønsket]]. Appen åbner kostplan-chatten med ønsket udfyldt.'
+      ? '- Ændring af kostplanen: [[plan-edit:ønsket]]. Skriv ønsket færdigt og præcist (retter, mængder i gram, tidspunkter), for appen sender det straks til kostplan-chatten, som laver planen om.'
       : '- Brugeren har ingen kostplan endnu; foreslå at lave en, hvis det er relevant.',
     'Brug kun koderne, når brugeren selv beder om at logge, rette, tilføje eller slette. Er du i tvivl om, hvad de mener, så spørg først.',
   ];

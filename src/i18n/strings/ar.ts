@@ -749,7 +749,7 @@ export const ar: Strings = {
     waterAdded: (liters: string) => `تمت إضافة ${liters} ل ماء`,
     saveSleep: (hm: string) => `احفظ النوم: ${hm}`,
     sleepSaved: (hm: string) => `تم حفظ النوم: ${hm}`,
-    editPlan: 'افتح خطة الطعام وعدّلها',
+    editPlan: 'أضفه إلى خطة الطعام',
   },
   whatsNew: {
     eyebrow: 'جديد في FitForAll',

@@ -156,11 +156,13 @@ const TRAINING_PLAN_HREF = { pathname: '/training', params: { view: 'plan' } } a
  * Med ?mode=log fortæller brugeren, hvad de har spist, og gemmer det i "Spist i dag" (US-14).
  */
 export default function CoachScreen() {
-  const { mode, photo: photoParam, q, client: clientParam, view: viewParam, adjust } = useLocalSearchParams<{
+  const { mode, photo: photoParam, q, send: sendParam, client: clientParam, view: viewParam, adjust } = useLocalSearchParams<{
     mode?: string;
     adjust?: string;
     photo?: string;
     q?: string;
+    /** "1" = send q med det samme (fx fra en knap i chatten). */
+    send?: string;
     client?: string;
     view?: string;
   }>();
@@ -297,9 +299,18 @@ export default function CoachScreen() {
   // Forudfyldt spørgsmål, fx "Hvordan laver jeg bænkpres rigtigt?" fra en øvelses-guide.
   useEffect(() => {
     if (!q) return;
+    // Fra en knap i chatten ("Ret kostplanen"): send med det samme, når AI-forbindelsen er klar.
+    if (sendParam === '1') {
+      if (!connection) return;
+      router.setParams({ q: undefined, send: undefined });
+      send(q);
+      return;
+    }
     setInput(q);
     router.setParams({ q: undefined });
-  }, [q]);
+    // send ændrer sig ved hver render; vi vil kun reagere på nye parametre og forbindelsen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, sendParam, connection]);
 
   useFocusEffect(
     useCallback(() => {
@@ -860,7 +871,7 @@ export default function CoachScreen() {
                   label={tr.chatActions.editPlan}
                   icon="edit"
                   variant="outline"
-                  onPress={() => router.push({ pathname: '/coach', params: { mode: 'plan', q: item.planEditSuggestion } })}
+                  onPress={() => router.push({ pathname: '/coach', params: { mode: 'plan', q: item.planEditSuggestion, send: '1' } })}
                 />
               )}
 
