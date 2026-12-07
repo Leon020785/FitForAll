@@ -79,6 +79,8 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
   - Kun kode/tekst/design (JavaScript): `npx eas-cli update --branch production --message "..."` – brugerne får det næste gang appen åbnes, ingen Apple-godkendelse. Kun til rettelser og små forbedringer (Apple tillader det, så længe appens formål ikke ændres).
   - Nyt native (nye tilladelser, nye pakker med native kode, app.json-plugins): ny build + `eas submit` + Apple-godkendelse (typisk 1–2 dage). Hæv `version` i app.json (fx 1.0.1).
 
+**Navn i App Store:** der findes allerede en app ved navn "FitForAll" (Sibo Avance SAS, Colombia). Apple godkendte vores navn, men gør os tydelige med undertitel/ikon, fx "FitForAll – AI-træner og kost".
+
 **TestFlight (test på egen iPhone)**
 - Opret appen i App Store Connect: navn, primært sprog, bundle ID `dk.leonlorenzen.fitforall`, SKU.
 - Tilføj appens `ascAppId` + API-nøgle i `eas.json` under `submit.production.ios` (sti til nøglen, ikke selve nøglen).
