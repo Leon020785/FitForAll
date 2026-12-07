@@ -85,7 +85,8 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
 - Opret appen i App Store Connect: navn, primært sprog, bundle ID `dk.leonlorenzen.fitforall`, SKU.
 - Tilføj appens `ascAppId` + API-nøgle i `eas.json` under `submit.production.ios` (sti til nøglen, ikke selve nøglen).
 - `eas submit` → TestFlight → installér via TestFlight-appen.
-- Test det, der kræver rigtig build: Apple Sundhed (søvn), låseskærm (Live Activity), GPS i baggrunden, tale til coachen, fejlrapport/feedback-mail.
+- ~~Build 3 i TestFlight (7. dec.).~~ ✅ Testet og virker: låseskærm (Live Activity), tale med ét tryk, skridt, feedback/fejlrapport-mail, profilbillede med kamera.
+- Mangler at teste: søvn fra Apple Sundhed (tilladelse virker – tjek at nattens søvn vises, kræver søvndata i Sundhed fra ur eller søvnplan), GPS-rute med låst skærm på en rigtig tur.
 
 **App Store Connect – udfyld før indsendelse**
 - Tekster, nøgleord, beskrivelse (klar i App Store-dokumentet, rev 23).
