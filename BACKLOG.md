@@ -68,7 +68,7 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
 - ~~Første iOS-build (production) 7. dec., sendt til TestFlight.~~ ✅
 - **Ny build før indsendelse:** build nr. 2 blev lavet uden "channel", så den kan ikke få opdateringer over nettet (`eas update`). `channel: production` er nu sat i eas.json – næste build har den.
 - **Sådan opdaterer vi efter lancering:**
-  - Kun kode/tekst/design (JavaScript): `npx eas-cli update --branch production --message "..."` – brugerne får det næste gang appen åbnes, ingen Apple-godkendelse. Kun til rettelser og små forbedringer (Apples regel 3.3.1 / 4.7).
+  - Kun kode/tekst/design (JavaScript): `npx eas-cli update --branch production --message "..."` – brugerne får det næste gang appen åbnes, ingen Apple-godkendelse. Kun til rettelser og små forbedringer (Apple tillader det, så længe appens formål ikke ændres).
   - Nyt native (nye tilladelser, nye pakker med native kode, app.json-plugins): ny build + `eas submit` + Apple-godkendelse (typisk 1–2 dage). Hæv `version` i app.json (fx 1.0.1).
 
 **TestFlight (test på egen iPhone)**
