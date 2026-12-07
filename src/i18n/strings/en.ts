@@ -734,6 +734,10 @@ export const en: Strings = {
     failed: 'Speech could not be recognised. Try again, or type instead.',
     denied: 'FitForAll does not have access to the microphone. Allow access in Settings.',
   },
+  workoutFix: {
+    button: (name: string, from: number, to: number) => `✏️ Fix ${name}: ${from} → ${to} min`,
+    done: (name: string, min: number) => `${name} changed to ${min} min`,
+  },
   foodLog: {
     switchPlan: 'My plan',
     switchLog: 'Eaten today',

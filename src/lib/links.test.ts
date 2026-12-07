@@ -30,3 +30,17 @@ describe('splitLinks', () => {
     expect(parts.filter((p) => p.kind === 'link').map((p) => p.text)).toEqual(['https://a.dk', 'https://b.dk']);
   });
 });
+
+describe('splitBold', () => {
+  const { splitBold } = jest.requireActual('./links') as typeof import('./links');
+  it('finder fed tekst', () => {
+    expect(splitBold('Varede **70 min**. Godt')).toEqual([
+      { text: 'Varede ', bold: false },
+      { text: '70 min', bold: true },
+      { text: '. Godt', bold: false },
+    ]);
+  });
+  it('fjerner enlige stjerner', () => {
+    expect(splitBold('Hej **verden')).toEqual([{ text: 'Hej verden', bold: false }]);
+  });
+});

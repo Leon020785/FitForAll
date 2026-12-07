@@ -734,6 +734,10 @@ export const sv: Strings = {
     failed: 'Talet kunde inte kännas igen. Försök igen eller skriv i stället.',
     denied: 'FitForAll har inte åtkomst till mikrofonen. Ge åtkomst i Inställningar.',
   },
+  workoutFix: {
+    button: (name: string, from: number, to: number) => `✏️ Ändra ${name}: ${from} → ${to} min`,
+    done: (name: string, min: number) => `${name} är ändrad till ${min} min`,
+  },
   foodLog: {
     switchPlan: 'Mitt schema',
     switchLog: 'Ätit i dag',

@@ -79,7 +79,7 @@ import { energyTarget } from '@/lib/energy';
 import { sumEntries, type FoodItem } from '@/lib/food-log/food-log';
 import { pickFoodPhoto, type FoodPhoto } from '@/lib/food-photo';
 import { nextPlanDay, type PlanDay, type TrainingPlan } from '@/lib/training/plan';
-import { sumBurned, totalVolume, workoutKcal, type Workout } from '@/lib/training/training';
+import { sumBurned, totalVolume, workoutKcal, type Workout, type WorkoutEntry } from '@/lib/training/training';
 import { formatNumber, getNumberLocale, roundKcal } from '@/lib/format';
 import { validateProfile, type ProfileFormValues } from '@/lib/profile-validation';
 import { useMealEating } from '@/hooks/useMealEating';
@@ -87,6 +87,7 @@ import { buildAdjustDayInstruction, mergeAdjustedPlan } from '@/lib/macro-check'
 import { addToPlanDay, exerciseSuggestPrompt, extractExerciseTags, type ExerciseSuggestion } from '@/lib/ai/exercise-suggest';
 import { addCustomExercise } from '@/lib/training/active';
 import { useVoiceInput } from '@/hooks/useVoiceInput';
+import { applyWorkoutFix, extractWorkoutFixes, workoutFixPrompt, type WorkoutFix } from '@/lib/ai/workout-fix';
 
 /** Coach-fanens tre visninger. */
 type CoachView = 'ai' | 'trainer' | 'clients';
@@ -116,6 +117,9 @@ type UiMessage = ChatMessage & {
   /** Øvelser, coachen foreslår ([[exercise:…]]), og hvor de er tilføjet. */
   exerciseSuggestions?: ExerciseSuggestion[];
   exercisesAdded?: string[];
+  /** Rettelse af en træning ([[workout-fix:…]]). */
+  workoutFixes?: WorkoutFix[];
+  workoutFixed?: string[];
   /** Lokal sti til et madfoto, der blev sendt med (kun til visning). */
   imageUri?: string;
 };
@@ -190,7 +194,10 @@ export default function CoachScreen() {
     revision,
     active: activeWorkout,
     setActive: setActiveWorkout,
+    updateWorkout,
   } = useTraining();
+  // De seneste træninger med id – coachen kan foreslå at rette en af dem.
+  const fixableRef = useRef<WorkoutEntry[]>([]);
   const normalMode = !planMode && !logMode && !trainingMode && !trainingPlanMode && !bodyMode && !trainerMode;
 
   // Coach-fanen samler al hjælp: AI-coach, din træner og (for trænere) klienter.
@@ -338,6 +345,7 @@ export default function CoachScreen() {
         eatingTimes,
       });
       const supp = await loadSupplements();
+      fixableRef.current = await loadRange(addDays(todayKey(), -7), todayKey()).catch(() => []);
       const sleepMin = await getSleepForCoach();
       if (sleepMin !== null) {
         const sm = splitMinutes(sleepMin);
@@ -377,6 +385,7 @@ export default function CoachScreen() {
             ...featurePromptLines({ minor, hasAi: true, hasMealPlan: plan !== null }),
             ...(minor ? [] : SUPPLEMENT_PROMPT),
             ...exerciseSuggestPrompt(activeWorkout?.dayName ?? null, trainingPlan?.days.map((d) => d.name) ?? []),
+            ...workoutFixPrompt(fixableRef.current),
             ...(supp.shareWithAi ? [describeSupplements(supp.list, supp.taken)] : []),
           ].join('\n');
 
@@ -450,11 +459,13 @@ export default function CoachScreen() {
         // Under 18 foreslår coachen ikke tilskud – koder fjernes alligevel fra teksten.
         const supps = extractSupplementTags(result.text);
         const exercises = extractExerciseTags(supps.text);
+        const fixes = extractWorkoutFixes(exercises.text, fixableRef.current.map((w) => w.id));
         setMessages([
           ...history,
           {
             role: 'assistant',
-            content: exercises.text,
+            content: fixes.text,
+            workoutFixes: fixes.fixes.length > 0 ? fixes.fixes : undefined,
             exerciseSuggestions: exercises.suggestions.length > 0 ? exercises.suggestions : undefined,
             feature: result.feature ?? undefined,
             supplementSuggestions: !minor && supps.suggestions.length > 0 ? supps.suggestions : undefined,
@@ -767,6 +778,28 @@ export default function CoachScreen() {
                   />
                 ),
               )}
+
+              {item.workoutFixes?.map((fix) => {
+                const entry = fixableRef.current.find((w) => w.id === fix.id);
+                if (!entry) return null;
+                return item.workoutFixed?.includes(fix.id) ? (
+                  <Text key={fix.id} style={styles.addedText}>
+                    ✓ {tr.workoutFix.done(entry.name, fix.minutes)}
+                  </Text>
+                ) : (
+                  <Button
+                    key={fix.id}
+                    label={tr.workoutFix.button(entry.name, entry.minutes, fix.minutes)}
+                    variant="outline"
+                    onPress={async () => {
+                      await updateWorkout(applyWorkoutFix(entry, fix.minutes));
+                      setMessages((prev) =>
+                        prev.map((m, i) => (i === index ? { ...m, workoutFixed: [...(m.workoutFixed ?? []), fix.id] } : m)),
+                      );
+                    }}
+                  />
+                );
+              })}
 
               {item.exerciseSuggestions?.map((sug) => {
                 const markAdded = (key: string) =>

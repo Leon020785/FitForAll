@@ -34,3 +34,20 @@ export function splitLinks(text: string): TextPart[] {
   if (last < text.length) parts.push({ kind: 'text', text: text.slice(last) });
   return parts;
 }
+
+/**
+ * **fed** tekst fra AI'en (markdown) → stykker med bold-markering.
+ * Enlige stjerner, der ikke danner et par, fjernes, så de ikke ses i chatten.
+ */
+export function splitBold(text: string): { text: string; bold: boolean }[] {
+  const out: { text: string; bold: boolean }[] = [];
+  const re = /\*\*([^*]+?)\*\*/g;
+  let last = 0;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    if (m.index > last) out.push({ text: text.slice(last, m.index), bold: false });
+    out.push({ text: m[1], bold: true });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push({ text: text.slice(last), bold: false });
+  return out.map((p) => (p.bold ? p : { ...p, text: p.text.replace(/\*\*/g, '') })).filter((p) => p.text !== '');
+}

@@ -738,6 +738,10 @@ export const ar: Strings = {
     failed: 'تعذّر التعرّف على الكلام. حاول مرة أخرى أو اكتب بدلًا من ذلك.',
     denied: 'لا يملك FitForAll إذنًا للميكروفون. امنح الإذن من الإعدادات.',
   },
+  workoutFix: {
+    button: (name: string, from: number, to: number) => `✏️ صحّح ${name}: ${from} → ${to} د`,
+    done: (name: string, min: number) => `تم تصحيح ${name} إلى ${min} د`,
+  },
   foodLog: {
     switchPlan: 'خطتي',
     switchLog: 'أكلت اليوم',
