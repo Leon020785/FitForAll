@@ -76,7 +76,14 @@
           "background": false
         }
       ],
-      "expo-widgets"
+      "expo-widgets",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "FitForAll bruger mikrofonen, når du trykker på 🎙 i chatten, så du kan tale i stedet for at skrive.",
+          "speechRecognitionPermission": "FitForAll laver din tale om til tekst, så du kan skrive til coachen uden tastatur."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

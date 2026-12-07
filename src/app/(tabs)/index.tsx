@@ -8,6 +8,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { Button } from '@/components/ui/Button';
 import { AiAvatar } from '@/components/AiAvatar';
 import { isMinor } from '@/lib/age';
+import { AdjustDayCard } from '@/components/AdjustDayCard';
 import { DiscoverCard } from '@/components/DiscoverCard';
 import { StepsCard } from '@/components/StepsCard';
 import { SleepCard } from '@/components/SleepCard';
@@ -113,7 +114,9 @@ export default function HomeScreen() {
           </View>
           <MacroSummary totals={eaten} />
         </View>
-      ) : minor ? (
+      ) : null}
+      {target !== null && <AdjustDayCard eaten={eaten} hasAi={hasAi} />}
+      {target !== null ? null : minor ? (
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{tr.youth.title}</Text>
           <RingStat color={colors.ringStart} label={t.eaten} value={formatNumber(eaten.kcal)} extra="kcal" />

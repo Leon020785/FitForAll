@@ -23,6 +23,8 @@ export interface ActiveExercise {
   last?: string;
   /** Tidsbaseret (fx løbetur): kun afkrydsning, ingen kg. */
   timed?: boolean;
+  /** Id i øvelsesbiblioteket, når øvelsen er byttet til et alternativ. */
+  ref?: string;
   sets: ActiveSet[];
 }
 
@@ -97,6 +99,8 @@ export interface CustomExerciseInput {
   sets: number;
   /** Minutter pr. sæt, når timed. */
   minutes?: number;
+  /** Mål for gentagelser, fx "8-10" (fra coachen). */
+  reps?: string;
 }
 
 /**
@@ -118,11 +122,28 @@ export function addCustomExercise(active: ActiveWorkout, input: CustomExerciseIn
       }
     : {
         name,
-        targetReps: '',
+        targetReps: (input.reps ?? '').trim().slice(0, 20),
         restSec: 90,
         sets: Array.from({ length: sets }, () => ({ reps: '', kg: '', done: false })),
       };
   return { ...active, exercises: [...active.exercises, exercise] };
+}
+
+/**
+ * Byt en øvelse til et alternativ (fx når maskinen er optaget). Sæt, der allerede er lavet,
+ * beholdes; kg ryddes på resten, fordi en anden øvelse sjældent tager samme vægt.
+ */
+export function swapExercise(active: ActiveWorkout, index: number, alt: { name: string; ref: string }): ActiveWorkout {
+  const ex = active.exercises[index];
+  if (!ex || ex.timed) return active;
+  const swapped: ActiveExercise = {
+    ...ex,
+    name: alt.name.slice(0, 60),
+    ref: alt.ref,
+    last: undefined,
+    sets: ex.sets.map((s) => (s.done ? s : { ...s, kg: '' })),
+  };
+  return { ...active, exercises: active.exercises.map((e, i) => (i === index ? swapped : e)) };
 }
 
 /** Varighed i hele minutter (mindst 1). */

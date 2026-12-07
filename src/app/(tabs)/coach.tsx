@@ -82,6 +82,11 @@ import { nextPlanDay, type PlanDay, type TrainingPlan } from '@/lib/training/pla
 import { sumBurned, totalVolume, workoutKcal, type Workout } from '@/lib/training/training';
 import { formatNumber, getNumberLocale, roundKcal } from '@/lib/format';
 import { validateProfile, type ProfileFormValues } from '@/lib/profile-validation';
+import { useMealEating } from '@/hooks/useMealEating';
+import { buildAdjustDayInstruction, mergeAdjustedPlan } from '@/lib/macro-check';
+import { addToPlanDay, exerciseSuggestPrompt, extractExerciseTags, type ExerciseSuggestion } from '@/lib/ai/exercise-suggest';
+import { addCustomExercise } from '@/lib/training/active';
+import { useVoiceInput } from '@/hooks/useVoiceInput';
 
 /** Coach-fanens tre visninger. */
 type CoachView = 'ai' | 'trainer' | 'clients';
@@ -108,6 +113,9 @@ type UiMessage = ChatMessage & {
   /** Vitaminer, som coachen foreslår ([[supplement:…]]). */
   supplementSuggestions?: { name: string; amount: string; time: SupplementTime }[];
   supplementsAdded?: string[];
+  /** Øvelser, coachen foreslår ([[exercise:…]]), og hvor de er tilføjet. */
+  exerciseSuggestions?: ExerciseSuggestion[];
+  exercisesAdded?: string[];
   /** Lokal sti til et madfoto, der blev sendt med (kun til visning). */
   imageUri?: string;
 };
@@ -134,8 +142,9 @@ const TRAINING_PLAN_HREF = { pathname: '/training', params: { view: 'plan' } } a
  * Med ?mode=log fortæller brugeren, hvad de har spist, og gemmer det i "Spist i dag" (US-14).
  */
 export default function CoachScreen() {
-  const { mode, photo: photoParam, q, client: clientParam, view: viewParam } = useLocalSearchParams<{
+  const { mode, photo: photoParam, q, client: clientParam, view: viewParam, adjust } = useLocalSearchParams<{
     mode?: string;
+    adjust?: string;
     photo?: string;
     q?: string;
     client?: string;
@@ -166,7 +175,10 @@ export default function CoachScreen() {
   })();
   const { level } = useDetailLevel();
   const stepBurn = useStepBurn();
-  const { plan, selected, setPlan } = useMealPlan();
+  const { plan, selected, setPlan, adjustPlan } = useMealPlan();
+  const { isEaten } = useMealEating();
+  // "Tilpas resten af dagen": kun de måltider, der ikke er spist, laves om.
+  const adjustMode = mode === 'plan' && adjust === '1' && plan !== null;
   const { entries: foodToday, addItems } = useFoodLog();
   const {
     entries: trainingToday,
@@ -176,6 +188,8 @@ export default function CoachScreen() {
     loadRecentStrength,
     loadRange,
     revision,
+    active: activeWorkout,
+    setActive: setActiveWorkout,
   } = useTraining();
   const normalMode = !planMode && !logMode && !trainingMode && !trainingPlanMode && !bodyMode && !trainerMode;
 
@@ -258,6 +272,9 @@ export default function CoachScreen() {
   const cameraOpened = useRef(false);
   const listRef = useRef<FlatList<UiMessage>>(null);
   const inputRef = useRef<TextInputInstance>(null);
+  // Tal med ét tryk: teksten lægges efter det, der allerede står i feltet.
+  const voiceBase = useRef('');
+  const voice = useVoiceInput((text) => setInput(voiceBase.current ? `${voiceBase.current} ${text}` : text));
 
   // Forudfyldt spørgsmål, fx "Hvordan laver jeg bænkpres rigtigt?" fra en øvelses-guide.
   useEffect(() => {
@@ -332,7 +349,11 @@ export default function CoachScreen() {
         system += '\n' + tr.water.coach(formatLiters(waterMl, loc), formatLiters(waterGoalMl(profile.ok ? profile.body : null), loc));
       }
       if (stepBurn.on) system += '\n' + tr.steps.coach(formatNumber(stepBurn.steps), formatNumber(stepBurn.extraKcal));
-      if (planMode) system += '\n' + buildPlanChatInstruction(targetKcal, dietNow, minor) + '\n' + PLAN_PHOTO_NOTE;
+      if (planMode) {
+        system += '\n' + buildPlanChatInstruction(targetKcal, dietNow, minor) + '\n' + PLAN_PHOTO_NOTE;
+        if (adjustMode && plan)
+          system += '\n' + buildAdjustDayInstruction(plan, selected, plan.meals.map((_, i) => isEaten(i)), sumEntries(foodToday));
+      }
       else if (logMode) system += '\n' + buildFoodLogInstruction(foodToday, targetKcal) + '\n' + describeTraining(trainingToday);
       else if (trainingMode) system += '\n' + buildTrainingInstruction(trainingToday, weightKg);
       else if (clientPlanMode) system = buildClientPlanSystemPrompt(clientInfo?.report ?? null, shareSettings?.myName ?? '');
@@ -355,6 +376,7 @@ export default function CoachScreen() {
             CHAT_PHOTO_NOTE,
             ...featurePromptLines({ minor, hasAi: true, hasMealPlan: plan !== null }),
             ...(minor ? [] : SUPPLEMENT_PROMPT),
+            ...exerciseSuggestPrompt(activeWorkout?.dayName ?? null, trainingPlan?.days.map((d) => d.name) ?? []),
             ...(supp.shareWithAi ? [describeSupplements(supp.list, supp.taken)] : []),
           ].join('\n');
 
@@ -377,7 +399,16 @@ export default function CoachScreen() {
 
       if (planMode) {
         const result = parsePlanChatReply(reply, targetKcal, dietNow);
-        if (result.parsed) setPlan(result.parsed.plan);
+        if (result.parsed) {
+          if (adjustMode && plan) {
+            const merged = mergeAdjustedPlan(plan, selected, plan.meals.map((_, i) => isEaten(i)), result.parsed.plan);
+            if (merged) adjustPlan(merged);
+            else {
+              result.parsed = null;
+              result.reply = tr.adjustDay.failed;
+            }
+          } else setPlan(result.parsed.plan);
+        }
         setMessages([
           ...history,
           {
@@ -418,11 +449,13 @@ export default function CoachScreen() {
         const result = extractFeatureTag(reply);
         // Under 18 foreslår coachen ikke tilskud – koder fjernes alligevel fra teksten.
         const supps = extractSupplementTags(result.text);
+        const exercises = extractExerciseTags(supps.text);
         setMessages([
           ...history,
           {
             role: 'assistant',
-            content: supps.text,
+            content: exercises.text,
+            exerciseSuggestions: exercises.suggestions.length > 0 ? exercises.suggestions : undefined,
             feature: result.feature ?? undefined,
             supplementSuggestions: !minor && supps.suggestions.length > 0 ? supps.suggestions : undefined,
           },
@@ -735,6 +768,61 @@ export default function CoachScreen() {
                 ),
               )}
 
+              {item.exerciseSuggestions?.map((sug) => {
+                const markAdded = (key: string) =>
+                  setMessages((prev) =>
+                    prev.map((m, i) => (i === index ? { ...m, exercisesAdded: [...(m.exercisesAdded ?? []), key] } : m)),
+                  );
+                const label = `${sug.name} (${sug.sets}×${sug.reps})`;
+                const added = item.exercisesAdded?.filter((k) => k.startsWith(`${sug.name}@`)) ?? [];
+                return (
+                  <View key={sug.name} style={styles.exerciseBox}>
+                    <Text style={styles.exerciseTitle}>🏋️ {label}</Text>
+                    {added.map((k) => (
+                      <Text key={k} style={styles.addedText}>
+                        ✓ {tr.addExercise.added(k.split('@')[1])}
+                      </Text>
+                    ))}
+                    {activeWorkout && !added.includes(`${sug.name}@${activeWorkout.dayName}`) && (
+                      <Button
+                        label={tr.addExercise.toActive(activeWorkout.dayName)}
+                        variant="outline"
+                        onPress={() => {
+                          const next = addCustomExercise(activeWorkout, { name: sug.name, timed: false, sets: sug.sets, reps: sug.reps });
+                          if (next) {
+                            setActiveWorkout(next);
+                            markAdded(`${sug.name}@${activeWorkout.dayName}`);
+                          }
+                        }}
+                      />
+                    )}
+                    {trainingPlan && (
+                      <>
+                        <Text style={styles.exerciseHint}>{tr.addExercise.toPlan}</Text>
+                        <View style={styles.exerciseChips}>
+                          {trainingPlan.days
+                            .filter((d) => !added.includes(`${sug.name}@${d.name}`))
+                            .map((d) => (
+                              <Pressable
+                                key={d.id}
+                                onPress={() => {
+                                  setTrainingPlan(addToPlanDay(trainingPlan, d.id, sug));
+                                  markAdded(`${sug.name}@${d.name}`);
+                                }}
+                                accessibilityRole="button"
+                                accessibilityLabel={tr.addExercise.toDayA11y(sug.name, d.name)}
+                                style={styles.exerciseChip}
+                              >
+                                <Text style={styles.exerciseChipText}>+ {d.name}</Text>
+                              </Pressable>
+                            ))}
+                        </View>
+                      </>
+                    )}
+                  </View>
+                );
+              })}
+
               {item.feature && (
                 <Button
                   label={tr.discover.open(tr.discover.items[item.feature].title)}
@@ -826,7 +914,17 @@ export default function CoachScreen() {
           }
         />
 
-        {showMicHint && <Text style={styles.micHint}>{t.micHint}</Text>}
+        {showMicHint && !voice.available && <Text style={styles.micHint}>{t.micHint}</Text>}
+        {voice.listening && (
+          <Text style={styles.micHint} accessibilityLiveRegion="polite">
+            {tr.voice.listening}
+          </Text>
+        )}
+        {voice.error && (
+          <Text style={styles.micHint} accessibilityLiveRegion="polite">
+            {voice.error}
+          </Text>
+        )}
         {photoMessage && (
           <Text style={styles.micHint} accessibilityLiveRegion="polite">
             {photoMessage}
@@ -871,17 +969,24 @@ export default function CoachScreen() {
             accessibilityLabel={t.placeholder}
             style={styles.input}
           />
-          {input.trim() === '' && !photo ? (
+          {voice.listening || (input.trim() === '' && !photo) ? (
             <Pressable
               onPress={() => {
+                if (voice.available) {
+                  if (!voice.listening) voiceBase.current = input.trim();
+                  voice.toggle();
+                  return;
+                }
+                // Uden talegenkendelse (fx Expo Go): brug tastaturets mikrofon.
                 setShowMicHint(true);
                 inputRef.current?.focus();
               }}
               accessibilityRole="button"
-              accessibilityLabel={t.speak}
-              style={styles.roundButton}
+              accessibilityLabel={voice.listening ? tr.voice.stop : voice.available ? tr.voice.start : t.speak}
+              accessibilityState={{ busy: voice.listening }}
+              style={StyleSheet.flatten([styles.roundButton, voice.listening && styles.micOn])}
             >
-              <Text style={styles.roundButtonText}>🎙</Text>
+              <Text style={styles.roundButtonText}>{voice.listening ? '■' : '🎙'}</Text>
             </Pressable>
           ) : (
             <Pressable
@@ -1125,6 +1230,12 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   coachRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
+  exerciseBox: { gap: 6, backgroundColor: colors.card, borderRadius: 14, padding: 10, borderWidth: 1, borderColor: colors.border },
+  exerciseTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
+  exerciseHint: { fontSize: 12, color: colors.textMuted },
+  exerciseChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  exerciseChip: { minHeight: 40, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.lavender, justifyContent: 'center' },
+  exerciseChipText: { fontSize: 14, fontWeight: '600', color: colors.accentDark },
   addedText: { fontSize: 14, fontWeight: '600', color: '#2E9E83', paddingVertical: 6 },
   bubbleCoach: {
     alignSelf: 'flex-start',
@@ -1180,6 +1291,7 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 14, fontWeight: '500' },
   planLink: { fontSize: 15, fontWeight: '600', color: colors.accentDark },
   error: { fontSize: 15, color: colors.error, marginTop: spacing.sm },
+  micOn: { backgroundColor: '#D9534F' },
   micHint: { fontSize: 13, color: colors.textMuted, textAlign: 'center', paddingHorizontal: spacing.lg },
   inputBar: {
     flexDirection: 'row',
