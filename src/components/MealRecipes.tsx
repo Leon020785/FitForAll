@@ -10,7 +10,7 @@ import { useDetailLevel } from '@/context/DetailLevelContext';
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
 import { tr } from '@/i18n';
-import { pickModel, sendChat } from '@/lib/ai/chat';
+import { ChatError, pickModel, sendChat } from '@/lib/ai/chat';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { getAiConnection } from '@/lib/ai/key-store';
 import { buildRecipeRequest, parseRecipeReply, recipeCacheKey, recipeVideoUrl, type MealAdvice, type Recipe } from '@/lib/ai/meal-recipe';
@@ -63,7 +63,8 @@ export function MealRecipes({ option, slot, time }: { option: MealOption; slot: 
       const model = await pickModel(connection.provider, connection.apiKey);
       const reply = await sendChat(connection.provider, connection.apiKey, model, system, [{ role: 'user', content: request }], {
         json: true,
-        maxTokens: 2500,
+        // Samme grænse som kostplanen: tænkende modeller bruger en del af den på at tænke.
+        maxTokens: 6000,
       });
       const parsed = parseRecipeReply(reply);
       if (!parsed) {
@@ -77,8 +78,9 @@ export function MealRecipes({ option, slot, time }: { option: MealOption; slot: 
         setAdvice(parsed);
         await setValue(key, reply).catch(() => undefined);
       }
-    } catch {
-      setError(t.failed);
+    } catch (e) {
+      // Vis den rigtige årsag (fx ingen penge på AI-kontoen) i stedet for en generel fejl.
+      setError(e instanceof ChatError && e.code !== 'unknown' ? tr.coach.errors[e.code] : t.failed);
     } finally {
       setLoading(false);
     }
