@@ -86,6 +86,7 @@ import { useMealEating } from '@/hooks/useMealEating';
 import { buildAdjustDayInstruction, mergeAdjustedPlan } from '@/lib/macro-check';
 import { addToPlanDay, exerciseSuggestPrompt, extractExerciseTags, type ExerciseSuggestion } from '@/lib/ai/exercise-suggest';
 import { addCustomExercise } from '@/lib/training/active';
+import { useVoiceInput } from '@/hooks/useVoiceInput';
 
 /** Coach-fanens tre visninger. */
 type CoachView = 'ai' | 'trainer' | 'clients';
@@ -271,6 +272,9 @@ export default function CoachScreen() {
   const cameraOpened = useRef(false);
   const listRef = useRef<FlatList<UiMessage>>(null);
   const inputRef = useRef<TextInputInstance>(null);
+  // Tal med ét tryk: teksten lægges efter det, der allerede står i feltet.
+  const voiceBase = useRef('');
+  const voice = useVoiceInput((text) => setInput(voiceBase.current ? `${voiceBase.current} ${text}` : text));
 
   // Forudfyldt spørgsmål, fx "Hvordan laver jeg bænkpres rigtigt?" fra en øvelses-guide.
   useEffect(() => {
@@ -910,7 +914,17 @@ export default function CoachScreen() {
           }
         />
 
-        {showMicHint && <Text style={styles.micHint}>{t.micHint}</Text>}
+        {showMicHint && !voice.available && <Text style={styles.micHint}>{t.micHint}</Text>}
+        {voice.listening && (
+          <Text style={styles.micHint} accessibilityLiveRegion="polite">
+            {tr.voice.listening}
+          </Text>
+        )}
+        {voice.error && (
+          <Text style={styles.micHint} accessibilityLiveRegion="polite">
+            {voice.error}
+          </Text>
+        )}
         {photoMessage && (
           <Text style={styles.micHint} accessibilityLiveRegion="polite">
             {photoMessage}
@@ -955,17 +969,24 @@ export default function CoachScreen() {
             accessibilityLabel={t.placeholder}
             style={styles.input}
           />
-          {input.trim() === '' && !photo ? (
+          {voice.listening || (input.trim() === '' && !photo) ? (
             <Pressable
               onPress={() => {
+                if (voice.available) {
+                  if (!voice.listening) voiceBase.current = input.trim();
+                  voice.toggle();
+                  return;
+                }
+                // Uden talegenkendelse (fx Expo Go): brug tastaturets mikrofon.
                 setShowMicHint(true);
                 inputRef.current?.focus();
               }}
               accessibilityRole="button"
-              accessibilityLabel={t.speak}
-              style={styles.roundButton}
+              accessibilityLabel={voice.listening ? tr.voice.stop : voice.available ? tr.voice.start : t.speak}
+              accessibilityState={{ busy: voice.listening }}
+              style={StyleSheet.flatten([styles.roundButton, voice.listening && styles.micOn])}
             >
-              <Text style={styles.roundButtonText}>🎙</Text>
+              <Text style={styles.roundButtonText}>{voice.listening ? '■' : '🎙'}</Text>
             </Pressable>
           ) : (
             <Pressable
@@ -1270,6 +1291,7 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 14, fontWeight: '500' },
   planLink: { fontSize: 15, fontWeight: '600', color: colors.accentDark },
   error: { fontSize: 15, color: colors.error, marginTop: spacing.sm },
+  micOn: { backgroundColor: '#D9534F' },
   micHint: { fontSize: 13, color: colors.textMuted, textAlign: 'center', paddingHorizontal: spacing.lg },
   inputBar: {
     flexDirection: 'row',

@@ -732,6 +732,14 @@ export const da = {
     toDayA11y: (name: string, day: string) => `Tilføj ${name} til ${day}`,
     added: (where: string) => `Tilføjet til ${where}`,
   },
+  voice: {
+    lang: 'da-DK',
+    start: 'Tal i stedet for at skrive',
+    stop: 'Stop optagelse',
+    listening: '🎙️ Lytter … tryk igen, når du er færdig',
+    failed: 'Talen kunne ikke genkendes. Prøv igen, eller skriv i stedet.',
+    denied: 'FitForAll har ikke adgang til mikrofonen. Giv adgang i Indstillinger.',
+  },
   foodLog: {
     switchPlan: 'Min plan',
     switchLog: 'Spist i dag',
@@ -1292,6 +1300,7 @@ export const da = {
       { icon: "👟", title: "Dine skridt", text: "Er skridttælleren slået til, læser appen kun antal skridt fra telefonen. Tallet bliver på telefonen og kan slås fra i Profil." },
       { icon: "💧", title: "Vand og søvn", text: "Det, du skriver om vand og søvn, bliver på telefonen. Skriver du med coachen, får den dagens tal med, så rådene passer til dig. Søvn hentet fra Apple Sundhed sendes aldrig til AI'en." },
       { icon: "💊", title: "Dine vitaminer", text: "Vitaminlisten bliver på telefonen. Coachen ser den kun, hvis du slår \"Coachen må se min liste\" til." },
+      { icon: "🎙️", title: "Tale", text: "Mikrofonen bruges kun, når du trykker på 🎙 i chatten. Talen bliver til tekst på telefonen, når den kan – ellers hos Apple eller Google. Lyden gemmes ikke." },
       { icon: "🤖", title: "Hvad sendes til AI'en?", text: "Kun det, du selv skriver eller fotograferer, plus de tal coachen skal bruge (fx alder, vægt og mål). Det går direkte fra din telefon til den AI, du har valgt – aldrig via os." },
       { icon: "🛡️", title: "Hvad gør AI-firmaet med det?", text: "OpenAI og Anthropic træner ikke deres AI på data fra udviklerkonti (API). OpenAI kan gemme det i op til 30 dage for at opdage misbrug." },
       { icon: "🚫", title: "Ingen reklamer eller sporing", text: "Appen har ingen reklamer og ingen analyseværktøjer, og vi sælger aldrig data." },
