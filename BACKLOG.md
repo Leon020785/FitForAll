@@ -11,6 +11,7 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
 - **Flere billeder:** billeder, der passer til brugerens valgte motion/sport og alder (licensfri, fx Unsplash). Ingen billeder af kendte personer.
 - **Uden AI-abonnement:** tallene (kalorier, protein, kulhydrat, fedt) regnes allerede uden AI. Tilføj 4–5 færdige kostplaner (fx klassisk, vegetarisk, høj protein, budget, hurtig hverdag), skaleret til brugerens tal. Tydelig anbefaling: med AI eller en rigtig coach får man en mere personlig kost og træning.
 - **Nemt for ældre og folk med skader eller sygdom:** guides/videoer til at komme i gang med ondt i knæ eller skulder, overvægt, diabetes m.m. Større tekst og enkle valg.
+  - *Aldersgrænse:* når disse guides kommer, skal App Store Connect → Age Rating → "Medical or Treatment Information" ændres fra None til Infrequent (grænsen bliver 13+).
   - *Sikkerhed (Apple 1.4.1 + brugerens helbred):* kun generelle, skånsomme øvelser fra anerkendte kilder (fx Sundhedsstyrelsen, Diabetesforeningen); altid "tal med din læge/fysioterapeut først"; ingen diagnoser, ingen medicin- eller insulinråd. Ved diabetes: ingen ekstreme kure eller faste-råd.
 
 ## Idéer (Leon, 7. dec.) – ikke besluttet rækkefølge
