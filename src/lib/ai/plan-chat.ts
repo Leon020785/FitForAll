@@ -158,3 +158,9 @@ export const CHAT_PHOTO_NOTE =
   'Sender brugeren et billede (fx en næringsdeklaration, en ret, et kosttilskud eller en træningsmaskine), ' +
   'så forklar kort, hvad du ser, og hvad det betyder for brugeren. Vær ærlig, når du er usikker. ' +
   'Vurdér aldrig kroppe på billeder og stil aldrig diagnoser ud fra billeder – henvis til lægen ved tvivl om helbred.';
+
+/** Som CHAT_PHOTO_NOTE, men for voksne, der må få træningsråd ud fra et billede af sig selv (se BODY_PHOTO_IN_CHAT). */
+export const CHAT_PHOTO_NOTE_ADULT =
+  'Sender brugeren et billede (fx en næringsdeklaration, en ret, et kosttilskud eller en træningsmaskine), ' +
+  'så forklar kort, hvad du ser, og hvad det betyder for brugeren. Vær ærlig, når du er usikker. ' +
+  'Stil aldrig diagnoser ud fra billeder – henvis til lægen ved tvivl om helbred.';

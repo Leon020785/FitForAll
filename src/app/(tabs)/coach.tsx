@@ -36,7 +36,7 @@ import { formatRecord } from '@/components/RecordsCard';
 import { useRecords } from '@/hooks/useRecords';
 import { getValue } from '@/lib/db';
 import { parseGoal } from '@/lib/goals';
-import { BODY_PHOTO_RULES } from '@/lib/ai/body-photo';
+import { BODY_PHOTO_IN_CHAT, BODY_PHOTO_RULES } from '@/lib/ai/body-photo';
 import { buildClientPlanSystemPrompt, buildTrainerMealSystemPrompt, parseTrainerMealReply } from '@/lib/ai/client-plan';
 import { storeInLibrary } from '@/lib/share/library';
 import type { MealPlan } from '@/lib/meal-plan/types';
@@ -59,7 +59,7 @@ import { buildFoodLogInstruction, describeFoodLog, parseFoodLogReply } from '@/l
 import { getAiConnection, type AiConnection } from '@/lib/ai/key-store';
 import {
   buildPlanChatInstruction,
-  CHAT_PHOTO_NOTE,
+  CHAT_PHOTO_NOTE, CHAT_PHOTO_NOTE_ADULT,
   NO_PLAN_EDIT_NOTE,
   PLAN_PHOTO_NOTE,
   parsePlanChatReply,
@@ -403,7 +403,8 @@ export default function CoachScreen() {
             recentText,
             recordsText,
             goalText,
-            CHAT_PHOTO_NOTE,
+            // Voksne må få træningsråd ud fra et billede af sig selv (samme regler som "Råd ud fra et billede af dig").
+            minor ? CHAT_PHOTO_NOTE : `${CHAT_PHOTO_NOTE_ADULT}\n${BODY_PHOTO_IN_CHAT}`,
             ...featurePromptLines({ minor, hasAi: true, hasMealPlan: plan !== null }),
             ...(minor ? [] : SUPPLEMENT_PROMPT),
             ...exerciseSuggestPrompt(activeWorkout?.dayName ?? null, trainingPlan?.days.map((d) => d.name) ?? []),
@@ -1076,7 +1077,7 @@ export default function CoachScreen() {
             accessibilityLabel={logMode ? t.photoTitle : t.photoTitleAny}
             style={styles.photoButton}
           >
-            <Icon name="camera" size={22} color="#FFFFFF" />
+            <Icon name="camera" size={22} color={colors.accentDark} />
           </Pressable>
           <TextInput
             ref={inputRef}

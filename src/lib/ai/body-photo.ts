@@ -15,3 +15,12 @@ export const BODY_PHOTO_RULES = [
   '- Ser personen ud til at være under 18 år, er det en anden person end brugeren, eller er billedet afklædt/upassende: kommentér IKKE kroppen. Sig venligt, at du ikke kan vurdere det billede, og giv i stedet generelle råd ud fra brugerens mål.',
   '- Udtrykker brugeren stærk utilfredshed med sin krop, ønske om at spise meget lidt eller tegn på spiseforstyrrelse: læg vægt på sundhed og trivsel frem for udseende, og opfordr omsorgsfuldt til at tale med en professionel eller en, de stoler på.',
 ].join('\n');
+
+/**
+ * Almindelig chat (kun voksne): sender brugeren et billede af sig selv og beder om råd,
+ * må coachen hjælpe efter de samme regler som "Råd ud fra et billede af dig".
+ */
+export const BODY_PHOTO_IN_CHAT = [
+  'Sender brugeren et billede af sig selv og beder om en vurdering af sin form eller træning, så hjælp gerne – efter disse regler:',
+  ...BODY_PHOTO_RULES.split('\n').slice(1),
+].join('\n');
