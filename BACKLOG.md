@@ -2,6 +2,18 @@
 
 Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg ud, når det er lavet.
 
+## AI-coachen kan handle i appen (Leon, 7. dec.)
+- **AI kan ændre og tilføje i appen**, ikke kun svare: fx tilføje en øvelse, ændre en plan eller et måltid. Altid med en knap, så brugeren selv godkender ændringen.
+- **Tilføj øvelse via coachen:** "Jeg vil træne på den her maskine" → coachen tilføjer den til den igangværende træning eller til et pas i planen.
+- **Tilpas resten af dagen:** efter fx 2 måltider siger man "lav de sidste måltider om, så de passer til mine makroer" → AI laver de resterende måltider om, så dagen rammer protein, kulhydrat og fedt.
+- **Tal med ét tryk:** en mikrofonknap i chatten, man trykker på én gang og taler (ingen tastatur-mikrofon). Kræver et talegenkendelses-modul og et nyt app-build.
+
+## I dag
+- **Påmindelse om makroer:** besked, når man har spist for meget protein, kulhydrat eller fedt i forhold til dagens plan, med et forslag til resten af dagen.
+
+## Træning
+- **Alternative øvelser:** under hver øvelse vises øvelser, der træner det samme, fx lat pulldown → en anden pulldown-maskine eller pull-ups. Tryk for at bytte (hvis maskinen er optaget eller ikke findes).
+
 ## Ture og kort
 - **Rundture på bestilling** (fx "5 km løb herfra"): openrouteservice round-trip. Kræver samtykke (position sendes til tjenesten), opdateret privatlivsside og OSM-kreditering. Gratis plan: 2.000 ruter/dag delt af alle brugere → senere betalt plan eller egen server.
 - Android: optag tur i baggrunden og vis den i notifikationen (kræver Google Plays godkendelse af baggrundsposition).
