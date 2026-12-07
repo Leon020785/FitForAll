@@ -16,9 +16,13 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
 - **Madvideoer:** "Sådan laver du den" ved hver opskrift, ligesom videoerne ved træning (licensfri/indlejrede links, ingen kopieret indhold).
 - **Flere billeder:** billeder, der passer til brugerens valgte motion/sport og alder (licensfri, fx Unsplash). Ingen billeder af kendte personer.
 - **Uden AI-abonnement:** tallene (kalorier, protein, kulhydrat, fedt) regnes allerede uden AI. Tilføj 4–5 færdige kostplaner (fx klassisk, vegetarisk, høj protein, budget, hurtig hverdag), skaleret til brugerens tal. Tydelig anbefaling: med AI eller en rigtig coach får man en mere personlig kost og træning.
-- **Nemt for ældre og folk med skader eller sygdom:** guides/videoer til at komme i gang med ondt i knæ eller skulder, overvægt, diabetes m.m. Større tekst og enkle valg.
-  - *Aldersgrænse:* når disse guides kommer, skal App Store Connect → Age Rating → "Medical or Treatment Information" ændres fra None til Infrequent (grænsen bliver 13+).
-  - *Sikkerhed (Apple 1.4.1 + brugerens helbred):* kun generelle, skånsomme øvelser fra anerkendte kilder (fx Sundhedsstyrelsen, Diabetesforeningen); altid "tal med din læge/fysioterapeut først"; ingen diagnoser, ingen medicin- eller insulinråd. Ved diabetes: ingen ekstreme kure eller faste-råd.
+- **Nemt for ældre og folk med skader eller sygdom (Leon præciserede 7. dec.):** ingen store guides eller videoer – coachen hjælper bare som normalt:
+  - Coachen spørger om fx allergi, diabetes eller skader og anbefaler altid at tale med lægen. Den kan vurdere, om et valg er sundt (fx en sund kostplan), men ikke mere.
+  - Skader: kun forsigtige, generelle forslag (fx "roligt cykling kan være skånsomt for knæet") + "tal med din læge eller fysioterapeut".
+  - Brugeren kan selv indsætte lægens beskrivelse i chatten, og coachen hjælper med at følge den. Coachen ændrer aldrig lægens råd og giver ingen medicin- eller insulinråd.
+  - Kan laves som ændring i coachens regler (coach-prompt) → OTA. AI er stadig spærret under 15 år.
+  - Privatlivssiden skal nævne: skriver brugeren helbredsoplysninger eller lægens tekst i chatten, sendes den tekst til brugerens egen AI.
+  - *Aldersgrænse:* tjek ved version 1.1, om "Medical or Treatment Information" skal være Infrequent (13+) i stedet for None.
 
 ## Idéer (Leon, 7. dec.) – ikke besluttet rækkefølge
 - ~~**Fejl og feedback i Profil:** "Rapportér en fejl" og "Giv feedback". AI hjælper med at skrive beskeden, som sendes til fitforallapp.support@gmail.com via brugerens egen mail (ingen server). Ved nedbrud: fejlskærmen tilbyder at sende en fejlrapport. Trænere kan skrive ønsker samme vej.~~ ✅
