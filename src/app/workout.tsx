@@ -32,6 +32,7 @@ import { getExercise, resolveExercise } from '@/lib/exercises/library';
 import { stretchesFor } from '@/lib/stretches';
 import { Alternatives } from '@/components/training/Alternatives';
 import { alternativesFor } from '@/lib/exercises/alternatives';
+import { Icon } from '@/components/ui/Icon';
 
 const t = tr.workout;
 
@@ -79,7 +80,7 @@ export default function WorkoutScreen() {
     return () => clearInterval(id);
   }, []);
 
-  // "↔ Byt": hvilken øvelse viser lige nu sine alternativer.
+  // "Byt": hvilken øvelse viser lige nu sine alternativer.
   const [altOpen, setAltOpen] = useState<number | null>(null);
   /** Øvelsen i biblioteket: byttet øvelse via ref, ellers planens øvelse (har engelsk navn/id). */
   const libraryFor = (ei: number) => {
@@ -308,7 +309,7 @@ export default function WorkoutScreen() {
                   accessibilityLabel={t.markDone(si + 1)}
                   style={[styles.check, s.done && styles.checkDone]}
                 >
-                  <Text style={[styles.checkText, s.done && styles.checkTextDone]}>✓</Text>
+                  <Icon name="check" size={20} color={s.done ? '#FFFFFF' : colors.accentDark} />
                 </Pressable>
               </View>
             ) : (
@@ -341,7 +342,7 @@ export default function WorkoutScreen() {
                 accessibilityLabel={t.markDone(si + 1)}
                 style={[styles.check, s.done && styles.checkDone]}
               >
-                <Text style={[styles.checkText, s.done && styles.checkTextDone]}>✓</Text>
+                <Icon name="check" size={20} color={s.done ? '#FFFFFF' : colors.accentDark} />
               </Pressable>
             </View>
             ),
@@ -536,8 +537,6 @@ const styles = StyleSheet.create({
   },
   checkDone: { backgroundColor: colors.accent, borderColor: colors.accent },
   timedText: { fontSize: 15, fontWeight: '600', color: colors.text },
-  checkText: { fontSize: 20, fontWeight: '700', color: colors.accentDark },
-  checkTextDone: { color: '#FFFFFF' },
   addSet: { minHeight: MIN_TOUCH, justifyContent: 'center' },
   addSetText: { fontSize: 15, fontWeight: '600', color: colors.accentDark },
   error: { fontSize: 15, color: colors.error },

@@ -26,6 +26,7 @@ import { SPORTS, sportsForPlan, type Sport } from '@/lib/sports';
 import { trainingTips } from '@/lib/tips';
 import { buildReport, type ExerciseProgress } from '@/lib/training/report';
 import { cardioOrder } from '@/lib/stretches';
+import { Icon } from '@/components/ui/Icon';
 
 const t = tr.trainingPlan;
 const COACH_HREF = { pathname: '/coach', params: { mode: 'trainingplan' } } as const;
@@ -95,7 +96,7 @@ export function PlanView() {
 
         {planSports.length > 0 ? (
           <Link href={{ pathname: '/coach', params: { mode: 'trainingplan', q: tr.sports.askPlan(sportNames) } }} asChild>
-            <Button label={`💬 ${tr.sports.planFor(sportNames)}`} variant="dark" />
+            <Button label={tr.sports.planFor(sportNames)} icon="chat" variant="dark" />
           </Link>
         ) : sports.length === 0 ? (
           <View style={styles.sportCard}>
@@ -187,7 +188,7 @@ export function PlanView() {
           </Svg>
           <Text style={styles.tipText}>{tr.exercise.tip}</Text>
           <Pressable onPress={closeTip} accessibilityRole="button" accessibilityLabel={tr.exercise.closeTip} style={styles.tipClose}>
-            <Text style={styles.tipCloseText}>×</Text>
+            <Icon name="close" size={18} color={colors.textMuted} />
           </Pressable>
         </View>
       )}
@@ -221,7 +222,10 @@ export function PlanView() {
       <Link href="/stretch" asChild>
         <Pressable accessibilityRole="button" style={styles.stretchCard}>
           <View style={styles.flex}>
-            <Text style={styles.exerciseName}>{tr.stretch.cardTitle}</Text>
+            <View style={styles.iconTitle}>
+              <Icon name="stretch" size={18} />
+              <Text style={styles.exerciseName}>{tr.stretch.cardTitle}</Text>
+            </View>
             <Text style={styles.muted}>{tr.stretch.cardText}</Text>
           </View>
           <Text style={styles.stretchChevron}>›</Text>
@@ -229,7 +233,10 @@ export function PlanView() {
       </Link>
 
       <View style={styles.cardioCard}>
-        <Text style={styles.exerciseName}>{tr.cardio.title}</Text>
+        <View style={styles.iconTitle}>
+          <Icon name="run" size={18} />
+          <Text style={styles.exerciseName}>{tr.cardio.title}</Text>
+        </View>
         <Text style={styles.cardioText}>{tr.cardio[cardioOrder(plan.goal, sports)]}</Text>
         <Text style={styles.muted}>{tr.cardio.warmup}</Text>
       </View>
@@ -299,7 +306,7 @@ export function PlanView() {
           {best && (
             <View style={styles.progressCard}>
               <View style={styles.progressIcon}>
-                <Text style={styles.progressArrow}>↗</Text>
+                <Icon name="trend" size={22} />
               </View>
               <View style={styles.flex}>
                 <Text style={styles.exerciseName}>{t.bestProgress(best.name, formatNumber(best.diff))}</Text>
@@ -317,7 +324,7 @@ export function PlanView() {
       </Link>
       {planSports.length > 0 && (
         <Link href={{ pathname: '/coach', params: { mode: 'trainingplan', q: tr.sports.askPlan(sportNames) } }} asChild>
-          <Button label={`💬 ${tr.sports.planFor(sportNames)}`} variant="outline" />
+          <Button label={tr.sports.planFor(sportNames)} icon="chat" variant="outline" />
         </Link>
       )}
       <Button label={t.newPlan} variant="light" onPress={confirmNew} />
@@ -417,7 +424,6 @@ const styles = StyleSheet.create({
   tip: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.lavender, borderRadius: radius.md, paddingLeft: 14, paddingVertical: 6 },
   tipText: { flex: 1, fontSize: 13, lineHeight: 19 },
   tipClose: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  tipCloseText: { fontSize: 22, color: colors.textMuted },
   machine: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -433,5 +439,5 @@ const styles = StyleSheet.create({
   exerciseName: { fontSize: 15, fontWeight: '600' },
   progressCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: 14 },
   progressIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
-  progressArrow: { fontSize: 22, fontWeight: '700', color: colors.accentDark },
+  iconTitle: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
 });

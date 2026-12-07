@@ -14,6 +14,7 @@ import { resolveExercise, type Muscle } from '@/lib/exercises/library';
 import { validateProfile } from '@/lib/profile-validation';
 import { holdSeconds, parseStretchIds, stretchesFor, TWO_SIDED, type StretchId } from '@/lib/stretches';
 import type { WorkoutEntry } from '@/lib/training/training';
+import { Icon } from '@/components/ui/Icon';
 
 /** Musklerne fra dagens træning (styrkeøvelser, der findes i øvelsesbiblioteket). */
 function musclesFrom(entries: WorkoutEntry[]): { muscles: Muscle[]; cardio: boolean } {
@@ -103,7 +104,7 @@ export default function StretchScreen() {
           <View key={id} style={[styles.card, active && styles.cardActive, isDone && styles.cardDone]}>
             <View style={styles.head}>
               <View style={[styles.num, isDone && styles.numDone]}>
-                <Text style={[styles.numText, isDone && styles.numTextDone]}>{isDone ? '✓' : i + 1}</Text>
+                {isDone ? <Icon name="check" size={15} color="#FFFFFF" /> : <Text style={styles.numText}>{i + 1}</Text>}
               </View>
               <View style={styles.flex}>
                 <Text style={styles.name} accessibilityRole="header">
@@ -176,7 +177,6 @@ const styles = StyleSheet.create({
   num: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.lavender, alignItems: 'center', justifyContent: 'center' },
   numDone: { backgroundColor: '#2E9E83' },
   numText: { fontSize: 14, fontWeight: '700', color: colors.accentDark },
-  numTextDone: { color: '#FFFFFF' },
   name: { fontSize: 16, fontWeight: '700', color: colors.text },
   meta: { fontSize: 13, color: colors.textMuted },
   how: { fontSize: 14, lineHeight: 21, color: colors.text },

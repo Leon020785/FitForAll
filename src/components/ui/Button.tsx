@@ -1,13 +1,16 @@
-import { ActivityIndicator, Pressable, StyleSheet, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { colors, MIN_TOUCH, radius } from '@/constants/theme';
 
+import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
 type Variant = 'primary' | 'dark' | 'outline' | 'light' | 'danger';
 
 interface Props {
   label: string;
+  /** Valgfrit ikon foran teksten (aldrig emojis). */
+  icon?: IconName;
   onPress?: () => void;
   variant?: Variant;
   loading?: boolean;
@@ -17,7 +20,7 @@ interface Props {
 }
 
 /** Fælles knap. Bruges også inde i <Link asChild>, så style er altid ét objekt. */
-export function Button({ label, onPress, variant = 'primary', loading, disabled, accessibilityLabel, style }: Props) {
+export function Button({ label, icon, onPress, variant = 'primary', loading, disabled, accessibilityLabel, style }: Props) {
   const v = VARIANTS[variant];
   return (
     <Pressable
@@ -31,7 +34,10 @@ export function Button({ label, onPress, variant = 'primary', loading, disabled,
       {loading ? (
         <ActivityIndicator color={v.textColor} />
       ) : (
-        <Text style={[styles.label, { color: v.textColor }]}>{label}</Text>
+        <View style={styles.row}>
+          {icon && <Icon name={icon} size={17} color={v.textColor} />}
+          <Text style={[styles.label, { color: v.textColor }]}>{label}</Text>
+        </View>
       )}
     </Pressable>
   );
@@ -53,6 +59,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: { fontSize: 15, fontWeight: '600' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  label: { fontSize: 15, fontWeight: '600', flexShrink: 1 },
   disabled: { opacity: 0.5 },
 });

@@ -5,8 +5,9 @@ import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
 import { toggleSupplement, useSupplements } from '@/hooks/useSupplements';
 import { tr } from '@/i18n';
+import { Icon } from '@/components/ui/Icon';
 
-/** "💊 Vitaminer i dag" på I dag: kryds af direkte. Tom liste: en knap til at lave den. */
+/** "Vitaminer i dag" på I dag: kryds af direkte. Tom liste: en knap til at lave den. */
 export function VitaminsCard() {
   const t = tr.supplements;
   const { loaded, list, taken } = useSupplements();
@@ -14,9 +15,10 @@ export function VitaminsCard() {
   if (list.length === 0)
     return (
       <View style={styles.card}>
-        <Text style={styles.title} accessibilityRole="header">
-          {t.card}
-        </Text>
+        <View style={styles.iconTitle}>
+          <Icon name="pill" size={18} />
+          <Text style={styles.title} accessibilityRole="header">{t.card}</Text>
+        </View>
         <Text style={styles.text}>{t.emptyHome}</Text>
         <Link href="/vitamins" asChild>
           <Pressable accessibilityRole="button" style={styles.start}>
@@ -30,9 +32,10 @@ export function VitaminsCard() {
   return (
     <View style={styles.card}>
       <View style={styles.head}>
-        <Text style={styles.title} accessibilityRole="header">
-          {t.card}
-        </Text>
+        <View style={styles.iconTitle}>
+          <Icon name="pill" size={18} />
+          <Text style={styles.title} accessibilityRole="header">{t.card}</Text>
+        </View>
         <Text style={styles.count}>{t.progress(done, list.length)}</Text>
       </View>
       <View style={styles.chips}>
@@ -47,10 +50,10 @@ export function VitaminsCard() {
               accessibilityLabel={s.amount ? `${s.name}, ${s.amount}` : s.name}
               style={[styles.chip, on && styles.chipOn]}
             >
-              <Text style={[styles.chipText, on && styles.chipTextOn]}>
-                {on ? '✓ ' : ''}
-                {s.name}
-              </Text>
+              <View style={styles.chipRow}>
+                {on && <Icon name="check" size={13} color="#FFFFFF" />}
+                <Text style={[styles.chipText, on && styles.chipTextOn]}>{s.name}</Text>
+              </View>
             </Pressable>
           );
         })}
@@ -79,4 +82,6 @@ const styles = StyleSheet.create({
   startText: { fontSize: 15, fontWeight: '600', color: '#1F7A64' },
   link: { minHeight: 32, justifyContent: 'center', alignSelf: 'flex-start' },
   linkText: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
+  chipRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  iconTitle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

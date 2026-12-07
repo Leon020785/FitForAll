@@ -8,6 +8,7 @@ import { useProfile } from '@/context/ProfileContext';
 import { markFeatureUsed, setDiscoverHidden, useDiscover } from '@/hooks/useDiscover';
 import { tr } from '@/i18n';
 import { pendingFeatures, type FeatureContext, type FeatureId } from '@/lib/discover';
+import { Icon } from '@/components/ui/Icon';
 
 /** Hvor "Prøv det" fører hen. */
 export const FEATURE_HREF: Record<FeatureId, Href> = {
@@ -31,7 +32,7 @@ export function openFeature(id: FeatureId) {
   router.push(FEATURE_HREF[id]);
 }
 
-/** "🧭 Opdag appen" på I dag: én funktion ad gangen, som brugeren ikke har prøvet endnu. */
+/** "Opdag appen" på I dag: én funktion ad gangen, som brugeren ikke har prøvet endnu. */
 export function DiscoverCard({ minor, hasAi, hasMealPlan }: FeatureContext) {
   const t = tr.discover;
   const { loaded, done, hidden } = useDiscover();
@@ -51,7 +52,10 @@ export function DiscoverCard({ minor, hasAi, hasMealPlan }: FeatureContext) {
   return (
     <View style={styles.card}>
       <View style={styles.head}>
-        <Text style={styles.eyebrow}>{t.eyebrow}</Text>
+        <View style={styles.iconTitle}>
+          <Icon name="compass" size={18} />
+          <Text style={styles.eyebrow}>{t.eyebrow}</Text>
+        </View>
         <Pressable
           onPress={() => setDiscoverHidden(true)}
           accessibilityRole="button"
@@ -59,7 +63,7 @@ export function DiscoverCard({ minor, hasAi, hasMealPlan }: FeatureContext) {
           hitSlop={8}
           style={styles.close}
         >
-          <Text style={styles.closeText}>×</Text>
+          <Icon name="close" size={18} color={colors.textMuted} />
         </Pressable>
       </View>
       <Text style={styles.title} accessibilityRole="header">
@@ -85,7 +89,6 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center' },
   eyebrow: { flex: 1, fontSize: 12, fontWeight: '700', letterSpacing: 0.4, color: colors.accentDark },
   close: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
-  closeText: { fontSize: 20, lineHeight: 22, color: colors.textMuted },
   title: { fontSize: 16, fontWeight: '700', color: colors.text },
   text: { fontSize: 14, lineHeight: 21, color: colors.text },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: 4 },
@@ -93,4 +96,5 @@ const styles = StyleSheet.create({
   primary: { backgroundColor: colors.accent },
   buttonText: { fontSize: 14, fontWeight: '600', color: colors.accentDark },
   primaryText: { color: '#FFFFFF' },
+  iconTitle: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
 });

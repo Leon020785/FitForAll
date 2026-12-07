@@ -24,6 +24,7 @@ import { DAY_PARTS, entryPart, groupByDayPart, sumEntries, validateManualEntry, 
 import { formatNumber, roundKcal } from '@/lib/format';
 import { validateProfile } from '@/lib/profile-validation';
 import { sumBurned } from '@/lib/training/training';
+import { Icon } from '@/components/ui/Icon';
 
 const t = tr.foodLog;
 const EMPTY_FORM: ManualInput = { name: '', kcal: '', protein: '', carbs: '', fat: '' };
@@ -149,13 +150,13 @@ export function FoodLogView({ header }: { header: ReactNode }) {
       <View style={styles.actions}>
         <Link href={{ pathname: '/coach', params: { mode: 'log' } }} asChild>
           <Pressable accessibilityRole="button" accessibilityLabel={t.tellCoach} style={StyleSheet.flatten([styles.action, styles.actionDark])}>
-            <Text style={styles.actionIcon}>💬</Text>
+            <Icon name="chat" size={22} color="#FFFFFF" />
             <Text style={[styles.actionText, styles.actionTextDark]}>{t.actions.coach}</Text>
           </Pressable>
         </Link>
         <Link href={{ pathname: '/coach', params: { mode: 'log', photo: 'camera' } }} asChild>
           <Pressable accessibilityRole="button" accessibilityLabel={t.photoCoach} style={styles.action}>
-            <Text style={styles.actionIcon}>📷</Text>
+            <Icon name="camera" size={22} />
             <Text style={styles.actionText}>{t.actions.photo}</Text>
           </Pressable>
         </Link>
@@ -239,7 +240,7 @@ export function FoodLogView({ header }: { header: ReactNode }) {
                   accessibilityLabel={t.remove(e.name)}
                   style={styles.remove}
                 >
-                  <Text style={styles.removeText}>×</Text>
+                  <Icon name="close" size={18} color={colors.textMuted} />
                 </Pressable>
                 </View>
                 <Pressable
@@ -248,7 +249,10 @@ export function FoodLogView({ header }: { header: ReactNode }) {
                   accessibilityState={{ expanded: moving === e.id }}
                   style={styles.moveBtn}
                 >
-                  <Text style={styles.moveText}>↕ {t.move}</Text>
+                  <View style={styles.moveInner}>
+                    <Icon name="move" size={14} />
+                    <Text style={styles.moveText}>{t.move}</Text>
+                  </View>
                 </Pressable>
                 {moving === e.id && (
                   <View style={styles.moveRow} accessibilityLabel={t.moveTo(e.name)}>
@@ -331,6 +335,6 @@ const styles = StyleSheet.create({
   entryRight: { alignItems: 'flex-end', gap: 4 },
   entryKcal: { fontSize: 15, fontWeight: '600' },
   remove: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
-  removeText: { fontSize: 22, color: colors.textMuted },
   note: { fontSize: 13, color: colors.textMuted, textAlign: 'center' },
+  moveInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });

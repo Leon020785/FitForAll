@@ -6,6 +6,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { CostBox } from '@/components/CostBox';
 import { LinkText } from '@/components/LinkText';
 import { Button } from '@/components/ui/Button';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { colors, radius, spacing } from '@/constants/theme';
@@ -76,15 +77,18 @@ export default function PrivacyScreen() {
   return (
     <Screen title={t.title} back={!isIntro} backFallback="/profile" withTabBar={false}>
       <View style={styles.hero}>
-        <Text style={styles.tag}>🔒 {t.tag}</Text>
+        <View style={styles.tagRow}>
+          <Icon name="lock" size={13} />
+          <Text style={styles.tag}>{t.tag}</Text>
+        </View>
         <Text style={styles.summary}>{t.summary}</Text>
       </View>
 
       {t.items.map((item) => (
         <View key={item.title} style={styles.item}>
-          <Text style={styles.icon} accessibilityElementsHidden importantForAccessibility="no">
-            {item.icon}
-          </Text>
+          <View style={styles.icon}>
+            <Icon name={item.icon as IconName} size={22} />
+          </View>
           <View style={styles.flex}>
             <Text style={styles.itemTitle} accessibilityRole="header">
               {item.title}
@@ -138,7 +142,8 @@ const styles = StyleSheet.create({
   tag: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: colors.accentDark },
   summary: { fontSize: 16, lineHeight: 24, fontWeight: '600', color: colors.text },
   item: { flexDirection: 'row', gap: 12, backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md },
-  icon: { fontSize: 24 },
+  icon: { width: 28, alignItems: 'center', paddingTop: 2 },
+  tagRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   itemTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   itemText: { fontSize: 14, lineHeight: 21, color: colors.textMuted },
   policies: { fontSize: 13, lineHeight: 20, color: colors.textMuted },

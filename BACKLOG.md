@@ -3,7 +3,7 @@
 Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg ud, når det er lavet.
 
 ## Design-regel (Leon, 7. dec.)
-- **Ingen emojis i appen** – brug `Icon` (SF Symbols på iPhone, Material på Android) og ren tekst. Gamle emojis i resten af appen (fx kort på I dag, Profil, vand, søvn, vitaminer) skiftes ud trin for trin.
+- **Ingen emojis i appen** – brug `Icon` (SF Symbols på iPhone, Material på Android) og ren tekst. Alle emojis er skiftet ud (7. dec.). Nye ikoner tilføjes i `src/components/ui/Icon.tsx`.
 
 ## Idéer (Leon, 7. dec.) – ikke besluttet rækkefølge
 - ~~**Fejl og feedback i Profil:** "Rapportér en fejl" og "Giv feedback". AI hjælper med at skrive beskeden, som sendes til fitforallapp.support@gmail.com via brugerens egen mail (ingen server). Ved nedbrud: fejlskærmen tilbyder at sende en fejlrapport. Trænere kan skrive ønsker samme vej.~~ ✅
@@ -89,7 +89,7 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
 - Indsend til review.
 
 **Kvalitet før indsendelse**
-- Skift resterende emojis i appen ud med ikoner (design-reglen øverst), fx kort på I dag, Profil, sport-valg (✓).
+- ~~Skift resterende emojis i appen ud med ikoner (design-reglen øverst).~~ ✅ 7. dec.: alle skærme og alle 4 sprog; knapper kan nu få et `icon`.
 
 **Efter iOS-lancering**
 - Android/Google Play: baggrunds-GPS kræver Googles godkendelse, Health Connect, Maps-nøgle.

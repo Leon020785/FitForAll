@@ -11,7 +11,7 @@ const fmt = (row: ProgressRow, v: number) => (row.key === 'pace' ? formatPace(v)
 
 const ARROW: Record<Direction, string> = { better: '▲', worse: '▼', same: '•', neutral: '◆' };
 
-/** "📈 Udvikling": før → nu for hver ting, der findes i begge rapporter, med bedre/dårligere. */
+/** "Udvikling": før → nu for hver ting, der findes i begge rapporter, med bedre/dårligere. */
 export function ProgressCard({ rows, previousDate }: { rows: ProgressRow[] | null; previousDate: string | null }) {
   const t = tr.progress;
   return (

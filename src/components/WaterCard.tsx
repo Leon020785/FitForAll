@@ -8,10 +8,11 @@ import { changeWater, getWaterToday, useWater } from '@/hooks/useWater';
 import { tr } from '@/i18n';
 import { getNumberLocale } from '@/lib/format';
 import { BOTTLE_ML, formatLiters, GLASS_ML } from '@/lib/water';
+import { Icon } from '@/components/ui/Icon';
 
 const BLUE = '#2F80C9';
 
-/** "💧 Vand i dag": tryk for et glas eller en flaske, se hvor langt du er. */
+/** "Vand i dag": tryk for et glas eller en flaske, se hvor langt du er. */
 export function WaterCard({ goalMl }: { goalMl: number }) {
   const t = tr.water;
   const ml = useWater();
@@ -30,9 +31,10 @@ export function WaterCard({ goalMl }: { goalMl: number }) {
   return (
     <View style={styles.card}>
       <View style={styles.head}>
-        <Text style={styles.title} accessibilityRole="header">
-          {t.title}
-        </Text>
+        <View style={styles.iconTitle}>
+          <Icon name="water" size={18} />
+          <Text style={styles.title} accessibilityRole="header">{t.title}</Text>
+        </View>
         <Text style={styles.amount}>{t.amount(formatLiters(ml, locale), formatLiters(goalMl, locale))}</Text>
       </View>
       <View
@@ -107,4 +109,5 @@ const styles = StyleSheet.create({
   whyLink: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
   whyBox: { backgroundColor: '#F0F6FC', borderRadius: radius.sm, padding: spacing.sm, gap: 4 },
   whyText: { fontSize: 13, lineHeight: 19, color: colors.text },
+  iconTitle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

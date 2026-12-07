@@ -14,6 +14,7 @@ import { isMinor, parseAge } from '@/lib/age';
 import { DEFAULT_GOAL, DEFAULT_GOAL_YOUTH, GOAL_PRESETS, lastWeeks, parseGoal, totalsByWeek, weekStart, type GoalKind, type WeeklyGoal } from '@/lib/goals';
 import { addDays } from '@/lib/training/calendar';
 import type { WorkoutEntry } from '@/lib/training/training';
+import { Icon } from '@/components/ui/Icon';
 
 const KEY = 'weekly_goal';
 const KINDS: GoalKind[] = ['all', 'run', 'ride', 'walk'];
@@ -21,7 +22,7 @@ const WEEKS = 8;
 
 const fmt = (n: number) => new Intl.NumberFormat(getNumberLocale(), { maximumFractionDigits: 1 }).format(n);
 
-/** "🎯 Ugemål": fremdrift denne uge + de sidste 8 uger. Målet kan skiftes direkte på kortet. */
+/** "Ugemål": fremdrift denne uge + de sidste 8 uger. Målet kan skiftes direkte på kortet. */
 export function WeeklyGoalCard() {
   const t = tr.goal;
   const { values } = useProfile();
@@ -63,9 +64,10 @@ export function WeeklyGoalCard() {
   return (
     <View style={styles.card}>
       <View style={styles.head}>
-        <Text style={styles.title} accessibilityRole="header">
-          {t.title}
-        </Text>
+        <View style={styles.iconTitle}>
+          <Icon name="target" size={18} />
+          <Text style={styles.title} accessibilityRole="header">{t.title}</Text>
+        </View>
         <Pressable onPress={() => setEditing((e) => !e)} accessibilityRole="button" style={styles.link}>
           <Text style={styles.linkText}>{editing ? t.done : t.edit}</Text>
         </Pressable>
@@ -167,4 +169,5 @@ const styles = StyleSheet.create({
   barDone: { backgroundColor: colors.ringEnd },
   week: { fontSize: 10, color: colors.textMuted },
   weekNow: { fontWeight: '700', color: colors.text },
+  iconTitle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

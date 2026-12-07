@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
 import { tr } from '@/i18n';
 import { cleanText, SUPPLEMENT_TIMES, type SupplementInput, type SupplementTime } from '@/lib/supplements';
+import { Icon } from '@/components/ui/Icon';
 
 /** Træner: skriv en vitaminliste, der sendes med i delekoden. */
 export function SupplementEditor({ value, onChange }: { value: SupplementInput[]; onChange: (next: SupplementInput[]) => void }) {
@@ -36,7 +37,7 @@ export function SupplementEditor({ value, onChange }: { value: SupplementInput[]
             accessibilityLabel={t.removeTitle(s.name)}
             style={styles.remove}
           >
-            <Text style={styles.removeText}>×</Text>
+            <Icon name="close" size={18} color={colors.textMuted} />
           </Pressable>
         </View>
       ))}
@@ -81,7 +82,6 @@ const styles = StyleSheet.create({
   item: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.card, borderRadius: radius.sm, paddingLeft: 14 },
   itemText: { flex: 1, fontSize: 15, color: colors.text },
   remove: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
-  removeText: { fontSize: 22, color: colors.textMuted },
   input: {
     minHeight: MIN_TOUCH,
     borderRadius: 12,

@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, spacing, fonts } from '@/constants/theme';
 import { tr } from '@/i18n';
 import { DIET_TYPES, normalizeExclusions, type DietPreferences } from '@/lib/diet';
+import { Icon } from '@/components/ui/Icon';
 
 interface Props {
   value: DietPreferences;
@@ -82,7 +83,10 @@ export function DietPreferencesForm({ value, onChange }: Props) {
               accessibilityLabel={t.removeLabel(food)}
               style={[styles.chip, styles.excludedChip]}
             >
-              <Text style={styles.chipText}>{food}  ✕</Text>
+              <View style={styles.chipInner}>
+                <Text style={styles.chipText}>{food}</Text>
+                <Icon name="close" size={13} color={colors.textMuted} />
+              </View>
             </Pressable>
           ))}
         </View>
@@ -132,4 +136,5 @@ const styles = StyleSheet.create({
   },
   addButtonDisabled: { opacity: 0.5 },
   addButtonText: { fontSize: 16, fontWeight: '600', color: '#FFFFFF' },
+  chipInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });

@@ -171,7 +171,9 @@ export default function ProfileTab() {
 
       <Link href="/vitamins" asChild>
         <Pressable accessibilityRole="button" accessibilityLabel={tr.supplements.title} style={styles.privacyCard}>
-          <Text style={styles.privacyIcon}>💊</Text>
+          <View style={styles.iconBox}>
+            <Icon name="pill" />
+          </View>
           <View style={styles.flex}>
             <Text style={styles.aiTitle}>{tr.supplements.title}</Text>
             <Text style={styles.muted}>{tr.supplements.profileHint}</Text>
@@ -201,7 +203,9 @@ export default function ProfileTab() {
 
       <Link href="/privacy" asChild>
         <Pressable accessibilityRole="button" accessibilityLabel={tr.privacy.openButton} style={styles.privacyCard}>
-          <Text style={styles.privacyIcon}>🔒</Text>
+          <View style={styles.iconBox}>
+            <Icon name="lock" />
+          </View>
           <View style={styles.flex}>
             <Text style={styles.aiTitle}>{tr.privacy.openButton}</Text>
             <Text style={styles.muted}>{tr.privacy.openHint}</Text>
@@ -289,7 +293,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     minHeight: 64,
   },
-  privacyIcon: { fontSize: 24 },
   coachingCard: { backgroundColor: colors.mint },
   trainerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md },
   chevron: { fontSize: 24, fontWeight: '600', color: colors.accentDark },

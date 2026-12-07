@@ -10,6 +10,7 @@ import { todayKey } from '@/lib/food-log/food-log';
 import { formatNumber } from '@/lib/format';
 import { addDays } from '@/lib/training/calendar';
 import { sumBurned, type WorkoutEntry } from '@/lib/training/training';
+import { Icon } from '@/components/ui/Icon';
 
 /** Mandag i denne uge. */
 function weekStart(today: string): string {
@@ -34,7 +35,10 @@ export function BurnStatus() {
   const wk = sumBurned(week);
   return (
     <View style={styles.card} accessible accessibilityLabel={`${t.title}. ${t.today}: ${day.kcal} kcal. ${t.week}: ${wk.kcal} kcal`}>
-      <Text style={styles.title}>🔥 {t.title}</Text>
+      <View style={styles.titleRow}>
+        <Icon name="flame" size={17} />
+        <Text style={styles.title}>{t.title}</Text>
+      </View>
       <View style={styles.row}>
         <Stat label={t.today} kcal={day.kcal} line={t.line(day.minutes, entries.length)} />
         <Stat label={t.week} kcal={wk.kcal} line={t.line(wk.minutes, week.length)} />
@@ -64,4 +68,5 @@ const styles = StyleSheet.create({
   value: { fontSize: 22, fontWeight: '700', color: colors.text },
   unit: { fontSize: 13, fontWeight: '400', color: colors.textMuted },
   small: { fontSize: 12, color: colors.textMuted },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });

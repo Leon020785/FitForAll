@@ -13,6 +13,7 @@ import { tr } from '@/i18n';
 import { EXERCISE_IMAGES_ENABLED, resolveExercise, videoSearchUrl, type Muscle } from '@/lib/exercises/library';
 import { Alternatives } from '@/components/training/Alternatives';
 import { alternativesFor } from '@/lib/exercises/alternatives';
+import { Icon } from '@/components/ui/Icon';
 
 /**
  * Guide til én øvelse: billeder af start og slut, muskler, trin og typiske fejl.
@@ -139,9 +140,12 @@ export default function ExerciseScreen() {
           </Text>
           <Text style={styles.muted}>{tr.alternatives.hint}</Text>
           {swappedTo && (
-            <Text style={styles.swapped} accessibilityLiveRegion="polite">
-              ✓ {tr.alternatives.swapped(swappedTo)}
-            </Text>
+            <View style={styles.swappedRow}>
+              <Icon name="check" size={15} color="#1F7A64" />
+              <Text style={styles.swapped} accessibilityLiveRegion="polite">
+                {tr.alternatives.swapped(swappedTo)}
+              </Text>
+            </View>
           )}
           <Alternatives
             list={alternatives}
@@ -206,4 +210,5 @@ const styles = StyleSheet.create({
   avoidTitle: { fontSize: 14, fontWeight: '600', color: '#7A3A0E' },
   avoidText: { fontSize: 13, lineHeight: 19 },
   actions: { flexDirection: 'row', gap: spacing.sm },
+  swappedRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });

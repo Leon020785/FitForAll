@@ -6,8 +6,9 @@ import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
 import { tr } from '@/i18n';
 import { tipOfDay, type TipId } from '@/lib/tips';
+import { Icon } from '@/components/ui/Icon';
 
-/** "💡 Bliv klogere": dagens tip ud fra brugerens mål og sport. Kan bladres og sendes videre til coachen. */
+/** "Bliv klogere": dagens tip ud fra brugerens mål og sport. Kan bladres og sendes videre til coachen. */
 export function TipCard({ ids }: { ids: TipId[] }) {
   const t = tr.tips;
   const [index, setIndex] = useState(() => tipOfDay(ids));
@@ -15,7 +16,10 @@ export function TipCard({ ids }: { ids: TipId[] }) {
   const tip = t.items[ids[index % ids.length]];
   return (
     <View style={styles.card}>
-      <Text style={styles.eyebrow}>{t.title}</Text>
+      <View style={styles.iconTitle}>
+        <Icon name="idea" size={18} />
+        <Text style={styles.eyebrow}>{t.title}</Text>
+      </View>
       <Text style={styles.title} accessibilityRole="header">
         {tip.title}
       </Text>
@@ -23,7 +27,10 @@ export function TipCard({ ids }: { ids: TipId[] }) {
       <View style={styles.row}>
         <Link href={{ pathname: '/coach', params: { q: `${t.askText}${tip.title}` } }} asChild>
           <Pressable accessibilityRole="button" style={styles.button}>
-            <Text style={styles.buttonText}>💬 {t.ask}</Text>
+            <View style={styles.chipRow}>
+              <Icon name="chat" size={15} />
+              <Text style={styles.buttonText}>{t.ask}</Text>
+            </View>
           </Pressable>
         </Link>
         {ids.length > 1 && (
@@ -44,4 +51,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: 4 },
   button: { minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: 14, backgroundColor: colors.card, justifyContent: 'center' },
   buttonText: { fontSize: 14, fontWeight: '600', color: colors.accentDark },
+  chipRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  iconTitle: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
 });
