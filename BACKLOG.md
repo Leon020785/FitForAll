@@ -52,6 +52,36 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
 - ~~**Testdækning (coverage):** `npm run coverage` med HTML-rapport (som JaCoCo i Java). Dækning 7. dec.: linjer 81,7 %, sætninger 79,0 %, forgreninger 76,1 %, funktioner 77,2 % (`src/lib`).~~ ✅
 - ~~**Minimumsgrænse i GitHub-tjekket**, fx 75 %, så tjekket bliver rødt, hvis dækningen falder.~~ ✅
 
-## Lancering (Leon)
-- GitHub Pages: skift kilde til `main` / `docs`.
-- Test-nøgle til App Review (OpenAI, grænse 5 USD) – kun i App Store Connect.
+## Lancering – tjekliste (opdateret 7. dec.)
+**Apple-opsætning**
+- ~~Apple Developer Program godkendt (7. dec.)~~ ✅
+- ~~App Store Connect API-nøgle (team-nøgle, Admin). `.p8`-filen ligger KUN i `C:\Dev\keys` – aldrig i repoet (det er offentligt).~~ ✅
+  - EAS bruger nøglen via fem miljøvariabler (`EXPO_ASC_API_KEY_PATH`, `EXPO_ASC_KEY_ID`, `EXPO_ASC_ISSUER_ID`, `EXPO_APPLE_TEAM_ID`, `EXPO_APPLE_TEAM_TYPE=INDIVIDUAL`). De skal sættes i hvert nyt Terminal-vindue.
+  - Grund: Apple-login med sms-kode i EAS giver "Invalid code" (kendt fejl).
+- ~~App Group `group.dk.leonlorenzen.fitforall` oprettet manuelt og sat på begge App ID'er (app + widget).~~ ✅
+  - VIGTIGT: Med API-nøgle synkroniserer EAS ikke capability-ID'er. Nye ting (fx push, flere App Groups) skal oprettes manuelt på developer.apple.com, ellers fejler bygningen.
+- Første iOS-build (production) – i gang 7. dec.
+
+**TestFlight (test på egen iPhone)**
+- Opret appen i App Store Connect: navn, primært sprog, bundle ID `dk.leonlorenzen.fitforall`, SKU.
+- Tilføj appens `ascAppId` + API-nøgle i `eas.json` under `submit.production.ios` (sti til nøglen, ikke selve nøglen).
+- `eas submit` → TestFlight → installér via TestFlight-appen.
+- Test det, der kræver rigtig build: Apple Sundhed (søvn), låseskærm (Live Activity), GPS i baggrunden, tale til coachen, fejlrapport/feedback-mail.
+
+**App Store Connect – udfyld før indsendelse**
+- Tekster, nøgleord, beskrivelse (klar i App Store-dokumentet, rev 23).
+- Skærmbilleder 1206×2622 (danske klar; engelske og svenske mangler).
+- GitHub Pages: skift kilde til `main` / `docs`, så privatlivspolitik-URL virker. Support-URL/mail: fitforallapp.support@gmail.com.
+- Privatlivs-etiket (App Privacy) – svar står i dokumentet.
+- Aldersgrænse-spørgeskema; kategori Sundhed og fitness; pris gratis; vælg lande.
+- **EU: DSA-handlende-status** (Business → Compliance). Uden den bliver appen ikke vist i EU. Gratis app uden køb → typisk "ikke handlende".
+- Kryptering: ~~`ITSAppUsesNonExemptEncryption: false` i app.json~~ ✅
+- Noter til Apples kontrollant (klar i dokumentet) + test-nøgle (OpenAI, grænse 5 USD) – kun i App Store Connect.
+- Indsend til review.
+
+**Kvalitet før indsendelse**
+- Skift resterende emojis i appen ud med ikoner (design-reglen øverst), fx kort på I dag, Profil, sport-valg (✓).
+
+**Efter iOS-lancering**
+- Android/Google Play: baggrunds-GPS kræver Googles godkendelse, Health Connect, Maps-nøgle.
+- Idéerne øverst (atletprofil, tema, deling, sportsplaner, peak week).
