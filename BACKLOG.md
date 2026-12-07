@@ -74,6 +74,7 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
 - ~~Første iOS-build (production) 7. dec., sendt til TestFlight.~~ ✅
 - ~~Apple afviste build 2 automatisk (ITMS-90683: manglende NSHealthUpdateUsageDescription). Rettet 7. dec. + alle tilladelsestekster gennemgået og oversat (en/da/sv/ar), Face ID-tilladelse fjernet.~~ ✅
 - **Tjek før hver ny native build:** kør `npx expo prebuild --platform ios --no-install` i en kopi og læs Info.plist – ingen standardtekster ("Allow $(PRODUCT_NAME)…") må stå tilbage.
+- **Build 4 før indsendelse:** så Apples kontrollant ser den nyeste version med det samme (en OTA-opdatering slår først igennem ved anden åbning).
 - **Ny build før indsendelse:** build nr. 2 blev lavet uden "channel", så den kan ikke få opdateringer over nettet (`eas update`). `channel: production` er nu sat i eas.json – næste build har den.
 - **Sådan opdaterer vi efter lancering:**
   - Kun kode/tekst/design (JavaScript): `npx eas-cli update --branch production --message "..."` – brugerne får det næste gang appen åbnes, ingen Apple-godkendelse. Kun til rettelser og små forbedringer (Apple tillader det, så længe appens formål ikke ændres).
@@ -90,7 +91,7 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
 
 **App Store Connect – udfyld før indsendelse**
 - Tekster, nøgleord, beskrivelse (klar i App Store-dokumentet, rev 23).
-- Skærmbilleder 1206×2622 (danske klar; engelske og svenske mangler).
+- ~~Skærmbilleder 1206×2622 og 1320×2868 på dansk, svensk og engelsk (7. dec., ny UI med ikoner).~~ ✅
 - GitHub Pages: skift kilde til `main` / `docs`, så privatlivspolitik-URL virker. Support-URL/mail: fitforallapp.support@gmail.com.
 - Privatlivs-etiket (App Privacy) – svar står i dokumentet.
 - Aldersgrænse-spørgeskema; kategori Sundhed og fitness; pris gratis; vælg lande.
