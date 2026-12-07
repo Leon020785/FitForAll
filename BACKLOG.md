@@ -74,6 +74,10 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
 - ~~**Minimumsgrænse i GitHub-tjekket**, fx 75 %, så tjekket bliver rødt, hvis dækningen falder.~~ ✅
 
 ## Lancering – tjekliste (opdateret 7. dec.)
+- **7. dec. kl. 22:48: version 1.0 (build 5) sendt til Apple – "Waiting for Review".** Kun dansk App Store-side. Udgivelse: manuel (Leon trykker Release efter godkendelse). Kina fjernet (kræver sikkerhedsvurdering + AI-registrering). DSA: non-trader. Ikke medicinsk udstyr. Aldersgrænse 9+.
+- **Version 1.1:** tilføj English (U.S.) + Swedish i App Store Connect (tekster i Claude Doc "FitForAll – App Store-tekster og svar" + billeder fra zip), og sæt engelsk som primært sprog. Content Rights = Yes (Unsplash-fotos + YouTube-søgelinks). User-Generated Content = No.
+- **Efter godkendelse:** slet test-nøglen "Apple review" hos OpenAI.
+
 **Apple-opsætning**
 - ~~Apple Developer Program godkendt (7. dec.)~~ ✅
 - ~~App Store Connect API-nøgle (team-nøgle, Admin). `.p8`-filen ligger KUN i `C:\Dev\keys` – aldrig i repoet (det er offentligt).~~ ✅
