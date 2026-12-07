@@ -15,6 +15,7 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
 - **Familie og venner (fælles aktivitetsoversigt):** en lille gruppe (fx mor og datter, far og søn, hele familien, venner) kan følge hinandens aktiviteter, heppe, give udfordringer og invitere: "Lad os cykle den her tur sammen lørdag". Hver person vælger selv, hvad de andre må se, og kan slå det fra når som helst.
   - *Kræver en beslutning:* appen har ingen server i dag. Deling mellem telefoner kræver enten Apples iCloud-deling (CloudKit, kun iPhone) eller en lille server. Skal afgøres før vi bygger.
   - *Sikkerhed:* børn under 18 kun i en familiegruppe, som en forælder har oprettet; aldrig offentlig profil, ingen fremmede, ingen position i realtid. Ingen sundhedsdata fra Apple Sundhed deles.
+- **Holdtræning for fitnesscentre (senere forbedring):** et center opretter hold (fx spinning tirsdag kl. 17, 12 pladser), deler dem med sine medlemmer, og medlemmerne tilmelder sig i appen. Kræver server og center-konti, så det hænger sammen med beslutningen om deling ovenfor.
 - **Billeder i appen:** flere billeder på træningskort (licensfri, fx Unsplash som i velkomstskærmen). Øvelsesbilleder kun med klar licens.
 - **Professionelle planer pr. sport:** færdige trænings- og kostplaner til mange sportsgrene, skrevet ud fra forskning, og AI tilpasser dem.
 - **Konkurrence-forberedelse (bodybuilding m.fl.):** evidensbaseret peak week (fx kulhydrat-loading), ALDRIG diuretika, insulin eller farlig væskeudtørring; kun voksne; anbefal at arbejde med træner/læge.
