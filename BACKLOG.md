@@ -2,6 +2,14 @@
 
 Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg ud, når det er lavet.
 
+## Idéer (Leon, 7. dec.) – ikke besluttet rækkefølge
+- **Fejl og feedback i Profil:** "Rapportér en fejl" og "Giv feedback". AI hjælper med at skrive beskeden, som sendes til fitforallapp.support@gmail.com via brugerens egen mail (ingen server). Ved nedbrud: fejlskærmen tilbyder at sende en fejlrapport. Trænere kan skrive ønsker samme vej.
+- **Skift design i Profil:** et ekstra tema (fx mørkt med store tal, som Leon's eksempler), valgt under Profil. Kræver at farver flyttes fra faste konstanter til et tema.
+- **Atletprofil og deling:** del et billede af træning/tur/rekord med FitForAll-logo og app-navn til Instagram, TikTok, Facebook (brugerens eget valg via telefonens del-menu). Senere: optag dig selv med tal og logo i videoen.
+- **Billeder i appen:** flere billeder på træningskort (licensfri, fx Unsplash som i velkomstskærmen). Øvelsesbilleder kun med klar licens.
+- **Professionelle planer pr. sport:** færdige trænings- og kostplaner til mange sportsgrene, skrevet ud fra forskning, og AI tilpasser dem.
+- **Konkurrence-forberedelse (bodybuilding m.fl.):** evidensbaseret peak week (fx kulhydrat-loading), ALDRIG diuretika, insulin eller farlig væskeudtørring; kun voksne; anbefal at arbejde med træner/læge.
+
 ## AI-coachen kan handle i appen (Leon, 7. dec.)
 - ~~**AI kan ændre og tilføje i appen**, ikke kun svare: fx tilføje en øvelse, ændre en plan eller et måltid. Altid med en knap, så brugeren selv godkender ændringen.~~ ✅
 - ~~**Tilføj øvelse via coachen:** "Jeg vil træne på den her maskine" → coachen tilføjer den til den igangværende træning eller til et pas i planen.~~ ✅
