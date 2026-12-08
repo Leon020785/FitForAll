@@ -51,6 +51,7 @@ export function SleepCard({ range }: { range: [number, number] }) {
 
   const healthButton = healthSleepSupported ? (
     <Pressable onPress={fromHealth} disabled={fetching} accessibilityRole="button" accessibilityState={{ busy: fetching }} style={styles.health}>
+      <Icon name="heart" size={16} color="#E0245E" />
       <Text style={styles.healthText}>{fetching ? t.healthFetching : t.healthButton}</Text>
     </Pressable>
   ) : null;
@@ -140,7 +141,7 @@ const styles = StyleSheet.create({
   },
   stepText: { fontSize: 24, fontWeight: '600', color: NIGHT },
   save: { minHeight: MIN_TOUCH, borderRadius: 14, backgroundColor: NIGHT, alignItems: 'center', justifyContent: 'center' },
-  health: { minHeight: MIN_TOUCH, borderRadius: 14, borderWidth: 1, borderColor: NIGHT, alignItems: 'center', justifyContent: 'center' },
+  health: { minHeight: MIN_TOUCH, borderRadius: 14, borderWidth: 1, borderColor: NIGHT, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
   healthText: { fontSize: 15, fontWeight: '600', color: NIGHT },
   saveText: { fontSize: 15, fontWeight: '600', color: '#FFFFFF' },
   iconTitle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },

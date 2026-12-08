@@ -140,12 +140,12 @@ export const sv: Strings = {
     subscriptionTitle: 'Bra att veta',
     subscriptionText: (label: string, site: string) =>
       `Ett ${label}-abonnemang (t.ex. Plus eller Pro) fungerar inte här. Du behöver ett utvecklarkonto på ${site} – det är ett annat konto än din chatt. Du betalar bara för det du använder.`,
-    step2: 'Skapa konto och sätt in pengar',
+    step2: 'Skapa ett utvecklarkonto',
     step2Text: {
       openai:
-        'Logga in eller skapa ett konto. Under "Billing" lägger du till ett betalkort och sätter in ett litet belopp. Du kan bli ombedd att bekräfta ditt telefonnummer.',
+        'Gå till platform.openai.com i en webbläsare – gärna på din dator – och logga in eller skapa ett konto. Följ OpenAI:s egen guide.',
       anthropic:
-        'Logga in eller skapa ett konto. Gå till "Settings" → "Billing", lägg till ett betalkort och köp krediter för ett litet belopp.',
+        'Gå till platform.claude.com i en webbläsare – gärna på din dator – och logga in eller skapa ett konto. Följ Anthropics egen guide.',
     },
     limitTip: 'Tips: Sätt en månatlig utgiftsgräns så har du alltid koll på kostnaden.',
     open: (site: string) => `Öppna ${site}`,
@@ -159,7 +159,7 @@ export const sv: Strings = {
     stuckTitle: 'Har du fastnat?',
     stuckText: 'Kopiera frågan nedan och klistra in den i din ChatGPT- eller Claude-app. Då förklarar den steg för steg.',
     stuckQuestion: (label: string, site: string) =>
-      `Jag vill använda min egen ${label}-nyckel (API-nyckel) i en app. Förklara steg för steg, som för en nybörjare, hur jag skapar ett konto på ${site}, sätter in pengar och skapar en API-nyckel. Visa INTE en exempelnyckel.`,
+      `Jag vill använda min egen ${label}-nyckel (API-nyckel) i en app. Förklara steg för steg, som för en helt nybörjare, hur jag skapar ett konto på ${site} och gör en API-nyckel. Visa INTE en exempelnyckel.`,
     copyQuestion: 'Kopiera frågan',
     copied: 'Kopierat',
     fakeKeyWarning: 'Använd aldrig en nyckel som en chatt skriver åt dig – den är inte äkta. Nyckeln måste komma från sidan i steg 3.',
@@ -254,7 +254,7 @@ export const sv: Strings = {
     },
     errors: {
       'invalid-key': 'Din AI-nyckel fungerar inte längre. Anslut din AI igen.',
-      'no-credit': 'Det finns inga pengar på ditt AI-konto. Sätt in ett litet belopp hos leverantören – se guiden under Profil → Anslut din AI.',
+      'no-credit': "Ditt AI-konto hos leverantören kan inte användas just nu (t.ex. inget saldo). Kontrollera ditt konto hos OpenAI eller Anthropic.",
       'rate-limit': 'Ditt AI-konto har nått sin gräns just nu. Försök igen om en stund eller kontrollera ditt konto hos leverantören.',
       network: 'Ingen internetanslutning. Försök igen.',
       unknown: 'Något gick fel. Försök igen om en stund.',
@@ -883,6 +883,14 @@ export const sv: Strings = {
     show: 'Visa "Din väg i gång"',
     stepDone: 'Klart',
   },
+  appleHealth: {
+    title: 'Apple Hälsa',
+    what: 'FitForAll kan hämta din sömn från Apple Hälsa (t.ex. mätt av Apple Watch). Det sker bara när du trycker på knappen här eller "Hämta från Apple Hälsa" i sömnkortet på I dag.',
+    privacy: 'Appen läser bara sömn och skriver inget till Apple Hälsa. Siffran stannar i din telefon och skickas aldrig till AI:n eller andra.',
+    button: 'Hämta sömn från Apple Hälsa',
+    got: (hm: string) => `Hämtat: ${hm} sömn i natt.`,
+    manage: 'Du kan alltid ändra åtkomsten i appen Hälsa → din profil → Appar → FitForAll.',
+  },
   feedback: {
     title: 'Hjälp och feedback',
     profileRow: 'Hjälp och feedback',
@@ -1003,7 +1011,7 @@ export const sv: Strings = {
     errors: {
       'no-ai': 'Anslut din AI för att få ett kostschema.',
       'invalid-key': 'Din AI-nyckel fungerar inte längre. Anslut din AI igen.',
-      'no-credit': 'Det finns inga pengar på ditt AI-konto. Sätt in ett litet belopp hos leverantören – se guiden under Profil → Anslut din AI.',
+      'no-credit': "Ditt AI-konto hos leverantören kan inte användas just nu (t.ex. inget saldo). Kontrollera ditt konto hos OpenAI eller Anthropic.",
       'rate-limit': 'Ditt AI-konto har nått sin gräns just nu. Försök igen om en stund.',
       network: 'Ingen internetanslutning. Försök igen.',
       'bad-plan': 'Coachen svarade i ett format vi inte kunde läsa. Försök igen.',
