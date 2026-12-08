@@ -891,6 +891,23 @@ export const en: Strings = {
     got: (hm: string) => `Got it: ${hm} of sleep last night.`,
     manage: 'You can always change access in the Health app → your profile → Apps → FitForAll.',
   },
+  athlete: {
+    title: 'Your athlete profile',
+    km30: 'km in the last 30 days',
+    sessions30: 'sessions in the last 30 days',
+    minutes30: 'minutes in the last 30 days',
+    empty: {
+      strength: 'Log a strength session with weights to see your heaviest lifts here.',
+      running: 'Record a run with GPS to see your records and km here.',
+      cycling: 'Record a ride with GPS to see your records and km here.',
+      walking: 'Record a walk with GPS to see your km here.',
+      swimming: 'Log a swim to see your sessions and minutes here.',
+      boxing: 'Log a boxing session to see your sessions and minutes here.',
+      football: 'Log a football session to see your sessions and minutes here.',
+      yoga: 'Log a yoga session to see your sessions and minutes here.',
+      crossfit: 'Log a CrossFit session with weights to see your heaviest lifts here.',
+    },
+  },
   feedback: {
     title: 'Help and feedback',
     profileRow: 'Help and feedback',

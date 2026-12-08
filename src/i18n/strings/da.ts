@@ -897,6 +897,23 @@ export const da = {
     got: (hm: string) => `Hentet: ${hm} søvn i nat.`,
     manage: 'Du kan altid ændre adgangen i appen Sundhed → din profil → Apps → FitForAll.',
   },
+  athlete: {
+    title: 'Din atletprofil',
+    km30: 'km de seneste 30 dage',
+    sessions30: 'pas de seneste 30 dage',
+    minutes30: 'minutter de seneste 30 dage',
+    empty: {
+      strength: 'Log et styrkepas med vægte, så vises dine tungeste løft her.',
+      running: 'Optag en løbetur med GPS, så vises dine rekorder og km her.',
+      cycling: 'Optag en cykeltur med GPS, så vises dine rekorder og km her.',
+      walking: 'Optag en gåtur med GPS, så vises dine km her.',
+      swimming: 'Log en svømmetur, så vises dine pas og minutter her.',
+      boxing: 'Log et boksepas, så vises dine pas og minutter her.',
+      football: 'Log en fodboldtræning, så vises dine pas og minutter her.',
+      yoga: 'Log et yogapas, så vises dine pas og minutter her.',
+      crossfit: 'Log et CrossFit-pas med vægte, så vises dine tungeste løft her.',
+    },
+  },
   feedback: {
     title: 'Hjælp og feedback',
     profileRow: 'Hjælp og feedback',
