@@ -891,6 +891,23 @@ export const sv: Strings = {
     got: (hm: string) => `Hämtat: ${hm} sömn i natt.`,
     manage: 'Du kan alltid ändra åtkomsten i appen Hälsa → din profil → Appar → FitForAll.',
   },
+  athlete: {
+    title: 'Din atletprofil',
+    km30: 'km de senaste 30 dagarna',
+    sessions30: 'pass de senaste 30 dagarna',
+    minutes30: 'minuter de senaste 30 dagarna',
+    empty: {
+      strength: 'Logga ett styrkepass med vikter, så visas dina tyngsta lyft här.',
+      running: 'Spela in en löptur med GPS, så visas dina rekord och km här.',
+      cycling: 'Spela in en cykeltur med GPS, så visas dina rekord och km här.',
+      walking: 'Spela in en promenad med GPS, så visas dina km här.',
+      swimming: 'Logga ett simpass, så visas dina pass och minuter här.',
+      boxing: 'Logga ett boxningspass, så visas dina pass och minuter här.',
+      football: 'Logga en fotbollsträning, så visas dina pass och minuter här.',
+      yoga: 'Logga ett yogapass, så visas dina pass och minuter här.',
+      crossfit: 'Logga ett CrossFit-pass med vikter, så visas dina tyngsta lyft här.',
+    },
+  },
   feedback: {
     title: 'Hjälp och feedback',
     profileRow: 'Hjälp och feedback',

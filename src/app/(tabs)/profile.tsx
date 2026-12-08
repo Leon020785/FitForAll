@@ -11,6 +11,7 @@ import { StepsToggle } from '@/components/StepsCard';
 import { DietPreferencesForm } from '@/components/DietPreferencesForm';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { SportPicker } from '@/components/SportPicker';
+import { AthleteCard } from '@/components/AthleteCard';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -148,6 +149,7 @@ export default function ProfileTab() {
       </View>
 
       <SportPicker />
+      <AthleteCard />
       <LanguagePicker />
       <DetailLevelPicker />
       <DietPreferencesForm value={diet} onChange={setDiet} />
