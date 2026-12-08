@@ -765,6 +765,10 @@ export const da = {
     profileRow: 'Nyheder',
     profileHint: 'Se, hvad der er nyt i appen.',
     items: {
+      'ready-plans': {
+        title: 'Færdige kostplaner – også uden AI',
+        text: 'Vælg mellem 5 færdige planer: klassisk, vegetarisk, høj protein, budget og hurtig hverdag. De regnes ud til dit kalorietal, og du kan bytte ret i hvert måltid.',
+      },
       guide: {
         title: 'Din vej i gang',
         text: 'Vælg dit mål på I dag – fx komme i form eller løbe længere – og få 3 skridt, der passer til dig. Skridtene krydses af, når du har gjort dem.',
@@ -896,6 +900,27 @@ export const da = {
     button: 'Hent søvn fra Apple Sundhed',
     got: (hm: string) => `Hentet: ${hm} søvn i nat.`,
     manage: 'Du kan altid ændre adgangen i appen Sundhed → din profil → Apps → FitForAll.',
+  },
+  readyPlans: {
+    cardTitle: 'Færdige kostplaner',
+    cardText: 'Vælg en færdig plan, der er regnet ud til dit kalorietal. Du kan bytte ret i hvert måltid.',
+    cardCount: '5 planer',
+    eyebrow: 'Min kostplan',
+    title: 'Færdige kostplaner',
+    intro: (kcal: string) => `Planerne er regnet ud til dit mål på ca. ${kcal} kcal om dagen. Du kan bytte ret i hvert måltid.`,
+    plans: {
+      classic: { title: 'Klassisk', text: 'Almindelig hverdagsmad med grød, kylling, fisk og pasta.' },
+      vegetarian: { title: 'Vegetarisk', text: 'Uden kød og fisk. Har også veganske retter.' },
+      highProtein: { title: 'Høj protein', text: 'Ekstra protein til styrketræning og god mæthed.' },
+      budget: { title: 'Budget', text: 'Billige basisvarer som havregryn, linser, bønner og æg.' },
+      quick: { title: 'Hurtig hverdag', text: 'Retter, der er klar på 5–20 minutter.' },
+    },
+    meta: (kcal: string, protein: number) => `ca. ${kcal} kcal · protein ${protein} g`,
+    choose: 'Vælg denne plan',
+    notFitting: 'Passer ikke til din kostform eller dine fravalg.',
+    better: 'Vil du have en mere personlig plan? Med din AI-coach eller en rigtig træner passer kost og træning bedre til lige netop dig.',
+    needProfile: 'Udfyld din profil først, så kan vi regne dit kalorietal ud.',
+    note: 'Kcal og makroer er beregnet ud fra almindelige næringsværdier og er vejledende.',
   },
   feedback: {
     title: 'Hjælp og feedback',
