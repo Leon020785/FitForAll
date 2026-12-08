@@ -85,6 +85,7 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
 - ~~**Minimumsgrænse i GitHub-tjekket**, fx 75 %, så tjekket bliver rødt, hvis dækningen falder.~~ ✅
 
 ## Lancering – tjekliste (opdateret 7. dec.)
+- **8. dec.: Apple afviste 1.0 (build 5)** – 4 (Sign in with Apple), 5.1.2(i) (cookies), 3.1.1 (køb af tokens) skyldtes OpenAI/Anthropic-sider åbnet i appen → links og købetekster fjernet (PR #85). 2.5.1: "Apple Sundhed"-kort i Profil. 2.5.4: skærmoptagelse af GPS med låst skærm sendes til Apple. Regel fremover: ingen links til udbydernes konsol/betaling og ingen opfordring til at købe/indbetale (Apple 3.1.3(f)).
 - **7. dec. kl. 22:48: version 1.0 (build 5) sendt til Apple – "Waiting for Review".** Kun dansk App Store-side. Udgivelse: manuel (Leon trykker Release efter godkendelse). Kina fjernet (kræver sikkerhedsvurdering + AI-registrering). DSA: non-trader. Ikke medicinsk udstyr. Aldersgrænse 9+.
 - **Version 1.1:** tilføj English (U.S.) + Swedish i App Store Connect (tekster i Claude Doc "FitForAll – App Store-tekster og svar" + billeder fra zip), og sæt engelsk som primært sprog. Content Rights = Yes (Unsplash-fotos + YouTube-søgelinks). User-Generated Content = No.
 - **Efter godkendelse:** slet test-nøglen "Apple review" hos OpenAI.
