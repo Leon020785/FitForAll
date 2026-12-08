@@ -393,6 +393,9 @@ export const en: Strings = {
     otherSessions: 'Other sessions',
   },
   workout: {
+    liveSets: 'sets',
+    liveRest: 'Rest',
+    liveNext: (exercise: string) => `Next: ${exercise}`,
     clock: 'Time',
     sets: (done: number, total: number) => `${done} of ${total} sets`,
     last: (text: string) => `Last time: ${text}`,

@@ -399,6 +399,9 @@ export const da = {
     otherSessions: 'Andre pas',
   },
   workout: {
+    liveSets: 'sæt',
+    liveRest: 'Pause',
+    liveNext: (exercise: string) => `Næste: ${exercise}`,
     clock: 'Tid',
     sets: (done: number, total: number) => `${done} af ${total} sæt`,
     last: (text: string) => `Sidst: ${text}`,
