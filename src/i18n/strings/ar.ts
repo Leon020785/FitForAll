@@ -1378,6 +1378,8 @@ export const ar: Strings = {
     repeatPick: "اختر ›",
     repeatButton: (name: string) => `▶ ${name} مرة أخرى`,
     liveTitle: (name: string) => `${name} جارية`,
+    screenOn: 'إبقاء الشاشة مضاءة',
+    screenOnHint: 'مفيد عندما يكون الهاتف على الدراجة لتتابع الخريطة. يستهلك بطارية أكثر. يتوقف عند إيقاف النشاط.',
     lockOk: "يمكنك قفل هاتفك – يستمر تسجيل المسار ويظهر على شاشة القفل.",
     paceUnit: "د/كم",
     title: "تسجيل نشاط",

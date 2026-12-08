@@ -1380,6 +1380,8 @@ export const da = {
     repeatPick: "Vælg ›",
     repeatButton: (name: string) => `▶ ${name} igen`,
     liveTitle: (name: string) => `${name} i gang`,
+    screenOn: 'Hold skærmen tændt',
+    screenOnHint: 'Godt med telefonen på cyklen, så du kan følge kortet. Bruger mere strøm. Slår fra, når turen stopper.',
     lockOk: "Du kan låse telefonen – turen optages videre og vises på låseskærmen.",
     paceUnit: "min/km",
     title: "Optag tur",
