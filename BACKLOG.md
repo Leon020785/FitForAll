@@ -6,6 +6,13 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
 - **Ingen emojis i appen** – brug `Icon` (SF Symbols på iPhone, Material på Android) og ren tekst. Alle emojis er skiftet ud (7. dec.). Nye ikoner tilføjes i `src/components/ui/Icon.tsx`.
 
 ## Næste version 1.1 (Leon, 7. dec. aften) – efter lancering
+- **Bygget 8. dec. aften, klar på branches (draft PR'er) – merges efter godkendelse af 1.0:**
+  - #89 `feature/ready-meal-plans` – 5 færdige kostplaner uden AI (klassisk, vegetarisk m. veganske retter, høj protein, budget, hurtig hverdag), skaleret til brugerens kcal, kostform/fravalg respekteres. Kun JS, men er en ny funktion → med i 1.1.
+  - #90 `feature/share-preview` – "Vis før deling": del GPS-tur som billede; brugeren vælger felter, ruten (kun formen) er slået fra som standard. **Ny native pakke** (react-native-view-shot 6.1.1) → kræver ny build.
+  - #91 `feature/athlete-profile` – "Din atletprofil" i Profil: rekorder/km, tungeste løft, pas og minutter pr. sport. Kun JS.
+  - #92 `feature/dark-theme` – Tema i Profil (Følg telefonen/Lyst/Mørkt), skifter ved genstart. Kun JS. Tjek alle under-skærme i TestFlight før merge (hovedskærmene er tjekket).
+  - Plan for 1.1-build: merge #86, #87, #88, #89, #90, #91, #92 → hæv version til 1.1.0 → `eas build` → test i TestFlight → indsend sammen med engelsk + svensk App Store-side.
+  - Familie og venner (1.2) mangler stadig: Leon opretter iCloud-container i developer-portalen først.
 - **"Hold skærmen tændt" på GPS-skærmen (Leon, 8. dec. – VIGTIGT)** – bygget på branch `feature/keep-screen-on` (draft PR). Merges og sendes som OTA efter godkendelse.
 - **Kort/rute på låseskærmen (Leon, 8. dec.)** – Apple tillader ikke et levende kort i Live Activities. Undersøg en forenklet rute-tegning (kræver egen Swift-kode i widget'en; expo-ui har ingen linje-/sti-figur endnu). Indtil da: "Hold skærmen tændt" + km/tempo på låseskærmen.
 - **Billeder (8. dec.):** bygget på branch `feature/sport-food-photos` (draft PR #88, CI grøn) – 10 nye Unsplash-fotos efter sport, alder (60+) og mad på forsiden og Kostplan. Merges og sendes som OTA efter godkendelse. Unsplash er nu tilladt i sandkassen.
