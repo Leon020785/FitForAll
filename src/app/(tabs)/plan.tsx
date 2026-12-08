@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -7,6 +8,7 @@ import { AiAvatar } from '@/components/AiAvatar';
 import { useStepBurn } from '@/hooks/useSteps';
 import { MealLinkPrompt } from '@/components/MealLinkPrompt';
 import { MealTimelineRow } from '@/components/MealTimelineRow';
+import { foodPhoto } from '@/constants/photos';
 import { TipCard } from '@/components/TipCard';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
@@ -128,6 +130,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
     return (
       <Screen subtitle={s.eyebrow} title={s.title}>
         {header}
+        <Image source={foodPhoto(0).source} contentPosition={foodPhoto(0).position} contentFit="cover" style={styles.heroPhoto} />
         <Text style={styles.intro}>{s.intro}</Text>
 
         {askTimes && (
@@ -224,6 +227,13 @@ function MealPlanView({ header }: { header: ReactNode }) {
 
       {nextMeal && nextOption ? (
         <View style={styles.nextCard}>
+          <Image
+            source={foodPhoto(nextIndex).source}
+            contentPosition={foodPhoto(nextIndex).position}
+            contentFit="cover"
+            style={styles.foodPhoto}
+            accessibilityIgnoresInvertColors
+          />
           <Text style={styles.nextEyebrow}>
             {(nextMeal.time ? t.nextMealAt(nextMeal.time) : t.nextMeal).toUpperCase()}
           </Text>
@@ -335,6 +345,8 @@ const styles = StyleSheet.create({
   doneCard: { backgroundColor: colors.mint, borderRadius: radius.lg, padding: spacing.md },
   doneText: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
   eyebrow: { fontSize: 13, fontWeight: '700', letterSpacing: 0.6, color: colors.textMuted, marginTop: 4 },
+  foodPhoto: { height: 130, borderRadius: radius.md, marginBottom: 2 },
+  heroPhoto: { height: 170, borderRadius: radius.lg },
   intro: { fontSize: 15, lineHeight: 23, color: colors.textMuted },
   choiceMain: {
     backgroundColor: colors.lavender,
