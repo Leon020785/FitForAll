@@ -759,6 +759,10 @@ export const en: Strings = {
     profileRow: "What's new",
     profileHint: "See what's new in the app.",
     items: {
+      'ready-plans': {
+        title: 'Ready-made meal plans – also without AI',
+        text: 'Choose from 5 ready-made plans: classic, vegetarian, high protein, budget and quick weekdays. They are calculated for your calorie target, and you can swap the dish in every meal.',
+      },
       guide: {
         title: 'Your way to get started',
         text: 'Choose your goal on Today – like getting fit or running longer – and get 3 steps that fit you. Steps are checked off when you have done them.',
@@ -890,6 +894,27 @@ export const en: Strings = {
     button: 'Get sleep from Apple Health',
     got: (hm: string) => `Got it: ${hm} of sleep last night.`,
     manage: 'You can always change access in the Health app → your profile → Apps → FitForAll.',
+  },
+  readyPlans: {
+    cardTitle: 'Ready-made meal plans',
+    cardText: 'Pick a ready-made plan calculated for your calorie target. You can swap the dish in every meal.',
+    cardCount: '5 plans',
+    eyebrow: 'My meal plan',
+    title: 'Ready-made meal plans',
+    intro: (kcal: string) => `The plans are calculated for your target of about ${kcal} kcal a day. You can swap the dish in every meal.`,
+    plans: {
+      classic: { title: 'Classic', text: 'Everyday food with porridge, chicken, fish and pasta.' },
+      vegetarian: { title: 'Vegetarian', text: 'No meat or fish. Includes vegan dishes too.' },
+      highProtein: { title: 'High protein', text: 'Extra protein for strength training and staying full.' },
+      budget: { title: 'Budget', text: 'Cheap basics like oats, lentils, beans and eggs.' },
+      quick: { title: 'Quick weekdays', text: 'Dishes that are ready in 5–20 minutes.' },
+    },
+    meta: (kcal: string, protein: number) => `about ${kcal} kcal · protein ${protein} g`,
+    choose: 'Choose this plan',
+    notFitting: "Doesn't fit your diet or the foods you avoid.",
+    better: 'Want a more personal plan? With your AI coach or a real trainer, food and training fit you even better.',
+    needProfile: 'Fill in your profile first so we can calculate your calorie target.',
+    note: 'Kcal and macros are calculated from common nutrition values and are approximate.',
   },
   feedback: {
     title: 'Help and feedback',

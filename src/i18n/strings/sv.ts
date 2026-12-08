@@ -759,6 +759,10 @@ export const sv: Strings = {
     profileRow: 'Nyheter',
     profileHint: 'Se vad som är nytt i appen.',
     items: {
+      'ready-plans': {
+        title: 'Färdiga kostplaner – även utan AI',
+        text: 'Välj mellan 5 färdiga planer: klassisk, vegetarisk, högt protein, budget och snabb vardag. De räknas ut efter ditt kaloribehov, och du kan byta rätt i varje måltid.',
+      },
       guide: {
         title: 'Din väg i gång',
         text: 'Välj ditt mål på I dag – t.ex. komma i form eller springa längre – och få 3 steg som passar dig. Stegen bockas av när du har gjort dem.',
@@ -890,6 +894,27 @@ export const sv: Strings = {
     button: 'Hämta sömn från Apple Hälsa',
     got: (hm: string) => `Hämtat: ${hm} sömn i natt.`,
     manage: 'Du kan alltid ändra åtkomsten i appen Hälsa → din profil → Appar → FitForAll.',
+  },
+  readyPlans: {
+    cardTitle: 'Färdiga kostplaner',
+    cardText: 'Välj en färdig plan som är uträknad efter ditt kaloribehov. Du kan byta rätt i varje måltid.',
+    cardCount: '5 planer',
+    eyebrow: 'Min kostplan',
+    title: 'Färdiga kostplaner',
+    intro: (kcal: string) => `Planerna är uträknade efter ditt mål på ca ${kcal} kcal om dagen. Du kan byta rätt i varje måltid.`,
+    plans: {
+      classic: { title: 'Klassisk', text: 'Vanlig vardagsmat med gröt, kyckling, fisk och pasta.' },
+      vegetarian: { title: 'Vegetarisk', text: 'Utan kött och fisk. Har även veganska rätter.' },
+      highProtein: { title: 'Högt protein', text: 'Extra protein för styrketräning och god mättnad.' },
+      budget: { title: 'Budget', text: 'Billiga basvaror som havregryn, linser, bönor och ägg.' },
+      quick: { title: 'Snabb vardag', text: 'Rätter som är klara på 5–20 minuter.' },
+    },
+    meta: (kcal: string, protein: number) => `ca ${kcal} kcal · protein ${protein} g`,
+    choose: 'Välj den här planen',
+    notFitting: 'Passar inte din kostform eller dina bortval.',
+    better: 'Vill du ha en mer personlig plan? Med din AI-coach eller en riktig tränare passar kost och träning bättre för just dig.',
+    needProfile: 'Fyll i din profil först, så kan vi räkna ut ditt kaloribehov.',
+    note: 'Kcal och makron är beräknade utifrån vanliga näringsvärden och är ungefärliga.',
   },
   feedback: {
     title: 'Hjälp och feedback',
