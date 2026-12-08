@@ -1374,6 +1374,8 @@ export const sv: Strings = {
     repeatPick: "Välj ›",
     repeatButton: (name: string) => `▶ ${name} igen`,
     liveTitle: (name: string) => `${name} pågår`,
+    screenOn: 'Håll skärmen tänd',
+    screenOnHint: 'Bra med telefonen på cykeln, så du kan följa kartan. Drar mer batteri. Stängs av när turen stoppas.',
     lockOk: "Du kan låsa telefonen – turen spelas in vidare och visas på låsskärmen.",
     paceUnit: "min/km",
     title: "Spela in pass",
