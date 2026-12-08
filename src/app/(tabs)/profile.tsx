@@ -10,6 +10,7 @@ import { DiscoverToggle } from '@/components/DiscoverToggle';
 import { StepsToggle } from '@/components/StepsCard';
 import { DietPreferencesForm } from '@/components/DietPreferencesForm';
 import { LanguagePicker } from '@/components/LanguagePicker';
+import { ThemePicker } from '@/components/ThemePicker';
 import { SportPicker } from '@/components/SportPicker';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
@@ -149,6 +150,7 @@ export default function ProfileTab() {
 
       <SportPicker />
       <LanguagePicker />
+      <ThemePicker />
       <DetailLevelPicker />
       <DietPreferencesForm value={diet} onChange={setDiet} />
       <EatingTimesPicker />
@@ -267,7 +269,7 @@ export default function ProfileTab() {
 const BADGE_COLORS = [colors.lavender, colors.peach, colors.mint, colors.rose];
 
 function BadgeIcon({ id, earned }: { id: Badge['id']; earned: boolean }) {
-  const stroke = earned ? colors.ink : '#9AA0A6';
+  const stroke = earned ? colors.text : colors.onInkFaint;
   const props = { width: 26, height: 26, viewBox: '0 0 24 24', fill: 'none', stroke, strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   if (!earned)
     return (
@@ -305,18 +307,18 @@ const styles = StyleSheet.create({
   hero: { backgroundColor: colors.ink, borderRadius: radius.lg, padding: 18, gap: 14 },
   heroHead: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   heroTitle: { fontSize: 20, fontWeight: '700', color: '#FFFFFF' },
-  heroSub: { fontSize: 13, color: '#C9CDD1' },
-  editButton: { width: 44, height: 44, borderRadius: 14, backgroundColor: '#2A3036', alignItems: 'center', justifyContent: 'center' },
+  heroSub: { fontSize: 13, color: colors.onInkMuted },
+  editButton: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.inkButton, alignItems: 'center', justifyContent: 'center' },
   heroStats: { flexDirection: 'row', gap: 8 },
-  heroStat: { flex: 1, backgroundColor: '#22282E', borderRadius: 16, paddingVertical: 10, alignItems: 'center' },
+  heroStat: { flex: 1, backgroundColor: colors.inkRaised, borderRadius: 16, paddingVertical: 10, alignItems: 'center' },
   heroStatValue: { fontSize: 18, fontWeight: '700', color: '#FFFFFF' },
-  heroStatLabel: { fontSize: 11, color: '#9AA0A6' },
+  heroStatLabel: { fontSize: 11, color: colors.onInkFaint },
   gold: { color: colors.gold },
   section: { fontSize: 17, fontWeight: '600' },
   badges: { flexDirection: 'row', gap: 8 },
   badgeCol: { flex: 1, alignItems: 'center', gap: 4 },
   badge: { width: '100%', height: 64, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  badgeLocked: { borderWidth: 2, borderStyle: 'dashed', borderColor: '#B9BEC4' },
+  badgeLocked: { borderWidth: 2, borderStyle: 'dashed', borderColor: colors.borderStrong },
   badgeText: { fontSize: 11, color: colors.textMuted, textAlign: 'center' },
   muted: { fontSize: 14, color: colors.textMuted },
   version: { fontSize: 12, color: colors.textMuted, textAlign: 'center', marginTop: spacing.sm },

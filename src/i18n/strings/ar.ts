@@ -895,6 +895,12 @@ export const ar: Strings = {
     got: (hm: string) => `تم الجلب: ${hm} من النوم الليلة الماضية.`,
     manage: 'يمكنك دائمًا تغيير الإذن في تطبيق Health ← ملفك الشخصي ← التطبيقات ← FitForAll.',
   },
+  theme: {
+    title: 'المظهر',
+    options: { auto: 'اتبع الهاتف', light: 'فاتح', dark: 'داكن' },
+    restartText: 'يظهر المظهر الجديد عند إعادة تشغيل التطبيق.',
+    restartButton: 'أعد تشغيل التطبيق الآن',
+  },
   feedback: {
     title: 'المساعدة والملاحظات',
     profileRow: 'المساعدة والملاحظات',

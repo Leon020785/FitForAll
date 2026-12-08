@@ -118,7 +118,7 @@ export default function MachineScreen() {
   return (
     <Screen back backFallback="/training" withTabBar={false} title={t.title}>
       <View style={styles.hero}>
-        <Svg width={56} height={56} viewBox="0 0 24 24" fill="none" stroke={colors.ink} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+        <Svg width={56} height={56} viewBox="0 0 24 24" fill="none" stroke={colors.text} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
           <Path d="M4 8h3l2-3h6l2 3h3v11H4z" />
           <Circle cx={12} cy={13} r={3.5} />
         </Svg>
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
   input: {
     minHeight: 48,
     borderWidth: 1.5,
-    borderColor: '#C9CEC6',
+    borderColor: colors.borderStrong,
     borderRadius: 14,
     paddingHorizontal: spacing.md,
     fontSize: 16,
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
   linkText: { fontSize: 14, fontWeight: '600', color: colors.accentDark, textDecorationLine: 'underline' },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: 8 },
   cardTitle: { fontSize: 15, fontWeight: '600' },
-  avoid: { fontSize: 13, lineHeight: 19, color: '#7A3A0E' },
+  avoid: { fontSize: 13, lineHeight: 19, color: colors.warn },
   addCard: { backgroundColor: colors.mint, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   days: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   day: { minHeight: MIN_TOUCH, paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.card, justifyContent: 'center' },

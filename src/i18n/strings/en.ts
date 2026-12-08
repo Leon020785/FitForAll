@@ -891,6 +891,12 @@ export const en: Strings = {
     got: (hm: string) => `Got it: ${hm} of sleep last night.`,
     manage: 'You can always change access in the Health app → your profile → Apps → FitForAll.',
   },
+  theme: {
+    title: 'Theme',
+    options: { auto: 'Follow phone', light: 'Light', dark: 'Dark' },
+    restartText: 'The new theme appears when the app starts again.',
+    restartButton: 'Restart the app now',
+  },
   feedback: {
     title: 'Help and feedback',
     profileRow: 'Help and feedback',

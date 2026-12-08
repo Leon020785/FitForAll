@@ -12,12 +12,12 @@ import type { Meal, MealOption, MealSlot } from '@/lib/meal-plan/types';
 
 /** Farve og ikon pr. måltid, så kortene er lette at skelne. */
 export const SLOT_STYLE: Record<MealSlot, { bg: string; fg: string }> = {
-  breakfast: { bg: colors.lavender, fg: '#5B3FA0' },
-  lunch: { bg: colors.mint, fg: '#155C3B' },
-  preWorkout: { bg: colors.peach, fg: '#9A4A12' },
-  postWorkout: { bg: colors.sky, fg: '#1E4F8A' },
-  snack: { bg: colors.peach, fg: '#9A4A12' },
-  dinner: { bg: colors.rose, fg: '#9A2F4B' },
+  breakfast: { bg: colors.lavender, fg: colors.fgViolet },
+  lunch: { bg: colors.mint, fg: colors.fgGreen },
+  preWorkout: { bg: colors.peach, fg: colors.fgOrange },
+  postWorkout: { bg: colors.sky, fg: colors.fgBlue },
+  snack: { bg: colors.peach, fg: colors.fgOrange },
+  dinner: { bg: colors.rose, fg: colors.fgRose },
 };
 
 export function SlotIcon({ slot, size = 20 }: { slot: MealSlot; size?: number }) {
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 10, alignItems: 'stretch' },
   rail: { width: 44, alignItems: 'center', gap: 4, paddingTop: 16 },
   time: { fontSize: 12, fontWeight: '600', color: colors.textMuted },
-  dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: '#C9CEC6', backgroundColor: colors.card },
+  dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: colors.borderStrong, backgroundColor: colors.card },
   dotDone: { backgroundColor: colors.accent, borderColor: colors.accent },
   dotNext: { borderColor: colors.ringStart },
   card: { flex: 1, gap: 6, backgroundColor: colors.card, borderRadius: radius.md, padding: 12, borderWidth: 2, borderColor: 'transparent' },
@@ -177,6 +177,6 @@ const styles = StyleSheet.create({
   insteadText: { flex: 1, fontSize: 13, color: colors.text },
   insteadLabel: { fontWeight: '700', color: colors.accentDark },
   meta: { fontSize: 12, color: colors.textMuted },
-  check: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: 14, borderWidth: 2, borderColor: '#C9CEC6', backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  check: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: 14, borderWidth: 2, borderColor: colors.borderStrong, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   checkDone: { backgroundColor: colors.accent, borderColor: colors.accent },
 });

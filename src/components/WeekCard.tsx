@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
   bar: { width: '100%', borderRadius: 8 },
   barOn: { backgroundColor: colors.ringStart },
   barOff: { backgroundColor: colors.ringTrack },
-  barToday: { borderWidth: 2, borderStyle: 'dashed', borderColor: '#B9BEC4' },
+  barToday: { borderWidth: 2, borderStyle: 'dashed', borderColor: colors.borderStrong },
   barSelected: { backgroundColor: colors.accentDark },
   weekday: { fontSize: 12, color: colors.textMuted },
   weekdayStrong: { fontWeight: '700', color: colors.text },

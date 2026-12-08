@@ -10,7 +10,7 @@ import { getNumberLocale } from '@/lib/format';
 import { BOTTLE_ML, formatLiters, GLASS_ML } from '@/lib/water';
 import { Icon } from '@/components/ui/Icon';
 
-const BLUE = '#2F80C9';
+const BLUE = colors.water;
 
 /** "Vand i dag": tryk for et glas eller en flaske, se hvor langt du er. */
 export function WaterCard({ goalMl }: { goalMl: number }) {
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
   title: { flex: 1, fontSize: 15, fontWeight: '700', color: colors.text },
   amount: { fontSize: 15, fontWeight: '700', color: BLUE },
-  bar: { height: 12, borderRadius: 6, backgroundColor: '#E3EFFA', overflow: 'hidden' },
+  bar: { height: 12, borderRadius: 6, backgroundColor: colors.waterTrack, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 6, backgroundColor: BLUE },
   small: { fontSize: 12, lineHeight: 18, color: colors.textMuted },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
@@ -97,17 +97,17 @@ const styles = StyleSheet.create({
     minHeight: MIN_TOUCH,
     paddingHorizontal: 14,
     borderRadius: 14,
-    backgroundColor: '#E3EFFA',
+    backgroundColor: colors.waterTrack,
     justifyContent: 'center',
     alignItems: 'center',
   },
   primary: { backgroundColor: BLUE },
   undo: { minWidth: MIN_TOUCH },
-  buttonText: { fontSize: 14, fontWeight: '600', color: '#1D5F9C' },
+  buttonText: { fontSize: 14, fontWeight: '600', color: colors.waterText },
   primaryText: { color: '#FFFFFF' },
   whyButton: { minHeight: 32, justifyContent: 'center', alignSelf: 'flex-start' },
   whyLink: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
-  whyBox: { backgroundColor: '#F0F6FC', borderRadius: radius.sm, padding: spacing.sm, gap: 4 },
+  whyBox: { backgroundColor: colors.waterBox, borderRadius: radius.sm, padding: spacing.sm, gap: 4 },
   whyText: { fontSize: 13, lineHeight: 19, color: colors.text },
   iconTitle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

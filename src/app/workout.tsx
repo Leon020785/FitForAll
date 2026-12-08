@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { colors, fonts, MIN_TOUCH, pastels, radius, shadow, spacing } from '@/constants/theme';
+import { MIN_TOUCH, colors, fonts, isDark, pastels, radius, shadow, spacing } from '@/constants/theme';
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
 import { tr } from '@/i18n';
@@ -459,7 +459,7 @@ function Stepper({ label, value, onChange, min, max }: { label: string; value: n
 }
 
 const styles = StyleSheet.create({
-  altBox: { gap: 6, backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: 12, padding: 10 },
+  altBox: { gap: 6, backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.6)', borderRadius: 12, padding: 10 },
   fill: { flex: 1 },
   customCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm, ...shadow },
   nameInput: {
@@ -510,7 +510,7 @@ const styles = StyleSheet.create({
   exercise: { borderRadius: radius.md, padding: spacing.md, gap: 6 },
   exerciseName: { fontSize: 18, fontWeight: '700' },
   exerciseHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  guideButton: { minHeight: MIN_TOUCH, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.8)', justifyContent: 'center' },
+  guideButton: { minHeight: MIN_TOUCH, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.8)', justifyContent: 'center' },
   guideText: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
   setRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   setLabel: { width: 20, fontSize: 15, fontWeight: '700', textAlign: 'center' },

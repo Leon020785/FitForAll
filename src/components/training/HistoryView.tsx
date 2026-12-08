@@ -267,5 +267,5 @@ const styles = StyleSheet.create({
   bar: { width: '100%', borderRadius: 6, backgroundColor: colors.ringStart, minHeight: 2 },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   diff: { fontSize: 15, fontWeight: '700', color: colors.accentDark },
-  diffDown: { color: '#9A3412' },
+  diffDown: { color: colors.warn },
 });

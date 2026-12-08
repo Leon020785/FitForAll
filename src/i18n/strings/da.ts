@@ -897,6 +897,12 @@ export const da = {
     got: (hm: string) => `Hentet: ${hm} søvn i nat.`,
     manage: 'Du kan altid ændre adgangen i appen Sundhed → din profil → Apps → FitForAll.',
   },
+  theme: {
+    title: 'Tema',
+    options: { auto: 'Følg telefonen', light: 'Lyst', dark: 'Mørkt' },
+    restartText: 'Det nye tema vises, når appen starter igen.',
+    restartButton: 'Genstart appen nu',
+  },
   feedback: {
     title: 'Hjælp og feedback',
     profileRow: 'Hjælp og feedback',
