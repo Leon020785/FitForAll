@@ -891,6 +891,12 @@ export const sv: Strings = {
     got: (hm: string) => `Hämtat: ${hm} sömn i natt.`,
     manage: 'Du kan alltid ändra åtkomsten i appen Hälsa → din profil → Appar → FitForAll.',
   },
+  theme: {
+    title: 'Tema',
+    options: { auto: 'Följ telefonen', light: 'Ljust', dark: 'Mörkt' },
+    restartText: 'Det nya temat visas när appen startar igen.',
+    restartButton: 'Starta om appen nu',
+  },
   feedback: {
     title: 'Hjälp och feedback',
     profileRow: 'Hjälp och feedback',

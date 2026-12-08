@@ -61,7 +61,7 @@ export function AppleHealthCard() {
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  iconBox: { width: 40, height: 40, borderRadius: 12, backgroundColor: '#FDE8EE', alignItems: 'center', justifyContent: 'center' },
+  iconBox: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.healthBox, alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.text },
   text: { fontSize: 14, lineHeight: 21, color: colors.text },
   small: { fontSize: 13, lineHeight: 19, color: colors.textMuted },

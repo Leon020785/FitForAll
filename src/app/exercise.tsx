@@ -142,7 +142,7 @@ export default function ExerciseScreen() {
           <Text style={styles.muted}>{tr.alternatives.hint}</Text>
           {swappedTo && (
             <View style={styles.swappedRow}>
-              <Icon name="check" size={15} color="#1F7A64" />
+              <Icon name="check" size={15} color={colors.success} />
               <Text style={styles.swapped} accessibilityLiveRegion="polite">
                 {tr.alternatives.swapped(swappedTo)}
               </Text>
@@ -187,7 +187,7 @@ function Step({ n, text }: { n: number; text: string }) {
 }
 
 const styles = StyleSheet.create({
-  swapped: { fontSize: 14, fontWeight: '600', color: '#1F7A64' },
+  swapped: { fontSize: 14, fontWeight: '600', color: colors.success },
   flex: { flex: 1 },
   muted: { color: colors.textMuted },
   small: { fontSize: 12, color: colors.textMuted, textAlign: 'center' },
@@ -197,8 +197,8 @@ const styles = StyleSheet.create({
   chipPrimary: { backgroundColor: colors.lavender },
   chipSecondary: { backgroundColor: colors.sky },
   chipText: { fontSize: 12, fontWeight: '600' },
-  chipTextPrimary: { color: '#5B3FA0' },
-  chipTextSecondary: { color: '#1E4F8A' },
+  chipTextPrimary: { color: colors.fgViolet },
+  chipTextSecondary: { color: colors.fgBlue },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: 10 },
   cardTitle: { fontSize: 15, fontWeight: '600' },
   loading: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   stepText: { flex: 1, fontSize: 14, lineHeight: 20 },
   note: { fontSize: 13, color: colors.textMuted },
   avoid: { backgroundColor: colors.peach, borderRadius: radius.md, padding: spacing.md, gap: 4 },
-  avoidTitle: { fontSize: 14, fontWeight: '600', color: '#7A3A0E' },
+  avoidTitle: { fontSize: 14, fontWeight: '600', color: colors.warn },
   avoidText: { fontSize: 13, lineHeight: 19 },
   actions: { flexDirection: 'row', gap: spacing.sm },
   swappedRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },

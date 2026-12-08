@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     width: MIN_TOUCH + 4,
     height: MIN_TOUCH + 4,
     borderRadius: (MIN_TOUCH + 4) / 2,
-    backgroundColor: '#E8E9F7',
+    backgroundColor: colors.sleepBox,
     alignItems: 'center',
     justifyContent: 'center',
   },

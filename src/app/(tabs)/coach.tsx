@@ -1341,7 +1341,7 @@ function TrainingPlanCard({
 function AddedNote({ text }: { text: string }) {
   return (
     <View style={styles.addedRow}>
-      <Icon name="check" size={15} color="#2E9E83" />
+      <Icon name="check" size={15} color={colors.success} />
       <Text style={styles.addedText}>{text}</Text>
     </View>
   );
@@ -1353,7 +1353,7 @@ const styles = StyleSheet.create({
   bodyPrivacyText: { fontSize: 13, lineHeight: 20, color: colors.text },
   fill: { flex: 1 },
   flex: { flex: 1 },
-  center: { flex: 1 },
+  center: { flex: 1, backgroundColor: colors.background },
   emptyText: { fontSize: 16, lineHeight: 24, color: colors.textMuted },
   list: { padding: spacing.md, gap: spacing.sm, flexGrow: 1 },
   messageGroup: { gap: spacing.sm },
@@ -1372,7 +1372,7 @@ const styles = StyleSheet.create({
   exerciseChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   exerciseChip: { minHeight: 40, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.lavender, justifyContent: 'center' },
   exerciseChipText: { fontSize: 14, fontWeight: '600', color: colors.accentDark },
-  addedText: { fontSize: 14, fontWeight: '600', color: '#2E9E83', paddingVertical: 6 },
+  addedText: { fontSize: 14, fontWeight: '600', color: colors.success, paddingVertical: 6 },
   bubbleCoach: {
     alignSelf: 'flex-start',
     flexShrink: 1,

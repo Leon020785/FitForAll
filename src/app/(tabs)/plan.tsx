@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
   askTimes: { backgroundColor: colors.lavender, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   askTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
   burnHint: { fontSize: 14, lineHeight: 20, color: colors.text, backgroundColor: colors.peach, borderRadius: radius.sm, padding: 12 },
-  switch: { flexDirection: 'row', gap: 6, backgroundColor: '#E9EBF0', borderRadius: 18, padding: 5 },
+  switch: { flexDirection: 'row', gap: 6, backgroundColor: colors.segment, borderRadius: 18, padding: 5 },
   switchOption: {
     flex: 1,
     minHeight: MIN_TOUCH + 2,

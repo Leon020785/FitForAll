@@ -45,7 +45,7 @@ import { estimateMinutes, nextPlanDay, type PlanDay } from '@/lib/training/plan'
 import { sumBurned } from '@/lib/training/training';
 
 const t = tr.home;
-const WATER_BLUE = '#2F80C9';
+const WATER_BLUE = colors.water;
 
 function timeOfDay(): 'morning' | 'day' | 'evening' {
   const h = new Date().getHours();
@@ -121,7 +121,7 @@ export default function HomeScreen() {
               value={formatNumber(animatedLeft)}
               caption={left >= 0 ? t.left : t.overBy}
               accessibilityLabel={`${tr.foodLog.a11yOf(eaten.kcal, target)}. ${tr.water.ringLegend(liters(waterMl), liters(waterGoal))}`}
-              inner={{ progress: waterMl / waterGoal, color: WATER_BLUE, track: '#E3EFFA' }}
+              inner={{ progress: waterMl / waterGoal, color: WATER_BLUE, track: colors.waterTrack }}
             />
             <View style={styles.ringText}>
               <Text style={styles.status}>{status}</Text>

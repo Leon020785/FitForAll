@@ -6,10 +6,12 @@ import {
   useFonts,
 } from '@expo-google-fonts/poppins';
 import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 
 import { AppErrorBoundary } from '@/components/AppErrorBoundary';
+import { colors, isDark } from '@/constants/theme';
 // Definerer GPS-opgaven til ture i baggrunden, så snart appen starter.
 import '@/lib/gps/background';
 import { DetailLevelProvider } from '@/context/DetailLevelContext';
@@ -72,7 +74,8 @@ export default function RootLayout() {
             <FoodLogProvider>
               <TrainingProvider>
                 {/* Vi tegner selv toppen på hver skærm (Screen), så standard-headeren er slået fra. */}
-                <Stack key={languageVersion} screenOptions={{ headerShown: false }} />
+                <StatusBar style={isDark ? 'light' : 'dark'} />
+                <Stack key={languageVersion} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
               </TrainingProvider>
             </FoodLogProvider>
           </MealPlanProvider>

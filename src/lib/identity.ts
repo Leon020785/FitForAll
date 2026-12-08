@@ -2,21 +2,22 @@
  * Navn og profilbillede – helt frivilligt. Gemmes kun på telefonen og sendes aldrig til AI'en eller andre.
  */
 import type { IconName } from '@/components/ui/Icon';
+import { colors } from '@/constants/theme';
 
 export type AvatarId = 'run' | 'bike' | 'swim' | 'dumbbell' | 'stretch' | 'football' | 'bolt' | 'flame' | 'trophy' | 'heart';
 
 /** Avatarer at vælge imellem: ikon + baggrund. */
 export const AVATARS: readonly { id: AvatarId; icon: IconName; bg: string; fg: string }[] = [
-  { id: 'run', icon: 'run', bg: '#ECE7F8', fg: '#5B3FA0' },
-  { id: 'bike', icon: 'bike', bg: '#E3F2EE', fg: '#155C3B' },
-  { id: 'swim', icon: 'swim', bg: '#E5EEF8', fg: '#1E4F8A' },
-  { id: 'dumbbell', icon: 'dumbbell', bg: '#FBEBDD', fg: '#9A4A12' },
-  { id: 'stretch', icon: 'stretch', bg: '#F8E8EC', fg: '#9A2F4B' },
-  { id: 'football', icon: 'football', bg: '#E3F2EE', fg: '#155C3B' },
-  { id: 'bolt', icon: 'bolt', bg: '#FFF4D6', fg: '#8A6100' },
-  { id: 'flame', icon: 'flame', bg: '#FBEBDD', fg: '#9A4A12' },
-  { id: 'trophy', icon: 'trophy', bg: '#FFF4D6', fg: '#8A6100' },
-  { id: 'heart', icon: 'heart', bg: '#F8E8EC', fg: '#9A2F4B' },
+  { id: 'run', icon: 'run', bg: colors.lavender, fg: colors.fgViolet },
+  { id: 'bike', icon: 'bike', bg: colors.mint, fg: colors.fgGreen },
+  { id: 'swim', icon: 'swim', bg: colors.sky, fg: colors.fgBlue },
+  { id: 'dumbbell', icon: 'dumbbell', bg: colors.peach, fg: colors.fgOrange },
+  { id: 'stretch', icon: 'stretch', bg: colors.rose, fg: colors.fgRose },
+  { id: 'football', icon: 'football', bg: colors.mint, fg: colors.fgGreen },
+  { id: 'bolt', icon: 'bolt', bg: colors.cream, fg: colors.fgGold },
+  { id: 'flame', icon: 'flame', bg: colors.peach, fg: colors.fgOrange },
+  { id: 'trophy', icon: 'trophy', bg: colors.cream, fg: colors.fgGold },
+  { id: 'heart', icon: 'heart', bg: colors.rose, fg: colors.fgRose },
 ];
 
 export type Avatar = { kind: 'none' } | { kind: 'icon'; id: AvatarId } | { kind: 'photo'; file: string };

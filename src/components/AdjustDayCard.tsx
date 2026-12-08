@@ -61,7 +61,7 @@ export function AdjustDayCard({ eaten, hasAi }: { eaten: MacroGrams; hasAi: bool
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFF4E0', borderRadius: radius.md, padding: spacing.md, gap: 6 },
+  card: { backgroundColor: colors.cream, borderRadius: radius.md, padding: spacing.md, gap: 6 },
   plain: { gap: 6 },
   title: { fontSize: 15, fontWeight: '700', color: colors.text },
   text: { fontSize: 14, lineHeight: 20, color: colors.text },
