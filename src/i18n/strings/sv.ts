@@ -393,6 +393,9 @@ export const sv: Strings = {
     otherSessions: 'Andra pass',
   },
   workout: {
+    liveSets: 'set',
+    liveRest: 'Vila',
+    liveNext: (exercise: string) => `Nästa: ${exercise}`,
     clock: 'Tid',
     sets: (done: number, total: number) => `${done} av ${total} set`,
     last: (text: string) => `Senast: ${text}`,

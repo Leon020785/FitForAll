@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Celebration, type CelebrationData } from '@/components/training/Celebration';
+import { endWorkoutActivity, showWorkoutActivity, workoutLiveProps } from '@/lib/training/live-activity';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
@@ -49,6 +50,7 @@ export default function WorkoutScreen() {
 
   const [now, setNow] = useState(Date.now());
   const [restEndsAt, setRestEndsAt] = useState<number | null>(null);
+  const [restStartedAt, setRestStartedAt] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
   const [saved, setSaved] = useState<CelebrationData | null>(null);
   const [notFound, setNotFound] = useState(false);
@@ -79,6 +81,18 @@ export default function WorkoutScreen() {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
+
+  // Låseskærmen (Live Activity): samlet tid, sæt, næste øvelse og pause. Opdateres ved hver ændring.
+  useEffect(() => {
+    if (!active || saved) return;
+    const rest = restEndsAt && restEndsAt > Date.now() ? { startMs: restStartedAt, endMs: restEndsAt } : null;
+    showWorkoutActivity(workoutLiveProps(active, rest, { setsLabel: t.liveSets, restLabel: t.liveRest, next: t.liveNext }));
+  }, [active, saved, restEndsAt, restStartedAt]);
+
+  // Pausen er slut: ryd den, så låseskærmen ikke viser 0:00.
+  useEffect(() => {
+    if (restEndsAt && now >= restEndsAt) setRestEndsAt(null);
+  }, [now, restEndsAt]);
 
   // "Byt": hvilken øvelse viser lige nu sine alternativer.
   const [altOpen, setAltOpen] = useState<number | null>(null);
@@ -119,7 +133,11 @@ export default function WorkoutScreen() {
         ),
       };
     });
-    if (nowDone) setRestEndsAt(Date.now() + rest * 1000);
+    if (nowDone) {
+      const start = Date.now();
+      setRestStartedAt(start);
+      setRestEndsAt(start + rest * 1000);
+    }
     setMessage(null);
   };
 
@@ -180,6 +198,7 @@ export default function WorkoutScreen() {
         workout.type === 'cardio',
       ),
     });
+    endWorkoutActivity();
     setActive(null);
   };
 
@@ -191,6 +210,7 @@ export default function WorkoutScreen() {
         style: 'destructive',
         onPress: () => {
           stopped.current = true;
+          endWorkoutActivity();
           setActive(null);
           router.navigate('/training');
         },

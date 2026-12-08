@@ -397,6 +397,9 @@ export const ar: Strings = {
     otherSessions: 'حصص أخرى',
   },
   workout: {
+    liveSets: 'مجموعات',
+    liveRest: 'راحة',
+    liveNext: (exercise: string) => `التالي: ${exercise}`,
     clock: 'الوقت',
     sets: (done: number, total: number) => `${done} من ${total} مجموعات`,
     last: (text: string) => `آخر مرة: ${text}`,
