@@ -140,6 +140,7 @@ export default function ActivityScreen() {
         label={t.repeatButton(t.workoutName[s.kind])}
         onPress={() => router.push({ pathname: '/record', params: { route: id } })}
       />
+      <Button label={tr.shareCard.openButton} icon="photo" variant="outline" onPress={() => router.push({ pathname: '/share-card', params: { id } })} />
 
       <Pressable onPress={remove} accessibilityRole="button" style={styles.delete}>
         <Text style={styles.deleteText}>{t.deleteTrip}</Text>
