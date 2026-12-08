@@ -1,6 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
@@ -236,22 +235,13 @@ export default function AiScreen() {
             </Step>
 
             <Step n={2} title={t.step2}>
+              {/* Ingen knap til udbyderens side: appen sælger intet og linker ikke til køb (Apple 3.1.3(f)). */}
               <Text style={styles.body}>{t.step2Text[provider]}</Text>
-              <Button
-                label={t.open(p.guide.site)}
-                variant="outline"
-                onPress={() => WebBrowser.openBrowserAsync(p.guide.accountUrl)}
-              />
               <Text style={styles.tip}>{t.limitTip}</Text>
             </Step>
 
             <Step n={3} title={t.step3}>
               <Text style={styles.body}>{t.step3Text(p.guide.createButton)}</Text>
-              <Button
-                label={t.openKeys}
-                variant="outline"
-                onPress={() => WebBrowser.openBrowserAsync(p.guide.keysUrl)}
-              />
             </Step>
 
             <Step n={4} title={t.step4}>

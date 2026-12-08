@@ -140,12 +140,12 @@ export const en: Strings = {
     subscriptionTitle: 'Good to know',
     subscriptionText: (label: string, site: string) =>
       `A ${label} subscription (e.g. Plus or Pro) does not work here. You need a developer account at ${site} – it is a different account from your chat. You only pay for what you use.`,
-    step2: 'Create an account and add money',
+    step2: 'Create a developer account',
     step2Text: {
       openai:
-        'Log in or create an account. Under "Billing", add a payment card and a small amount of credit. You may be asked to verify your phone number.',
+        'Go to platform.openai.com in a browser – ideally on your computer – and log in or create an account. Follow OpenAI\'s own guide.',
       anthropic:
-        'Log in or create an account. Go to "Settings" → "Billing", add a payment card and buy a small amount of credits.',
+        'Go to platform.claude.com in a browser – ideally on your computer – and log in or create an account. Follow Anthropic\'s own guide.',
     },
     limitTip: 'Tip: Set a monthly spending limit so you always stay in control of the cost.',
     open: (site: string) => `Open ${site}`,
@@ -159,7 +159,7 @@ export const en: Strings = {
     stuckTitle: 'Stuck?',
     stuckText: 'Copy the question below and paste it into your ChatGPT or Claude app. It will explain it step by step.',
     stuckQuestion: (label: string, site: string) =>
-      `I want to use my own ${label} key (API key) in an app. Explain step by step, as to a complete beginner, how I create an account at ${site}, add money and create an API key. Do NOT show me an example key.`,
+      `I want to use my own ${label} key (API key) in an app. Explain step by step, as to a complete beginner, how I create an account on ${site} and make an API key. Do NOT show me an example key.`,
     copyQuestion: 'Copy the question',
     copied: 'Copied',
     fakeKeyWarning: 'Never use a key that a chat writes for you – it is not real. The key must come from the page in step 3.',
@@ -254,7 +254,7 @@ export const en: Strings = {
     },
     errors: {
       'invalid-key': 'Your AI key no longer works. Connect your AI again.',
-      'no-credit': 'There is no money on your AI account. Add a small amount at the provider – see the guide under Profile → Connect your AI.',
+      'no-credit': "Your AI account at the provider can't be used right now (for example no balance). Check your account with OpenAI or Anthropic.",
       'rate-limit': 'Your AI account has reached its limit right now. Try again shortly or check your account at the provider.',
       network: 'No internet connection. Please try again.',
       unknown: 'Something went wrong. Please try again shortly.',
@@ -883,6 +883,14 @@ export const en: Strings = {
     show: 'Show "Your way to get started"',
     stepDone: 'Done',
   },
+  appleHealth: {
+    title: 'Apple Health',
+    what: 'FitForAll can get your sleep from Apple Health (for example measured by Apple Watch). This only happens when you tap the button here or "Get from Apple Health" on the sleep card on Today.',
+    privacy: 'The app only reads sleep and writes nothing to Apple Health. The number stays on your phone and is never sent to the AI or anyone else.',
+    button: 'Get sleep from Apple Health',
+    got: (hm: string) => `Got it: ${hm} of sleep last night.`,
+    manage: 'You can always change access in the Health app → your profile → Apps → FitForAll.',
+  },
   feedback: {
     title: 'Help and feedback',
     profileRow: 'Help and feedback',
@@ -1003,7 +1011,7 @@ export const en: Strings = {
     errors: {
       'no-ai': 'Connect your AI to get a meal plan.',
       'invalid-key': 'Your AI key no longer works. Connect your AI again.',
-      'no-credit': 'There is no money on your AI account. Add a small amount at the provider – see the guide under Profile → Connect your AI.',
+      'no-credit': "Your AI account at the provider can't be used right now (for example no balance). Check your account with OpenAI or Anthropic.",
       'rate-limit': 'Your AI account has reached its limit right now. Try again shortly.',
       network: 'No internet connection. Please try again.',
       'bad-plan': "The coach replied in a format we couldn't read. Please try again.",

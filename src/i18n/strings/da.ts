@@ -146,12 +146,12 @@ export const da = {
     subscriptionTitle: 'Vigtigt at vide',
     subscriptionText: (label: string, site: string) =>
       `Et ${label}-abonnement (fx Plus eller Pro) virker ikke her. Du skal bruge en udviklerkonto på ${site} – det er en anden konto end din chat. Du betaler kun for det, du bruger.`,
-    step2: 'Opret konto og sæt penge ind',
+    step2: 'Opret en udviklerkonto',
     step2Text: {
       openai:
-        'Log ind eller opret en konto. Under "Billing" tilføjer du et betalingskort og sætter et lille beløb ind. Du kan blive bedt om at bekræfte dit telefonnummer.',
+        'Gå til platform.openai.com i en browser – gerne på din computer – og log ind eller opret en konto. Følg OpenAI\'s egen vejledning.',
       anthropic:
-        'Log ind eller opret en konto. Gå til "Settings" → "Billing", tilføj et betalingskort og køb et lille beløb kreditter.',
+        'Gå til platform.claude.com i en browser – gerne på din computer – og log ind eller opret en konto. Følg Anthropics egen vejledning.',
     },
     limitTip: 'Tip: Sæt en månedlig forbrugsgrænse, så du altid har styr på prisen.',
     open: (site: string) => `Åbn ${site}`,
@@ -165,7 +165,7 @@ export const da = {
     stuckTitle: 'Sidder du fast?',
     stuckText: 'Kopiér spørgsmålet herunder, og indsæt det i din ChatGPT- eller Claude-app. Så forklarer den det trin for trin.',
     stuckQuestion: (label: string, site: string) =>
-      `Jeg vil bruge min egen ${label}-nøgle (API-nøgle) i en app. Forklar mig trin for trin, som til en helt nybegynder, hvordan jeg opretter en konto på ${site}, sætter penge ind og laver en API-nøgle. Vis mig IKKE en eksempel-nøgle.`,
+      `Jeg vil bruge min egen ${label}-nøgle (API-nøgle) i en app. Forklar mig trin for trin, som til en helt nybegynder, hvordan jeg opretter en konto på ${site} og laver en API-nøgle. Vis mig IKKE en eksempel-nøgle.`,
     copyQuestion: 'Kopiér spørgsmålet',
     copied: 'Kopieret',
     fakeKeyWarning: 'Brug aldrig en nøgle, som en chat skriver til dig – den er ikke ægte. Nøglen skal komme fra siden i trin 3.',
@@ -260,7 +260,7 @@ export const da = {
     },
     errors: {
       'invalid-key': 'Din AI-nøgle virker ikke længere. Forbind din AI igen.',
-      'no-credit': 'Der er ingen penge på din AI-konto. Sæt et lille beløb ind hos udbyderen – se guiden under Profil → Forbind din AI.',
+      'no-credit': "Din AI-konto hos udbyderen kan ikke bruges lige nu (fx ingen saldo). Tjek din konto hos OpenAI eller Anthropic.",
       'rate-limit': 'Din AI-konto har nået sin grænse lige nu. Prøv igen om lidt, eller tjek din konto hos udbyderen.',
       network: 'Ingen forbindelse til internettet. Prøv igen.',
       unknown: 'Noget gik galt. Prøv igen om lidt.',
@@ -889,6 +889,14 @@ export const da = {
     show: 'Vis "Din vej i gang"',
     stepDone: 'Klaret',
   },
+  appleHealth: {
+    title: 'Apple Sundhed',
+    what: 'FitForAll kan hente din søvn fra Apple Sundhed (fx målt af Apple Watch). Det sker kun, når du trykker på knappen her eller "Hent fra Apple Sundhed" i søvnkortet på I dag.',
+    privacy: 'Appen læser kun søvn og skriver intet til Apple Sundhed. Tallet bliver på din telefon og sendes aldrig til AI\'en eller andre.',
+    button: 'Hent søvn fra Apple Sundhed',
+    got: (hm: string) => `Hentet: ${hm} søvn i nat.`,
+    manage: 'Du kan altid ændre adgangen i appen Sundhed → din profil → Apps → FitForAll.',
+  },
   feedback: {
     title: 'Hjælp og feedback',
     profileRow: 'Hjælp og feedback',
@@ -1009,7 +1017,7 @@ export const da = {
     errors: {
       'no-ai': 'Forbind din AI for at få lavet en kostplan.',
       'invalid-key': 'Din AI-nøgle virker ikke længere. Forbind din AI igen.',
-      'no-credit': 'Der er ingen penge på din AI-konto. Sæt et lille beløb ind hos udbyderen – se guiden under Profil → Forbind din AI.',
+      'no-credit': "Din AI-konto hos udbyderen kan ikke bruges lige nu (fx ingen saldo). Tjek din konto hos OpenAI eller Anthropic.",
       'rate-limit': 'Din AI-konto har nået sin grænse lige nu. Prøv igen om lidt.',
       network: 'Ingen forbindelse til internettet. Prøv igen.',
       'bad-plan': 'Coachen svarede i et format, vi ikke kunne læse. Prøv igen.',

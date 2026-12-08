@@ -1,5 +1,4 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
@@ -17,7 +16,6 @@ import { deleteAllData, markPrivacySeen } from '@/lib/privacy';
 import { useMarkFeature } from '@/hooks/useDiscover';
 
 /** Verificeret mod OpenAIs egen guide til spend limits. */
-const OPENAI_LIMITS_URL = 'https://platform.openai.com/settings/organization/limits';
 
 /**
  * "Sikkerhed og privatliv": vises én gang i starten (intro=1) og kan altid
@@ -104,12 +102,6 @@ export default function PrivacyScreen() {
       <View style={styles.limit}>
         <Text style={styles.itemTitle}>{t.limitTitle}</Text>
         <Text style={styles.itemText}>{t.limitText}</Text>
-        <Button label={t.limitOpenai} variant="light" onPress={() => WebBrowser.openBrowserAsync(OPENAI_LIMITS_URL)} />
-        <Button
-          label={t.limitAnthropic}
-          variant="light"
-          onPress={() => WebBrowser.openBrowserAsync(PROVIDERS.anthropic.guide.accountUrl)}
-        />
       </View>
 
       {isIntro ? (

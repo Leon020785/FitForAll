@@ -38,6 +38,7 @@ import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { useIdentity } from '@/hooks/useIdentity';
 import { Icon } from '@/components/ui/Icon';
 import { showAllNews } from '@/hooks/useWhatsNew';
+import { AppleHealthCard } from '@/components/AppleHealthCard';
 import { setGuideHidden, useGuide } from '@/hooks/useGuide';
 import { versionLabel } from '@/lib/app-version';
 import Constants from 'expo-constants';
@@ -236,6 +237,8 @@ export default function ProfileTab() {
           <ToggleSwitch value={share.isTrainer} onChange={(isTrainer) => updateShare({ isTrainer })} label={tr.share.iAmTrainer} />
         </View>
       )}
+
+      <AppleHealthCard />
 
       <Link href="/privacy" asChild>
         <Pressable accessibilityRole="button" accessibilityLabel={tr.privacy.openButton} style={styles.privacyCard}>
