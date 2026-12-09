@@ -35,3 +35,13 @@ export function addWater(current: number, deltaMl: number): number {
 export function formatLiters(ml: number, locale?: string): string {
   return (ml / 1000).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
+
+export type WaterMood = 'dry' | 'low' | 'good' | 'full';
+
+/** Vand-figurens humør efter hvor stor en del af målet, der er drukket (0–1). */
+export function waterMood(progress: number): WaterMood {
+  if (progress >= 1) return 'full';
+  if (progress >= 0.6) return 'good';
+  if (progress >= 0.25) return 'low';
+  return 'dry';
+}

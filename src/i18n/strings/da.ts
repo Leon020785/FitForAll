@@ -561,6 +561,7 @@ export const da = {
     },
   },
   water: {
+    mood: { dry: 'Jeg er helt tør … giv mig et glas vand!', low: 'Lidt tørstig. Et glas mere hjælper.', good: 'Godt drukket – du er næsten i mål.', full: 'Frisk og fuld af energi. Dagens mål er nået!' },
     short: 'Vand',
     ringLegend: (l: string, goal: string) => `Indre ring: vand ${l} af ${goal} l`,
     title: 'Vand i dag',
