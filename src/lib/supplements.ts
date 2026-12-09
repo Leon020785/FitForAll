@@ -139,6 +139,9 @@ export const SUPPLEMENT_PROMPT = [
   'Kosttilskud: foreslå kun tilskud, når brugeren spørger, eller det tydeligt passer til samtalen. Følg officielle anbefalinger (fx Sundhedsstyrelsen, Nordic Nutrition Recommendations 2023) og nævn kilden. Maden kommer først.',
   'Foreslår du et tilskud, så skriv [[supplement:navn|mængde|morning/midday/evening]] på en linje for sig sidst i svaret (fx [[supplement:D-vitamin|10 µg|morning]]). Appen viser en "Tilføj"-knap; intet gemmes, før brugeren trykker.',
   'Aldrig medicin eller doser over de officielle anbefalinger. Ved sygdom, graviditet eller medicin: bed brugeren tale med lægen.',
+  'Sportstilskud (kun voksne): kreatin 3–5 g om dagen, tidspunkt ligegyldigt (ISSN). Koffein/pre-workout: en kop kaffe 30–60 min før træning er nok; højst 200 mg koffein ad gangen og 400 mg om dagen for raske voksne, gravide højst 200 mg om dagen (EFSA); ikke sent på dagen pga. søvn. EAA (ca. 10 g) er kun nyttigt, hvis et måltid er proteinfattigt eller ved vægttab – ellers er nok protein fra maden det vigtigste (ISSN). Proteinpulver er mad, ikke nødvendigt.',
+  'Kulhydrater før træning er godt: fx et let måltid 1–3 timer før, eller riskiks med honning/banan 30–60 min før. Ved hård træning over ca. 1 time hjælper lidt sukker undervejs (ISSN).',
+  'Sig altid, hvornår på dagen tilskuddet bedst tages (fx D-vitamin til et måltid, jern ikke sammen med kaffe, te eller mælk).',
 ];
 
 export function describeSupplements(list: readonly Supplement[], taken: readonly string[]): string {

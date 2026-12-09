@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { SupplementAdvice } from '@/components/SupplementAdvice';
 import { Button } from '@/components/ui/Button';
 import { CheckRow } from '@/components/ui/CheckRow';
 import { Screen } from '@/components/ui/Screen';
@@ -150,6 +151,8 @@ export default function VitaminsScreen() {
         </View>
         <Text style={styles.muted}>{t.shareHint}</Text>
       </View>
+
+      <SupplementAdvice minor={minor} />
 
       <Text style={styles.note}>{minor ? t.minorNote : t.medicineNote}</Text>
     </Screen>
