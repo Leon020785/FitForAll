@@ -12,6 +12,8 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
   - #91 `feature/athlete-profile` – "Din atletprofil" i Profil: rekorder/km, tungeste løft, pas og minutter pr. sport. Kun JS.
   - #92 `feature/dark-theme` – Tema i Profil (Følg telefonen/Lyst/Mørkt), skifter ved genstart. Kun JS. Tjek alle under-skærme i TestFlight før merge (hovedskærmene er tjekket).
   - Plan for 1.1-build: merge #86, #87, #88, #89, #90, #91, #92 → hæv version til 1.1.0 → `eas build` → test i TestFlight → indsend sammen med engelsk + svensk App Store-side.
+  - **Bygget 9. dec. (draft PR'er, intet sendt ud):** #93 vand-figur, GPS-animation, tydeligere rute · #94 9 nye sportsgrene (padel, tennis, basketball, håndbold, badminton, volleyball, golf, dans, vandring) med fotos og planer, billeder for alle valgte sportsgrene, træner/klient-foto + "Hvorfor en træner?" (bygger på #88) · #95 råd om vitaminer og kosttilskud (D-vitamin, kreatin, kaffe/pre-workout, kulhydrater før træning, EAA, jern) + coach-regler.
+  - Merge-rækkefølge: #88 → #94; ved #91 + #94: tilføj de 9 nye sportsgrene i AthleteCard (ikoner/nøgleord). #95: tjek aldersvurdering.
   - Familie og venner (1.2) mangler stadig: Leon opretter iCloud-container i developer-portalen først.
 - **"Hold skærmen tændt" på GPS-skærmen (Leon, 8. dec. – VIGTIGT)** – bygget på branch `feature/keep-screen-on` (draft PR). Merges og sendes som OTA efter godkendelse.
 - **Kort/rute på låseskærmen (Leon, 8. dec.)** – Apple tillader ikke et levende kort i Live Activities. Undersøg en forenklet rute-tegning (kræver egen Swift-kode i widget'en; expo-ui har ingen linje-/sti-figur endnu). Indtil da: "Hold skærmen tændt" + km/tempo på låseskærmen.
