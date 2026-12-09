@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
-import MapView, { Polyline } from 'react-native-maps';
+import MapView, { Marker, Polyline } from 'react-native-maps';
 
 import { colors, radius } from '@/constants/theme';
 import type { Track } from '@/lib/gps/track';
@@ -58,10 +58,26 @@ export function RouteMap({ track, follow = false, style, accessibilityLabel, gho
             <Polyline key={`g${i}`} coordinates={toCoords(seg)} strokeColor="#9AA0A6" strokeWidth={4} lineDashPattern={[8, 6]} />
           ) : null,
         )}
+        {/* Hvid kant under ruten, så den kan ses på alle slags kort (veje, parker, vand). */}
         {track.map((seg, i) =>
           seg.length > 1 ? (
-            <Polyline key={i} coordinates={toCoords(seg)} strokeColor={colors.accent} strokeWidth={5} />
+            <Polyline key={`o${i}`} coordinates={toCoords(seg)} strokeColor="#FFFFFF" strokeWidth={10} lineCap="round" lineJoin="round" />
           ) : null,
+        )}
+        {track.map((seg, i) =>
+          seg.length > 1 ? (
+            <Polyline key={i} coordinates={toCoords(seg)} strokeColor={colors.accent} strokeWidth={6} lineCap="round" lineJoin="round" />
+          ) : null,
+        )}
+        {first && all.length > 0 && (
+          <Marker coordinate={{ latitude: all[0].lat, longitude: all[0].lon }} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
+            <View style={[styles.dot, styles.start]} />
+          </Marker>
+        )}
+        {!follow && last && all.length > 1 && (
+          <Marker coordinate={{ latitude: last.lat, longitude: last.lon }} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
+            <View style={[styles.dot, styles.end]} />
+          </Marker>
         )}
       </MapView>
     </View>
@@ -69,5 +85,9 @@ export function RouteMap({ track, follow = false, style, accessibilityLabel, gho
 }
 
 const styles = StyleSheet.create({
+  dot: { width: 18, height: 18, borderRadius: 9, borderWidth: 3, borderColor: '#FFFFFF' },
+  /** Start: grøn. Mål: mørk. */
+  start: { backgroundColor: '#1E9E6A' },
+  end: { backgroundColor: '#15191C' },
   wrap: { height: 240, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.lavender },
 });

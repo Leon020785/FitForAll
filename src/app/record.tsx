@@ -6,6 +6,7 @@ import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { RouteMap } from '@/components/RouteMap';
 import { Button } from '@/components/ui/Button';
+import { ActivityBuddy } from '@/components/ActivityBuddy';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
@@ -292,6 +293,7 @@ export default function RecordScreen() {
           ))}
         </View>
       )}
+      {phase === 'idle' && <ActivityBuddy kind={kind} />}
 
       {restored && <Text style={styles.notice}>{t.resumeFound}</Text>}
 

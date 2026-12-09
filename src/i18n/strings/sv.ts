@@ -555,6 +555,7 @@ export const sv: Strings = {
     },
   },
   water: {
+    mood: { dry: 'Jag är helt uttorkad … ge mig ett glas vatten!', low: 'Lite törstig. Ett glas till hjälper.', good: 'Bra druckit – du är nästan i mål.', full: 'Pigg och full av energi. Dagens mål är nått!' },
     short: 'Vatten',
     ringLegend: (l: string, goal: string) => `Inre ringen: vatten ${l} av ${goal} l`,
     title: 'Vatten i dag',

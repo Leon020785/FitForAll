@@ -1,4 +1,4 @@
-import { addWater, DEFAULT_WATER_GOAL_ML, formatLiters, parseWaterMl, waterGoalMl } from './water';
+import { addWater, DEFAULT_WATER_GOAL_ML, formatLiters, parseWaterMl, waterGoalMl, waterMood } from './water';
 
 describe('waterGoalMl (EFSA drikkevæske)', () => {
   it('voksne', () => {
@@ -30,5 +30,16 @@ describe('vand-tal', () => {
   it('viser liter', () => {
     expect(formatLiters(1250, 'da-DK')).toBe('1,3');
     expect(formatLiters(2000, 'en-US')).toBe('2.0');
+  });
+});
+
+describe('waterMood', () => {
+  it('går fra tør til glad', () => {
+    expect(waterMood(0)).toBe('dry');
+    expect(waterMood(0.24)).toBe('dry');
+    expect(waterMood(0.25)).toBe('low');
+    expect(waterMood(0.6)).toBe('good');
+    expect(waterMood(1)).toBe('full');
+    expect(waterMood(1.4)).toBe('full');
   });
 });
