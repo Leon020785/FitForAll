@@ -26,7 +26,22 @@ const SPORT_PHOTOS: Partial<Record<Sport, Photo>> = {
   yoga: { source: require('../../assets/images/sport/yoga.jpg'), position: { top: '45%', left: '50%' } },
   walking: { source: require('../../assets/images/sport/aeldre-gaatur.jpg'), position: { top: '45%', left: '50%' } },
   crossfit: { source: require('../../assets/images/sport/crossfit.jpg'), position: center },
+  padel: { source: require('../../assets/images/sport/padel.jpg'), position: { top: '45%', left: '50%' } },
+  tennis: { source: require('../../assets/images/sport/tennis.jpg'), position: { top: '40%', left: '50%' } },
+  basketball: { source: require('../../assets/images/sport/basketball.jpg'), position: { top: '50%', left: '40%' } },
+  handball: { source: require('../../assets/images/sport/handbold.jpg'), position: { top: '40%', left: '60%' } },
+  badminton: { source: require('../../assets/images/sport/badminton.jpg'), position: { top: '35%', left: '65%' } },
+  volleyball: { source: require('../../assets/images/sport/volleyball.jpg'), position: { top: '45%', left: '35%' } },
+  golf: { source: require('../../assets/images/sport/golf.jpg'), position: { top: '40%', left: '45%' } },
+  dance: { source: require('../../assets/images/sport/dans.jpg'), position: { top: '50%', left: '60%' } },
+  hiking: { source: require('../../assets/images/sport/vandring.jpg'), position: { top: '60%', left: '50%' } },
 };
+
+/** Fotos, der viser hvilken del af appen man er i: træner og klient (Coach). */
+export const SECTION_PHOTOS = {
+  trainer: { source: require('../../assets/images/coach/traener.jpg'), position: { top: '40%', left: '45%' } },
+  client: { source: require('../../assets/images/coach/klient.jpg'), position: { top: '55%', left: '50%' } },
+} satisfies Record<string, Photo>;
 
 /** Roligt foto til brugere på 60 år eller ældre (gåtur), i stedet for hård gym-træning. */
 const CALM_PHOTO = SPORT_PHOTOS.walking!;
@@ -48,6 +63,15 @@ export function sportPhoto(sport: Sport | undefined, ageYears: number | null, in
     return CALM_PHOTO;
   }
   return (sport && SPORT_PHOTOS[sport]) || trainingPhoto(index);
+}
+
+/**
+ * Ét foto pr. valgt sport (i brugerens rækkefølge), så man ser dem alle – fx både gym og løb.
+ * Uden sport: et gym-foto.
+ */
+export function sportsPhotos(sports: readonly Sport[], ageYears: number | null): { sport: Sport | null; photo: Photo }[] {
+  if (sports.length === 0) return [{ sport: null, photo: sportPhoto(undefined, ageYears, 0) }];
+  return sports.map((sport, i) => ({ sport, photo: sportPhoto(sport, ageYears, i) }));
 }
 
 /** Sund mad til Kost. Skiftes på tur efter måltid. */

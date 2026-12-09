@@ -8,6 +8,7 @@ import type { Goal } from './training/plan';
 export const TIP_IDS = [
   'muscle1', 'muscle2', 'strength1', 'strength2', 'weightloss1', 'weightloss2', 'fitness1', 'fitness2',
   'health1', 'health2', 'running', 'cycling', 'swimming', 'boxing', 'football', 'yoga', 'walking', 'crossfit',
+  'padel', 'tennis', 'basketball', 'handball', 'badminton', 'volleyball', 'golf', 'dance', 'hiking',
   'food1', 'food2', 'food3',
 ] as const;
 export type TipId = (typeof TIP_IDS)[number];

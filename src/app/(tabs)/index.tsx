@@ -17,6 +17,7 @@ import { StepsCard } from '@/components/StepsCard';
 import { SleepCard } from '@/components/SleepCard';
 import { MacroSummary } from '@/components/MacroSummary';
 import { VitaminsCard } from '@/components/VitaminsCard';
+import { SportStrip } from '@/components/SportStrip';
 import { WaterCard } from '@/components/WaterCard';
 import { useWater } from '@/hooks/useWater';
 import { getNumberLocale } from '@/lib/format';
@@ -191,6 +192,7 @@ export default function HomeScreen() {
           action={t.seePlans}
         />
       )}
+      <SportStrip sports={sports} ageYears={ageYears} />
 
       <Text style={styles.eyebrowDark} accessibilityRole="header">
         {t.quickLog.toUpperCase()}
