@@ -37,6 +37,8 @@ Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg u
   - *Aldersgrænse:* tjek ved version 1.1, om "Medical or Treatment Information" skal være Infrequent (13+) i stedet for None.
 
 ## Idéer (Leon, 7. dec.) – ikke besluttet rækkefølge
+- **Tydeligere rute på kortet (Leon testede, 9. dec.)** – ruten er ikke tydelig nok. I dag (RouteMap.tsx): violet linje, 5 px, ingen kant, ingen start/mål. Forslag: tykkere linje med hvid kant under, start- og mål-prik, evt. farve efter tempo. Kun JS → OTA.
+- **Løbestier og cykelstier på kortet (Leon, 9. dec.)** – man skal kunne se, hvor man kan løbe/cykle væk fra bilerne. Apple Maps i react-native-maps har ikke et cykelsti-lag. Skal undersøges: kort-fliser fra OpenStreetMap-baserede tjenester (fx CyclOSM eller Thunderforest – tjek vilkår, pris og kreditering) lagt over kortet. Kræver sandsynligvis ny build og evt. betalt nøgle.
 - **Find en makker / opslag (Leon, 9. dec.)** – fx fodbold, basketball, padel, tennis, cykeltur eller styrketræning sammen. Man kan se hinanden, sende anmodninger eller oprette et opslag/holdtræning, som andre kan tilmelde sig. Privat aftale mellem brugerne. Bygges efter godkendelse.
   - OBS før vi bygger: kræver en server (appen har ingen i dag) og login eller anden identitet. Apple 1.2 (brugerindhold) kræver filter, anmeld, bloker og kontaktinfo → aldersgrænse og privatlivspolitik skal opdateres. Lokation kun groft (by/område), aldrig præcis adresse. Under 18: tænkes særskilt (evt. slået fra).
 - **Sjov vand-figur (kollega, 9. dec.)** – når man har drukket for lidt vand, viser Vand-kortet en udtørret/"drænet" figur, der bliver frisk igen, når man drikker. Tegnet figur eller animation, ikke emoji (design-reglen). Kun JS → OTA efter godkendelse.
