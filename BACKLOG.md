@@ -1,5 +1,15 @@
 # FitForAll – huskeliste (forbedringer senere)
 
+## Grundregel (10. dec 2026)
+
+Alt nyt skal passe til **alle sportsgrene**, ikke kun fitness/styrke. Hver ny funktion tjekkes mod hele sportslisten (løb, cykling, svømning, padel, tennis, fodbold, basketball, håndbold, badminton, volleyball, golf, dans, vandring, styrke m.fl.).
+
+## Næste: visuel status og animerede øvelser
+
+- Ringe på I dag (kalorier, protein, vand, aktivitet), uge-streak, sidst-vs-i-dag-søjler, makro-donut.
+- Egne animerede streg-figurer (react-native-svg + reanimated) for alle øvelser og sportsaktiviteter, ved navnet i træningen og større i guiden. Ingen licensrisiko.
+- Ret sætrækken: "kg" vises to gange, og "×" står forkert.
+
 Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg ud, når det er lavet.
 
 ## Design-regel (Leon, 7. dec.)
