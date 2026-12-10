@@ -6,7 +6,8 @@ import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { RouteMap } from '@/components/RouteMap';
 import { Button } from '@/components/ui/Button';
-import { ActivityBuddy } from '@/components/ActivityBuddy';
+import { LivePhoto } from '@/components/ui/LivePhoto';
+import { gpsPhotos } from '@/constants/photos';
 import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -320,7 +321,11 @@ export default function RecordScreen() {
           ))}
         </View>
       )}
-      {phase === 'idle' && <ActivityBuddy kind={kind} />}
+      {phase === 'idle' && (
+        <View style={styles.photo} importantForAccessibility="no-hide-descendants">
+          <LivePhoto key={kind} photos={gpsPhotos(kind, values.sex)} />
+        </View>
+      )}
 
       {restored && <Text style={styles.notice}>{t.resumeFound}</Text>}
 
@@ -392,11 +397,11 @@ export default function RecordScreen() {
         </View>
       )}
 
-      {phase === 'idle' && <Button label={t.start} onPress={begin} />}
+      {phase === 'idle' && <Button label={t.start} icon="play" onPress={begin} />}
       {phase === 'recording' && <Button label={t.pause} variant="outline" onPress={pause} />}
       {phase === 'paused' && (
         <>
-          <Button label={t.resume} onPress={begin} />
+          <Button label={t.resume} icon="play" onPress={begin} />
           <Button label={t.stop} variant="outline" onPress={finish} />
           <Pressable onPress={discard} accessibilityRole="button" style={styles.discard}>
             <Text style={styles.discardText}>{t.discard}</Text>
@@ -430,6 +435,7 @@ function Stat({ label, value, big = false }: { label: string; value: string; big
 }
 
 const styles = StyleSheet.create({
+  photo: { height: 180, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.card },
   screenOnRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md },
   screenOnText: { flex: 1, gap: 2 },
   screenOnLabel: { fontSize: 15, fontWeight: '600', color: colors.text },

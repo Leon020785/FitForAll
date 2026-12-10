@@ -314,7 +314,7 @@ export function PlanView() {
                       />
                     ))}
                     <Link href={{ pathname: '/workout', params: { day: day.id } }} asChild>
-                      <Button label={`▶ ${t.start} ${day.name}`} variant="dark" />
+                      <Button label={`${t.start} ${day.name}`} icon="play" variant="dark" />
                     </Link>
                   </>
                 )}
@@ -384,7 +384,7 @@ function NextCard({
       </View>
       <Link href={href} asChild>
         <Pressable accessibilityRole="button" accessibilityLabel={`${action} ${title}`} style={styles.nextButton}>
-          <Text style={styles.nextButtonText}>▶ {action}</Text>
+          <Text style={styles.nextButtonText}>{'▶\uFE0E '}{action}</Text>
         </Pressable>
       </Link>
     </View>
@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
   nextTitle: { fontSize: 22, fontWeight: '700', color: '#FFFFFF' },
   nextMeta: { fontSize: 13, color: colors.onInkMuted },
   nextButton: { minHeight: 52, paddingHorizontal: 18, borderRadius: 16, backgroundColor: '#FFFFFF', justifyContent: 'center' },
-  nextButtonText: { fontSize: 15, fontWeight: '600', color: colors.accentDark },
+  nextButtonText: { fontSize: 15, fontWeight: '600', color: colors.accent },
   navRow: { flexDirection: 'row', gap: 8 },
   navButton: { flex: 1, minHeight: 52, borderRadius: 16, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   navButtonOn: { backgroundColor: colors.accent },

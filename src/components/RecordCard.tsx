@@ -11,7 +11,7 @@ export function RecordCard() {
     <Link href="/record" asChild>
       <Pressable accessibilityRole="button" accessibilityLabel={tr.gps.recordButton} style={styles.card}>
         <View style={styles.icon}>
-          <Text style={styles.iconText}>▶</Text>
+          <Text style={styles.iconText}>{'▶\uFE0E'}</Text>
         </View>
         <View style={styles.flex}>
           <Text style={styles.title}>{tr.gps.recordButton}</Text>

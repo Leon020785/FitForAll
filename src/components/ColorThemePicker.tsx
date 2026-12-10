@@ -1,4 +1,3 @@
-import * as Updates from 'expo-updates';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -21,6 +20,7 @@ import {
   spacing,
 } from '@/constants/theme';
 import { tr } from '@/i18n';
+import { restartApp } from '@/lib/restart';
 
 const ENERGY_OPTIONS: EnergyChoice[] = ['auto', 'calm', 'standard', 'vivid'];
 
@@ -41,8 +41,9 @@ export function ColorThemePicker({ ageYears }: { ageYears: number | null }) {
     saveColorTheme(nextTheme, nextEnergy);
   };
 
+  const [failed, setFailed] = useState(false);
   const restart = () => {
-    Updates.reloadAsync().catch(() => undefined);
+    restartApp().then((ok) => setFailed(!ok));
   };
 
   return (
@@ -97,6 +98,7 @@ export function ColorThemePicker({ ageYears }: { ageYears: number | null }) {
         <View style={styles.restart}>
           <Text style={styles.hint}>{tr.theme.restartText}</Text>
           <Button label={tr.theme.restartButton} variant="dark" onPress={restart} />
+          {failed && <Text style={styles.hint}>{tr.theme.restartManual}</Text>}
         </View>
       )}
     </View>

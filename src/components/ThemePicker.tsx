@@ -1,4 +1,3 @@
-import * as Updates from 'expo-updates';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -6,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, radius, saveThemeChoice, spacing, themeChoice, type ThemeChoice } from '@/constants/theme';
 import { tr } from '@/i18n';
+import { restartApp } from '@/lib/restart';
 
 const OPTIONS: ThemeChoice[] = ['auto', 'light', 'dark'];
 
@@ -20,9 +20,9 @@ export function ThemePicker() {
     saveThemeChoice(next);
   };
 
+  const [failed, setFailed] = useState(false);
   const restart = () => {
-    // Genstart appen med samme version (virker i den rigtige app, ikke i udviklingstilstand).
-    Updates.reloadAsync().catch(() => undefined);
+    restartApp().then((ok) => setFailed(!ok));
   };
 
   return (
@@ -48,6 +48,7 @@ export function ThemePicker() {
         <View style={styles.restart}>
           <Text style={styles.hint}>{t.restartText}</Text>
           <Button label={t.restartButton} variant="dark" onPress={restart} />
+          {failed && <Text style={styles.hint}>{t.restartManual}</Text>}
         </View>
       )}
     </View>

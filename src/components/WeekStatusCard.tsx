@@ -1,18 +1,18 @@
+import { Image } from 'expo-image';
 import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { MotionFigure } from '@/components/figures/MotionFigure';
 import { CalorieRing } from '@/components/ui/CalorieRing';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
+import { sportPhoto } from '@/constants/photos';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
 import { tr } from '@/i18n';
 import { isMinor, parseAge } from '@/lib/age';
 import { getValue } from '@/lib/db';
-import { sportMotion } from '@/lib/figures/motion-for';
 import { todayKey } from '@/lib/food-log/food-log';
 import { formatNumber } from '@/lib/format';
 import { DEFAULT_GOAL, DEFAULT_GOAL_YOUTH, parseGoal, weekStart } from '@/lib/goals';
@@ -56,7 +56,13 @@ export function WeekStatusCard() {
     <Link href="/training" asChild>
       <Pressable style={styles.card} accessibilityRole="button" accessibilityLabel={t.a11y(p.minutes, target, p.activeDays)}>
         <View style={styles.head}>
-          <MotionFigure motion={sportMotion(sport)} size={44} background={colors.lavender} />
+          <Image
+            source={sportPhoto(sport, null).source}
+            contentPosition={sportPhoto(sport, null).position}
+            contentFit="cover"
+            style={styles.thumb}
+            accessible={false}
+          />
           <View style={styles.flex}>
             <Text style={styles.title}>{t.title}</Text>
             <Text style={styles.sub}>{p.reached ? t.reached : t.days(p.activeDays)}</Text>
@@ -94,6 +100,7 @@ export function WeekStatusCard() {
 }
 
 const styles = StyleSheet.create({
+  thumb: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.lavender },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, gap: spacing.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   flex: { flex: 1 },

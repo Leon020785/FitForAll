@@ -306,7 +306,7 @@ function PhotoCard(props: { photo: Photo | Photo[]; href: Href; eyebrow: string;
             {props.meta !== '' && <Text style={styles.photoMeta}>{props.meta}</Text>}
           </View>
           <View style={styles.startButton}>
-            <Svg width={12} height={12} viewBox="0 0 24 24" fill={colors.ink}>
+            <Svg width={12} height={12} viewBox="0 0 24 24" fill="#15191C">
               <Path d="M7 4l13 8-13 8z" />
             </Svg>
             <Text style={styles.startText}>{props.action}</Text>
@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
   photoTitle: { fontSize: 22, fontWeight: '700', color: '#FFFFFF' },
   photoMeta: { fontSize: 13, color: '#D6DAD3' },
   startButton: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH, paddingHorizontal: 16, borderRadius: 14, backgroundColor: '#FFFFFF' },
-  startText: { fontSize: 15, fontWeight: '600' },
+  startText: { fontSize: 15, fontWeight: '600', color: '#15191C' },
   aiCard: { backgroundColor: colors.lavender, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm },
   cardTitleLeft: { fontSize: 16, fontWeight: '700' },
   cardTextLeft: { fontSize: 14, color: colors.textMuted, lineHeight: 21 },

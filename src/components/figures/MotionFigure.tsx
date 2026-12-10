@@ -110,7 +110,8 @@ export function MotionFigure(props: {
   const { values } = useProfile();
   const reduced = useReducedMotion();
   const photos = photosFor([props.exercise, props.motion], values.sex);
-  if (!photos) return <StickFigure {...props} />;
+  // Kun rigtige billeder – ingen tegnede streg-figurer (Leons beslutning 10. dec.).
+  if (!photos) return null;
   if ('anim' in photos) {
     const size = props.size ?? 72;
     return (

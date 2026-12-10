@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -6,6 +7,7 @@ import { SLOT_STYLE, SlotIcon } from '@/components/MealTimelineRow';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
+import { foodPhoto } from '@/constants/photos';
 import { MIN_TOUCH, colors, isDark, radius, spacing } from '@/constants/theme';
 import { useMealPlan } from '@/context/MealPlanContext';
 import { useMealEating } from '@/hooks/useMealEating';
@@ -46,6 +48,13 @@ export default function MealScreen() {
 
   return (
     <Screen back backFallback="/plan" withTabBar={false}>
+      <Image
+        source={foodPhoto(i).source}
+        contentPosition={foodPhoto(i).position}
+        contentFit="cover"
+        style={styles.photo}
+        accessible={false}
+      />
       <View style={[styles.hero, { backgroundColor: style.bg }]}>
         <View style={styles.heroIcon}>
           <SlotIcon slot={meal.slot} size={28} />
@@ -121,6 +130,7 @@ export default function MealScreen() {
 
 const styles = StyleSheet.create({
   muted: { color: colors.textMuted },
+  photo: { height: 170, borderRadius: radius.lg, marginBottom: spacing.sm },
   hero: { borderRadius: radius.lg, padding: spacing.lg, gap: 6 },
   heroIcon: { width: 52, height: 52, borderRadius: 16, backgroundColor: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.7)', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   slot: { fontSize: 13, fontWeight: '600' },

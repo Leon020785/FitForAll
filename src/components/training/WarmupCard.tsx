@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { MotionFigure } from '@/components/figures/MotionFigure';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
@@ -65,7 +64,6 @@ export function WarmupCard({
           ] as const
         ).map(([motion, label], i) => (
           <View key={i} style={styles.stripItem}>
-            <MotionFigure motion={motion} size={84} background={colors.lavender} />
             <Text style={styles.stripText}>{`${i + 1}. ${label}`}</Text>
           </View>
         ))}

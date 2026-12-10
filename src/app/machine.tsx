@@ -244,7 +244,7 @@ function ResultView({
           accessibilityRole="link"
           style={styles.link}
         >
-          <Text style={styles.linkText}>▶ {t.videoFor(result.name)}</Text>
+          <Text style={styles.linkText}>{'▶\uFE0E '}{t.videoFor(result.name)}</Text>
         </Pressable>
       </View>
 

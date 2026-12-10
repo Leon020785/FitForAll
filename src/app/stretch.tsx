@@ -127,7 +127,7 @@ export default function StretchScreen() {
                   </Text>
                 </View>
                 <Pressable onPress={togglePause} accessibilityRole="button" style={styles.smallButton}>
-                  <Text style={styles.smallButtonText}>{running ? t.pause : '▶'}</Text>
+                  <Text style={styles.smallButtonText}>{running ? t.pause : '▶\uFE0E'}</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => {

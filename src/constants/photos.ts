@@ -1,5 +1,6 @@
 import type { ImageContentPosition } from 'expo-image';
 
+import type { ActivityKind } from '@/lib/gps/track';
 import type { Sport } from '@/lib/sports';
 import { dayCategory, type DayCategory } from '@/lib/training/day-category';
 
@@ -128,12 +129,14 @@ export function dayPhoto(
   return STRENGTH_BY_SEX[who];
 }
 
-/** Sund mad til Kost. Skiftes på tur efter måltid. */
+/**
+ * Sund mad til Kost. Bevidst generelle billeder (blandet sund mad), så billedet aldrig
+ * modsiger retten – fx laks ved havregrød. Skiftes på tur efter måltid.
+ */
 export const FOOD_PHOTOS: Photo[] = [
-  { source: require('../../assets/images/food/mad-laks-bowl.jpg'), position: center },
+  { source: require('../../assets/images/food/mad-blandet.jpg'), position: { top: '45%', left: '50%' } },
   { source: require('../../assets/images/food/mad-bowls.jpg'), position: center },
-  { source: require('../../assets/images/food/mad-salat-laks.jpg'), position: center },
-  { source: require('../../assets/images/onboarding/mad.jpg'), position: { top: '55%', left: '50%' } },
+  { source: require('../../assets/images/food/mad-groent.jpg'), position: center },
 ];
 
 export function foodPhoto(index: number): Photo {
@@ -156,4 +159,28 @@ export function dayPhotos(
   const who = sex === 'female' ? 'f' : sex === 'male' ? 'm' : index % 2 === 0 ? 'f' : 'm';
   const second = STRENGTH_BY_SEX[who] === first ? TRAINING_PHOTOS[1] : STRENGTH_BY_SEX[who];
   return [first, second];
+}
+
+/** GPS-skærmen (Optag tur): et rigtigt foto af aktiviteten – kvinde eller mand efter profilen. */
+const GPS_PHOTOS: Record<ActivityKind, { m: Photo; f: Photo }> = {
+  run: {
+    m: img(require('../../assets/images/gps/loeb-m.jpg'), '45%'),
+    f: SPORT_PHOTOS.running!,
+  },
+  ride: {
+    m: SPORT_PHOTOS.cycling!,
+    f: img(require('../../assets/images/gps/cykel-f.jpg'), '60%'),
+  },
+  walk: {
+    m: img(require('../../assets/images/gps/gang-m.jpg'), '40%'),
+    f: img(require('../../assets/images/gps/gang-f.jpg'), '60%'),
+  },
+};
+
+/** Uden angivet køn skifter billedet roligt mellem en kvinde og en mand. */
+export function gpsPhotos(kind: ActivityKind, sex: 'male' | 'female' | null): Photo[] {
+  const p = GPS_PHOTOS[kind];
+  if (sex === 'female') return [p.f];
+  if (sex === 'male') return [p.m];
+  return [p.f, p.m];
 }

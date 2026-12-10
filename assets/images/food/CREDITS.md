@@ -4,6 +4,6 @@ Fra Unsplash under Unsplash-licensen (gratis, også kommercielt). Kun fotos mark
 
 | Fil | Fotograf | Unsplash |
 |---|---|---|
-| mad-laks-bowl.jpg | Davey Gravy | https://unsplash.com/photos/4WPcz_5RVMk |
 | mad-bowls.jpg | Eiliv Aceron | https://unsplash.com/photos/w0JzqJZYX_E |
-| mad-salat-laks.jpg | Toa Heftiba | https://unsplash.com/photos/inDRPMBfX8M |
+| mad-blandet.jpg | Shayda Torabi | https://unsplash.com/photos/3iexvMShGfQ |
+| mad-groent.jpg | Nadine Primeau | https://unsplash.com/photos/yRLCgB_BoAM |
