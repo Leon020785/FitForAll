@@ -184,6 +184,8 @@ export const sv: Strings = {
       'Fråga om kost, träning eller hälsa. Du kan också skicka en bild – t.ex. på en innehållsförteckning, en maträtt eller en träningsmaskin.',
     placeholder: 'Skriv till din coach…',
     send: 'Skicka',
+    streamMeals: (meals: string) => `Skriver planen: ${meals} …`,
+    streamDays: (n: number) => `Skriver träningsplanen: dag ${n} …`,
     thinking: 'Coachen tänker',
     planTitle: 'Gör kostschema med coachen',
     planWelcome:
@@ -830,6 +832,7 @@ export const sv: Strings = {
     ],
   },
   mealRecipes: {
+    loadingMore: 'Nästa recept är på väg …',
     title: 'Recept och råd från coachen',
     get: 'Få 2 enkla recept och ärliga råd',
     loading: 'Coachen gör recept …',

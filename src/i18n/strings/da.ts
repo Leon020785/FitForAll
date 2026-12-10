@@ -190,6 +190,8 @@ export const da = {
       'Spørg om kost, træning eller sundhed. Du kan også sende et billede – fx af en varedeklaration, en ret eller en træningsmaskine.',
     placeholder: 'Skriv til din coach…',
     send: 'Send',
+    streamMeals: (meals: string) => `Skriver planen: ${meals} …`,
+    streamDays: (n: number) => `Skriver træningsplanen: dag ${n} …`,
     thinking: 'Coachen tænker',
     planTitle: 'Lav kostplan med coachen',
     planWelcome:
@@ -836,6 +838,7 @@ export const da = {
     ],
   },
   mealRecipes: {
+    loadingMore: 'Næste opskrift er på vej …',
     title: 'Opskrifter og råd fra coachen',
     get: 'Få 2 nemme opskrifter og ærligt råd',
     loading: 'Coachen laver opskrifter …',

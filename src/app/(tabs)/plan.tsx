@@ -20,7 +20,8 @@ import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
 import { useMealEating } from '@/hooks/useMealEating';
 import { tr } from '@/i18n';
-import { ChatError, pickModel, sendChat } from '@/lib/ai/chat';
+import { ChatError, pickModel, streamChat } from '@/lib/ai/chat';
+import { mealSlotsSoFar } from '@/lib/ai/stream-preview';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { getAiConnection } from '@/lib/ai/key-store';
 import { useMealName } from '@/hooks/useMealName';
@@ -83,6 +84,8 @@ function MealPlanView({ header }: { header: ReactNode }) {
   const { entries: foodToday } = useFoodLog();
 
   const [loading, setLoading] = useState(false);
+  /** Streaming: hvilke måltider AI'en er nået til. */
+  const [progress, setProgress] = useState('');
   const [error, setError] = useState<PlanError | null>(null);
   const [removed, setRemoved] = useState(0);
 
@@ -103,13 +106,17 @@ function MealPlanView({ header }: { header: ReactNode }) {
       }
       const model = await pickModel(connection.provider, connection.apiKey);
       const system = buildCoachSystemPrompt({ body: profile.body, activity, diet, detailLevel: level, sports, eatingTimes });
-      const reply = await sendChat(
+      const reply = await streamChat(
         connection.provider,
         connection.apiKey,
         model,
         system,
         [{ role: 'user', content: buildMealPlanRequest(targetKcal, diet, false, eatingTimes) }],
         { json: true, maxTokens: 6000 },
+        (soFar) => {
+          const slots = mealSlotsSoFar(soFar);
+          if (slots.length > 0) setProgress(tr.coach.streamMeals(slots.map((x) => t.slots[x]).join(', ')));
+        },
       );
       const parsed = parseMealPlan(reply, targetKcal, diet);
       setRemoved(parsed.removedOptions);
@@ -119,6 +126,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
       else if (e instanceof MealPlanParseError) setError('bad-plan');
       else setError('unknown');
     } finally {
+      setProgress('');
       setLoading(false);
     }
   };
@@ -176,7 +184,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
           <Button label={t.makePlan} variant="dark" onPress={generate} loading={loading} />
         )}
         {profile.ok && isMinor(profile.body.ageYears) && <Text style={styles.hint}>{tr.youth.noTarget}</Text>}
-        {loading && <Text style={styles.hint}>{t.generating}</Text>}
+        {loading && <Text style={styles.hint} accessibilityLiveRegion="polite">{progress || t.generating}</Text>}
         <ErrorText error={error} />
       </Screen>
     );

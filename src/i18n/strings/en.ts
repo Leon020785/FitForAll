@@ -184,6 +184,8 @@ export const en: Strings = {
       'Ask about food, training or health. You can also send a photo – e.g. of a nutrition label, a meal or a gym machine.',
     placeholder: 'Write to your coach…',
     send: 'Send',
+    streamMeals: (meals: string) => `Writing the plan: ${meals} …`,
+    streamDays: (n: number) => `Writing the training plan: day ${n} …`,
     thinking: 'The coach is thinking',
     planTitle: 'Make a meal plan with the coach',
     planWelcome:
@@ -830,6 +832,7 @@ export const en: Strings = {
     ],
   },
   mealRecipes: {
+    loadingMore: 'The next recipe is on its way …',
     title: 'Recipes and advice from the coach',
     get: 'Get 2 easy recipes and honest advice',
     loading: 'The coach is making recipes …',

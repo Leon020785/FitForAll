@@ -20,6 +20,7 @@ import { AiAvatar } from '@/components/AiAvatar';
 import { isMinor } from '@/lib/age';
 import { useStepBurn } from '@/hooks/useSteps';
 import { ThinkingDots } from '@/components/ThinkingDots';
+import { mealSlotsSoFar, trainingDaysSoFar, visibleStreamText } from '@/lib/ai/stream-preview';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
@@ -31,7 +32,7 @@ import { useMealPlan } from '@/context/MealPlanContext';
 import { useTraining } from '@/context/TrainingContext';
 import { useProfile } from '@/context/ProfileContext';
 import { tr } from '@/i18n';
-import { ChatError, pickModel, sendChat, type ChatErrorCode, type ChatMessage } from '@/lib/ai/chat';
+import { ChatError, type ChatErrorCode, type ChatMessage, pickModel, streamChat } from '@/lib/ai/chat';
 import { formatRecord } from '@/components/RecordsCard';
 import { useRecords } from '@/hooks/useRecords';
 import { getValue } from '@/lib/db';
@@ -285,6 +286,9 @@ export default function CoachScreen() {
   const [messages, setMessages] = useState<UiMessage[]>([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
+  /** Streaming: coachens svar indtil nu (chat) eller hvor langt planen er nået (kost/træning). */
+  const [streamText, setStreamText] = useState('');
+  const [streamProgress, setStreamProgress] = useState('');
   const [error, setError] = useState<ChatErrorCode | null>(null);
   const [showMicHint, setShowMicHint] = useState(false);
   const [photo, setPhoto] = useState<FoodPhoto | null>(null);
@@ -417,7 +421,8 @@ export default function CoachScreen() {
       const apiMessages: ChatMessage[] = history.map(({ role, content: c }, i) =>
         i === history.length - 1 && attached ? { role, content: c, imageBase64: attached.base64 } : { role, content: c },
       );
-      const reply = await sendChat(
+      const jsonReply = planMode || trainingPlanMode || trainerMode || logMode || trainingMode;
+      const reply = await streamChat(
         connection.provider,
         connection.apiKey,
         chosenModel,
@@ -428,6 +433,16 @@ export default function CoachScreen() {
           : logMode || trainingMode
             ? { json: true, maxTokens: 3000 }
             : {},
+        (soFar) => {
+          if (!jsonReply) setStreamText(visibleStreamText(soFar));
+          else if (planMode || trainerMealMode) {
+            const slots = mealSlotsSoFar(soFar);
+            if (slots.length > 0) setStreamProgress(t.streamMeals(slots.map((x) => tr.plan.slots[x]).join(', ')));
+          } else if (trainingPlanMode || clientPlanMode) {
+            const days = trainingDaysSoFar(soFar);
+            if (days > 0) setStreamProgress(t.streamDays(days));
+          }
+        },
       );
 
       if (planMode) {
@@ -508,6 +523,8 @@ export default function CoachScreen() {
     } catch (e) {
       setError(e instanceof ChatError ? e.code : 'unknown');
     } finally {
+      setStreamText('');
+      setStreamProgress('');
       setSending(false);
     }
   };
@@ -1030,7 +1047,13 @@ export default function CoachScreen() {
           )}
           ListFooterComponent={
             <>
-              {sending && <ThinkingDots label={t.thinking} />}
+              {sending && streamText !== '' ? (
+                <View style={styles.bubbleCoach} accessibilityLiveRegion="polite">
+                  <Text style={styles.bubbleText}>{streamText}</Text>
+                </View>
+              ) : sending ? (
+                <ThinkingDots label={streamProgress || t.thinking} />
+              ) : null}
               {error && (
                 <Text style={styles.error} accessibilityLiveRegion="polite">
                   {t.errors[error]}
