@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, radius, saveThemeChoice, spacing, themeChoice, type ThemeChoice } from '@/constants/theme';
 import { tr } from '@/i18n';
@@ -13,17 +12,16 @@ const OPTIONS: ThemeChoice[] = ['auto', 'light', 'dark'];
 export function ThemePicker() {
   const t = tr.theme;
   const [choice, setChoice] = useState<ThemeChoice>(themeChoice);
-  const changed = choice !== themeChoice;
+  const [failed, setFailed] = useState(false);
 
+  // Skiftet slår igennem med det samme: appen genstarter selv (ca. 1 sekund) og åbner Profil igen.
   const choose = (next: ThemeChoice) => {
+    if (next === choice) return;
     setChoice(next);
     saveThemeChoice(next);
+    restartApp('profile').then((ok) => setFailed(!ok));
   };
 
-  const [failed, setFailed] = useState(false);
-  const restart = () => {
-    restartApp().then((ok) => setFailed(!ok));
-  };
 
   return (
     <View style={styles.card}>
@@ -44,13 +42,7 @@ export function ThemePicker() {
           );
         })}
       </View>
-      {changed && (
-        <View style={styles.restart}>
-          <Text style={styles.hint}>{t.restartText}</Text>
-          <Button label={t.restartButton} variant="dark" onPress={restart} />
-          {failed && <Text style={styles.hint}>{t.restartManual}</Text>}
-        </View>
-      )}
+      {failed && <Text style={styles.hint}>{tr.theme.restartManual}</Text>}
     </View>
   );
 }
@@ -63,6 +55,5 @@ const styles = StyleSheet.create({
   chipSelected: { backgroundColor: colors.accent },
   chipText: { fontSize: 14, fontWeight: '600', color: colors.text },
   chipTextSelected: { color: '#FFFFFF' },
-  restart: { gap: spacing.sm },
   hint: { fontSize: 14, lineHeight: 20, color: colors.textMuted },
 });

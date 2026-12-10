@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import {
   COLOR_THEMES,
@@ -32,19 +31,18 @@ export function ColorThemePicker({ ageYears }: { ageYears: number | null }) {
   const t = tr.colorTheme;
   const [theme, setTheme] = useState<ColorTheme>(colorThemeChoice);
   const [energy, setEnergy] = useState<EnergyChoice>(energyChoice);
-  const changed = theme !== colorThemeChoice || energy !== energyChoice;
+  const [failed, setFailed] = useState(false);
   const shown = resolveEnergy(energy, ageYears);
 
+  // Skiftet slår igennem med det samme: appen genstarter selv (ca. 1 sekund) og åbner Profil igen.
   const choose = (nextTheme: ColorTheme, nextEnergy: EnergyChoice) => {
+    if (nextTheme === theme && nextEnergy === energy) return;
     setTheme(nextTheme);
     setEnergy(nextEnergy);
     saveColorTheme(nextTheme, nextEnergy);
+    restartApp('profile').then((ok) => setFailed(!ok));
   };
 
-  const [failed, setFailed] = useState(false);
-  const restart = () => {
-    restartApp().then((ok) => setFailed(!ok));
-  };
 
   return (
     <View style={styles.card}>
@@ -94,13 +92,7 @@ export function ColorThemePicker({ ageYears }: { ageYears: number | null }) {
       </View>
       {energy === 'auto' && <Text style={styles.hint}>{t.autoHint}</Text>}
 
-      {changed && (
-        <View style={styles.restart}>
-          <Text style={styles.hint}>{tr.theme.restartText}</Text>
-          <Button label={tr.theme.restartButton} variant="dark" onPress={restart} />
-          {failed && <Text style={styles.hint}>{tr.theme.restartManual}</Text>}
-        </View>
-      )}
+      {failed && <Text style={styles.hint}>{tr.theme.restartManual}</Text>}
     </View>
   );
 }
@@ -139,6 +131,5 @@ const styles = StyleSheet.create({
   chipSelected: { backgroundColor: colors.accent },
   chipText: { fontSize: 14, fontWeight: '600', color: colors.text },
   chipTextSelected: { color: '#FFFFFF' },
-  restart: { gap: spacing.sm },
   hint: { fontSize: 14, lineHeight: 20, color: colors.textMuted },
 });
