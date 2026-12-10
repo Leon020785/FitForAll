@@ -1,3 +1,5 @@
+import { WarmupCard } from '@/components/training/WarmupCard';
+import { compareSet, suggestToday } from '@/lib/training/progression';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -35,6 +37,10 @@ import { alternativesFor } from '@/lib/exercises/alternatives';
 import { Icon } from '@/components/ui/Icon';
 
 const t = tr.workout;
+
+/** Kg og gentagelser fra et sæt i tekstfelterne (komma eller punktum). */
+const toSet = (s: { reps: string; kg: string }) => ({ reps: Number(s.reps) || 0, kg: Number(s.kg.replace(',', '.')) || 0 });
+const fmtKg = (kg: number) => String(kg).replace('.', ',');
 
 /**
  * Igangværende træningspas (trin 3): ur, afkrydsning af sæt, kg og pausetimer.
@@ -244,6 +250,17 @@ export default function WorkoutScreen() {
         <Pill label={t.sets(progress.done, progress.total)} strong />
       </View>
 
+      {progress.done === 0 && (
+        <WarmupCard
+          firstExercise={active.exercises.find((x) => !x.timed)?.name ?? null}
+          firstKg={(() => {
+            const first = active.exercises.find((x) => !x.timed);
+            const kg = first ? Number((first.sets[0]?.kg ?? '').replace(',', '.')) : 0;
+            return kg > 0 ? kg : null;
+          })()}
+        />
+      )}
+
       {active.exercises.map((e, ei) => (
         <View key={`${e.name}-${ei}`} style={[styles.exercise, { backgroundColor: pastels[ei % pastels.length] }]}>
           <View style={styles.exerciseHead}>
@@ -279,6 +296,25 @@ export default function WorkoutScreen() {
             </Text>
           )}
           {e.note && <Text style={styles.note}>{e.note}</Text>}
+          {!e.timed &&
+            (() => {
+              const sug = suggestToday(e.lastSets, e.targetReps);
+              if (!sug) return null;
+              const text =
+                sug.kind === 'addWeight'
+                  ? t.sugWeight(fmtKg(sug.kg), sug.reps)
+                  : sug.kind === 'addReps'
+                    ? t.sugReps(fmtKg(sug.kg), sug.reps)
+                    : sug.kind === 'repeat'
+                      ? t.sugRepeat(fmtKg(sug.kg), sug.reps)
+                      : t.sugBodyweight(sug.reps);
+              return (
+                <View style={styles.sugBox}>
+                  <Icon name="trophy" size={16} />
+                  <Text style={styles.sugText}>{text}</Text>
+                </View>
+              );
+            })()}
           {altOpen === ei && (
             <View style={styles.altBox}>
               <Text style={styles.muted}>{tr.alternatives.hint}</Text>
@@ -313,7 +349,8 @@ export default function WorkoutScreen() {
                 </Pressable>
               </View>
             ) : (
-            <View key={si} style={styles.setRow}>
+            <View key={si} style={styles.setWrap}>
+            <View style={styles.setRow}>
               <Text style={styles.setLabel}>{si + 1}</Text>
               <TextInput
                 value={s.kg}
@@ -344,6 +381,20 @@ export default function WorkoutScreen() {
               >
                 <Icon name="check" size={20} color={s.done ? '#FFFFFF' : colors.accentDark} />
               </Pressable>
+            </View>
+            {(() => {
+              const before = e.lastSets?.[Math.min(si, e.lastSets.length - 1)];
+              if (!before) return null;
+              const result = s.done ? compareSet(toSet(s), before) : null;
+              return (
+                <Text
+                  style={[styles.setLast, result === 'better' && styles.setBetter]}
+                  accessibilityLiveRegion={result ? 'polite' : undefined}
+                >
+                  {result ? t.result[result] : t.setLast(fmtKg(before.kg), before.reps)}
+                </Text>
+              );
+            })()}
             </View>
             ),
           )}
@@ -513,6 +564,11 @@ const styles = StyleSheet.create({
   guideButton: { minHeight: MIN_TOUCH, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.8)', justifyContent: 'center' },
   guideText: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
   setRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  setWrap: { gap: 2 },
+  setLast: { fontSize: 12, color: colors.textMuted, marginLeft: 28 },
+  setBetter: { color: colors.accentDark, fontWeight: '700' },
+  sugBox: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: colors.card, borderRadius: radius.sm, padding: 10 },
+  sugText: { flex: 1, fontSize: 14, lineHeight: 20, fontWeight: '600' },
   setLabel: { width: 20, fontSize: 15, fontWeight: '700', textAlign: 'center' },
   input: {
     width: 72,

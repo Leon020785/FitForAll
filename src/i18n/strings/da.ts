@@ -399,6 +399,12 @@ export const da = {
     otherSessions: 'Andre pas',
   },
   workout: {
+    sugWeight: (kg: string, reps: number) => `I dag: prøv ${kg} kg × ${reps}. Du klarede alle gentagelser sidst – tid til mere vægt!`,
+    sugReps: (kg: string, reps: number) => `I dag: ${kg} kg – gå efter ${reps} gentagelser. Én mere end sidst er fremgang!`,
+    sugRepeat: (kg: string, reps: number) => `I dag: ${kg} kg igen – gå efter ${reps} gentagelser i hvert sæt. Så er du klar til mere næste gang.`,
+    sugBodyweight: (reps: number) => `I dag: gå efter ${reps} gentagelser – én mere end sidst!`,
+    setLast: (kg: string, reps: number) => (kg === '0' ? `Sidst: ${reps} gentagelser` : `Sidst: ${kg} kg × ${reps}`),
+    result: { better: 'Bedre end sidst – stærkt!', same: 'Samme som sidst – godt holdt.', lower: 'Lidt under sidst – helt ok, dagsformen svinger.' },
     clock: 'Tid',
     sets: (done: number, total: number) => `${done} af ${total} sæt`,
     last: (text: string) => `Sidst: ${text}`,
@@ -896,6 +902,24 @@ export const da = {
     button: 'Hent søvn fra Apple Sundhed',
     got: (hm: string) => `Hentet: ${hm} søvn i nat.`,
     manage: 'Du kan altid ændre adgangen i appen Sundhed → din profil → Apps → FitForAll.',
+  },
+  warmup: {
+    title: 'Opvarmning – 5–10 minutter',
+    subtitle: 'Bedre træning og færre skader',
+    show: 'Vis',
+    hide: 'Skjul',
+    step1: 'Let cardio i ca. 5 minutter (cykel, rask gang, romaskine eller let jog), så du bliver varm og lidt forpustet.',
+    step2: 'Bevæg de led, du skal bruge i dag: armcirkler, benpendul, hoftecirkler og et par rolige squats eller armstrækninger. Bevægelse – ikke lange stræk.',
+    step3: (exercise: string, half: number | null, most: number | null) =>
+      half && most
+        ? `1–2 lette opvarmningssæt i ${exercise}: fx ${String(half).replace('.', ',')} kg × 8–10 og derefter ${String(most).replace('.', ',')} kg × 3–5. Så er kroppen klar til de rigtige sæt.`
+        : `1–2 lette opvarmningssæt i ${exercise} med en let vægt. Så er kroppen klar til de rigtige sæt.`,
+    step3Generic: '1–2 lette opvarmningssæt i dagens første øvelse med en let vægt.',
+    whyTitle: 'Hvorfor?',
+    why: 'Varme muskler og led arbejder bedre: I en stor gennemgang af 32 studier gav opvarmning bedre præstation i 79 % af målingerne. Struktureret opvarmning før sport har i forsøg givet omkring 25–30 % færre skader. Gem de lange, stille stræk til efter træningen.',
+    source: 'Kilder: Fradkin m.fl. 2010 (J Strength Cond Res), FIFA 11+ metaanalyser 2017',
+    start: 'Start 5 min opvarmning',
+    done: 'Godt varmet op – nu kører vi!',
   },
   feedback: {
     title: 'Hjælp og feedback',

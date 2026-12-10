@@ -3,6 +3,7 @@
  * Uret starter, når passet startes, og varigheden gemmes, når man trykker "Færdig".
  */
 import type { PlanDay } from './plan';
+import { suggestToday } from './progression';
 import type { StrengthSet, Workout, WorkoutEntry, WorkoutType } from './training';
 
 /** Styrketræning: MET-skøn mellem moderat og hård indsats (Compendium of Physical Activities). */
@@ -21,6 +22,8 @@ export interface ActiveExercise {
   note?: string;
   /** Fx "3×8 · 80 kg" fra sidste gang. */
   last?: string;
+  /** Sættene fra sidste gang (til "Sidst" ved hvert sæt og forslag til i dag). */
+  lastSets?: StrengthSet[];
   /** Tidsbaseret (fx løbetur): kun afkrydsning, ingen kg. */
   timed?: boolean;
   /** Id i øvelsesbiblioteket, når øvelsen er byttet til et alternativ. */
@@ -72,17 +75,20 @@ export function startActive(day: PlanDay, last: Map<string, StrengthSet[]>, now:
     ...(day.type ? { type: day.type } : {}),
     exercises: day.exercises.map((e) => {
       const previous = last.get(key(e.name));
+      // Forslag til i dag (mere vægt eller flere gentagelser) – udfyldt på forhånd, kan rettes.
+      const suggestion = e.minutes ? null : suggestToday(previous, e.reps);
+      const suggestedKg = suggestion && suggestion.kind !== 'addRepsBodyweight' ? String(suggestion.kg).replace('.', ',') : null;
       return {
         name: e.name,
         targetReps: e.reps,
         restSec: e.restSec,
         ...(e.note ? { note: e.note } : {}),
-        ...(previous ? { last: describeSets(previous) } : {}),
+        ...(previous ? { last: describeSets(previous), lastSets: previous } : {}),
         ...(e.minutes ? { timed: true } : {}),
         sets: Array.from({ length: e.sets }, (_, i) => ({
-          reps: firstNumber(e.reps),
-          // Forslag: samme kg som sidst (samme sæt-nummer, ellers sidste sæt).
-          kg: previous ? String(previous[Math.min(i, previous.length - 1)].kg).replace('.', ',') : '',
+          reps: suggestion ? String(suggestion.reps) : firstNumber(e.reps),
+          // Forslag: dagens vægt; ellers samme kg som sidst (samme sæt-nummer, ellers sidste sæt).
+          kg: suggestedKg ?? (previous ? String(previous[Math.min(i, previous.length - 1)].kg).replace('.', ',') : ''),
           done: false,
         })),
       };
