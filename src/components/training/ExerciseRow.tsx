@@ -33,7 +33,7 @@ export function ExerciseRow({ dayId, index, exercise, meta }: { dayId: string; i
           </View>
         ) : (
           <View style={[styles.thumb, styles.thumbEmpty]}>
-            <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="#1E4F8A" strokeWidth={2} strokeLinecap="round">
+            <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke={colors.fgBlue} strokeWidth={2} strokeLinecap="round">
               <Path d="M6 9v6M18 9v6M3 11v2M21 11v2M6 12h12" />
             </Svg>
           </View>

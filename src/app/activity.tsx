@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.peach, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6 },
   badgeText: { fontSize: 13, fontWeight: '600', color: colors.text },
-  center: { flex: 1 },
+  center: { flex: 1, backgroundColor: colors.background },
   text: { fontSize: 15, color: colors.text },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   stat: { flexBasis: '47%', flexGrow: 1, backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: 2 },

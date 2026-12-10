@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
-import { colors, radius, spacing } from '@/constants/theme';
+import { colors, isDark, radius, spacing } from '@/constants/theme';
 import { tr } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 import { energyShares, gramsOf, MACROS, NNR_RANGE, type Macro, type MacroGrams } from '@/lib/macros';
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   grams: { fontSize: 14, fontWeight: '700', color: colors.text },
   share: { fontSize: 13, color: colors.textMuted, minWidth: 40, textAlign: 'right' },
   bar: { height: 8, borderRadius: 4, backgroundColor: colors.ringTrack, overflow: 'hidden' },
-  range: { position: 'absolute', top: 0, bottom: 0, backgroundColor: 'rgba(21,25,28,0.10)' },
+  range: { position: 'absolute', top: 0, bottom: 0, backgroundColor: isDark ? 'rgba(255,255,255,0.16)' : 'rgba(21,25,28,0.10)' },
   fill: { height: '100%', borderRadius: 4 },
   small: { fontSize: 12, lineHeight: 17, color: colors.textMuted },
   link: { minHeight: 32, justifyContent: 'center', alignSelf: 'flex-start' },

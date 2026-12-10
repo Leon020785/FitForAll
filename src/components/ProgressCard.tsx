@@ -52,8 +52,8 @@ export function ProgressCard({ rows, previousDate }: { rows: ProgressRow[] | nul
 }
 
 const PILL = StyleSheet.create({
-  better: { backgroundColor: '#DDF3E7' },
-  worse: { backgroundColor: '#FBE3E1' },
+  better: { backgroundColor: colors.better },
+  worse: { backgroundColor: colors.worse },
   same: { backgroundColor: colors.ringTrack },
   neutral: { backgroundColor: colors.sky },
 });

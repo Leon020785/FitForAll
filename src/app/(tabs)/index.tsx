@@ -51,7 +51,7 @@ import { estimateMinutes, nextPlanDay, type PlanDay } from '@/lib/training/plan'
 import { sumBurned } from '@/lib/training/training';
 
 const t = tr.home;
-const WATER_BLUE = '#2F80C9';
+const WATER_BLUE = colors.water;
 
 function timeOfDay(): 'morning' | 'day' | 'evening' {
   const h = new Date().getHours();

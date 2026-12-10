@@ -1095,6 +1095,19 @@ export const en: Strings = {
     a11y: (total: number, goal: number) => `${total} of ${goal} active minutes today`,
     stepsA11y: (s: number, g: number) => `${s} of ${g} steps`,
   },
+  theme: {
+    title: 'Theme',
+    options: { auto: 'Follow phone', light: 'Light', dark: 'Dark' },
+    restartText: 'The new theme appears when the app starts again.',
+    restartButton: 'Restart the app now',
+  },
+  colorTheme: {
+    title: 'Colour theme',
+    names: { blue: 'Clear blue', petrol: 'Fresh teal', indigo: 'Friendly indigo', sage: 'Sage and sand', rose: 'Rosé and plum', ocean: 'Sea and coral' },
+    energyTitle: 'Colour strength',
+    energy: { auto: 'By age', calm: 'Calm', standard: 'Standard', vivid: 'Vivid' },
+    autoHint: 'From age 60 the colours get calmer. You can always choose yourself.',
+  },
   feedback: {
     title: 'Help and feedback',
     profileRow: 'Help and feedback',

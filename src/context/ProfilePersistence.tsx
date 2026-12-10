@@ -4,6 +4,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { parseStoredProfile, serializeProfile } from '@/lib/profile-storage';
 import { setAiAgeGate } from '@/lib/ai/key-store';
 import { parseAge } from '@/lib/age';
+import { energyForAge } from '@/constants/color-themes';
+import { saveAgeEnergy } from '@/constants/theme';
 
 import { useDetailLevel } from './DetailLevelContext';
 import { useProfile } from './ProfileContext';
@@ -55,7 +57,9 @@ export function ProfilePersistence({ children }: { children: ReactNode }) {
   // AI-spærring for børn følger altid profilens alder.
   useEffect(() => {
     setAiAgeGate(parseAge(values.age));
-  }, [values.age]);
+    // Farvetema 'auto': 60+ får rolige farver fra næste start.
+    if (loaded) saveAgeEnergy(energyForAge(parseAge(values.age)));
+  }, [values.age, loaded]);
 
   // Vis først appen, når profilen er indlæst (tager typisk få millisekunder).
   return loaded ? <>{children}</> : null;

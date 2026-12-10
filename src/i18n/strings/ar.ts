@@ -1099,6 +1099,19 @@ export const ar: Strings = {
     a11y: (total: number, goal: number) => `${total} من ${goal} دقيقة نشاط اليوم`,
     stepsA11y: (s: number, g: number) => `${s} من ${g} خطوة`,
   },
+  theme: {
+    title: 'المظهر',
+    options: { auto: 'اتبع الهاتف', light: 'فاتح', dark: 'داكن' },
+    restartText: 'يظهر المظهر الجديد عند إعادة تشغيل التطبيق.',
+    restartButton: 'أعد تشغيل التطبيق الآن',
+  },
+  colorTheme: {
+    title: 'نمط الألوان',
+    names: { blue: 'أزرق صافٍ', petrol: 'بترولي منعش', indigo: 'نيلي ودود', sage: 'مريمية ورمل', rose: 'وردي وبرقوقي', ocean: 'بحر ومرجان' },
+    energyTitle: 'قوة الألوان',
+    energy: { auto: 'حسب العمر', calm: 'هادئ', standard: 'عادي', vivid: 'نشيط' },
+    autoHint: 'من عمر 60 تصبح الألوان أهدأ. يمكنك دائمًا الاختيار بنفسك.',
+  },
   feedback: {
     title: 'المساعدة والملاحظات',
     profileRow: 'المساعدة والملاحظات',

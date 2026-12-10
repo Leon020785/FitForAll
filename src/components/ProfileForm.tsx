@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   input: {
     minHeight: 52,
     borderWidth: 1.5,
-    borderColor: '#C9CEC6',
+    borderColor: colors.borderStrong,
     borderRadius: 14,
     paddingHorizontal: spacing.md,
     fontSize: 18,
@@ -124,8 +124,8 @@ const styles = StyleSheet.create({
     color: colors.text,
     backgroundColor: colors.card,
   },
-  inputError: { borderColor: '#B42318' },
-  error: { fontSize: 14, color: '#B42318' },
+  inputError: { borderColor: colors.error },
+  error: { fontSize: 14, color: colors.error },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     minHeight: MIN_TOUCH,
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: '#C9CEC6',
+    borderColor: colors.borderStrong,
     backgroundColor: colors.card,
   },
   chipSelected: { borderColor: colors.accent, borderWidth: 2, backgroundColor: colors.accent },

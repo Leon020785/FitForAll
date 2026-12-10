@@ -195,7 +195,7 @@ export function PlanView() {
 
       {showTip && (
         <View style={styles.tip}>
-          <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#5B3FA0" strokeWidth={2} strokeLinecap="round">
+          <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.fgViolet} strokeWidth={2} strokeLinecap="round">
             <Circle cx={12} cy={12} r={9} />
             <Path d="M12 11v5M12 8h.01" />
           </Svg>
@@ -453,7 +453,7 @@ const styles = StyleSheet.create({
   dayThumb: { width: 56, height: 56, borderRadius: 14 },
   nextEyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: '#8CC3A6' },
   nextTitle: { fontSize: 22, fontWeight: '700', color: '#FFFFFF' },
-  nextMeta: { fontSize: 13, color: '#C9CDD1' },
+  nextMeta: { fontSize: 13, color: colors.onInkMuted },
   nextButton: { minHeight: 52, paddingHorizontal: 18, borderRadius: 16, backgroundColor: '#FFFFFF', justifyContent: 'center' },
   nextButtonText: { fontSize: 15, fontWeight: '600', color: colors.accentDark },
   navRow: { flexDirection: 'row', gap: 8 },
@@ -481,7 +481,7 @@ const styles = StyleSheet.create({
     gap: 12,
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: '#C9CEC6',
+    borderColor: colors.borderStrong,
     borderRadius: radius.md,
     padding: 14,
     minHeight: 76,

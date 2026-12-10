@@ -46,8 +46,8 @@ export function Button({ label, icon, onPress, variant = 'primary', loading, dis
 const VARIANTS: Record<Variant, { box: ViewStyle; textColor: string }> = {
   primary: { box: { backgroundColor: colors.accent }, textColor: '#FFFFFF' },
   dark: { box: { backgroundColor: colors.accent }, textColor: '#FFFFFF' },
-  outline: { box: { borderWidth: 1.5, borderColor: colors.accent }, textColor: colors.ink },
-  light: { box: { backgroundColor: colors.card }, textColor: colors.ink },
+  outline: { box: { borderWidth: 1.5, borderColor: colors.accent }, textColor: colors.text },
+  light: { box: { backgroundColor: colors.card }, textColor: colors.text },
   danger: { box: { backgroundColor: colors.error }, textColor: '#FFFFFF' },
 };
 

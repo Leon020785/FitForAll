@@ -1101,6 +1101,19 @@ export const da = {
     a11y: (total: number, goal: number) => `${total} af ${goal} minutters aktivitet i dag`,
     stepsA11y: (s: number, g: number) => `${s} af ${g} skridt`,
   },
+  theme: {
+    title: 'Tema',
+    options: { auto: 'Følg telefonen', light: 'Lyst', dark: 'Mørkt' },
+    restartText: 'Det nye tema vises, når appen starter igen.',
+    restartButton: 'Genstart appen nu',
+  },
+  colorTheme: {
+    title: 'Farvetema',
+    names: { blue: 'Klar blå', petrol: 'Frisk petrol', indigo: 'Venlig indigo', sage: 'Salvie og sand', rose: 'Rosé og blomme', ocean: 'Hav og koral' },
+    energyTitle: 'Farvestyrke',
+    energy: { auto: 'Efter alder', calm: 'Rolig', standard: 'Standard', vivid: 'Energisk' },
+    autoHint: 'Fra 60 år bliver farverne roligere. Du kan altid vælge selv.',
+  },
   feedback: {
     title: 'Hjælp og feedback',
     profileRow: 'Hjælp og feedback',

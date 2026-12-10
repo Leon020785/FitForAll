@@ -18,7 +18,7 @@ import { getValue, setValue } from '@/lib/db';
 import type { MealOption, MealSlot } from '@/lib/meal-plan/types';
 import { validateProfile } from '@/lib/profile-validation';
 
-const SCORE_COLOR = { great: '#1F7A64', good: '#1F7A64', ok: '#8A6100', sometimes: '#9A4A12' } as const;
+const SCORE_COLOR = { great: colors.success, good: colors.success, ok: colors.fgGold, sometimes: colors.fgOrange };
 
 /** "Opskrifter og råd fra coachen": 2 nemme opskrifter, en ærlig vurdering og ny opskrift efter ønske. */
 export function MealRecipes({ option, slot, time }: { option: MealOption; slot: MealSlot; time?: string }) {
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   verdict: { backgroundColor: colors.mint, borderRadius: radius.md, padding: spacing.md, gap: 8 },
   score: { fontSize: 15, fontWeight: '700' },
-  timeBox: { backgroundColor: '#FFFFFF', borderRadius: radius.sm, padding: 12, gap: 4 },
+  timeBox: { backgroundColor: colors.card, borderRadius: radius.sm, padding: 12, gap: 4 },
   timeTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: 6 },
   badge: { alignSelf: 'flex-start', fontSize: 11, fontWeight: '700', color: colors.accentDark, backgroundColor: colors.lavender, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   input: {
     minHeight: 64,
     borderWidth: 1.5,
-    borderColor: '#C9CEC6',
+    borderColor: colors.borderStrong,
     borderRadius: 14,
     paddingHorizontal: spacing.md,
     paddingVertical: 10,

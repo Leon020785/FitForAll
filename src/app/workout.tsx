@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { colors, fonts, MIN_TOUCH, pastels, radius, shadow, spacing } from '@/constants/theme';
+import { colors, fonts, isDark, MIN_TOUCH, pastels, radius, shadow, spacing } from '@/constants/theme';
 import { CompareBars } from '@/components/CompareBars';
 import { MotionFigure } from '@/components/figures/MotionFigure';
 import { LivePhoto } from '@/components/ui/LivePhoto';
@@ -578,7 +578,7 @@ function Stepper({ label, value, onChange, min, max }: { label: string; value: n
 
 const styles = StyleSheet.create({
   hero: { height: 160, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.lavender },
-  altBox: { gap: 6, backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: 12, padding: 10 },
+  altBox: { gap: 6, backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.6)', borderRadius: 12, padding: 10 },
   fill: { flex: 1 },
   customCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm, ...shadow },
   nameInput: {
@@ -631,7 +631,7 @@ const styles = StyleSheet.create({
   exerciseHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   headText: { gap: spacing.sm },
   headButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  guideButton: { minHeight: MIN_TOUCH, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.8)', justifyContent: 'center' },
+  guideButton: { minHeight: MIN_TOUCH, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.8)', justifyContent: 'center' },
   guideText: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
   setRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   setWrap: { gap: 2 },
