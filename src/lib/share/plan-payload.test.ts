@@ -88,3 +88,16 @@ describe('vitaminer gennem hele koden', () => {
     expect(read?.note).toBe('Husk dem');
   });
 });
+
+describe('træningstider i delekoden', () => {
+  it('aftaler kommer med og valideres', () => {
+    const { buildPlanPayload, readPlanPayload } = jest.requireActual('./plan-payload') as typeof import('./plan-payload');
+    const payload = buildPlanPayload('Sara', '', null, null, [], [
+      { date: '2026-12-18', time: '17:00', title: 'PT med Sara' },
+    ]);
+    const prefs = { diet: 'omnivore', excludedFoods: [] } as never;
+    const got = readPlanPayload(JSON.parse(JSON.stringify(payload)), prefs);
+    expect(got?.events).toEqual([{ date: '2026-12-18', time: '17:00', title: 'PT med Sara' }]);
+    expect(readPlanPayload({ from: 'x', events: [{ date: 'nej', title: 'y' }] }, prefs)).toBeNull();
+  });
+});

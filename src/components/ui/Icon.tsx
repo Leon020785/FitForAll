@@ -54,6 +54,8 @@ const ICONS = {
   trash: { ios: 'trash', android: 'delete', web: 'delete' },
   photo: { ios: 'photo', android: 'image', web: 'image' },
   recipe: { ios: 'fork.knife', android: 'restaurant', web: 'restaurant' },
+  star: { ios: 'star', android: 'star_outline', web: 'star_outline' },
+  starFill: { ios: 'star.fill', android: 'star', web: 'star' },
   play: { ios: 'play.rectangle', android: 'smart_display', web: 'smart_display' },
 } as const;
 

@@ -12,6 +12,8 @@ export interface SavedPlan<T> {
   savedAt: string;
   /** Klientens navn, hvis planen blev lavet til en bestemt klient. */
   forClient?: string;
+  /** Favoritter vises øverst og slettes aldrig automatisk. */
+  favorite?: boolean;
   plan: T;
 }
 
@@ -23,6 +25,13 @@ export interface PlanLibrary {
 const KEY = 'plan_library';
 const MAX = 30;
 const EMPTY: PlanLibrary = { training: [], meal: [] };
+
+/** Favoritter først (stabil rækkefølge), og kun ikke-favoritter tæller mod loftet. */
+function arrange<T extends SavedPlan<unknown>>(list: T[]): T[] {
+  const fav = list.filter((s) => s.favorite);
+  const rest = list.filter((s) => !s.favorite).slice(0, Math.max(0, MAX - fav.length));
+  return [...fav, ...rest];
+}
 
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -63,8 +72,33 @@ export function addToLibrary<K extends keyof PlanLibrary>(
   const item: SavedPlan<unknown> = existing
     ? { ...existing, savedAt: today, ...(forClient ? { forClient } : {}) }
     : { id: newId(), name: name.slice(0, 60), savedAt: today, ...(forClient ? { forClient } : {}), plan };
-  const next = [item, ...list.filter((s) => s.id !== item.id)].slice(0, MAX);
+  const next = arrange([item, ...list.filter((s) => s.id !== item.id)]);
   return { lib: { ...lib, [kind]: next }, id: item.id };
+}
+
+/** Retter en gemt plan (beholder id og favorit) og flytter den op. */
+export function updateInLibrary<K extends keyof PlanLibrary>(
+  lib: PlanLibrary,
+  kind: K,
+  id: string,
+  plan: PlanLibrary[K][number]['plan'],
+  name: string,
+  today: string,
+): PlanLibrary {
+  const list = lib[kind] as SavedPlan<unknown>[];
+  const old = list.find((s) => s.id === id);
+  if (!old) return lib;
+  const item = { ...old, name: name.slice(0, 60) || old.name, savedAt: today, plan };
+  return { ...lib, [kind]: arrange([item, ...list.filter((s) => s.id !== id)]) };
+}
+
+export function toggleFavorite(lib: PlanLibrary, kind: keyof PlanLibrary, id: string): PlanLibrary {
+  const list = (lib[kind] as SavedPlan<unknown>[]).map((s) => (s.id === id ? { ...s, favorite: !s.favorite } : s));
+  const changed = list.find((s) => s.id === id);
+  if (!changed) return lib;
+  // Planen lander lige mellem favoritterne og de andre: sidst blandt favoritter, eller øverst blandt de andre.
+  const others = list.filter((s) => s.id !== id);
+  return { ...lib, [kind]: [...others.filter((s) => s.favorite), changed, ...others.filter((s) => !s.favorite)] };
 }
 
 export function removeFromLibrary(lib: PlanLibrary, kind: keyof PlanLibrary, id: string): PlanLibrary {
@@ -80,6 +114,16 @@ export async function saveLibrary(lib: PlanLibrary): Promise<void> {
 }
 
 /** Gemmer en plan i biblioteket og returnerer dens id. */
+export async function updateStoredPlan<K extends keyof PlanLibrary>(
+  kind: K,
+  id: string,
+  plan: PlanLibrary[K][number]['plan'],
+  name: string,
+  today: string,
+): Promise<void> {
+  await saveLibrary(updateInLibrary(await loadLibrary(), kind, id, plan, name, today));
+}
+
 export async function storeInLibrary<K extends keyof PlanLibrary>(
   kind: K,
   plan: PlanLibrary[K][number]['plan'],

@@ -25,6 +25,8 @@ export interface Meal {
   slot: MealSlot;
   /** Fx "07:00" – vejledende. */
   time?: string;
+  /** Eget navn (fx "Måltid 2" eller "Efter arbejde"), når en træner har skrevet planen selv. */
+  title?: string;
   options: MealOption[];
 }
 

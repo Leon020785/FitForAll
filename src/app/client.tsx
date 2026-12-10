@@ -1,6 +1,7 @@
 import { Link, router, useLocalSearchParams } from 'expo-router';
+import { AiProgress } from '@/components/AiProgress';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { LinkText } from '@/components/LinkText';
 import { ProgressCard } from '@/components/ProgressCard';
@@ -127,10 +128,7 @@ export default function ClientScreen() {
           {review?.key === reviewKey ? (
             <LinkText text={review.text} style={styles.text} />
           ) : reviewing ? (
-            <View style={styles.reviewing}>
-              <ActivityIndicator color={colors.accent} />
-              <Text style={styles.small}>{tr.progress.aiReviewing}</Text>
-            </View>
+            <AiProgress task="review" />
           ) : (
             <Button label={tr.progress.aiReview} onPress={runReview} />
           )}

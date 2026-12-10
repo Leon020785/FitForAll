@@ -1,4 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
+import { formatEventDate } from '@/components/EventEditor';
+import { addEvents } from '@/hooks/useEvents';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, TextInput, View } from 'react-native';
@@ -75,13 +77,17 @@ export default function ImportScreen() {
       if (plan.meal) setMealPlan(plan.meal);
       const vitamins = plan.supplements.length > 0;
       const added = vitamins ? await addSupplements(plan.supplements, 'trainer') : 0;
+      const hasEvents = plan.events.length > 0;
+      const eventsAdded = hasEvents ? await addEvents(plan.events, 'trainer') : 0;
       setApplied({ training: !!plan.training, meal: !!plan.meal, vitamins });
       setDone(
-        plan.training || plan.meal
-          ? vitamins
-            ? `${t.planUsed} ${tr.supplements.addedCount(added)}`
-            : t.planUsed
-          : tr.supplements.addedCount(added),
+        [
+          plan.training || plan.meal ? t.planUsed : '',
+          vitamins ? tr.supplements.addedCount(added) : '',
+          hasEvents ? tr.events.addedCount(eventsAdded) : '',
+        ]
+          .filter(Boolean)
+          .join(' '),
       );
       setResult(null);
       setText('');
@@ -161,6 +167,16 @@ export default function ImportScreen() {
                 </Text>
               ))}
               {minor && <Text style={styles.small}>{tr.supplements.minorNote}</Text>}
+            </>
+          )}
+          {result.plan.events.length > 0 && (
+            <>
+              <Text style={styles.text}>{tr.events.received(result.plan.events.length)}</Text>
+              {result.plan.events.map((e, i) => (
+                <Text key={`${e.date}-${i}`} style={styles.small}>
+                  • {formatEventDate(e.date)} · {e.time ?? tr.events.allDay} · {e.title}
+                </Text>
+              ))}
             </>
           )}
           {result.plan.removedDishes > 0 && <Text style={styles.small}>{t.mealRemoved(result.plan.removedDishes)}</Text>}

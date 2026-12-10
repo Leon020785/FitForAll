@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
 import { tr } from '@/i18n';
@@ -12,6 +13,9 @@ type Speech = typeof import('expo-speech-recognition').ExpoSpeechRecognitionModu
 
 function speech(): Speech | null {
   if (Platform.OS === 'web') return null;
+  // Findes modulet ikke i denne app (fx Expo Go eller et ældre build), må pakken slet ikke indlæses –
+  // ellers går appen ned ved start.
+  if (!requireOptionalNativeModule('ExpoSpeechRecognition')) return null;
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const mod = (require('expo-speech-recognition') as typeof import('expo-speech-recognition')).ExpoSpeechRecognitionModule;

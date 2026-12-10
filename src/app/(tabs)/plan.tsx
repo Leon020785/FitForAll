@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { AiProgress } from '@/components/AiProgress';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -204,7 +205,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
           <Button label={t.makePlan} variant="dark" onPress={generate} loading={loading} />
         )}
         {profile.ok && isMinor(profile.body.ageYears) && <Text style={styles.hint}>{tr.youth.noTarget}</Text>}
-        {loading && <Text style={styles.hint} accessibilityLiveRegion="polite">{progress || t.generating}</Text>}
+        {loading && <AiProgress task="plan" label={progress || undefined} />}
         <ErrorText error={error} />
       </Screen>
     );
@@ -281,7 +282,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
           <View>
             <Text style={styles.nextName}>{nextOption.name}</Text>
             <Text style={styles.small}>
-              {mealName(nextMeal.slot, nextIndex)} · {formatNumber(nextOption.kcal)} kcal
+              {mealName(nextMeal.slot, nextIndex, nextMeal.title)} · {formatNumber(nextOption.kcal)} kcal
               {level !== 'simple' ? ` · protein ${nextOption.proteinG} g` : ''}
             </Text>
           </View>

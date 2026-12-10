@@ -29,6 +29,7 @@ import { resetSteps } from '@/hooks/useSteps';
 import { resetWater } from '@/hooks/useWater';
 import { resetSleep } from '@/hooks/useSleep';
 import { resetSupplements } from '@/hooks/useSupplements';
+import { resetEvents } from '@/hooks/useEvents';
 import { startUsageTracking } from '@/lib/ai/usage-store';
 import { subscribeDataReset } from '@/lib/privacy';
 
@@ -57,6 +58,7 @@ export default function RootLayout() {
         resetWater();
         resetSleep();
         resetSupplements();
+        resetEvents();
         setDataVersion((v) => v + 1);
       }),
     [],

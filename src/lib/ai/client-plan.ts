@@ -90,6 +90,7 @@ export function buildTrainerMealSystemPrompt(report: ClientReport | null, traine
     '"plan" er enten null eller:',
     '{"targetKcal":2200,"meals":[{"slot":"breakfast","time":"07:00","options":[{"name":"...","kcal":420,"proteinG":20,"carbsG":55,"fatG":12,"ingredients":["60 g havregryn"],"tags":["dairy","plant","highCarb"]}]}]}',
     'slot er én af: breakfast, lunch, preWorkout, postWorkout, snack, dinner.',
+    'Har træneren selv navngivet måltiderne (fx "Måltid 1"), så tilføj "title":"Måltid 1" på måltidet og behold navnet og tiden.',
   ].join('\n');
 }
 

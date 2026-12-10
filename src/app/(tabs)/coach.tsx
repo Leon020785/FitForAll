@@ -19,7 +19,8 @@ import { LinkText } from '@/components/LinkText';
 import { AiAvatar } from '@/components/AiAvatar';
 import { isMinor } from '@/lib/age';
 import { useStepBurn } from '@/hooks/useSteps';
-import { ThinkingDots } from '@/components/ThinkingDots';
+import { AiProgress } from '@/components/AiProgress';
+import { formatEventDate } from '@/components/EventEditor';
 import { mealSlotsSoFar, trainingDaysSoFar, visibleStreamText } from '@/lib/ai/stream-preview';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
@@ -51,6 +52,8 @@ import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { changeWater, getWaterToday } from '@/hooks/useWater';
 import { getSleepForCoach, saveSleep } from '@/hooks/useSleep';
 import { loadSupplements, removeSupplementByName, upsertSupplement, useSupplements } from '@/hooks/useSupplements';
+import { addEvent } from '@/hooks/useEvents';
+import { eventPrompt, extractEventTags, type EventInput } from '@/lib/events';
 import { describeSupplements, extractSupplementTags, findByName, SUPPLEMENT_PROMPT, type SupplementSuggestion } from '@/lib/supplements';
 import { splitMinutes } from '@/lib/sleep';
 import { formatLiters, waterGoalMl } from '@/lib/water';
@@ -120,6 +123,9 @@ type UiMessage = ChatMessage & {
   /** Vitaminer, som coachen foreslår at fjerne ([[supplement-remove:…]]). */
   supplementRemovals?: string[];
   supplementsRemoved?: string[];
+  /** Aftaler, som coachen foreslår ([[event:…]]). */
+  eventSuggestions?: EventInput[];
+  eventsAdded?: number[];
   /** Øvelser, coachen foreslår ([[exercise:…]]), og hvor de er tilføjet. */
   exerciseSuggestions?: ExerciseSuggestion[];
   exercisesAdded?: string[];
@@ -414,6 +420,7 @@ export default function CoachScreen() {
             minor ? CHAT_PHOTO_NOTE : `${CHAT_PHOTO_NOTE_ADULT}\n${BODY_PHOTO_IN_CHAT}`,
             ...featurePromptLines({ minor, hasAi: true, hasMealPlan: plan !== null }),
             ...(minor ? [] : SUPPLEMENT_PROMPT),
+            eventPrompt(todayKey(), tr.calendar.weekdaysLong[(new Date().getDay() + 6) % 7]),
             ...exerciseSuggestPrompt(activeWorkout?.dayName ?? null, trainingPlan?.days.map((d) => d.name) ?? []),
             ...workoutFixPrompt(fixableRef.current),
             ...chatActionsPrompt(plan !== null),
@@ -499,7 +506,8 @@ export default function CoachScreen() {
       } else {
         const result = extractFeatureTag(reply);
         // Under 18 foreslår coachen ikke tilskud – koder fjernes alligevel fra teksten.
-        const supps = extractSupplementTags(result.text);
+        const evs = extractEventTags(result.text);
+        const supps = extractSupplementTags(evs.text);
         const exercises = extractExerciseTags(supps.text);
         const fixes = extractWorkoutFixes(exercises.text, fixableRef.current.map((w) => w.id));
         const acts = extractChatActions(fixes.text, fixableRef.current.map((w) => w.id));
@@ -521,6 +529,7 @@ export default function CoachScreen() {
             feature: result.feature ?? undefined,
             supplementSuggestions: !minor && supps.suggestions.length > 0 ? supps.suggestions : undefined,
             supplementRemovals: supps.removals.length > 0 ? supps.removals : undefined,
+            eventSuggestions: evs.events.length > 0 ? evs.events : undefined,
           },
         ]);
       }
@@ -828,6 +837,24 @@ export default function CoachScreen() {
                 />
               )}
 
+              {item.eventSuggestions?.map((ev, k) =>
+                item.eventsAdded?.includes(k) ? (
+                  <AddedNote key={`ev-${k}`} text={tr.events.added(ev.title)} />
+                ) : (
+                  <Button
+                    key={`ev-${k}`}
+                    label={tr.events.addSuggestion(`${formatEventDate(ev.date)}${ev.time ? ` ${ev.time}` : ''} – ${ev.title}`)}
+                    icon="check"
+                    variant="outline"
+                    onPress={async () => {
+                      if (await addEvent(ev, 'coach')) {
+                        setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, eventsAdded: [...(m.eventsAdded ?? []), k] } : m)));
+                      }
+                    }}
+                  />
+                ),
+              )}
+
               {item.supplementRemovals?.map((name) =>
                 item.supplementsRemoved?.includes(name) ? (
                   <AddedNote key={`rm-${name}`} text={tr.supplements.removed(name)} />
@@ -1069,7 +1096,11 @@ export default function CoachScreen() {
                   <Text style={styles.bubbleText}>{streamText}</Text>
                 </View>
               ) : sending ? (
-                <ThinkingDots label={streamProgress || t.thinking} />
+                <AiProgress
+                  bubble
+                  task={planMode || adjustMode || trainerMealMode ? 'plan' : trainingPlanMode || clientPlanMode ? 'training' : photo ? 'photo' : 'chat'}
+                  label={streamProgress || undefined}
+                />
               ) : null}
               {error && (
                 <Text style={styles.error} accessibilityLiveRegion="polite">

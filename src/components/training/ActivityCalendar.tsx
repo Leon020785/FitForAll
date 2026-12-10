@@ -1,11 +1,14 @@
 import { Link } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Text as SvgText } from 'react-native-svg';
 
+import { EventEditor } from '@/components/EventEditor';
+import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { colors, fonts, radius, spacing } from '@/constants/theme';
 import { useTraining } from '@/context/TrainingContext';
+import { addEvent, removeEvent, useEvents } from '@/hooks/useEvents';
 import { tr } from '@/i18n';
 import { getValue, setValue } from '@/lib/db';
 import { requestReminderSync } from '@/lib/reminders/scheduler';
@@ -15,6 +18,7 @@ import { monthGrid, monthRange } from '@/lib/training/calendar';
 import { estimateMinutes, type PlanDay } from '@/lib/training/plan';
 import { dayFill, parseWeekdays, plannedSessions } from '@/lib/training/schedule';
 import type { WorkoutEntry } from '@/lib/training/training';
+import { eventsOn, type CalendarEvent } from '@/lib/events';
 
 const DAYS_KEY = 'training_days_v1';
 const CELL = 40;
@@ -35,6 +39,9 @@ export function ActivityCalendar({ next }: { next: PlanDay | null }) {
   const [weekTarget, setWeekTarget] = useState(DEFAULT_GOAL.target);
   const [selected, setSelected] = useState(today);
   const [editDays, setEditDays] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const events = useEvents();
+  const eventDates = useMemo(() => new Set(events.map((e) => e.date)), [events]);
 
   useEffect(() => {
     getValue(DAYS_KEY)
@@ -87,6 +94,12 @@ export function ActivityCalendar({ next }: { next: PlanDay | null }) {
   const monthName = new Date(year, month, 1).toLocaleDateString(tr.calendar.locale, { month: 'long', year: 'numeric' });
   const done = byDate.get(selected) ?? [];
   const plannedDay = planned.get(selected);
+  const dayEvents = eventsOn(events, selected);
+  const confirmRemove = (e: CalendarEvent) =>
+    Alert.alert(tr.events.removeTitle(e.title), undefined, [
+      { text: tr.events.cancel, style: 'cancel' },
+      { text: tr.events.yes, style: 'destructive', onPress: () => removeEvent(e.id) },
+    ]);
 
   return (
     <View style={styles.card}>
@@ -123,7 +136,10 @@ export function ActivityCalendar({ next }: { next: PlanDay | null }) {
             return (
               <Pressable
                 key={ci}
-                onPress={() => setSelected(cell.date)}
+                onPress={() => {
+                  setSelected(cell.date);
+                  setAdding(false);
+                }}
                 accessibilityRole="button"
                 accessibilityState={{ selected: isSel }}
                 accessibilityLabel={`${cell.day}. ${minutes > 0 ? t.minutesA11y(minutes) : isPlanned ? t.plannedA11y(planned.get(cell.date)!.name) : ''}`}
@@ -153,6 +169,7 @@ export function ActivityCalendar({ next }: { next: PlanDay | null }) {
                   {(isToday || isSel) && (
                     <Circle cx={20} cy={20} r={r + 3} stroke={isSel ? colors.accentDark : colors.text} strokeWidth={1.5} fill="none" />
                   )}
+                  {eventDates.has(cell.date) && <Circle cx={20} cy={38} r={2.6} fill={colors.burn} />}
                   <SvgText x={20} y={24.5} fontSize={12} fontFamily={fonts.bold} textAnchor="middle" fill={fill >= 1 ? '#FFFFFF' : colors.text}>
                     {cell.day}
                   </SvgText>
@@ -167,6 +184,7 @@ export function ActivityCalendar({ next }: { next: PlanDay | null }) {
         <Legend kind="full" label={t.legendDone} />
         <Legend kind="part" label={t.legendPart} />
         <Legend kind="planned" label={t.legendPlanned} />
+        <Legend kind="event" label={tr.events.title} />
       </View>
 
       <View style={styles.detail}>
@@ -188,8 +206,41 @@ export function ActivityCalendar({ next }: { next: PlanDay | null }) {
             )}
           </>
         )}
-        {done.length === 0 && !plannedDay && <Text style={styles.detailText}>{selected > today ? t.free : t.rest}</Text>}
+        {done.length === 0 && !plannedDay && dayEvents.length === 0 && (
+          <Text style={styles.detailText}>{selected > today ? t.free : t.rest}</Text>
+        )}
+        {dayEvents.map((e) => (
+          <View key={e.id} style={styles.eventRow}>
+            <View style={styles.eventDot} />
+            <View style={styles.flex}>
+              <Text style={styles.eventTitle}>
+                {e.time ?? tr.events.allDay} · {e.title}
+              </Text>
+              {e.from !== 'me' && <Text style={styles.eventFrom}>{tr.events.from[e.from]}</Text>}
+            </View>
+            <Pressable onPress={() => confirmRemove(e)} accessibilityRole="button" accessibilityLabel={tr.events.remove(e.title)} style={styles.eventRemove}>
+              <Icon name="close" size={16} color={colors.textMuted} />
+            </Pressable>
+          </View>
+        ))}
+        {!adding && (
+          <Pressable onPress={() => setAdding(true)} accessibilityRole="button">
+            <Text style={styles.startLink}>{tr.events.add}</Text>
+          </Pressable>
+        )}
       </View>
+      {adding && (
+        <EventEditor
+          key={selected}
+          date={selected}
+          onCancel={() => setAdding(false)}
+          onSave={async (e) => {
+            await addEvent(e);
+            setSelected(e.date);
+            setAdding(false);
+          }}
+        />
+      )}
 
       <Pressable onPress={() => setEditDays((v) => !v)} accessibilityRole="button" accessibilityState={{ expanded: editDays }}>
         <Text style={styles.link}>{weekdays.length === 0 ? t.pickDays : t.myDays}</Text>
@@ -217,7 +268,7 @@ export function ActivityCalendar({ next }: { next: PlanDay | null }) {
   );
 }
 
-function Legend({ kind, label }: { kind: 'full' | 'part' | 'planned'; label: string }) {
+function Legend({ kind, label }: { kind: 'full' | 'part' | 'planned' | 'event'; label: string }) {
   return (
     <View style={styles.legendItem}>
       <View
@@ -226,6 +277,7 @@ function Legend({ kind, label }: { kind: 'full' | 'part' | 'planned'; label: str
           kind === 'full' && { backgroundColor: colors.accent },
           kind === 'part' && { borderWidth: 2, borderColor: colors.accent },
           kind === 'planned' && { borderWidth: 2, borderColor: colors.ringStart, borderStyle: 'dashed' },
+          kind === 'event' && { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.burn },
         ]}
       />
       <Text style={styles.legendText}>{label}</Text>
@@ -251,6 +303,12 @@ const styles = StyleSheet.create({
   detailText: { fontSize: 14, color: colors.text },
   startLink: { fontSize: 14, fontWeight: '700', color: colors.accentDark, paddingVertical: 6 },
   link: { fontSize: 14, fontWeight: '600', color: colors.accentDark, paddingVertical: 8 },
+  flex: { flex: 1 },
+  eventRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  eventDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.burn },
+  eventTitle: { fontSize: 14, fontWeight: '600', color: colors.text },
+  eventFrom: { fontSize: 12, color: colors.textMuted },
+  eventRemove: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   daysRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 6 },
   dayPill: { flex: 1, minHeight: 44, borderRadius: 12, backgroundColor: colors.lavender, alignItems: 'center', justifyContent: 'center' },
   dayPillOn: { backgroundColor: colors.accent },

@@ -1,4 +1,5 @@
 import { Link, router } from 'expo-router';
+import { AiProgress } from '@/components/AiProgress';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image as RNImage, Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -93,10 +94,7 @@ export default function MachineScreen() {
     return (
       <Screen back backFallback="/training" withTabBar={false} title={t.title}>
         {step.photoUri && <RNImage source={{ uri: step.photoUri }} style={styles.preview} accessibilityIgnoresInvertColors />}
-        <View style={styles.thinking} accessibilityLiveRegion="polite">
-          <ActivityIndicator color={colors.accent} />
-          <Text style={styles.body}>{t.thinking}</Text>
-        </View>
+        <AiProgress task="photo" />
       </Screen>
     );
   }
