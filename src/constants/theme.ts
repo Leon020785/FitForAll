@@ -1,6 +1,17 @@
 import * as SecureStore from 'expo-secure-store';
 import { Appearance } from 'react-native';
 
+import {
+  DARK_BG,
+  DARK_CARD,
+  parseColorTheme,
+  parseEnergyChoice,
+  themeTokens,
+  type ColorTheme,
+  type Energy,
+  type EnergyChoice,
+} from './color-themes';
+
 /**
  * Designsystem v2 – lyst og blødt (inspireret af pastel-fitnessapps, ~80 %),
  * med FitForAll-grøn som hovedfarve og høj kontrast for alle aldre (NFK-08).
@@ -175,11 +186,50 @@ function systemDark(): boolean {
 
 export const isDark: boolean = themeChoice === 'dark' || (themeChoice === 'auto' && systemDark());
 
+export const COLOR_THEME_KEY = 'color_theme_v1';
+export const ENERGY_KEY = 'color_energy_v1';
+/** Energi efter alder (rolig/standard). Gemmes, når profilens alder ændres, så den kan læses ved start. */
+export const AGE_ENERGY_KEY = 'color_energy_age_v1';
+
+function readKey(key: string): string | null {
+  try {
+    return SecureStore.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export const colorThemeChoice: ColorTheme = parseColorTheme(readKey(COLOR_THEME_KEY));
+export const energyChoice: EnergyChoice = parseEnergyChoice(readKey(ENERGY_KEY));
+const ageEnergy: Energy = readKey(AGE_ENERGY_KEY) === 'calm' ? 'calm' : 'standard';
+export const activeEnergy: Energy = energyChoice === 'auto' ? ageEnergy : energyChoice;
+
+const base: Palette = isDark ? { ...DARK, background: DARK_BG, bgMid: DARK_BG, card: DARK_CARD } : LIGHT;
+
 /**
- * Designsystem: alle farver i appen. Vælges ved start (lyst eller mørkt tema),
+ * Designsystem: alle farver i appen. Vælges ved start (lyst eller mørkt tema + farvetema),
  * så StyleSheet.create øverst i filerne får de rigtige farver.
  */
-export const colors: Palette = isDark ? DARK : LIGHT;
+export const colors: Palette = { ...base, ...themeTokens(colorThemeChoice, activeEnergy, isDark) };
+
+/** Gemmer farvetema og energi til næste start. */
+export function saveColorTheme(theme: ColorTheme, energy: EnergyChoice): void {
+  try {
+    SecureStore.setItem(COLOR_THEME_KEY, theme);
+    SecureStore.setItem(ENERGY_KEY, energy);
+  } catch {
+    // Kan valget ikke gemmes, beholdes det nuværende.
+  }
+}
+
+/** Gemmer energi efter alder, så 'auto' virker ved næste start. */
+export function saveAgeEnergy(energy: Energy): void {
+  try {
+    if (SecureStore.getItem(AGE_ENERGY_KEY) !== energy) SecureStore.setItem(AGE_ENERGY_KEY, energy);
+  } catch {
+    // Ikke kritisk.
+  }
+}
 
 /** Gemmer temaet til næste start. */
 export function saveThemeChoice(choice: ThemeChoice): void {
@@ -211,7 +261,7 @@ export const fonts = {
 } as const;
 
 export const shadow = {
-  shadowColor: isDark ? '#000000' : '#503C8C',
+  shadowColor: isDark ? '#000000' : '#2A3550',
   shadowOpacity: isDark ? 0.3 : 0.08,
   shadowRadius: 16,
   shadowOffset: { width: 0, height: 8 },
