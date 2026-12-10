@@ -32,6 +32,7 @@ export const EXERCISE_PHOTOS: Record<string, { m?: ExerciseMedia; f?: ExerciseMe
   },
   // 4 Goblet squat
   gobletSquat: {
+    m: { anim: require('../../../assets/images/exercise/gobletSquat-m.webp') },
     f: { anim: require('../../../assets/images/exercise/gobletSquat-f.webp') },
   },
 };
