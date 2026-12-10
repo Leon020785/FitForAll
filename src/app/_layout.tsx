@@ -8,6 +8,8 @@ import {
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
+
+import { IntroSplash } from '@/components/IntroSplash';
 import { useEffect, useState } from 'react';
 
 import { AppErrorBoundary } from '@/components/AppErrorBoundary';
@@ -80,6 +82,7 @@ export default function RootLayout() {
                 {/* Vi tegner selv toppen på hver skærm (Screen), så standard-headeren er slået fra. */}
                 <StatusBar style={isDark ? 'light' : 'dark'} />
                 <Stack key={languageVersion} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
+                <IntroSplash />
               </TrainingProvider>
             </FoodLogProvider>
           </MealPlanProvider>

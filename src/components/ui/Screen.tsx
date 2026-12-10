@@ -24,6 +24,8 @@ interface Props {
   backTo?: Href;
   /** Ekstra element til højre i toppen, fx et "via ChatGPT"-mærke. */
   right?: ReactNode;
+  /** Vises til venstre for titlen, fx appens levende logo. */
+  leading?: ReactNode;
   /** false = indholdet styrer selv scroll (fx chat-lister). */
   scroll?: boolean;
   /** Plads i bunden til bundmenuen. */
@@ -44,6 +46,7 @@ export function Screen({
   backFallback = '/',
   backTo,
   right,
+  leading,
   scroll = true,
   withTabBar = true,
   floating,
@@ -69,6 +72,7 @@ export function Screen({
             <Text style={styles.backText}>←</Text>
           </Pressable>
         )}
+        {leading}
         <View style={styles.titles}>
           {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
           {title && (
