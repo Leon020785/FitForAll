@@ -85,3 +85,14 @@ describe('mealTimes', () => {
     expect(mealTimes({ mode: 'set', first: '16:00', last: '04:00' })).toEqual(['16:00', '20:45', '00:30', '04:00']);
   });
 });
+
+describe('navne på flere sprog', () => {
+  it('tysk har navn på alle fødevarer og retter', () => {
+    const { EXTRA_NAMES } = jest.requireActual('./ready-names') as typeof import('./ready-names');
+    const { FOODS } = jest.requireActual('./ready-foods') as typeof import('./ready-foods');
+    const { DISHES } = jest.requireActual('./ready-plans') as typeof import('./ready-plans');
+    const de = EXTRA_NAMES.de!;
+    expect(Object.keys(de.foods).sort()).toEqual(Object.keys(FOODS).sort());
+    expect(Object.keys(de.dishes).sort()).toEqual(Object.keys(DISHES).sort());
+  });
+});

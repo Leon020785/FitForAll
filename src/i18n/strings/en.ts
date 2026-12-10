@@ -277,7 +277,7 @@ export const en: Strings = {
     noWeight: 'Add your weight in your profile to see how much you burn.',
     tellCoach: 'Tell the coach what you trained',
     photoCoach: 'Take a photo of the display',
-    importWatch: '⌚ Import from your watch',
+    importWatch: 'Import from your watch',
     importWatchHint: 'Take a screenshot of the workout in your watch app (e.g. Apple Fitness, Garmin or Strava) and choose it here. The coach reads the time, distance and heart rate.',
     addSelf: '+ Add yourself',
     empty: 'No training today yet. A walk counts too!',

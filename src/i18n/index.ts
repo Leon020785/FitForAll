@@ -8,12 +8,13 @@ import { setNumberLocale } from '@/lib/format';
 import { detectLanguage, isLanguage, RTL_LANGUAGES, type Language, type LanguageChoice } from './detect';
 import { ar } from './strings/ar';
 import { da, type Strings } from './strings/da';
+import { de } from './strings/de';
 import { en } from './strings/en';
 import { sv } from './strings/sv';
 
 export { LANGUAGE_NAMES, LANGUAGES, type Language, type LanguageChoice } from './detect';
 
-const STRINGS: Record<Language, Strings> = { da, sv, en, ar };
+const STRINGS: Record<Language, Strings> = { da, sv, en, ar, de };
 const CHOICE_KEY = 'language_v1';
 
 type Plain = Record<string, unknown>;

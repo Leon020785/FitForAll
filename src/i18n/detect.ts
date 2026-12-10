@@ -2,7 +2,7 @@
  * Vælger appens sprog. Ren logik uden telefon-afhængigheder, så den kan testes.
  * Rækkefølge: brugerens eget valg → telefonens sprog → engelsk.
  */
-export const LANGUAGES = ['da', 'sv', 'en', 'ar'] as const;
+export const LANGUAGES = ['da', 'sv', 'en', 'ar', 'de'] as const;
 export type Language = (typeof LANGUAGES)[number];
 export type LanguageChoice = Language | 'auto';
 

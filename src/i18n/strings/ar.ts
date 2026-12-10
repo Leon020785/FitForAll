@@ -281,7 +281,7 @@ export const ar: Strings = {
     noWeight: 'أضف وزنك في الملف الشخصي لترى كم تحرق.',
     tellCoach: 'أخبر المدرب بما تمرّنته',
     photoCoach: 'التقط صورة للشاشة',
-    importWatch: '⌚ استيراد من ساعتك',
+    importWatch: 'استيراد من ساعتك',
     importWatchHint: 'التقط لقطة شاشة للتمرين في تطبيق ساعتك (مثل Apple Fitness أو Garmin أو Strava) واخترها هنا. سيقرأ المدرب الوقت والمسافة ونبض القلب.',
     addSelf: '+ أضف بنفسك',
     empty: 'لا تمارين اليوم بعد. المشي يُحسب أيضًا!',

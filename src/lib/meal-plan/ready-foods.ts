@@ -1,4 +1,5 @@
-import type { Language } from '@/i18n/detect';
+/** Sprog, hvis navne står direkte her. */
+export type BaseLanguage = 'da' | 'sv' | 'en' | 'ar';
 
 import type { FoodTag } from '../diet';
 
@@ -15,7 +16,8 @@ export interface Food {
   tags: FoodTag[];
   /** Vægt af ét stk. Er den sat, skrives mængden i stk i stedet for gram. */
   pieceG?: number;
-  name: Record<Language, string>;
+  /** Navne på de fire første sprog. Øvrige sprog: ready-names.ts. */
+  name: Record<BaseLanguage, string>;
 }
 
 export const FOODS = {

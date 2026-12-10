@@ -2,7 +2,8 @@ import type { Language } from '@/i18n/detect';
 
 import { DEFAULT_EATING, toMinutes, fromMinutes, windowMinutes, type EatingTimes } from '../eating-times';
 import { isFoodAllowed, type DietPreferences, type FoodTag } from '../diet';
-import { FOODS, type FoodId } from './ready-foods';
+import { FOODS, type BaseLanguage, type FoodId } from './ready-foods';
+import { EXTRA_NAMES } from './ready-names';
 import type { Meal, MealOption, MealPlan, MealSlot } from './types';
 
 /**
@@ -12,7 +13,7 @@ import type { Meal, MealOption, MealPlan, MealSlot } from './types';
  */
 
 interface Dish {
-  name: Record<Language, string>;
+  name: Record<BaseLanguage, string>;
   /** Fødevare → gram ved "grundportionen". */
   items: [FoodId, number][];
 }
@@ -108,12 +109,19 @@ const TEMPLATES: Record<ReadyPlanId, PlanTemplate> = {
   },
 };
 
-const PIECE_UNIT: Record<Language, string> = { da: ' stk', sv: ' st', en: ' pcs', ar: '' };
+const PIECE_UNIT: Record<BaseLanguage, string> = { da: ' stk', sv: ' st', en: ' pcs', ar: '' };
+
+const isBase = (lang: Language): lang is BaseLanguage => lang === 'da' || lang === 'sv' || lang === 'en' || lang === 'ar';
+const pieceUnit = (lang: Language) => (isBase(lang) ? PIECE_UNIT[lang] : EXTRA_NAMES[lang]?.pieceUnit ?? PIECE_UNIT.en);
+const foodName = (id: FoodId, lang: Language) => (isBase(lang) ? FOODS[id].name[lang] : EXTRA_NAMES[lang]?.foods[id] ?? FOODS[id].name.en);
+const dishName = (id: DishId, lang: Language) =>
+  isBase(lang) ? DISHES[id].name[lang] : EXTRA_NAMES[lang]?.dishes[id as keyof NonNullable<(typeof EXTRA_NAMES)['de']>['dishes']] ?? DISHES[id].name.en;
 
 /** 1.5 → "1,5" på dansk/svensk og "1.5" på engelsk/arabisk (så indkøbslisten kan lægge sammen). */
 export function formatPieces(n: number, lang: Language): string {
   const text = String(n);
-  return lang === 'da' || lang === 'sv' ? text.replace('.', ',') : text;
+  const comma = lang === 'da' || lang === 'sv' || (!isBase(lang) && EXTRA_NAMES[lang]?.decimalComma);
+  return comma ? text.replace('.', ',') : text;
 }
 
 const roundTo = (value: number, step: number) => Math.max(step, Math.round(value / step) * step);
@@ -139,12 +147,12 @@ export function buildOption(id: DishId, targetKcal: number, lang: Language): Mea
     carbs += (food.carbs * grams) / 100;
     fat += (food.fat * grams) / 100;
     food.tags.forEach((t) => tags.add(t));
-    const amount = pieceG ? `${formatPieces(pieces, lang)}${PIECE_UNIT[lang]}` : `${grams} g`;
-    return `${amount} ${food.name[lang]}`;
+    const amount = pieceG ? `${formatPieces(pieces, lang)}${pieceUnit(lang)}` : `${grams} g`;
+    return `${amount} ${foodName(foodId, lang)}`;
   });
 
   return {
-    name: dish.name[lang],
+    name: dishName(id, lang),
     kcal: Math.round(kcal),
     proteinG: Math.round(protein),
     carbsG: Math.round(carbs),

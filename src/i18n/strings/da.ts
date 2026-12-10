@@ -283,7 +283,7 @@ export const da = {
     noWeight: 'Udfyld din vægt i profilen for at se, hvor meget du forbrænder.',
     tellCoach: 'Fortæl coachen, hvad du har trænet',
     photoCoach: 'Tag et billede af displayet',
-    importWatch: '⌚ Importér fra dit ur',
+    importWatch: 'Importér fra dit ur',
     importWatchHint: 'Tag et screenshot af turen i din ur-app (fx Apple Fitness, Garmin eller Strava), og vælg det her. Coachen aflæser tid, distance og puls.',
     addSelf: '+ Tilføj selv',
     empty: 'Ingen træning i dag endnu. En gåtur tæller også!',
