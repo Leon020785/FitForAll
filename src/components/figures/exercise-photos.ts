@@ -42,6 +42,14 @@ export const EXERCISE_PHOTOS: Record<string, { m?: ExerciseMedia; f?: ExerciseMe
     m: { anim: require('../../../assets/images/exercise/bench-m.webp') },
     f: { anim: require('../../../assets/images/exercise/bench-f.webp') },
   },
+  // 6 Skråbænkpres med håndvægte
+  inclineDbPress: {
+    m: { anim: require('../../../assets/images/exercise/inclineDbPress-m.webp') },
+  },
+  // Ekstra: dødløft med kettlebell (ikke på listen – bruges, når en plan har den)
+  kbDeadlift: {
+    f: { anim: require('../../../assets/images/exercise/kbDeadlift-f.webp') },
+  },
   // 26 Udfald
   lunges: {
     m: { anim: require('../../../assets/images/exercise/lunges-m.webp') },
