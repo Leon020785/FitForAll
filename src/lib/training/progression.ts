@@ -57,3 +57,62 @@ export function compareSet(now: StrengthSet, before: StrengthSet | undefined): S
   if (now.kg === before.kg && now.reps === before.reps) return 'same';
   return 'lower';
 }
+
+/* ---------- Forslag efter mål ---------- */
+
+/** Hvad brugeren træner efter i dag. */
+export type LiftGoal = 'strength' | 'muscle' | 'endurance';
+export const LIFT_GOALS: LiftGoal[] = ['strength', 'muscle', 'endurance'];
+
+/**
+ * Gentagelser pr. mål.
+ * Styrke: tung vægt (ACSM 2026: ≥80 % af 1RM ≈ højst ca. 6–8 gentagelser) → 4–6.
+ * Muskler: klassisk 8–12 (ACSM 2009). Udholdenhed: 40–60 % af 1RM, over 15 gentagelser, under 90 sek. pause (ACSM 2009) → 15–20.
+ */
+export const GOAL_RANGE: Record<LiftGoal, RepRange> = {
+  strength: { min: 4, max: 6 },
+  muscle: { min: 8, max: 12 },
+  endurance: { min: 15, max: 20 },
+};
+
+/** Planens mål → dagens mål. Andre mål (vægttab, form, sundhed) følger planens egne gentagelser. */
+export function goalFromPlan(goal: string | undefined): LiftGoal | null {
+  return goal === 'strength' ? 'strength' : goal === 'muscle' ? 'muscle' : null;
+}
+
+/** Anslået max for én gentagelse (Epleys formel). Grov ved mange gentagelser, derfor kun som "ca.". */
+export function estimate1RM(kg: number, reps: number): number {
+  return reps <= 1 ? kg : kg * (1 + reps / 30);
+}
+
+/** Vægt til et antal gentagelser ud fra anslået max, rundet ned til 2,5 kg (1 kg under 20 kg). */
+export function weightForReps(oneRm: number, reps: number): number {
+  const raw = oneRm / (1 + reps / 30);
+  const step = raw < 20 ? 1 : 2.5;
+  return Math.max(step, Math.floor(raw / step) * step);
+}
+
+export type GoalSuggestion = Suggestion | { kind: 'switch'; kg: number; reps: number };
+
+/**
+ * Forslag til i dag ud fra sidste gang og målet. Lå sidste gang i målets interval: dobbelt progression.
+ * Lå den uden for (fx 12 gentagelser, men målet er styrke): ny vægt regnet om fra anslået max.
+ * Uden mål bruges planens gentagelser som før.
+ */
+export function suggestForGoal(previous: readonly StrengthSet[] | undefined, target: string, goal: LiftGoal | null): GoalSuggestion | null {
+  if (!goal) return suggestToday(previous, target);
+  if (!previous || previous.length === 0) return null;
+  const range = GOAL_RANGE[goal];
+  const rangeText = `${range.min}-${range.max}`;
+  const kg = Math.max(...previous.map((s) => s.kg));
+  const working = previous.filter((s) => s.kg === kg);
+  const minReps = Math.min(...working.map((s) => s.reps));
+  if (kg <= 0) return suggestToday(previous, rangeText);
+  // Inden for (eller lige omkring) intervallet: normal fremgang.
+  if (minReps >= range.min - 1 && minReps <= range.max) return suggestToday(previous, rangeText);
+  // Klarede flere end toppen: tungere til toppen af intervallet. Færre end bunden: lettere til bunden.
+  const reps = minReps > range.max ? range.max : range.min;
+  const next = weightForReps(estimate1RM(kg, minReps), reps);
+  if (next === kg) return { kind: 'repeat', kg, reps };
+  return { kind: 'switch', kg: next, reps };
+}
