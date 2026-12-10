@@ -184,6 +184,22 @@ function MealPlanView({ header }: { header: ReactNode }) {
           </Pressable>
         </Link>
 
+        {!(profile.ok && isMinor(profile.body.ageYears)) && (
+          <Link href="/ready-plans" asChild>
+            <Pressable accessibilityRole="button" style={styles.choiceReady}>
+              <View style={styles.iconLight}>
+                <Icon name="recipe" size={22} />
+              </View>
+              <Text style={styles.choiceTitle}>{tr.readyPlans.cardTitle}</Text>
+              <Text style={styles.choiceText}>{tr.readyPlans.cardText}</Text>
+              <View style={styles.pills}>
+                <Pill label={tr.readyPlans.cardCount} />
+                <Pill label={s.formNoAi} />
+              </View>
+            </Pressable>
+          </Link>
+        )}
+
         {profile.ok && !isMinor(profile.body.ageYears) && (
           <Button label={t.makePlan} variant="dark" onPress={generate} loading={loading} />
         )}
@@ -320,7 +336,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
 
       <TipCard ids={foodTips(trainingPlan?.goal ?? null)} />
 
-      <Text style={styles.hint}>{t.estimateNote}</Text>
+      <Text style={styles.hint}>{plan.readyPlan ? tr.readyPlans.note : t.estimateNote}</Text>
       <Button label={t.newPlan} variant="light" onPress={() => setPlan(null)} />
       <ErrorText error={error} />
     </Screen>
@@ -383,6 +399,7 @@ const styles = StyleSheet.create({
     borderColor: colors.accent,
   },
   choiceForm: { backgroundColor: colors.mint, borderRadius: 28, padding: 20, gap: 10 },
+  choiceReady: { backgroundColor: colors.peach, borderRadius: 28, padding: 20, gap: 10 },
   choiceTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   iconDark: {
     width: 52,

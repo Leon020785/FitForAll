@@ -31,4 +31,6 @@ export interface Meal {
 export interface MealPlan {
   targetKcal: number;
   meals: Meal[];
+  /** Sat, når planen er en færdig plan uden AI (fx "classic"). */
+  readyPlan?: string;
 }
