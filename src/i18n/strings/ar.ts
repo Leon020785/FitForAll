@@ -188,6 +188,8 @@ export const ar: Strings = {
       'اسأل عن التغذية أو التمرين أو الصحة. يمكنك أيضًا إرسال صورة – مثل ملصق القيم الغذائية أو وجبة أو جهاز رياضي.',
     placeholder: 'اكتب لمدربك…',
     send: 'إرسال',
+    streamMeals: (meals: string) => `جارٍ كتابة الخطة: ${meals} …`,
+    streamDays: (n: number) => `جارٍ كتابة خطة التمرين: اليوم ${n} …`,
     thinking: 'المدرب يفكر',
     planTitle: 'أعدّ خطة وجبات مع المدرب',
     planWelcome:
@@ -835,6 +837,7 @@ export const ar: Strings = {
     ],
   },
   mealRecipes: {
+    loadingMore: 'الوصفة التالية في الطريق …',
     title: 'وصفات ونصائح من المدرب',
     get: 'احصل على وصفتين سهلتين ونصيحة صادقة',
     loading: 'المدرب يُعدّ الوصفات …',

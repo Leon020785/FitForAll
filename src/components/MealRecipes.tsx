@@ -10,10 +10,10 @@ import { useDetailLevel } from '@/context/DetailLevelContext';
 import { useProfile } from '@/context/ProfileContext';
 import { useTraining } from '@/context/TrainingContext';
 import { tr } from '@/i18n';
-import { ChatError, pickModel, sendChat } from '@/lib/ai/chat';
+import { ChatError, pickModel, streamChat } from '@/lib/ai/chat';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { getAiConnection } from '@/lib/ai/key-store';
-import { buildRecipeRequest, parseRecipeReply, recipeCacheKey, recipeVideoUrl, type MealAdvice, type Recipe } from '@/lib/ai/meal-recipe';
+import { buildRecipeRequest, parsePartialRecipeReply, parseRecipeReply, recipeCacheKey, recipeVideoUrl, type MealAdvice, type Recipe } from '@/lib/ai/meal-recipe';
 import { getValue, setValue } from '@/lib/db';
 import type { MealOption, MealSlot } from '@/lib/meal-plan/types';
 import { validateProfile } from '@/lib/profile-validation';
@@ -28,6 +28,8 @@ export function MealRecipes({ option, slot, time }: { option: MealOption; slot: 
   const { plan: trainingPlan, entries: workoutsToday } = useTraining();
   const [advice, setAdvice] = useState<MealAdvice | null>(null);
   const [extra, setExtra] = useState<Recipe[]>([]);
+  /** Opskrifter efter ønske, der er ved at blive skrevet (streaming). */
+  const [draft, setDraft] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [wish, setWish] = useState('');
@@ -61,11 +63,23 @@ export function MealRecipes({ option, slot, time }: { option: MealOption; slot: 
         wish: userWish,
       });
       const model = await pickModel(connection.provider, connection.apiKey);
-      const reply = await sendChat(connection.provider, connection.apiKey, model, system, [{ role: 'user', content: request }], {
-        json: true,
+      // Streaming: vurderingen og første opskrift vises, så snart de er skrevet – resten kommer bagefter.
+      const reply = await streamChat(
+        connection.provider,
+        connection.apiKey,
+        model,
+        system,
+        [{ role: 'user', content: request }],
         // Samme grænse som kostplanen: tænkende modeller bruger en del af den på at tænke.
-        maxTokens: 6000,
-      });
+        { json: true, maxTokens: 6000 },
+        (soFar) => {
+          const partial = parsePartialRecipeReply(soFar);
+          if (!partial) return;
+          if (userWish) setDraft(partial.recipes);
+          else setAdvice(partial);
+        },
+      );
+      setDraft([]);
       const parsed = parseRecipeReply(reply);
       if (!parsed) {
         setError(t.failed);
@@ -82,6 +96,7 @@ export function MealRecipes({ option, slot, time }: { option: MealOption; slot: 
       // Vis den rigtige årsag (fx ingen penge på AI-kontoen) i stedet for en generel fejl.
       setError(e instanceof ChatError && e.code !== 'unknown' ? tr.coach.errors[e.code] : t.failed);
     } finally {
+      setDraft([]);
       setLoading(false);
     }
   };
@@ -109,6 +124,9 @@ export function MealRecipes({ option, slot, time }: { option: MealOption; slot: 
         </View>
       )}
 
+      {draft.map((r, k) => (
+        <RecipeCard key={`d-${k}-${r.title}`} recipe={r} badge={t.newBadge} />
+      ))}
       {extra.map((r, k) => (
         <RecipeCard key={`x-${k}-${r.title}`} recipe={r} badge={t.newBadge} />
       ))}
@@ -117,7 +135,7 @@ export function MealRecipes({ option, slot, time }: { option: MealOption; slot: 
       {loading && (
         <View style={styles.row} accessibilityLiveRegion="polite">
           <ActivityIndicator color={colors.accent} />
-          <Text style={styles.small}>{t.loading}</Text>
+          <Text style={styles.small}>{(advice?.recipes.length ?? 0) + draft.length > 0 ? t.loadingMore : t.loading}</Text>
         </View>
       )}
       {error && (
@@ -131,7 +149,7 @@ export function MealRecipes({ option, slot, time }: { option: MealOption; slot: 
         </View>
       )}
 
-      {advice && (
+      {advice && !loading && (
         <View style={styles.wishBox}>
           <Text style={styles.label} nativeID="wish-label">
             {t.wishLabel}

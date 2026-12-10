@@ -1,4 +1,5 @@
 import { PROVIDERS, type AiProvider } from './providers';
+import { readStreamEvent, splitSse } from './stream';
 import { parseUsage, type TokenUsage } from './usage';
 
 /**
@@ -119,6 +120,8 @@ export interface ChatOptions {
   maxTokens?: number;
   /** Bed om et svar i ren JSON (bruges til kostplaner). */
   json?: boolean;
+  /** Streaming: svaret sendes bid for bid (SSE). */
+  stream?: boolean;
 }
 
 export function buildChatRequest(
@@ -144,6 +147,7 @@ export function buildChatRequest(
           // Kun ved eksplicit ønske: tænkende modeller bruger en del af grænsen på at tænke.
           ...(options.maxTokens ? { max_completion_tokens: options.maxTokens } : {}),
           ...(options.json ? { response_format: { type: 'json_object' } } : {}),
+          ...(options.stream ? { stream: true, stream_options: { include_usage: true } } : {}),
         }),
       },
     };
@@ -158,6 +162,7 @@ export function buildChatRequest(
         max_tokens: maxTokens,
         system,
         messages: messages.map((m) => toProviderMessage(provider, m)),
+        ...(options.stream ? { stream: true } : {}),
       }),
     },
   };
@@ -204,6 +209,82 @@ export async function sendChat(
   const text = parseChatResponse(provider, json);
   const usage = parseUsage(provider, json);
   if (usage && usageListener) {
+    try {
+      usageListener(provider, model, usage);
+    } catch {
+      // Forbrugstælleren må aldrig stoppe et svar.
+    }
+  }
+  return text;
+}
+
+/** Telefonens fetch med streaming (expo/fetch). Hentes først, når den skal bruges. */
+async function streamingFetch(url: string, init: RequestInit): Promise<Response> {
+  const { fetch: expoFetch } = await import('expo/fetch');
+  return expoFetch(url, init as never) as unknown as Response;
+}
+
+/**
+ * Som sendChat, men viser svaret, mens det bliver skrevet: onText får hele teksten indtil nu.
+ * Kan telefonen ikke læse svaret bid for bid, kommer hele teksten på én gang til sidst.
+ */
+export async function streamChat(
+  provider: AiProvider,
+  apiKey: string,
+  model: string,
+  system: string,
+  messages: ChatMessage[],
+  options: ChatOptions,
+  onText: (textSoFar: string) => void,
+  fetchFn: (url: string, init: RequestInit) => Promise<Response> = streamingFetch,
+): Promise<string> {
+  const { url, init } = buildChatRequest(provider, apiKey, model, system, messages, { ...options, stream: true });
+  const response = await safeFetch(fetchFn as typeof fetch, url, init);
+  if (!response.ok) throw await errorFromResponse(response);
+
+  let text = '';
+  const usage: TokenUsage = { input: 0, output: 0 };
+  let buffer = '';
+  const handle = (events: string[]) => {
+    let changed = false;
+    for (const data of events) {
+      const chunk = readStreamEvent(provider, data);
+      if (chunk.error) throw errorFromStatus(500, chunk.error);
+      if (chunk.text) {
+        text += chunk.text;
+        changed = true;
+      }
+      if (chunk.usage) {
+        if (chunk.usage.input) usage.input = chunk.usage.input;
+        if (chunk.usage.output) usage.output = chunk.usage.output;
+      }
+    }
+    if (changed) onText(text);
+  };
+
+  try {
+    const reader = response.body?.getReader();
+    if (reader) {
+      const decoder = new TextDecoder();
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const { events, rest } = splitSse(buffer);
+        buffer = rest;
+        handle(events);
+      }
+      handle(splitSse(buffer + '\n\n').events);
+    } else {
+      handle(splitSse((await response.text()) + '\n\n').events);
+    }
+  } catch (e) {
+    if (e instanceof ChatError) throw e;
+    throw new ChatError('network');
+  }
+
+  if (!text) throw new ChatError('unknown');
+  if (usage.input + usage.output > 0 && usageListener) {
     try {
       usageListener(provider, model, usage);
     } catch {
