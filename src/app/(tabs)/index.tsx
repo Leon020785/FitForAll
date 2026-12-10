@@ -28,7 +28,8 @@ import { useStepBurn } from '@/hooks/useSteps';
 import { CalorieRing } from '@/components/ui/CalorieRing';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { sportPhoto, type Photo } from '@/constants/photos';
+import { LivePhoto } from '@/components/ui/LivePhoto';
+import { dayPhotos, sportPhoto, type Photo } from '@/constants/photos';
 import { colors, MIN_TOUCH, radius, shadow, spacing } from '@/constants/theme';
 import { useFoodLog } from '@/context/FoodLogContext';
 import { useMealPlan } from '@/context/MealPlanContext';
@@ -165,7 +166,7 @@ export default function HomeScreen() {
       </Text>
       {active ? (
         <PhotoCard
-          photo={sportPhoto(plan?.sport, ageYears, 0)}
+          photo={dayPhotos(plan?.days.find((d) => d.id === active.planDayId) ?? { id: '', name: active.dayName }, plan?.sport, ageYears, values.sex, 0)}
           href="/workout"
           eyebrow={tr.trainingPlan.activeBanner(active.dayName).toUpperCase()}
           title={active.dayName}
@@ -175,7 +176,7 @@ export default function HomeScreen() {
       ) : next ? (
         <PhotoCard
           // Foto efter planens sport og brugerens alder. +1, så Din dag ikke viser samme foto som Træning.
-          photo={sportPhoto(plan?.sport, ageYears, next.index + 1)}
+          photo={dayPhotos(next.day, plan?.sport, ageYears, values.sex, next.index)}
           href={{ pathname: '/workout', params: { day: next.day.id } }}
           eyebrow={t.nextSession}
           title={next.day.name}
@@ -278,12 +279,12 @@ function QuickAction({ href, label, icon }: { href: Href; label: string; icon: I
   );
 }
 
-function PhotoCard(props: { photo: Photo; href: Href; eyebrow: string; title: string; meta: string; action: string }) {
-  const { photo } = props;
+function PhotoCard(props: { photo: Photo | Photo[]; href: Href; eyebrow: string; title: string; meta: string; action: string }) {
+  const photos = Array.isArray(props.photo) ? props.photo : [props.photo];
   return (
     <Link href={props.href} asChild>
       <Pressable accessibilityRole="button" accessibilityLabel={`${props.title}. ${props.meta}`} style={styles.photoCard}>
-        <Image source={photo.source} contentFit="cover" contentPosition={photo.position} style={StyleSheet.absoluteFill} />
+        <LivePhoto photos={photos} />
         <LinearGradient
           colors={['rgba(21,25,28,0.9)', 'rgba(21,25,28,0.55)', 'rgba(21,25,28,0.1)']}
           start={{ x: 0, y: 0.5 }}

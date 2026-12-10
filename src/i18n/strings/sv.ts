@@ -914,6 +914,7 @@ export const sv: Strings = {
     ],
     levels: 'Det finns tränare för alla nivåer – från dig som precis har börjat till idrottare som tränar mot en tävling. Är du osäker, fråga en tränare om ett samtal.',
   },
+  muscleGroups: { chest: 'Bröst', back: 'Rygg', legs: 'Ben', shoulders: 'Axlar', arms: 'Armar', core: 'Mage', cardio: 'Kondis', mobility: 'Rörlig', sport: 'Sport' },
   feedback: {
     title: 'Hjälp och feedback',
     profileRow: 'Hjälp och feedback',

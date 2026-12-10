@@ -918,6 +918,7 @@ export const ar: Strings = {
     ],
     levels: 'هناك مدربون لكل المستويات – من المبتدئين إلى الرياضيين الذين يستعدون لمنافسة. إذا كنت مترددًا، اطلب من مدرب محادثة.',
   },
+  muscleGroups: { chest: 'صدر', back: 'ظهر', legs: 'أرجل', shoulders: 'أكتاف', arms: 'ذراعان', core: 'بطن', cardio: 'لياقة', mobility: 'مرونة', sport: 'رياضة' },
   feedback: {
     title: 'المساعدة والملاحظات',
     profileRow: 'المساعدة والملاحظات',

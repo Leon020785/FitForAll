@@ -1,6 +1,7 @@
 import type { ImageContentPosition } from 'expo-image';
 
 import type { Sport } from '@/lib/sports';
+import { dayCategory, type DayCategory } from '@/lib/training/day-category';
 
 /**
  * Fotos i appen. Alle er fra Unsplash under Unsplash-licensen (gratis, også kommercielt).
@@ -35,6 +36,37 @@ const SPORT_PHOTOS: Partial<Record<Sport, Photo>> = {
   golf: { source: require('../../assets/images/sport/golf.jpg'), position: { top: '40%', left: '45%' } },
   dance: { source: require('../../assets/images/sport/dans.jpg'), position: { top: '50%', left: '60%' } },
   hiking: { source: require('../../assets/images/sport/vandring.jpg'), position: { top: '60%', left: '50%' } },
+};
+
+/** Ét foto pr. slags styrkepas – en mand og en kvinde, så alle kan se sig selv i appen. */
+const img = (source: number, top = '45%', left = '50%'): Photo => ({ source, position: { top, left } as ImageContentPosition });
+const DAY_PHOTOS: Record<DayCategory, { m: Photo; f: Photo }> = {
+  push: {
+    m: img(require('../../assets/images/training/push-m.jpg'), '45%', '45%'),
+    f: img(require('../../assets/images/training/push-f.jpg'), '35%'),
+  },
+  pull: {
+    m: img(require('../../assets/images/training/pull-m.jpg'), '30%'),
+    f: img(require('../../assets/images/training/pull-f.jpg'), '40%', '55%'),
+  },
+  legs: {
+    m: img(require('../../assets/images/training/ben-m.jpg'), '55%'),
+    f: img(require('../../assets/images/training/ben-f.jpg'), '55%'),
+  },
+  upper: {
+    m: img(require('../../assets/images/training/overkrop-m.jpg'), '35%', '45%'),
+    f: img(require('../../assets/images/training/overkrop-f.jpg'), '35%'),
+  },
+  lower: {
+    m: img(require('../../assets/images/training/underkrop-m.jpg'), '45%'),
+    f: img(require('../../assets/images/training/underkrop-f.jpg'), '50%', '45%'),
+  },
+};
+
+/** Helkrop/almindelig styrke: kvinde til kvinder, mand til mænd. */
+const STRENGTH_BY_SEX = {
+  m: TRAINING_PHOTOS[2],
+  f: TRAINING_PHOTOS[0],
 };
 
 /** Fotos, der viser hvilken del af appen man er i: træner og klient (Coach). */
@@ -74,6 +106,28 @@ export function sportsPhotos(sports: readonly Sport[], ageYears: number | null):
   return sports.map((sport, i) => ({ sport, photo: sportPhoto(sport, ageYears, i) }));
 }
 
+/**
+ * Foto til et bestemt pas: sportens foto for sportsplaner (tennis, løb …),
+ * ellers push/pull/ben/overkrop/underkrop – og helkrop skifter mellem gym-fotos.
+ * 60+ får det rolige foto til styrke, som i sportPhoto.
+ */
+export function dayPhoto(
+  day: { id: string; name: string; focus?: string },
+  sport: Sport | undefined,
+  ageYears: number | null,
+  sex: 'male' | 'female' | null | undefined,
+  index = 0,
+): Photo {
+  if (sport && sport !== 'strength') return sportPhoto(sport, ageYears, index);
+  const senior = ageYears !== null && ageYears >= SENIOR_AGE;
+  if (senior) return sportPhoto(sport, ageYears, index);
+  const cat = dayCategory(day);
+  // Uden angivet køn skifter vi mellem mand og kvinde fra pas til pas.
+  const who = sex === 'female' ? 'f' : sex === 'male' ? 'm' : index % 2 === 0 ? 'f' : 'm';
+  if (cat) return DAY_PHOTOS[cat][who];
+  return STRENGTH_BY_SEX[who];
+}
+
 /** Sund mad til Kost. Skiftes på tur efter måltid. */
 export const FOOD_PHOTOS: Photo[] = [
   { source: require('../../assets/images/food/mad-laks-bowl.jpg'), position: center },
@@ -84,4 +138,22 @@ export const FOOD_PHOTOS: Photo[] = [
 
 export function foodPhoto(index: number): Photo {
   return wrap(FOOD_PHOTOS, index);
+}
+
+/**
+ * Et par billeder til et pas, der skifter roligt i baggrunden:
+ * passets eget foto først, så et almindeligt styrkefoto af samme køn (eller sportens foto alene).
+ */
+export function dayPhotos(
+  day: { id: string; name: string; focus?: string },
+  sport: Sport | undefined,
+  ageYears: number | null,
+  sex: 'male' | 'female' | null | undefined,
+  index = 0,
+): Photo[] {
+  const first = dayPhoto(day, sport, ageYears, sex, index);
+  if (sport && sport !== 'strength') return [first];
+  const who = sex === 'female' ? 'f' : sex === 'male' ? 'm' : index % 2 === 0 ? 'f' : 'm';
+  const second = STRENGTH_BY_SEX[who] === first ? TRAINING_PHOTOS[1] : STRENGTH_BY_SEX[who];
+  return [first, second];
 }

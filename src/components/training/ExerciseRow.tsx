@@ -8,6 +8,7 @@ import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, radius } from '@/constants/theme';
 import { tr } from '@/i18n';
 import { EXERCISE_IMAGES_ENABLED, exerciseImage, resolveExercise } from '@/lib/exercises/library';
+import { GROUP_COLORS, muscleGroup } from '@/lib/exercises/muscle-group';
 import type { PlanExercise } from '@/lib/training/plan';
 
 /**
@@ -17,11 +18,19 @@ import type { PlanExercise } from '@/lib/training/plan';
 export function ExerciseRow({ dayId, index, exercise, meta }: { dayId: string; index: number; exercise: PlanExercise; meta: string }) {
   const t = tr.exercise;
   const library = useMemo(() => resolveExercise(exercise), [exercise]);
+  const group = useMemo(() => muscleGroup(exercise, library), [exercise, library]);
   return (
     <Link href={{ pathname: '/exercise', params: { day: dayId, index: String(index) } }} asChild>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${t.guideA11y(exercise.name)}. ${meta}`} style={styles.row}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${t.guideA11y(exercise.name)}. ${group ? `${tr.muscleGroups[group]}. ` : ''}${meta}`} style={styles.row}>
         {library && EXERCISE_IMAGES_ENABLED ? (
           <Image source={{ uri: exerciseImage(library.id, 0) }} style={styles.thumb} contentFit="cover" cachePolicy="disk" />
+        ) : group ? (
+          // Muskelgruppen i farve (fx "Bryst" i lilla), så man hurtigt kan se, hvad øvelsen træner.
+          <View style={[styles.thumb, styles.thumbEmpty, { backgroundColor: GROUP_COLORS[group].bg }]}>
+            <Text style={[styles.group, { color: GROUP_COLORS[group].fg }]} numberOfLines={1} adjustsFontSizeToFit>
+              {tr.muscleGroups[group]}
+            </Text>
+          </View>
         ) : (
           <View style={[styles.thumb, styles.thumbEmpty]}>
             <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="#1E4F8A" strokeWidth={2} strokeLinecap="round">
@@ -59,6 +68,7 @@ const styles = StyleSheet.create({
   thumb: { width: 60, height: 60, borderRadius: 14 },
   thumbEmpty: { backgroundColor: colors.sky, alignItems: 'center', justifyContent: 'center' },
   name: { fontSize: 15, fontWeight: '600' },
+  group: { fontSize: 13, fontWeight: '700', paddingHorizontal: 4 },
   meta: { fontSize: 13, color: colors.textMuted },
   note: { fontSize: 12, color: colors.textMuted, fontStyle: 'italic' },
   guide: { flexDirection: 'row', alignItems: 'center', gap: 2 },
