@@ -9,6 +9,8 @@ import { tr } from '@/i18n';
 import { getNumberLocale } from '@/lib/format';
 import { BOTTLE_ML, formatLiters, GLASS_ML } from '@/lib/water';
 import { Icon } from '@/components/ui/Icon';
+import { WaterBuddy } from '@/components/WaterBuddy';
+import { waterMood } from '@/lib/water';
 
 const BLUE = '#2F80C9';
 
@@ -36,6 +38,10 @@ export function WaterCard({ goalMl }: { goalMl: number }) {
           <Text style={styles.title} accessibilityRole="header">{t.title}</Text>
         </View>
         <Text style={styles.amount}>{t.amount(formatLiters(ml, locale), formatLiters(goalMl, locale))}</Text>
+      </View>
+      <View style={styles.buddyRow}>
+        <WaterBuddy progress={progress} />
+        <Text style={styles.buddyText}>{t.mood[waterMood(progress)]}</Text>
       </View>
       <View
         style={styles.bar}
@@ -109,5 +115,7 @@ const styles = StyleSheet.create({
   whyLink: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
   whyBox: { backgroundColor: '#F0F6FC', borderRadius: radius.sm, padding: spacing.sm, gap: 4 },
   whyText: { fontSize: 13, lineHeight: 19, color: colors.text },
+  buddyRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  buddyText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.text },
   iconTitle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

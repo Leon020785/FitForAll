@@ -555,6 +555,7 @@ export const en: Strings = {
     },
   },
   water: {
+    mood: { dry: "I'm completely dried out … give me a glass of water!", low: 'A bit thirsty. One more glass will help.', good: "Well done – you're almost there.", full: "Fresh and full of energy. Today's goal is reached!" },
     short: 'Water',
     ringLegend: (l: string, goal: string) => `Inner ring: water ${l} of ${goal} l`,
     title: 'Water today',
