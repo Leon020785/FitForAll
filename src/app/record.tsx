@@ -6,6 +6,7 @@ import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { RouteMap } from '@/components/RouteMap';
 import { Button } from '@/components/ui/Button';
+import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
@@ -28,6 +29,7 @@ import {
   type TrackPoint,
 } from '@/lib/gps/track';
 import { getNumberLocale } from '@/lib/format';
+import { getValue, setValue } from '@/lib/db';
 import { validateProfile } from '@/lib/profile-validation';
 import { useMarkFeature } from '@/hooks/useDiscover';
 import { setGpsListener, startBackgroundGps, stopBackgroundGps } from '@/lib/gps/background';
@@ -35,6 +37,9 @@ import { endTourActivity, startTourActivity, updateTourActivity } from '@/lib/gp
 
 type Phase = 'idle' | 'recording' | 'paused' | 'saving';
 const KEEP_AWAKE_TAG = 'gps-recording';
+/** Brugerens eget valg: skærmen tændt under turen (fx telefon på cyklen). */
+const SCREEN_ON_TAG = 'gps-screen-on';
+const SCREEN_ON_KEY = 'gps_screen_on';
 
 const km = (m: number) =>
   new Intl.NumberFormat(getNumberLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(m / 1000);
@@ -83,6 +88,28 @@ export default function RecordScreen() {
   const sinceSaveRef = useRef(0);
   // true = GPS kører i baggrunden (iPhone med "Altid"-adgang): telefonen må gerne låses.
   const [background, setBackground] = useState(false);
+  const [screenOn, setScreenOn] = useState(false);
+
+  // Husk valget til næste tur.
+  useEffect(() => {
+    getValue(SCREEN_ON_KEY)
+      .then((v) => setScreenOn(v === '1'))
+      .catch(() => undefined);
+  }, []);
+  const changeScreenOn = (v: boolean) => {
+    setScreenOn(v);
+    setValue(SCREEN_ON_KEY, v ? '1' : '0').catch(() => undefined);
+  };
+
+  // Skærmen holdes tændt under en tur, hvis brugeren har valgt det. Slås fra, når turen stopper eller skærmen lukkes.
+  useEffect(() => {
+    const during = phase === 'recording' || phase === 'paused';
+    if (screenOn && during) activateKeepAwakeAsync(SCREEN_ON_TAG).catch(() => undefined);
+    else deactivateKeepAwake(SCREEN_ON_TAG).catch(() => undefined);
+    return () => {
+      deactivateKeepAwake(SCREEN_ON_TAG).catch(() => undefined);
+    };
+  }, [screenOn, phase]);
   const backgroundRef = useRef(false);
   const lastLiveRef = useRef(0);
 
@@ -377,6 +404,14 @@ export default function RecordScreen() {
       {phase === 'recording' && <Button label={t.stop} variant="light" onPress={finish} />}
       {phase === 'saving' && <Text style={styles.notice}>{t.saving}</Text>}
 
+      <View style={styles.screenOnRow}>
+        <View style={styles.screenOnText}>
+          <Text style={styles.screenOnLabel}>{t.screenOn}</Text>
+          <Text style={styles.small}>{t.screenOnHint}</Text>
+        </View>
+        <ToggleSwitch value={screenOn} onChange={changeScreenOn} label={t.screenOn} />
+      </View>
+
       <Text style={styles.small}>{background ? t.lockOk : t.keepOpen}</Text>
       <Text style={styles.small}>{t.privacy}</Text>
     </Screen>
@@ -393,6 +428,9 @@ function Stat({ label, value, big = false }: { label: string; value: string; big
 }
 
 const styles = StyleSheet.create({
+  screenOnRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md },
+  screenOnText: { flex: 1, gap: 2 },
+  screenOnLabel: { fontSize: 15, fontWeight: '600', color: colors.text },
   flex: { flex: 1 },
   followBox: { backgroundColor: colors.lavender, borderRadius: radius.md, padding: spacing.md, gap: 4 },
   followText: { fontSize: 15, fontWeight: '700', color: colors.text },

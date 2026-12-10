@@ -1374,6 +1374,8 @@ export const en: Strings = {
     repeatPick: "Pick ›",
     repeatButton: (name: string) => `▶ ${name} again`,
     liveTitle: (name: string) => `${name} in progress`,
+    screenOn: 'Keep the screen on',
+    screenOnHint: 'Handy with the phone on your bike so you can follow the map. Uses more battery. Turns off when the activity stops.',
     lockOk: "You can lock your phone – the route keeps recording and shows on the Lock Screen.",
     paceUnit: "min/km",
     title: "Record activity",
