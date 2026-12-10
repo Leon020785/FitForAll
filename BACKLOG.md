@@ -12,6 +12,13 @@ Alt nyt skal passe til **alle sportsgrene**, ikke kun fitness/styrke. Hver ny fu
 - **Sprog:** dansk, svensk, engelsk, arabisk og tysk. Leon (10. dec.): godt nok for nu – appen følger telefonens sprog. Tyrkisk, thai, norsk, finsk, polsk, spansk og fransk er sat på pause (rullelisten og systemet er klar, ét sprog = én oversat strings-fil + navne i ready-names.ts). Ved 1.1-build: tilføj de nye sprog i `supportedLocales` (expo-localization i app.json), så iPhone viser dem under appens sprogvalg. App Store-siden oversættes for sig.
 - Senere: ægte skift af farvetema uden genstart (theme context, ~97 filer).
 
+## Træner-oplevelsen (Leon, 10. dec. aften)
+- **Bygget 10. dec. i `test/samlet` (OTA):** Coach/træner-delen viser nu "Til dine klienter" øverst: Lav en plan til en klient → Mine klienter → Indsæt en kode fra en klient. Klient-funktionerne ligger under "Hvis du selv har en træner".
+- "Del en plan" spørger først "Hvordan vil du lave planen?": beskriv den til AI (tekst eller tale) eller skriv den selv. Begge har knapper til træning og kost.
+- Skriv selv: måltider med egne navne (Måltid 1, 2, 3 … eller Morgenmad/Frokost), tid, mad pr. linje og valgfri kcal/protein. Kcal fordeles automatisk. Træning: dage med øvelser som "Squat 3x8". "Lad AI'en gøre den færdig" sender udkastet til AI'en.
+- Tidligere planer: stjerne-favoritter (altid øverst, slettes aldrig automatisk) og "Ret" på hver plan.
+- Ikke testet på telefon endnu.
+
 ## Kalender og påmindelser (Leon, 10. dec. aften – VIGTIGT)
 
 - **Bygget 10. dec. i `test/samlet` (OTA):** egne aftaler i kalenderen (tilføj/se/slet, prik på dagen), coachen kan foreslå aftaler med knap ([[event:dato|tid|titel]], kender dagens dato), træneren kan sende træningstider med koden. Aftaler sendes ikke til AI'en (står ikke i samtykket).
