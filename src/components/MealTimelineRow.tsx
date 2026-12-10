@@ -84,7 +84,7 @@ export function MealTimelineRow({ index, meal, option, eaten, isNext, showProtei
   const optionCount = meal.options.length;
   const optionIndex = Math.max(0, meal.options.indexOf(option));
   const style = SLOT_STYLE[meal.slot];
-  const name = useMealName()(meal.slot, index);
+  const name = useMealName()(meal.slot, index, meal.title);
   return (
     <View style={styles.row}>
       <View style={styles.rail}>

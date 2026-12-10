@@ -17,6 +17,7 @@ import { tr } from '@/i18n';
  */
 export function TrainerHub() {
   const t = tr.share;
+  const pw = tr.planWriter;
   const [settings, update] = useShareSettings();
   if (!settings) return null;
 
@@ -27,8 +28,20 @@ export function TrainerHub() {
         eyebrow={tr.whyTrainer.heroEyebrow}
         title={settings.isTrainer ? tr.whyTrainer.heroTrainer : tr.whyTrainer.heroClient}
       />
-      <Text style={styles.hint}>{t.hubHint}</Text>
-      <WhyTrainerCard isTrainer={settings.isTrainer} />
+      {/* Trænere: det vigtigste først – lav en plan, dine klienter, koder fra klienter. */}
+      {settings.isTrainer && (
+        <>
+          <Text style={styles.section} accessibilityRole="header">
+            {pw.forClientsTitle}
+          </Text>
+          <Action href="/share-plan" title={pw.makePlan} hint={pw.makePlanHint} color={colors.sky} />
+          <Action href={{ pathname: '/coach', params: { view: 'clients' } }} title={t.myClients} hint={pw.clientsHint} color={colors.peach} />
+          <Action href="/import" title={pw.importFromClient} hint={pw.importFromClientHint} color={colors.mint} />
+        </>
+      )}
+
+      {!settings.isTrainer && <Text style={styles.hint}>{t.hubHint}</Text>}
+      {!settings.isTrainer && <WhyTrainerCard isTrainer={false} />}
 
       <View style={styles.card}>
         <Text style={styles.label}>{t.myName}</Text>
@@ -51,16 +64,21 @@ export function TrainerHub() {
         </View>
       </View>
 
-      <Action href="/import" title={t.importCode} hint={t.importHint} color={colors.mint} />
+      {settings.isTrainer && (
+        <>
+          <SentHistory kinds={['plan']} title={tr.sentHistory.titleTrainer} />
+          <WhyTrainerCard isTrainer />
+          <Text style={styles.section} accessibilityRole="header">
+            {pw.ownTrainerTitle}
+          </Text>
+        </>
+      )}
+
+      {!settings.isTrainer && <Action href="/import" title={t.importCode} hint={t.importHint} color={colors.mint} />}
       <Action href="/share-report" title={t.sendReport} hint={t.sendReportHint} color={colors.lavender} />
       <Action href={{ pathname: '/photos', params: { owner: 'mine' } }} title={tr.gallery.mineTitle} hint={tr.gallery.mineHint} color={colors.sky} />
       <Action href="/contact-trainer" title={tr.contact.title} hint={tr.contact.hint} color={colors.rose} />
       <Action href="/share-health" title={tr.health.title} hint={tr.health.hubHint} color={colors.card} />
-
-      {settings.isTrainer && (
-        <Action href={{ pathname: '/coach', params: { view: 'clients' } }} title={t.myClients} hint={t.trainerIdeasHint} color={colors.peach} />
-      )}
-      {settings.isTrainer && <Action href="/share-plan" title={t.sharePlan} hint={t.notePlaceholder} color={colors.sky} />}
 
       <SentHistory kinds={['report', 'pdf', 'photo', 'health', 'message']} title={tr.sentHistory.titleClient} />
 
@@ -85,6 +103,7 @@ function Action({ href, title, hint, color }: { href: Href; title: string; hint:
 
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
+  section: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: spacing.sm },
   hint: { fontSize: 15, lineHeight: 22, color: colors.text },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   label: { fontSize: 15, fontWeight: '600', color: colors.text },

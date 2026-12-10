@@ -44,7 +44,7 @@ export function MealLinkPrompt() {
         <Text style={styles.text}>{t.question(entry.name, formatNumber(entry.kcal))}</Text>
       </View>
       <View style={styles.chips}>
-        {order.map((i) => chip(mealName(plan.meals[i].slot, i), () => link(entry.id, i), i === suggested))}
+        {order.map((i) => chip(mealName(plan.meals[i].slot, i, plan.meals[i].title), () => link(entry.id, i), i === suggested))}
         {chip(t.extra, () => link(entry.id, null), false)}
       </View>
       {unlinked.length > 1 && <Text style={styles.more}>{t.more(unlinked.length - 1)}</Text>}

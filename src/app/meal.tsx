@@ -60,7 +60,7 @@ export default function MealScreen() {
           <SlotIcon slot={meal.slot} size={28} />
         </View>
         <Text style={[styles.slot, { color: style.fg }]}>
-          {mealName(meal.slot, i)}
+          {mealName(meal.slot, i, meal.title)}
           {meal.time ? ` · ${meal.time}` : ''} · {t.optionOf(chosen + 1, meal.options.length)}
         </Text>
         <Text style={styles.title}>{option.name}</Text>

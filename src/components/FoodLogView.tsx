@@ -72,7 +72,7 @@ export function FoodLogView({ header }: { header: ReactNode }) {
       ? (() => {
           const meal = plan.meals[nextIndex];
           const option = meal.options[selected[nextIndex] ?? 0] ?? meal.options[0];
-          return { index: nextIndex, text: t.suggestion(mealName(meal.slot, nextIndex), option.name, formatNumber(option.kcal)) };
+          return { index: nextIndex, text: t.suggestion(mealName(meal.slot, nextIndex, meal.title), option.name, formatNumber(option.kcal)) };
         })()
       : null;
 

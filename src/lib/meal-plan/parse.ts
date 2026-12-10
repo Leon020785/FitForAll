@@ -70,6 +70,7 @@ export function parseMealPlan(text: string, targetKcal: number, prefs: DietPrefe
       meals.push({
         slot: m.slot as MealSlot,
         time: typeof m.time === 'string' ? m.time : undefined,
+        ...(typeof m.title === 'string' && m.title.trim() ? { title: m.title.trim().slice(0, 30) } : {}),
         options: allowed,
       });
     }

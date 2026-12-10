@@ -282,7 +282,7 @@ function MealPlanView({ header }: { header: ReactNode }) {
           <View>
             <Text style={styles.nextName}>{nextOption.name}</Text>
             <Text style={styles.small}>
-              {mealName(nextMeal.slot, nextIndex)} · {formatNumber(nextOption.kcal)} kcal
+              {mealName(nextMeal.slot, nextIndex, nextMeal.title)} · {formatNumber(nextOption.kcal)} kcal
               {level !== 'simple' ? ` · protein ${nextOption.proteinG} g` : ''}
             </Text>
           </View>
