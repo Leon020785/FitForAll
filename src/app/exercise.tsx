@@ -2,6 +2,9 @@ import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
 
+import { MotionFigure } from '@/components/figures/MotionFigure';
+import { useProfile } from '@/context/ProfileContext';
+import { exerciseMotion } from '@/lib/figures/exercise-motion';
 import { ExerciseImages } from '@/components/training/ExerciseImages';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
@@ -23,6 +26,8 @@ export default function ExerciseScreen() {
   const t = tr.exercise;
   const { day, index, name: nameParam } = useLocalSearchParams<{ day?: string; index?: string; name?: string }>();
   const { plan, setPlan } = useTraining();
+  const { sports } = useProfile();
+  const mainSport = sports.find((x) => x !== 'strength') ?? null;
   const [swappedTo, setSwappedTo] = useState<string | null>(null);
 
   const planExercise = useMemo(() => {
@@ -62,6 +67,10 @@ export default function ExerciseScreen() {
 
   return (
     <Screen back backFallback="/training" withTabBar={false} title={name}>
+      <View style={styles.figure}>
+        <MotionFigure motion={exerciseMotion(planExercise, library, mainSport)} size={220} background={colors.lavender} label={tr.figures.a11y(name)} />
+        <Text style={styles.figureNote}>{tr.figures.note}</Text>
+      </View>
       {library ? (
         <ExerciseImages id={library.id} name={name} />
       ) : EXERCISE_IMAGES_ENABLED ? (
@@ -187,6 +196,8 @@ function Step({ n, text }: { n: number; text: string }) {
 }
 
 const styles = StyleSheet.create({
+  figure: { alignItems: 'center', gap: spacing.sm },
+  figureNote: { fontSize: 13, color: colors.textMuted, textAlign: 'center' },
   swapped: { fontSize: 14, fontWeight: '600', color: '#1F7A64' },
   flex: { flex: 1 },
   muted: { color: colors.textMuted },

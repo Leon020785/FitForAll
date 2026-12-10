@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { MotionFigure } from '@/components/figures/MotionFigure';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { colors, radius, spacing } from '@/constants/theme';
 import { tr } from '@/i18n';
+import type { MotionId } from '@/lib/figures/poses';
 
 const WARMUP_SEC = 5 * 60;
 
@@ -14,9 +16,18 @@ const WARMUP_SEC = 5 * 60;
  * Vises øverst i et pas, indtil første sæt er krydset af. Har en 5-minutters nedtælling.
  * firstExercise/firstKg: bruges til forslag om lette opvarmningssæt.
  */
-export function WarmupCard({ firstExercise, firstKg }: { firstExercise: string | null; firstKg: number | null }) {
+export function WarmupCard({
+  firstExercise,
+  firstKg,
+  firstMotion,
+}: {
+  firstExercise: string | null;
+  firstKg: number | null;
+  /** Figuren for dagens første øvelse (virker for alle sportsgrene). */
+  firstMotion?: MotionId | null;
+}) {
   const t = tr.warmup;
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [endsAt, setEndsAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
 
@@ -45,6 +56,20 @@ export function WarmupCard({ firstExercise, firstKg }: { firstExercise: string |
         </View>
         <Text style={styles.toggle}>{open ? t.hide : t.show}</Text>
       </Pressable>
+      <View style={styles.strip}>
+        {(
+          [
+            ['run', t.short1],
+            ['stretch', t.short2],
+            [firstMotion ?? 'squat', t.short3],
+          ] as const
+        ).map(([motion, label], i) => (
+          <View key={i} style={styles.stripItem}>
+            <MotionFigure motion={motion} size={84} background={colors.lavender} />
+            <Text style={styles.stripText}>{`${i + 1}. ${label}`}</Text>
+          </View>
+        ))}
+      </View>
       {open && (
         <>
           {[t.step1, t.step2, firstExercise ? t.step3(firstExercise, half, most) : t.step3Generic].map((step, i) => (
@@ -58,18 +83,18 @@ export function WarmupCard({ firstExercise, firstKg }: { firstExercise: string |
             <Text style={styles.whyText}>{t.why}</Text>
             <Text style={styles.source}>{t.source}</Text>
           </View>
-          {endsAt && left === 0 ? (
-            <Text style={styles.done} accessibilityLiveRegion="polite">
-              {t.done}
-            </Text>
-          ) : endsAt ? (
-            <Text style={styles.clock} accessibilityLiveRegion="polite">
-              {clock}
-            </Text>
-          ) : (
-            <Button label={t.start} icon="flame" variant="dark" onPress={() => setEndsAt(Date.now() + WARMUP_SEC * 1000)} />
-          )}
         </>
+      )}
+      {endsAt && left === 0 ? (
+        <Text style={styles.done} accessibilityLiveRegion="polite">
+          {t.done}
+        </Text>
+      ) : endsAt ? (
+        <Text style={styles.clock} accessibilityLiveRegion="polite">
+          {clock}
+        </Text>
+      ) : (
+        <Button label={t.start} icon="flame" variant="dark" onPress={() => setEndsAt(Date.now() + WARMUP_SEC * 1000)} />
       )}
     </View>
   );
@@ -91,5 +116,8 @@ const styles = StyleSheet.create({
   whyText: { fontSize: 14, lineHeight: 20 },
   source: { fontSize: 12, color: colors.textMuted },
   clock: { fontSize: 32, fontWeight: '800', textAlign: 'center' },
+  strip: { flexDirection: 'row', gap: spacing.sm },
+  stripItem: { flex: 1, alignItems: 'center', gap: 4 },
+  stripText: { fontSize: 13, fontWeight: '600', textAlign: 'center' },
   done: { fontSize: 15, fontWeight: '700', textAlign: 'center', color: colors.accentDark },
 });
