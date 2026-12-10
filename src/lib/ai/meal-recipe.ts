@@ -103,6 +103,42 @@ export function parseRecipeReply(text: string): MealAdvice | null {
   return { verdict, recipes };
 }
 
+/**
+ * Læser et ufærdigt svar (streaming): vurderingen og de opskrifter, der allerede er skrevet færdig.
+ * Lukker JSON'en efter det seneste færdige objekt og prøver at læse den. null = intet færdigt endnu.
+ */
+export function parsePartialRecipeReply(text: string): MealAdvice | null {
+  const start = text.indexOf('{');
+  if (start < 0) return null;
+  const closers: string[] = [];
+  const candidates: { end: number; close: string }[] = [];
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (c === '\\') escaped = true;
+      else if (c === '"') inString = false;
+      continue;
+    }
+    if (c === '"') inString = true;
+    else if (c === '{') closers.push('}');
+    else if (c === '[') closers.push(']');
+    else if (c === '}' || c === ']') {
+      closers.pop();
+      if (c === '}') candidates.push({ end: i + 1, close: [...closers].reverse().join('') });
+      if (closers.length === 0) break;
+    }
+  }
+  for (let k = candidates.length - 1; k >= 0 && k >= candidates.length - 4; k--) {
+    const { end, close } = candidates[k];
+    const parsed = parseRecipeReply(text.slice(start, end) + close);
+    if (parsed) return parsed;
+  }
+  return null;
+}
+
 /** Nøgle til at gemme svaret, så det samme måltid ikke koster et nyt AI-kald. */
 export function recipeCacheKey(option: MealOption): string {
   const base = `${option.name}|${option.kcal}|${option.proteinG}`;
