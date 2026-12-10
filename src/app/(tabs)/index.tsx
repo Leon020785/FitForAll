@@ -16,6 +16,7 @@ import { DiscoverCard } from '@/components/DiscoverCard';
 import { StepsCard } from '@/components/StepsCard';
 import { SleepCard } from '@/components/SleepCard';
 import { MacroSummary } from '@/components/MacroSummary';
+import { WeekStatusCard } from '@/components/WeekStatusCard';
 import { VitaminsCard } from '@/components/VitaminsCard';
 import { WaterCard } from '@/components/WaterCard';
 import { useWater } from '@/hooks/useWater';
@@ -103,6 +104,7 @@ export default function HomeScreen() {
       right={streak > 0 ? <StreakChip days={streak} /> : undefined}
     >
       <MotivationCard streak={streak} trainedToday={workouts.length > 0} />
+      <WeekStatusCard />
       <GuideCard
         ageYears={profile.ok ? profile.body.ageYears : null}
         profileOk={profile.ok}

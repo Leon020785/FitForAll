@@ -10,7 +10,12 @@ import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { colors, fonts, MIN_TOUCH, pastels, radius, shadow, spacing } from '@/constants/theme';
+import { CompareBars } from '@/components/CompareBars';
+import { MotionFigure } from '@/components/figures/MotionFigure';
 import { useProfile } from '@/context/ProfileContext';
+import { exerciseMotion, templateIdFor } from '@/lib/figures/exercise-motion';
+import { trend, volume } from '@/lib/status/compare';
+import { formatNumber } from '@/lib/format';
 import { useTraining } from '@/context/TrainingContext';
 import { tr } from '@/i18n';
 import { todayKey } from '@/lib/food-log/food-log';
@@ -49,7 +54,9 @@ const fmtKg = (kg: number) => String(kg).replace('.', ',');
 export default function WorkoutScreen() {
   const { day } = useLocalSearchParams<{ day?: string }>();
   const { ready, plan, active, setActive, updateActive, startActiveIfNone, addWorkouts, loadRecentStrength, loadRange } = useTraining();
-  const { values } = useProfile();
+  const { values, sports } = useProfile();
+  // Til generelle pas ("Holdtræning eller kamp"): figuren for brugerens sport.
+  const mainSport = sports.find((x) => x !== 'strength') ?? null;
   const profile = validateProfile(values);
   const weightKg = profile.ok ? profile.body.weightKg : null;
 
@@ -252,6 +259,7 @@ export default function WorkoutScreen() {
 
       {progress.done === 0 && (
         <WarmupCard
+          firstMotion={active.exercises[0] ? exerciseMotion(active.exercises[0], libraryFor(0), mainSport) : null}
           firstExercise={active.exercises.find((x) => !x.timed)?.name ?? null}
           firstKg={(() => {
             const first = active.exercises.find((x) => !x.timed);
@@ -264,29 +272,39 @@ export default function WorkoutScreen() {
       {active.exercises.map((e, ei) => (
         <View key={`${e.name}-${ei}`} style={[styles.exercise, { backgroundColor: pastels[ei % pastels.length] }]}>
           <View style={styles.exerciseHead}>
-            <Text style={[styles.exerciseName, styles.fill]}>{e.name}</Text>
-            {!e.timed && (
-              <Pressable
-                onPress={() => setAltOpen(altOpen === ei ? null : ei)}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: altOpen === ei }}
-                style={styles.guideButton}
-              >
-                <Text style={styles.guideText}>{altOpen === ei ? tr.alternatives.swapHide : tr.alternatives.swap}</Text>
-              </Pressable>
-            )}
-            <Link
-              href={{
-                pathname: '/exercise',
-                // En byttet øvelse findes på navnet – ikke på planens plads.
-                params: e.ref ? { name: e.name } : { day: active.planDayId, index: String(ei), name: e.name },
-              }}
-              asChild
-            >
-              <Pressable accessibilityRole="button" accessibilityLabel={tr.exercise.guideA11y(e.name)} style={styles.guideButton}>
-                <Text style={styles.guideText}>{tr.exercise.seeGuide} ›</Text>
-              </Pressable>
-            </Link>
+            <MotionFigure
+              motion={exerciseMotion(e, libraryFor(ei), mainSport)}
+              exercise={templateIdFor(e.name)}
+              size={72}
+              label={tr.figures.a11y(e.name)}
+            />
+            <View style={[styles.fill, styles.headText]}>
+              <Text style={styles.exerciseName}>{e.name}</Text>
+              <View style={styles.headButtons}>
+                {!e.timed && (
+                  <Pressable
+                    onPress={() => setAltOpen(altOpen === ei ? null : ei)}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: altOpen === ei }}
+                    style={styles.guideButton}
+                  >
+                    <Text style={styles.guideText}>{altOpen === ei ? tr.alternatives.swapHide : tr.alternatives.swap}</Text>
+                  </Pressable>
+                )}
+                <Link
+                  href={{
+                    pathname: '/exercise',
+                    // En byttet øvelse findes på navnet – ikke på planens plads.
+                    params: e.ref ? { name: e.name } : { day: active.planDayId, index: String(ei), name: e.name },
+                  }}
+                  asChild
+                >
+                  <Pressable accessibilityRole="button" accessibilityLabel={tr.exercise.guideA11y(e.name)} style={styles.guideButton}>
+                    <Text style={styles.guideText}>{tr.exercise.seeGuide} ›</Text>
+                  </Pressable>
+                </Link>
+              </View>
+            </View>
           </View>
           {(e.targetReps !== '' || e.last) && (
             <Text style={styles.muted}>
@@ -356,12 +374,12 @@ export default function WorkoutScreen() {
                 value={s.kg}
                 onChangeText={(kg) => update(ei, si, { kg })}
                 keyboardType="decimal-pad"
-                placeholder={t.kg}
+                placeholder="–"
                 placeholderTextColor={colors.textMuted}
                 accessibilityLabel={`${t.set(si + 1)} ${t.kg}`}
                 style={styles.input}
               />
-              <Text style={styles.muted}>{t.kg}</Text>
+              <Text style={styles.muted}>{t.kg} ×</Text>
               <TextInput
                 value={s.reps}
                 onChangeText={(reps) => update(ei, si, { reps })}
@@ -371,7 +389,7 @@ export default function WorkoutScreen() {
                 accessibilityLabel={`${t.set(si + 1)} ${t.reps}`}
                 style={styles.input}
               />
-              <Text style={styles.muted}>×</Text>
+              <Text style={[styles.muted, styles.fill]}>{t.repsShort}</Text>
               <Pressable
                 onPress={() => toggle(ei, si)}
                 accessibilityRole="checkbox"
@@ -398,6 +416,38 @@ export default function WorkoutScreen() {
             </View>
             ),
           )}
+          {!e.timed &&
+            e.lastSets &&
+            e.lastSets.length > 0 &&
+            (() => {
+              // Søjlerne vokser, mens sættene krydses af – målet er at nå "Sidst".
+              const before = volume(e.lastSets);
+              const done = e.sets.filter((x) => x.done).map(toSet);
+              const now = volume(done);
+              const unit = before.unit === 'kg' ? ' kg' : '';
+              const nowValue = before.unit === 'kg' && now.unit === 'reps' ? 0 : now.value;
+              return (
+                <CompareBars
+                  compact
+                  rows={[
+                    {
+                      label: before.unit === 'kg' ? tr.compare.volume : tr.compare.reps,
+                      before: before.value,
+                      now: nowValue,
+                      beforeText: `${formatNumber(before.value)}${unit}`,
+                      nowText: `${formatNumber(nowValue)}${unit}`,
+                      // Undervejs vises kun "bedre" (grøn) – først når alle sæt er taget, kan det blive "under".
+                      trend:
+                        done.length === e.sets.length
+                          ? trend(nowValue, before.value)
+                          : trend(nowValue, before.value) === 'better'
+                            ? 'better'
+                            : 'same',
+                    },
+                  ]}
+                />
+              );
+            })()}
           <Pressable onPress={() => addSet(ei)} accessibilityRole="button" style={styles.addSet}>
             <Text style={styles.addSetText}>{t.addSet}</Text>
           </Pressable>
@@ -560,7 +610,9 @@ const styles = StyleSheet.create({
   restText: { fontSize: 18, fontWeight: '700', color: '#FFFFFF', fontVariant: ['tabular-nums'] },
   exercise: { borderRadius: radius.md, padding: spacing.md, gap: 6 },
   exerciseName: { fontSize: 18, fontWeight: '700' },
-  exerciseHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  exerciseHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  headText: { gap: spacing.sm },
+  headButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   guideButton: { minHeight: MIN_TOUCH, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.8)', justifyContent: 'center' },
   guideText: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
   setRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
