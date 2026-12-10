@@ -10,6 +10,7 @@ import { RecordCard } from '@/components/RecordCard';
 import { RecordsCard } from '@/components/RecordsCard';
 import { WeeklyGoalCard } from '@/components/WeeklyGoalCard';
 import { TipCard } from '@/components/TipCard';
+import { ActivityCalendar } from '@/components/training/ActivityCalendar';
 import { ExerciseRow } from '@/components/training/ExerciseRow';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
@@ -185,6 +186,7 @@ export function PlanView() {
 
       <RecordCard />
       <WeeklyGoalCard />
+      <ActivityCalendar next={next} />
       <BurnStatus />
       <RecordsCard />
       <TipCard ids={trainingTips(plan.goal, sports)} />

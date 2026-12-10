@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { FoodLogView } from '@/components/FoodLogView';
+import { MacroRing } from '@/components/ui/MacroRing';
 import { AiAvatar } from '@/components/AiAvatar';
 import { useStepBurn } from '@/hooks/useSteps';
 import { MealLinkPrompt } from '@/components/MealLinkPrompt';
@@ -207,9 +208,25 @@ function MealPlanView({ header }: { header: ReactNode }) {
   return (
     <Screen title={t.title}>
       {header}
-      <Text style={styles.summary} accessibilityLabel={t.summaryA11y(totals.kcal, plan.targetKcal)}>
-        {t.mealsEaten(eatenCount, plan.meals.length)} · {t.kcalOf(formatNumber(eatenKcal), formatNumber(plan.targetKcal))}
-      </Text>
+      <View style={styles.ringCard}>
+        <MacroRing
+          size={190}
+          eaten={sumEntries(foodToday)}
+          target={plan.targetKcal}
+          label={tr.ringView.today}
+          value={formatNumber(eatenKcal)}
+          caption={
+            eatenKcal > plan.targetKcal
+              ? tr.ringView.over(formatNumber(eatenKcal - plan.targetKcal))
+              : tr.ringView.of(formatNumber(plan.targetKcal))
+          }
+          warn={eatenKcal > plan.targetKcal}
+          accessibilityLabel={tr.ringView.a11y(eatenKcal, plan.targetKcal)}
+        />
+        <Text style={styles.summary} accessibilityLabel={t.summaryA11y(totals.kcal, plan.targetKcal)}>
+          {t.mealsEaten(eatenCount, plan.meals.length)}
+        </Text>
+      </View>
 
       <MealLinkPrompt />
 
@@ -334,6 +351,7 @@ const styles = StyleSheet.create({
   switchText: { fontSize: 15, fontWeight: '600', color: colors.textMuted },
   switchTextSelected: { color: colors.text },
   summary: { fontSize: 14, color: colors.textMuted },
+  ringCard: { alignItems: 'center', gap: spacing.sm, backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md },
   row: { flexDirection: 'row', gap: spacing.sm },
   flex: { flex: 1 },
   grow: { flex: 1.3 },
