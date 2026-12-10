@@ -157,13 +157,14 @@ export const EXERCISE_IDS = [
   'lateralBound', 'fastSkipping', 'nordicCurl', 'gobletSquat', 'catStretch', 'childsPose',
   'downwardDog', 'worldsGreatest', 'hipFlexorStretch', 'hamstringStretch', 'briskWalk', 'kbSwing',
   'boxJump', 'burpees', 'kbThruster', 'rowing', 'pushPress', 'frontSquat',
-  'sitUps',
+  'sitUps', 'courtPlay', 'shadowSwings', 'teamPractice', 'golfRound', 'danceSession', 'hike',
 ] as const;
 export type ExerciseId = (typeof EXERCISE_IDS)[number];
 
 export const TEMPLATE_IDS = [
   'beginner-fullbody', 'upper-lower', 'ppl', 'home', 'balance',
   'running', 'cycling', 'swimming', 'boxing', 'football', 'yoga', 'walking', 'crossfit',
+  'padel', 'tennis', 'basketball', 'handball', 'badminton', 'volleyball', 'golf', 'dance', 'hiking',
 ] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
@@ -388,6 +389,123 @@ export const TEMPLATES: TemplateShape[] = [
       { id: 'wodA', met: 8, type: 'sport', exercises: [timed('rowing', 1, '5 {min}', 0, 5), ex('kbSwing', 5, '15', 60), ex('boxJump', 5, '10', 60), ex('pushups', 5, '10', 60, true), ex('burpees', 5, '8', 60)] },
       { id: 'wodB', met: 8, type: 'sport', exercises: [timed('ropeJumping', 1, '3 {min}', 0, 3), ex('kbThruster', 4, '12', 90), ex('pullups', 4, '8', 90), ex('sitUps', 4, '15', 45), timed('rowing', 4, '250 {m}', 90, 1)] },
       { id: 'strength', met: 6, type: 'strength', exercises: [ex('frontSquat', 5, '5', 150), ex('deadlift', 3, '5', 180), ex('pushPress', 4, '6', 120), ex('hangingLegRaise', 3, '10', 60)] },
+    ],
+  },
+  /* MET-skøn fra Compendium of Physical Activities (2011): tennis 7,3; ketsjersport ca. 6–7;
+     badminton 5,5; basketball (kamp) 8; håndbold 8; volleyball 4; golf (gå med køller) 4,3; dans ca. 5; vandring 6. */
+  {
+    id: 'padel',
+    level: 'beginner',
+    goal: 'fitness',
+    daysPerWeek: 3,
+    equipment: 'home',
+    sport: 'padel',
+    days: [
+      { id: 'play', met: 6, type: 'sport', exercises: [timed('warmupJog', 1, '5 {min}', 0, 5), timed('courtPlay', 1, '60–90 {min}', 0, 75)] },
+      { id: 'agility', met: 7, type: 'sport', exercises: [ex('fastSkipping', 3, '20 {m}', 45), ex('lateralBound', 3, '8 {perLeg}', 60), ex('sprints', 6, '10 {m}', 60), ex('shadowSwings', 3, '20', 45)] },
+      { id: 'strength', met: 5, type: 'strength', exercises: [ex('externalRotation', 3, '12', 45), ex('bulgarianSplitSquat', 3, '8 {perLeg}', 90), ex('russianTwist', 3, '12', 45), ex('sideBridge', 3, '30 {sec}', 45), ex('calfRaise', 3, '15', 45)] },
+    ],
+  },
+  {
+    id: 'tennis',
+    level: 'beginner',
+    goal: 'fitness',
+    daysPerWeek: 3,
+    equipment: 'home',
+    sport: 'tennis',
+    days: [
+      { id: 'play', met: 7.3, type: 'sport', exercises: [timed('warmupJog', 1, '5 {min}', 0, 5), timed('courtPlay', 1, '60 {min}', 0, 60)] },
+      { id: 'agility', met: 7, type: 'sport', exercises: [ex('fastSkipping', 3, '20 {m}', 45), ex('lateralBound', 3, '8 {perLeg}', 60), ex('sprints', 6, '10 {m}', 60), ex('shadowSwings', 3, '20', 45)] },
+      { id: 'strength', met: 5, type: 'strength', exercises: [ex('externalRotation', 3, '12', 45), ex('lunges', 3, '10 {perLeg}', 60), ex('russianTwist', 3, '12', 45), ex('sideBridge', 3, '30 {sec}', 45), ex('medBallSlam', 3, '10', 60)] },
+    ],
+  },
+  {
+    id: 'basketball',
+    level: 'beginner',
+    goal: 'fitness',
+    daysPerWeek: 3,
+    equipment: 'none',
+    sport: 'basketball',
+    days: [
+      { id: 'play', met: 8, type: 'sport', exercises: [timed('warmupJog', 1, '5 {min}', 0, 5), timed('teamPractice', 1, '60–90 {min}', 0, 75)] },
+      { id: 'jump', met: 7, type: 'sport', exercises: [ex('jumpSquat', 3, '8', 90), ex('lateralBound', 3, '8 {perLeg}', 60), ex('sprints', 6, '20 {m}', 60), ex('singleLegStand', 3, '30 {sec} {perLeg}', 30)] },
+      { id: 'strength', met: 5, type: 'strength', exercises: [ex('gobletSquat', 3, '10', 90), ex('singleLegBridge', 3, '10 {perLeg}', 60), ex('calfRaise', 3, '15', 45), ex('stepUps', 3, '10 {perLeg}', 60), ex('plank', 3, '40 {sec}', 45)] },
+    ],
+  },
+  {
+    id: 'handball',
+    level: 'beginner',
+    goal: 'fitness',
+    daysPerWeek: 3,
+    equipment: 'home',
+    sport: 'handball',
+    days: [
+      { id: 'play', met: 8, type: 'sport', exercises: [timed('warmupJog', 1, '10 {min}', 0, 10), timed('teamPractice', 1, '60–90 {min}', 0, 75)] },
+      { id: 'speed', met: 7, type: 'sport', exercises: [ex('fastSkipping', 3, '20 {m}', 45), ex('sprints', 8, '20 {m}', 60), ex('lateralBound', 3, '8 {perLeg}', 60), ex('medBallSlam', 3, '10', 60)] },
+      { id: 'strength', met: 5, type: 'strength', exercises: [ex('externalRotation', 3, '12', 45), ex('nordicCurl', 3, '5', 120), ex('gobletSquat', 3, '10', 90), ex('pushups', 3, '10', 60, true), ex('sideBridge', 3, '30 {sec}', 45)] },
+    ],
+  },
+  {
+    id: 'badminton',
+    level: 'beginner',
+    goal: 'fitness',
+    daysPerWeek: 3,
+    equipment: 'home',
+    sport: 'badminton',
+    days: [
+      { id: 'play', met: 5.5, type: 'sport', exercises: [timed('warmupJog', 1, '5 {min}', 0, 5), timed('courtPlay', 1, '60 {min}', 0, 60)] },
+      { id: 'agility', met: 7, type: 'sport', exercises: [ex('lunges', 3, '10 {perLeg}', 60), ex('lateralBound', 3, '8 {perLeg}', 60), ex('jumpSquat', 3, '8', 90), ex('shadowSwings', 3, '20', 45)] },
+      { id: 'strength', met: 5, type: 'strength', exercises: [ex('externalRotation', 3, '12', 45), ex('bulgarianSplitSquat', 3, '8 {perLeg}', 90), ex('calfRaise', 3, '15', 45), ex('sideBridge', 3, '30 {sec}', 45)] },
+    ],
+  },
+  {
+    id: 'volleyball',
+    level: 'beginner',
+    goal: 'fitness',
+    daysPerWeek: 3,
+    equipment: 'home',
+    sport: 'volleyball',
+    days: [
+      { id: 'play', met: 4, type: 'sport', exercises: [timed('warmupJog', 1, '5 {min}', 0, 5), timed('teamPractice', 1, '60–90 {min}', 0, 75)] },
+      { id: 'jump', met: 6, type: 'sport', exercises: [ex('jumpSquat', 4, '6', 90), ex('boxJump', 3, '6', 90), ex('lateralBound', 3, '8 {perLeg}', 60), ex('singleLegStand', 3, '30 {sec} {perLeg}', 30)] },
+      { id: 'strength', met: 5, type: 'strength', exercises: [ex('externalRotation', 3, '12', 45), ex('gobletSquat', 3, '10', 90), ex('calfRaise', 3, '15', 45), ex('pushups', 3, '10', 60, true), ex('plank', 3, '40 {sec}', 45)] },
+    ],
+  },
+  {
+    id: 'golf',
+    level: 'beginner',
+    goal: 'health',
+    daysPerWeek: 2,
+    equipment: 'home',
+    sport: 'golf',
+    days: [
+      { id: 'round', met: 4.3, type: 'sport', exercises: [timed('golfRound', 1, '120–240 {min}', 0, 180)] },
+      { id: 'strength', met: 3.5, type: 'strength', exercises: [ex('worldsGreatest', 2, '5 {perLeg}', 30), ex('russianTwist', 3, '12', 45), ex('gluteBridge', 3, '12', 45), ex('externalRotation', 3, '12', 45), ex('sideBridge', 3, '30 {sec}', 45), ex('hipFlexorStretch', 2, '45 {sec} {perLeg}', 15)] },
+    ],
+  },
+  {
+    id: 'dance',
+    level: 'beginner',
+    goal: 'fitness',
+    daysPerWeek: 3,
+    equipment: 'none',
+    sport: 'dance',
+    days: [
+      { id: 'dance', met: 5, type: 'sport', exercises: [timed('danceSession', 1, '45–60 {min}', 0, 50)] },
+      { id: 'strength', met: 3.5, type: 'strength', exercises: [ex('bodyweightSquat', 3, '15', 45), ex('lunges', 3, '10 {perLeg}', 60), ex('calfRaise', 3, '15', 45), ex('singleLegStand', 3, '30 {sec} {perLeg}', 30), ex('plank', 3, '30 {sec}', 45)] },
+      { id: 'stretch', met: 2.5, type: 'other', exercises: [ex('hipFlexorStretch', 2, '45 {sec} {perLeg}', 15), ex('hamstringStretch', 2, '45 {sec} {perLeg}', 15), ex('catStretch', 2, '10', 15), ex('childsPose', 2, '60 {sec}', 0)] },
+    ],
+  },
+  {
+    id: 'hiking',
+    level: 'beginner',
+    goal: 'health',
+    daysPerWeek: 2,
+    equipment: 'none',
+    sport: 'hiking',
+    days: [
+      { id: 'hike', met: 6, type: 'cardio', exercises: [timed('hike', 1, '60–180 {min}', 0, 120)] },
+      { id: 'strength', met: 4, type: 'strength', exercises: [ex('stepUps', 3, '10 {perLeg}', 60), ex('lunges', 3, '10 {perLeg}', 60), ex('calfRaise', 3, '15', 45), ex('singleLegStand', 3, '30 {sec} {perLeg}', 30), ex('sideBridge', 3, '30 {sec}', 45)] },
     ],
   },
 ];

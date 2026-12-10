@@ -232,6 +232,12 @@ export const TEMPLATE_REFS: Record<ExerciseId, string | null> = {
   pushPress: "Push_Press",
   frontSquat: "Front_Squat_Clean_Grip",
   sitUps: "Sit-Up",
+  courtPlay: null,
+  shadowSwings: null,
+  teamPractice: null,
+  golfRound: null,
+  danceSession: null,
+  hike: null,
 };
 
 /** Øvelsen i biblioteket for en øvelse i planen: fast kobling, engelsk navn eller det viste navn. */

@@ -29,6 +29,15 @@ const ICONS: Record<Sport, IconName> = {
   yoga: 'stretch',
   walking: 'steps',
   crossfit: 'bolt',
+  padel: 'target',
+  tennis: 'target',
+  badminton: 'target',
+  basketball: 'people',
+  handball: 'people',
+  volleyball: 'people',
+  golf: 'trophy',
+  dance: 'move',
+  hiking: 'compass',
 };
 
 /** Ekstra ord, der kendetegner sportens træninger (ud over navnene på alle 4 sprog). */
@@ -42,6 +51,15 @@ const KEYWORDS: Record<Sport, string[]> = {
   football: ['fodbold', 'fotboll', 'football', 'soccer', 'كرة القدم'],
   yoga: ['yoga', 'يوغا'],
   crossfit: ['crossfit', 'wod'],
+  padel: [],
+  tennis: [],
+  badminton: [],
+  basketball: ['basket'],
+  handball: [],
+  volleyball: ['volley'],
+  golf: [],
+  dance: ['dans', 'dance', 'zumba', 'رقص'],
+  hiking: ['vandr', 'hike', 'hiking', 'vandring', 'trekking'],
 };
 
 function sportNames(sport: Sport): string[] {

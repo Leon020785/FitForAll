@@ -1,3 +1,5 @@
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Link, router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
@@ -8,13 +10,18 @@ import { RecordCard } from '@/components/RecordCard';
 import { RecordsCard } from '@/components/RecordsCard';
 import { WeeklyGoalCard } from '@/components/WeeklyGoalCard';
 import { TipCard } from '@/components/TipCard';
+import { TrainingRingCard } from '@/components/TrainingRingCard';
+import { ActivityCalendar } from '@/components/training/ActivityCalendar';
 import { ExerciseRow } from '@/components/training/ExerciseRow';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, pastels, radius, spacing } from '@/constants/theme';
+import { LivePhoto } from '@/components/ui/LivePhoto';
+import { dayPhoto, dayPhotos, type Photo } from '@/constants/photos';
 import { useProfile } from '@/context/ProfileContext';
+import { validateProfile } from '@/lib/profile-validation';
 import { useTraining } from '@/context/TrainingContext';
 import { tr } from '@/i18n';
 import { getValue, setValue } from '@/lib/db';
@@ -35,7 +42,9 @@ const TIP_KEY = 'tip_exercise_guide_closed';
 /** "Plan": træningsplanen som kort pr. pas – eller valg af plan, hvis der ingen er. */
 export function PlanView() {
   const { plan, setPlan, active, loadRecentStrength, loadRange, revision } = useTraining();
-  const { sports } = useProfile();
+  const { sports, values } = useProfile();
+  const profile = validateProfile(values);
+  const ageYears = profile.ok ? profile.body.ageYears : null;
   const planSports = sportsForPlan(sports);
   const sportNames = planSports.map((x) => tr.sports.names[x].toLowerCase()).join(` ${tr.common.and} `);
   const [showOther, setShowOther] = useState(false);
@@ -163,6 +172,7 @@ export function PlanView() {
           meta=""
           action={t.continue}
           href="/workout"
+          photos={dayPhotos(plan.days.find((d) => d.id === active.planDayId) ?? { id: '', name: active.dayName }, plan.sport, ageYears, values.sex, 0)}
         />
       ) : next ? (
         <NextCard
@@ -171,11 +181,14 @@ export function PlanView() {
           meta={`${t.exercises(next.exercises.length)} · ${t.about(estimateMinutes(next))}`}
           action={t.start}
           href={{ pathname: '/workout', params: { day: next.id } }}
+          photos={dayPhotos(next, plan.sport, ageYears, values.sex, nextIndex)}
         />
       ) : null}
 
+      <TrainingRingCard />
       <RecordCard />
       <WeeklyGoalCard />
+      <ActivityCalendar next={next} />
       <BurnStatus />
       <RecordsCard />
       <TipCard ids={trainingTips(plan.goal, sports)} />
@@ -273,6 +286,12 @@ export function PlanView() {
                     accessibilityState={{ expanded }}
                     style={styles.cardHeadMain}
                   >
+                    {(() => {
+                      const p = dayPhoto(day, plan.sport, ageYears, values.sex, i);
+                      return (
+                        <Image source={p.source} contentFit="cover" contentPosition={p.position} style={styles.dayThumb} />
+                      );
+                    })()}
                     <View style={styles.flex}>
                       <Text style={styles.cardTitle}>{day.name}</Text>
                       <Text style={styles.muted}>
@@ -333,9 +352,31 @@ export function PlanView() {
 }
 
 /** Næste pas øverst: mørkt kort med en tydelig Start-knap. */
-function NextCard({ eyebrow, title, meta, action, href }: { eyebrow: string; title: string; meta: string; action: string; href: Href }) {
+function NextCard({
+  eyebrow,
+  title,
+  meta,
+  action,
+  href,
+  photos,
+}: {
+  eyebrow: string;
+  title: string;
+  meta: string;
+  action: string;
+  href: Href;
+  photos: Photo[];
+}) {
   return (
     <View style={styles.nextCard}>
+      {/* Foto af passet (fx bænkpres til Push, tennis til tennis), så man ser, hvad man skal. */}
+      <LivePhoto photos={photos} />
+      <LinearGradient
+        colors={['rgba(21,25,28,0.9)', 'rgba(21,25,28,0.55)', 'rgba(21,25,28,0.15)']}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={StyleSheet.absoluteFill}
+      />
       <View style={styles.flex}>
         <Text style={styles.nextEyebrow}>{eyebrow}</Text>
         <Text style={styles.nextTitle}>{title}</Text>
@@ -399,7 +440,17 @@ const styles = StyleSheet.create({
   sportChipTextOn: { color: '#FFFFFF' },
   dayLine: { fontSize: 14, lineHeight: 20, color: colors.text },
   sportCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
-  nextCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.accent, borderRadius: radius.lg, padding: spacing.md },
+  nextCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.accent,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    minHeight: 170,
+    overflow: 'hidden',
+  },
+  dayThumb: { width: 56, height: 56, borderRadius: 14 },
   nextEyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, color: '#8CC3A6' },
   nextTitle: { fontSize: 22, fontWeight: '700', color: '#FFFFFF' },
   nextMeta: { fontSize: 13, color: '#C9CDD1' },
@@ -410,7 +461,7 @@ const styles = StyleSheet.create({
   navButtonOn: { backgroundColor: colors.accent },
   navText: { fontSize: 13, fontWeight: '600', textAlign: 'center' },
   navTextOn: { color: '#FFFFFF' },
-  cardHeadMain: { flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: 48 },
+  cardHeadMain: { flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: 48, gap: 12 },
   flex: { flex: 1 },
   hero: { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm },
   heroTitle: { fontSize: 20, fontWeight: '700' },

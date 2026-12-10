@@ -17,7 +17,12 @@ import { StepsCard } from '@/components/StepsCard';
 import { SleepCard } from '@/components/SleepCard';
 import { MacroSummary } from '@/components/MacroSummary';
 import { WeekStatusCard } from '@/components/WeekStatusCard';
+import { KcalWeekCurve } from '@/components/KcalWeekCurve';
+import { TrainingRingCard } from '@/components/TrainingRingCard';
+import { MacroRing } from '@/components/ui/MacroRing';
+import { StatChips } from '@/components/ui/StatChips';
 import { VitaminsCard } from '@/components/VitaminsCard';
+import { SportStrip } from '@/components/SportStrip';
 import { WaterCard } from '@/components/WaterCard';
 import { useWater } from '@/hooks/useWater';
 import { getNumberLocale } from '@/lib/format';
@@ -25,10 +30,10 @@ import { formatLiters } from '@/lib/water';
 import { sleepRangeHours } from '@/lib/sleep';
 import { waterGoalMl } from '@/lib/water';
 import { useStepBurn } from '@/hooks/useSteps';
-import { CalorieRing } from '@/components/ui/CalorieRing';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { sportPhoto, type Photo } from '@/constants/photos';
+import { LivePhoto } from '@/components/ui/LivePhoto';
+import { dayPhotos, sportPhoto, type Photo } from '@/constants/photos';
 import { colors, MIN_TOUCH, radius, shadow, spacing } from '@/constants/theme';
 import { useFoodLog } from '@/context/FoodLogContext';
 import { useMealPlan } from '@/context/MealPlanContext';
@@ -92,7 +97,7 @@ export default function HomeScreen() {
   const base = profile.ok ? energyTarget(profile.body, activity) : null;
   const target = base === null ? null : roundKcal(base + burned);
   const left = target === null ? 0 : target - eaten.kcal;
-  const animatedLeft = useCountUp(Math.abs(left));
+  const animatedEaten = useCountUp(eaten.kcal);
   const waterGoal = waterGoalMl(profile.ok ? profile.body : null);
   const liters = (ml: number) => formatLiters(ml, getNumberLocale());
   const ratio = target ? eaten.kcal / target : 0;
@@ -117,26 +122,29 @@ export default function HomeScreen() {
       />
       {target !== null ? (
         <View style={styles.ringCard}>
-          <View style={styles.ringRow}>
-            <CalorieRing
-              size={150}
-              progress={ratio}
-              value={formatNumber(animatedLeft)}
-              caption={left >= 0 ? t.left : t.overBy}
-              accessibilityLabel={`${tr.foodLog.a11yOf(eaten.kcal, target)}. ${tr.water.ringLegend(liters(waterMl), liters(waterGoal))}`}
-              inner={{ progress: waterMl / waterGoal, color: WATER_BLUE, track: '#E3EFFA' }}
-            />
-            <View style={styles.ringText}>
-              <Text style={styles.status}>{status}</Text>
-              <RingStat color={colors.ringStart} label={t.eaten} value={formatNumber(eaten.kcal)} extra={t.of(formatNumber(target))} />
-              <RingStat color={colors.burn} label={t.burned} value={formatNumber(burned)} extra="kcal" />
-              <RingStat color={WATER_BLUE} label={tr.water.short} value={liters(waterMl)} extra={t.of(`${liters(waterGoal)} l`)} />
-            </View>
-          </View>
-          <MacroSummary totals={eaten} />
+          <MacroRing
+            eaten={eaten}
+            target={target}
+            label={tr.ringView.today}
+            value={formatNumber(animatedEaten)}
+            caption={left >= 0 ? tr.ringView.of(formatNumber(target)) : tr.ringView.over(formatNumber(-left))}
+            warn={left < 0}
+            accessibilityLabel={tr.ringView.a11y(eaten.kcal, target)}
+          />
+          <Text style={styles.status}>{status}</Text>
+          <StatChips
+            items={[
+              { value: String(streak), label: tr.ringView.chips.streak, color: '#B4542A' },
+              { value: formatNumber(burned), label: tr.ringView.chips.burned },
+              { value: liters(waterMl), label: tr.ringView.chips.water, color: WATER_BLUE },
+              { value: String(workouts.reduce((sum, w) => sum + w.minutes, 0)), label: tr.ringView.chips.minutes },
+            ]}
+          />
+          <KcalWeekCurve todayKcal={eaten.kcal} target={target} />
         </View>
       ) : null}
       {target !== null && <AdjustDayCard eaten={eaten} hasAi={hasAi} />}
+      <TrainingRingCard />
       {target !== null ? null : minor ? (
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{tr.youth.title}</Text>
@@ -166,7 +174,7 @@ export default function HomeScreen() {
       </Text>
       {active ? (
         <PhotoCard
-          photo={sportPhoto(plan?.sport, ageYears, 0)}
+          photo={dayPhotos(plan?.days.find((d) => d.id === active.planDayId) ?? { id: '', name: active.dayName }, plan?.sport, ageYears, values.sex, 0)}
           href="/workout"
           eyebrow={tr.trainingPlan.activeBanner(active.dayName).toUpperCase()}
           title={active.dayName}
@@ -176,7 +184,7 @@ export default function HomeScreen() {
       ) : next ? (
         <PhotoCard
           // Foto efter planens sport og brugerens alder. +1, så Din dag ikke viser samme foto som Træning.
-          photo={sportPhoto(plan?.sport, ageYears, next.index + 1)}
+          photo={dayPhotos(next.day, plan?.sport, ageYears, values.sex, next.index)}
           href={{ pathname: '/workout', params: { day: next.day.id } }}
           eyebrow={t.nextSession}
           title={next.day.name}
@@ -193,6 +201,7 @@ export default function HomeScreen() {
           action={t.seePlans}
         />
       )}
+      <SportStrip sports={sports} ageYears={ageYears} />
 
       <Text style={styles.eyebrowDark} accessibilityRole="header">
         {t.quickLog.toUpperCase()}
@@ -278,12 +287,12 @@ function QuickAction({ href, label, icon }: { href: Href; label: string; icon: I
   );
 }
 
-function PhotoCard(props: { photo: Photo; href: Href; eyebrow: string; title: string; meta: string; action: string }) {
-  const { photo } = props;
+function PhotoCard(props: { photo: Photo | Photo[]; href: Href; eyebrow: string; title: string; meta: string; action: string }) {
+  const photos = Array.isArray(props.photo) ? props.photo : [props.photo];
   return (
     <Link href={props.href} asChild>
       <Pressable accessibilityRole="button" accessibilityLabel={`${props.title}. ${props.meta}`} style={styles.photoCard}>
-        <Image source={photo.source} contentFit="cover" contentPosition={photo.position} style={StyleSheet.absoluteFill} />
+        <LivePhoto photos={photos} />
         <LinearGradient
           colors={['rgba(21,25,28,0.9)', 'rgba(21,25,28,0.55)', 'rgba(21,25,28,0.1)']}
           start={{ x: 0, y: 0.5 }}
@@ -337,7 +346,7 @@ const styles = StyleSheet.create({
   full: { alignSelf: 'stretch' },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.accent },
   streakText: { fontSize: 13, fontWeight: '600', color: '#FFFFFF' },
-  ringCard: { gap: spacing.md, backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, ...shadow },
+  ringCard: { alignItems: 'center', gap: spacing.md, backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, ...shadow },
   ringRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   ringText: { flex: 1, gap: 4 },
   status: { fontSize: 16, fontWeight: '600' },

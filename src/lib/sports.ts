@@ -2,7 +2,10 @@
  * Brugerens sport(er). Coachen bruger dem til at lave planer, der passer til sporten,
  * og Træning viser genveje til at logge dem.
  */
-export const SPORTS = ['strength', 'running', 'cycling', 'swimming', 'boxing', 'football', 'yoga', 'walking', 'crossfit'] as const;
+export const SPORTS = [
+  'strength', 'running', 'cycling', 'swimming', 'boxing', 'football', 'yoga', 'walking', 'crossfit',
+  'padel', 'tennis', 'basketball', 'handball', 'badminton', 'volleyball', 'golf', 'dance', 'hiking',
+] as const;
 export type Sport = (typeof SPORTS)[number];
 
 export const MAX_SPORTS = 3;
@@ -35,6 +38,15 @@ const COACH_HINTS: Record<Sport, string> = {
   yoga: 'Yoga: bevægelighed og balance; suppler gerne med let styrke.',
   walking: 'Gåture: skridt og tempo; styrk ben og balance; godt for alle aldre.',
   crossfit: 'CrossFit: korte, intense WODs med tunge løft, gymnastik og kondition; prioritér teknik og skadesforebyggelse (skuldre, lænd).',
+  padel: 'Padel: hurtige retningsskift, slag over hovedet; styrk skuldre (rotator cuff), underarm/albue, ben og core; forebyg knæ- og ankelskader.',
+  tennis: 'Tennis: fodarbejde, rotation og slag; styrk skuldre (rotator cuff), underarm, hofter og core; forebyg tennisalbue og skulderskader.',
+  basketball: 'Basketball: spring, sprint og retningsskift; styrk ben og ankler, træn bløde landinger; forebyg ankel- og knæskader.',
+  handball: 'Håndbold: sprint, retningsskift og kast; styrk kasteskulderen (rotator cuff), baglår (nordic hamstrings) og core; forebyg knæskader.',
+  badminton: 'Badminton: hurtige udfald, spring og slag over hovedet; styrk ben, skulder og core; forebyg akillessene- og knæskader.',
+  volleyball: 'Volleyball: spring og slag over hovedet; træn sikre landinger, styrk skuldre, knæ (patellasene) og ankler.',
+  golf: 'Golf: rotation og bevægelighed i hofter og øvre ryg; styrk core og baller for at skåne lænden; en runde er også en god gåtur.',
+  dance: 'Dans: balance, bevægelighed og udholdenhed; styrk ben, fødder/ankler og core.',
+  hiking: 'Vandring: lange ture, gerne bakker; styrk ben, læg og balance; byg distancen gradvist op.',
 };
 
 /** Linjer til coachens systembesked. Tom liste, hvis brugeren ikke har valgt nogen sport. */

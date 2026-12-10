@@ -12,6 +12,8 @@ import { Text } from '@/components/ui/Text';
 import { colors, fonts, MIN_TOUCH, pastels, radius, shadow, spacing } from '@/constants/theme';
 import { CompareBars } from '@/components/CompareBars';
 import { MotionFigure } from '@/components/figures/MotionFigure';
+import { LivePhoto } from '@/components/ui/LivePhoto';
+import { dayPhotos } from '@/constants/photos';
 import { useProfile } from '@/context/ProfileContext';
 import { exerciseMotion, templateIdFor } from '@/lib/figures/exercise-motion';
 import { trend, volume } from '@/lib/status/compare';
@@ -249,6 +251,21 @@ export default function WorkoutScreen() {
         ) : undefined
       }
     >
+      {(() => {
+        // Foto øverst, der viser hvad passet handler om (fx bænkpres til Push, tennis til tennis).
+        const p = dayPhotos(
+          plan?.days.find((d) => d.id === active.planDayId) ?? { id: '', name: active.dayName },
+          plan?.sport,
+          profile.ok ? profile.body.ageYears : null,
+          values.sex,
+          0,
+        );
+        return (
+          <View style={styles.hero} importantForAccessibility="no-hide-descendants">
+            <LivePhoto photos={p} />
+          </View>
+        );
+      })()}
       <View style={styles.clockCard} accessible accessibilityLabel={`${t.clock} ${formatClock(now - active.startedAt)}`}>
         <View>
           <Text style={styles.muted}>{t.clock}</Text>
@@ -560,6 +577,7 @@ function Stepper({ label, value, onChange, min, max }: { label: string; value: n
 }
 
 const styles = StyleSheet.create({
+  hero: { height: 160, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.lavender },
   altBox: { gap: 6, backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: 12, padding: 10 },
   fill: { flex: 1 },
   customCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm, ...shadow },

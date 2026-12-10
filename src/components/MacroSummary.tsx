@@ -7,7 +7,8 @@ import { tr } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 import { energyShares, gramsOf, MACROS, NNR_RANGE, type Macro, type MacroGrams } from '@/lib/macros';
 
-export const MACRO_COLORS: Record<Macro, string> = { protein: '#D2557A', carbs: '#E3A21A', fat: '#2E9E83' };
+/** Protein i appens lilla, så ringen og listerne har samme farver. */
+export const MACRO_COLORS: Record<Macro, string> = { protein: colors.accent, carbs: '#E3A21A', fat: '#2E9E83' };
 
 /** Protein, kulhydrat og fedt: gram, andel af energien og en kort forklaring. */
 export function MacroSummary({ totals }: { totals: MacroGrams }) {

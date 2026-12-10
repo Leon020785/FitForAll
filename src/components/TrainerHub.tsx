@@ -1,7 +1,10 @@
 import { Link, type Href } from 'expo-router';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { SectionHero } from '@/components/SectionHero';
 import { SentHistory } from '@/components/SentHistory';
+import { WhyTrainerCard } from '@/components/WhyTrainerCard';
+import { SECTION_PHOTOS } from '@/constants/photos';
 import { Text } from '@/components/ui/Text';
 import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
 import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
@@ -19,7 +22,13 @@ export function TrainerHub() {
 
   return (
     <>
+      <SectionHero
+        photo={settings.isTrainer ? SECTION_PHOTOS.trainer : SECTION_PHOTOS.client}
+        eyebrow={tr.whyTrainer.heroEyebrow}
+        title={settings.isTrainer ? tr.whyTrainer.heroTrainer : tr.whyTrainer.heroClient}
+      />
       <Text style={styles.hint}>{t.hubHint}</Text>
+      <WhyTrainerCard isTrainer={settings.isTrainer} />
 
       <View style={styles.card}>
         <Text style={styles.label}>{t.myName}</Text>
