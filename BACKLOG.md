@@ -4,6 +4,13 @@
 
 Alt nyt skal passe til **alle sportsgrene**, ikke kun fitness/styrke. Hver ny funktion tjekkes mod hele sportslisten (løb, cykling, svømning, padel, tennis, fodbold, basketball, håndbold, badminton, volleyball, golf, dans, vandring, styrke m.fl.).
 
+## Kalender og påmindelser (Leon, 10. dec. aften – VIGTIGT)
+
+- Brugeren skriver selv aftaler i kalenderen, fx "15. dec: cykeltur med Ali". Tryk på dagen → se aftalen. AI'en (coach-chatten) kan også tilføje aftaler – altid med en knap, så brugeren godkender.
+- Påmindelser på iPhone: brugeren vælger selv hvordan (fx dagen før, om morgenen, 1 time før) og for hvad: aftaler, træning, mad, vand, alt andet. Kræver expo-notifications (lokale notifikationer, ingen server) → **ny build (1.1)**, ikke OTA.
+- Trænere: aftaler med klienter (dato og tid) og påmindelser om dem. Træneren kan sende træningstider til klienter (med koder, som planerne i dag – ingen server). Klienten kan også få påmindelse om træning med sin træner.
+- Test-feedback 10. dec. rettet i `test/samlet`: Fortsæt-knap usynlig i mørkt tema, laks-foto ved havregrød (nu generelle madfotos), streg-figurer på GPS (nu fotos, kvinde/mand), Genstart-knap (nu reloadAppAsync), ▶-emoji fjernet. #89 færdige kostplaner er med i testen.
+
 ## Næste: visuel status og animerede øvelser
 
 - Ringe på I dag (kalorier, protein, vand, aktivitet), uge-streak, sidst-vs-i-dag-søjler, makro-donut.
