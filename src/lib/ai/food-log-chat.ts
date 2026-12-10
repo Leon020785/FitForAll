@@ -25,6 +25,8 @@ export function buildFoodLogInstruction(loggedToday: FoodItem[], targetKcal: num
     'Lav det om til en liste med et realistisk skøn for hver ting. Mangler mængden, så antag en almindelig portion og skriv den, fx "1 skive rugbrød (ca. 50 g)". Spørg kun, hvis noget er helt uklart.',
     'Returnér KUN det nye fra brugerens seneste besked – ikke det, der allerede er logget.',
     'Sender brugeren et billede af mad: vurdér hver ret og portionens størrelse ud fra billedet (fx tallerken, bestik og hånd som målestok). Skriv din antagelse i amount, og sig kort, at det er et skøn ud fra billedet, som brugeren kan rette. Er billedet ikke af mad eller for utydeligt, så sig det venligt og returnér foods: null.',
+    'Har brugeren skrevet en beskrivelse sammen med billedet (fx "2 spsk ris, 1 spsk mayo"), så har beskrivelsen forrang: brug brugerens mængder og brug billedet til resten.',
+    'Uden beskrivelse: husk skjult fedt (olie, smør, dressing, mayo, sovs), som ofte ikke kan ses. Påvirker det kalorierne meget, så giv stadig dit bedste skøn, men slut reply med ét kort spørgsmål om det vigtigste (fx "Var der olie eller dressing på salaten?").',
     'Retter brugeren i din seneste liste, så returnér hele den rettede liste igen.',
     describeFoodLog(loggedToday),
     targetKcal !== null

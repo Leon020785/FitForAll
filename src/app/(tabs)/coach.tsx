@@ -566,7 +566,7 @@ export default function CoachScreen() {
   };
 
   const askPhotoSource = () =>
-    Alert.alert(logMode ? t.photoTitle : t.photoTitleAny, t.photoNote, [
+    Alert.alert(logMode ? t.photoTitle : t.photoTitleAny, logMode ? `${t.photoTip}\n\n${t.photoNote}` : t.photoNote, [
       { text: t.takePhoto, onPress: () => choosePhoto('camera') },
       { text: t.choosePhoto, onPress: () => choosePhoto('library') },
       { text: t.cancel, style: 'cancel' },
@@ -1093,6 +1093,29 @@ export default function CoachScreen() {
             </Pressable>
           </View>
         )}
+        {photo && logMode && (
+          // Billedet alene giver ofte et skævt skøn (skjult olie, mayo, portionsstørrelse).
+          // En kort beskrivelse gør det meget mere præcist – knapperne gør det hurtigt at skrive.
+          <View style={styles.photoTip}>
+            <Text style={styles.photoTipText}>{t.photoTip}</Text>
+            <View style={styles.photoChips}>
+              {t.photoChips.map((chip) => (
+                <Pressable
+                  key={chip}
+                  onPress={() => {
+                    setInput((cur) => (cur.trim() === '' ? chip : `${cur.trim().replace(/,$/, '')}, ${chip}`));
+                    inputRef.current?.focus();
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t.photoChipA11y(chip)}
+                  style={styles.photoChip}
+                >
+                  <Text style={styles.photoChipText}>+ {chip}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        )}
         <View style={styles.inputBar}>
           <Pressable
             onPress={askPhotoSource}
@@ -1106,7 +1129,7 @@ export default function CoachScreen() {
             ref={inputRef}
             value={input}
             onChangeText={setInput}
-            placeholder={t.placeholder}
+            placeholder={photo && logMode ? t.photoDescribe : t.placeholder}
             placeholderTextColor={colors.textMuted}
             multiline
             // Enter sender beskeden (i stedet for en ny linje) og lukker tastaturet.
@@ -1485,6 +1508,11 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   previewImage: { width: 56, height: 56, borderRadius: 12 },
+  photoTip: { marginHorizontal: spacing.md, padding: 12, gap: spacing.sm, borderRadius: radius.md, backgroundColor: colors.accentTint },
+  photoTipText: { fontSize: 14, lineHeight: 20, color: colors.text },
+  photoChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  photoChip: { minHeight: 36, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.card, justifyContent: 'center' },
+  photoChipText: { fontSize: 13, fontWeight: '600', color: colors.accentDark },
   previewRemove: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   photoButton: {
     width: MIN_TOUCH + 8,
