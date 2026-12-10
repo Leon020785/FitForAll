@@ -8,6 +8,7 @@ import { colors, fonts, radius, spacing } from '@/constants/theme';
 import { useTraining } from '@/context/TrainingContext';
 import { tr } from '@/i18n';
 import { getValue, setValue } from '@/lib/db';
+import { requestReminderSync } from '@/lib/reminders/scheduler';
 import { todayKey } from '@/lib/food-log/food-log';
 import { DEFAULT_GOAL, parseGoal } from '@/lib/goals';
 import { monthGrid, monthRange } from '@/lib/training/calendar';
@@ -75,7 +76,7 @@ export function ActivityCalendar({ next }: { next: PlanDay | null }) {
   const toggleDay = (d: number) => {
     const nextDays = weekdays.includes(d) ? weekdays.filter((x) => x !== d) : [...weekdays, d].sort();
     setWeekdays(nextDays);
-    setValue(DAYS_KEY, JSON.stringify(nextDays)).catch(() => undefined);
+    setValue(DAYS_KEY, JSON.stringify(nextDays)).then(requestReminderSync).catch(() => undefined);
   };
   const shift = (delta: number) => {
     const d = new Date(year, month + delta, 1);

@@ -105,6 +105,12 @@
           "microphonePermission": "FitForAll uses the microphone when you tap the microphone button in the chat, so you can talk instead of typing. The audio is not stored.",
           "speechRecognitionPermission": "FitForAll turns your speech into text so you can write to your coach without the keyboard. When possible this happens on your phone; otherwise Apple processes it."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
       ]
     ],
     "experiments": {

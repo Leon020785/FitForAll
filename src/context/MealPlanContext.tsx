@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { getValue, setValue } from '@/lib/db';
+import { requestReminderSync } from '@/lib/reminders/scheduler';
 import { todayKey } from '@/lib/food-log/food-log';
 import { tr } from '@/i18n';
 import { storeInLibrary } from '@/lib/share/library';
@@ -48,7 +49,9 @@ export function MealPlanProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!loaded) return;
-    setValue(KEY, plan ? JSON.stringify({ plan, selected, links, day: todayKey() }) : null).catch(() => undefined);
+    setValue(KEY, plan ? JSON.stringify({ plan, selected, links, day: todayKey() }) : null)
+      .then(requestReminderSync)
+      .catch(() => undefined);
   }, [loaded, plan, selected, links]);
 
   const value = useMemo<MealPlanValue>(

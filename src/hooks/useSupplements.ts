@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { getValue, setValue } from '@/lib/db';
+import { requestReminderSync } from '@/lib/reminders/scheduler';
 import { todayKey } from '@/lib/food-log/food-log';
 import {
   findByName,
@@ -46,7 +47,10 @@ export async function loadSupplements(): Promise<State> {
   return state;
 }
 
-const saveList = (list: Supplement[]) => setValue(SUPPLEMENTS_KEY, JSON.stringify(list)).catch(() => {});
+const saveList = async (list: Supplement[]) => {
+  await setValue(SUPPLEMENTS_KEY, JSON.stringify(list)).catch(() => {});
+  requestReminderSync();
+};
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 export async function addSupplement(input: { name: string; amount: string; time: SupplementTime; clock?: string | null; from?: SupplementSource }): Promise<boolean> {

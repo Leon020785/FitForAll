@@ -9,6 +9,7 @@ import { colors } from '@/constants/theme';
  */
 const ICONS = {
   bug: { ios: 'ladybug', android: 'bug_report', web: 'bug_report' },
+  bell: { ios: 'bell', android: 'notifications', web: 'notifications' },
   idea: { ios: 'lightbulb', android: 'lightbulb', web: 'lightbulb' },
   trainer: { ios: 'figure.strengthtraining.traditional', android: 'fitness_center', web: 'fitness_center' },
   mail: { ios: 'envelope', android: 'mail', web: 'mail' },

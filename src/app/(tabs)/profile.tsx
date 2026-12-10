@@ -226,6 +226,19 @@ export default function ProfileTab() {
         </Pressable>
       </Link>
 
+      <Link href="/reminders" asChild>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr.reminders.title} style={styles.privacyCard}>
+          <View style={styles.iconBox}>
+            <Icon name="bell" />
+          </View>
+          <View style={styles.flex}>
+            <Text style={styles.aiTitle}>{tr.reminders.profileRow}</Text>
+            <Text style={styles.muted}>{tr.reminders.profileHint}</Text>
+          </View>
+          <Text style={styles.chevron}>›</Text>
+        </Pressable>
+      </Link>
+
       <Link href={{ pathname: '/coach', params: { view: 'trainer' } }} asChild>
         <Pressable accessibilityRole="button" accessibilityLabel={tr.coachTabs.moved} style={StyleSheet.flatten([styles.privacyCard, styles.coachingCard])}>
           <View style={styles.flex}>
