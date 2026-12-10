@@ -20,6 +20,7 @@ export const EXERCISE_PHOTOS: Record<string, { m?: ExerciseMedia; f?: ExerciseMe
     m: {
       pair: [require('../../../assets/images/exercise/deadlift-a.webp'), require('../../../assets/images/exercise/deadlift-b.webp')],
     },
+    f: { anim: require('../../../assets/images/exercise/deadlift-f.webp') },
   },
   // 2 Squat
   squat: {
@@ -29,11 +30,22 @@ export const EXERCISE_PHOTOS: Record<string, { m?: ExerciseMedia; f?: ExerciseMe
   // 3 Front squat
   frontSquat: {
     m: { anim: require('../../../assets/images/exercise/frontSquat-m.webp') },
+    f: { anim: require('../../../assets/images/exercise/frontSquat-f.webp') },
   },
   // 4 Goblet squat
   gobletSquat: {
     m: { anim: require('../../../assets/images/exercise/gobletSquat-m.webp') },
     f: { anim: require('../../../assets/images/exercise/gobletSquat-f.webp') },
+  },
+  // 5 Bænkpres
+  bench: {
+    m: { anim: require('../../../assets/images/exercise/bench-m.webp') },
+    f: { anim: require('../../../assets/images/exercise/bench-f.webp') },
+  },
+  // 26 Udfald
+  lunges: {
+    m: { anim: require('../../../assets/images/exercise/lunges-m.webp') },
+    f: { anim: require('../../../assets/images/exercise/lunges-f.webp') },
   },
 };
 
