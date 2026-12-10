@@ -1,4 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
+
+import { CompareBars } from '@/components/CompareBars';
+import { paceOf, previousTrip, trend } from '@/lib/status/compare';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 
@@ -112,6 +115,59 @@ export default function ActivityScreen() {
         <Stat label={t.climb} value={`${formatNumber(s.climbM)} m`} />
       </View>
 
+      {(() => {
+        // Sammenlign med sidste tur af samme slags (løb, cykel, gang, vandring).
+        const current = id ? activities.find((a) => a.id === id) : undefined;
+        const prev = id ? previousTrip(activities, id) : null;
+        if (!current || !prev) return null;
+        const nowPace = paceOf(current);
+        const prevPace = paceOf(prev);
+        const fmtSpeed = (a: number) =>
+          `${new Intl.NumberFormat(getNumberLocale(), { maximumFractionDigits: 1 }).format(speedKmh(a > 0 ? 1000 : 0, a))} ${t.kmh}`;
+        return (
+          <View style={styles.compareWrap}>
+            <Text style={styles.cardTitle} accessibilityRole="header">
+              {tr.compare.title}
+            </Text>
+            <CompareBars
+              rows={[
+                {
+                  label: tr.compare.distance,
+                  now: current.distanceM,
+                  before: prev.distanceM,
+                  nowText: `${km(current.distanceM)} ${t.km}`,
+                  beforeText: `${km(prev.distanceM)} ${t.km}`,
+                  trend: trend(current.distanceM, prev.distanceM),
+                },
+                ...(nowPace > 0 && prevPace > 0
+                  ? [
+                      ride
+                        ? {
+                            label: tr.compare.speed,
+                            // Fart: højere er bedre, så søjlen viser km/t.
+                            now: 3600 / nowPace,
+                            before: 3600 / prevPace,
+                            nowText: fmtSpeed(nowPace),
+                            beforeText: fmtSpeed(prevPace),
+                            trend: trend(nowPace, prevPace, false),
+                          }
+                        : {
+                            label: tr.compare.pace,
+                            // Tempo: hurtigere = længere søjle, så "mere" altid ser bedre ud.
+                            now: 1 / nowPace,
+                            before: 1 / prevPace,
+                            nowText: `${formatPace(nowPace)} ${t.perKm}`,
+                            beforeText: `${formatPace(prevPace)} ${t.perKm}`,
+                            trend: trend(nowPace, prevPace, false),
+                          },
+                    ]
+                  : []),
+              ]}
+            />
+          </View>
+        );
+      })()}
+
       {s.splits.length > 0 && (
         <View style={styles.card}>
           <Text style={styles.cardTitle} accessibilityRole="header">
@@ -158,6 +214,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
+  compareWrap: { gap: spacing.sm },
   celebrate: { backgroundColor: colors.peach, borderRadius: radius.md, padding: spacing.md, gap: 4, borderWidth: 2, borderColor: colors.gold },
   celebrateTitle: { fontSize: 22, fontWeight: '700', color: colors.text },
   celebrateLine: { fontSize: 16, fontWeight: '700', color: colors.text },

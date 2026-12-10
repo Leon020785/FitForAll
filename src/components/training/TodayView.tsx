@@ -11,6 +11,13 @@ import { Text } from '@/components/ui/Text';
 import { colors, fonts, MIN_TOUCH, pastels, radius, shadow, spacing } from '@/constants/theme';
 import { useDetailLevel } from '@/context/DetailLevelContext';
 import { useProfile } from '@/context/ProfileContext';
+import { CompareBars } from '@/components/CompareBars';
+import { MotionFigure } from '@/components/figures/MotionFigure';
+import { exerciseMotion } from '@/lib/figures/exercise-motion';
+import { trend } from '@/lib/status/compare';
+import { addDays } from '@/lib/training/calendar';
+import { todayKey } from '@/lib/food-log/food-log';
+import type { WorkoutEntry } from '@/lib/training/training';
 import { useTraining } from '@/context/TrainingContext';
 import { tr } from '@/i18n';
 import { formatNumber } from '@/lib/format';
@@ -30,7 +37,15 @@ const INTENSITIES = Object.keys(INTENSITY_MET) as Intensity[];
 
 /** "I dag": dagens aktiviteter og forbrænding. Logges via coachen, "Tilføj selv" eller et pas fra planen. */
 export function TodayView({ header }: { header: ReactNode }) {
-  const { entries, addWorkouts, removeWorkout, plan, active, loadRecentStrength, revision } = useTraining();
+  const { entries, addWorkouts, removeWorkout, plan, active, loadRecentStrength, loadRange, revision } = useTraining();
+  // Sidste gang med samme navn (fx "Padel") – til "Sidst / I dag" for alle sportsgrene.
+  const [previous, setPrevious] = useState<Map<string, WorkoutEntry>>(new Map());
+  useEffect(() => {
+    const today = todayKey();
+    loadRange(addDays(today, -90), addDays(today, -1))
+      .then((list) => setPrevious(new Map(list.map((w) => [w.name.trim().toLowerCase(), w]))))
+      .catch(() => undefined);
+  }, [loadRange, revision]);
   const [next, setNext] = useState<PlanDay | null>(null);
   useEffect(() => {
     if (!plan) {
@@ -206,6 +221,7 @@ export function TodayView({ header }: { header: ReactNode }) {
         entries.map((e, index) => (
           <View key={e.id} style={[styles.entry, { backgroundColor: pastels[index % pastels.length] }]}>
             <View style={styles.entryTop}>
+              <MotionFigure motion={exerciseMotion({ name: e.name }, null, sports.find((x) => x !== 'strength') ?? null)} size={48} />
               <View style={styles.flex}>
                 <Text style={styles.entryName}>{e.name}</Text>
                 <Text style={styles.small}>
@@ -223,6 +239,26 @@ export function TodayView({ header }: { header: ReactNode }) {
                 <Icon name="close" size={18} color={colors.textMuted} />
               </Pressable>
             </View>
+            {e.source !== 'gps' &&
+              (() => {
+                const prev = previous.get(e.name.trim().toLowerCase());
+                if (!prev) return null;
+                return (
+                  <CompareBars
+                    compact
+                    rows={[
+                      {
+                        label: tr.compare.time,
+                        now: e.minutes,
+                        before: prev.minutes,
+                        nowText: t.minutes(e.minutes),
+                        beforeText: t.minutes(prev.minutes),
+                        trend: trend(e.minutes, prev.minutes),
+                      },
+                    ]}
+                  />
+                );
+              })()}
             {e.source === 'gps' && (
               <Link href={{ pathname: '/activity', params: { id: e.id } }} asChild>
                 <Pressable accessibilityRole="link" style={styles.tripLink}>
