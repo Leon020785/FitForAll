@@ -45,6 +45,7 @@ export const EXERCISE_PHOTOS: Record<string, { m?: ExerciseMedia; f?: ExerciseMe
   // 6 Skråbænkpres med håndvægte
   inclineDbPress: {
     m: { anim: require('../../../assets/images/exercise/inclineDbPress-m.webp') },
+    f: { anim: require('../../../assets/images/exercise/inclineDbPress-f.webp') },
   },
   // Ekstra: dødløft med kettlebell (ikke på listen – bruges, når en plan har den)
   kbDeadlift: {
