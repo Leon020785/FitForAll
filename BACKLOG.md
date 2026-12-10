@@ -12,6 +12,10 @@ Alt nyt skal passe til **alle sportsgrene**, ikke kun fitness/styrke. Hver ny fu
 - **Sprog:** dansk, svensk, engelsk, arabisk og tysk. Leon (10. dec.): godt nok for nu – appen følger telefonens sprog. Tyrkisk, thai, norsk, finsk, polsk, spansk og fransk er sat på pause (rullelisten og systemet er klar, ét sprog = én oversat strings-fil + navne i ready-names.ts). Ved 1.1-build: tilføj de nye sprog i `supportedLocales` (expo-localization i app.json), så iPhone viser dem under appens sprogvalg. App Store-siden oversættes for sig.
 - Senere: ægte skift af farvetema uden genstart (theme context, ~97 filer).
 
+## Træning efter mål (Leon, 10. dec. aften)
+- **Bygget i `test/samlet` (OTA):** "Mit mål i dag" i træningspasset: Følger planen / Styrke (4–6) / Muskler (8–12) / Udholdenhed (15–20). Forslaget regnes om fra sidste gang (anslået max, Epley), og "Brug" fylder sættene ud. Sidste gang pr. sæt vises som før.
+- Ikke testet på telefon endnu.
+
 ## Levende logo (Leon, 10. dec. aften)
 - **Bygget i `test/samlet` (OTA):** robot-logoet med flydende farver (som Expos logo) øverst på Din dag, når AI'en tænker, og som kort intro ved start. Stiller sig stille ved "Reducer bevægelse". App-ikonet på hjemskærmen kan ikke animeres (Apple).
 - Ikke testet på telefon endnu.
