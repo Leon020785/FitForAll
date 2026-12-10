@@ -16,6 +16,10 @@ import { DiscoverCard } from '@/components/DiscoverCard';
 import { StepsCard } from '@/components/StepsCard';
 import { SleepCard } from '@/components/SleepCard';
 import { MacroSummary } from '@/components/MacroSummary';
+import { KcalWeekCurve } from '@/components/KcalWeekCurve';
+import { TrainingRingCard } from '@/components/TrainingRingCard';
+import { MacroRing } from '@/components/ui/MacroRing';
+import { StatChips } from '@/components/ui/StatChips';
 import { VitaminsCard } from '@/components/VitaminsCard';
 import { SportStrip } from '@/components/SportStrip';
 import { WaterCard } from '@/components/WaterCard';
@@ -25,7 +29,6 @@ import { formatLiters } from '@/lib/water';
 import { sleepRangeHours } from '@/lib/sleep';
 import { waterGoalMl } from '@/lib/water';
 import { useStepBurn } from '@/hooks/useSteps';
-import { CalorieRing } from '@/components/ui/CalorieRing';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { LivePhoto } from '@/components/ui/LivePhoto';
@@ -93,7 +96,7 @@ export default function HomeScreen() {
   const base = profile.ok ? energyTarget(profile.body, activity) : null;
   const target = base === null ? null : roundKcal(base + burned);
   const left = target === null ? 0 : target - eaten.kcal;
-  const animatedLeft = useCountUp(Math.abs(left));
+  const animatedEaten = useCountUp(eaten.kcal);
   const waterGoal = waterGoalMl(profile.ok ? profile.body : null);
   const liters = (ml: number) => formatLiters(ml, getNumberLocale());
   const ratio = target ? eaten.kcal / target : 0;
@@ -117,26 +120,29 @@ export default function HomeScreen() {
       />
       {target !== null ? (
         <View style={styles.ringCard}>
-          <View style={styles.ringRow}>
-            <CalorieRing
-              size={150}
-              progress={ratio}
-              value={formatNumber(animatedLeft)}
-              caption={left >= 0 ? t.left : t.overBy}
-              accessibilityLabel={`${tr.foodLog.a11yOf(eaten.kcal, target)}. ${tr.water.ringLegend(liters(waterMl), liters(waterGoal))}`}
-              inner={{ progress: waterMl / waterGoal, color: WATER_BLUE, track: '#E3EFFA' }}
-            />
-            <View style={styles.ringText}>
-              <Text style={styles.status}>{status}</Text>
-              <RingStat color={colors.ringStart} label={t.eaten} value={formatNumber(eaten.kcal)} extra={t.of(formatNumber(target))} />
-              <RingStat color={colors.burn} label={t.burned} value={formatNumber(burned)} extra="kcal" />
-              <RingStat color={WATER_BLUE} label={tr.water.short} value={liters(waterMl)} extra={t.of(`${liters(waterGoal)} l`)} />
-            </View>
-          </View>
-          <MacroSummary totals={eaten} />
+          <MacroRing
+            eaten={eaten}
+            target={target}
+            label={tr.ringView.today}
+            value={formatNumber(animatedEaten)}
+            caption={left >= 0 ? tr.ringView.of(formatNumber(target)) : tr.ringView.over(formatNumber(-left))}
+            warn={left < 0}
+            accessibilityLabel={tr.ringView.a11y(eaten.kcal, target)}
+          />
+          <Text style={styles.status}>{status}</Text>
+          <StatChips
+            items={[
+              { value: String(streak), label: tr.ringView.chips.streak, color: '#B4542A' },
+              { value: formatNumber(burned), label: tr.ringView.chips.burned },
+              { value: liters(waterMl), label: tr.ringView.chips.water, color: WATER_BLUE },
+              { value: String(workouts.reduce((sum, w) => sum + w.minutes, 0)), label: tr.ringView.chips.minutes },
+            ]}
+          />
+          <KcalWeekCurve todayKcal={eaten.kcal} target={target} />
         </View>
       ) : null}
       {target !== null && <AdjustDayCard eaten={eaten} hasAi={hasAi} />}
+      <TrainingRingCard />
       {target !== null ? null : minor ? (
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{tr.youth.title}</Text>
@@ -338,7 +344,7 @@ const styles = StyleSheet.create({
   full: { alignSelf: 'stretch' },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: colors.accent },
   streakText: { fontSize: 13, fontWeight: '600', color: '#FFFFFF' },
-  ringCard: { gap: spacing.md, backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, ...shadow },
+  ringCard: { alignItems: 'center', gap: spacing.md, backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, ...shadow },
   ringRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   ringText: { flex: 1, gap: 4 },
   status: { fontSize: 16, fontWeight: '600' },

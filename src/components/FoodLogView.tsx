@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { isMinor } from '@/lib/age';
 import { useStepBurn } from '@/hooks/useSteps';
-import { CalorieRing } from '@/components/ui/CalorieRing';
+import { MacroRing } from '@/components/ui/MacroRing';
 import { Pill } from '@/components/ui/Pill';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -111,11 +111,14 @@ export function FoodLogView({ header }: { header: ReactNode }) {
         accessibilityLabel={target ? t.a11yOf(total.kcal, target) : `${total.kcal} kcal`}
       >
         <View style={styles.ringRow}>
-          <CalorieRing
-            size={120}
-            progress={target ? total.kcal / target : 0}
-            value={target ? `${Math.round((total.kcal / target) * 100)}%` : formatNumber(total.kcal)}
-            caption={target ? `${formatNumber(total.kcal)} kcal` : 'kcal'}
+          <MacroRing
+            size={150}
+            eaten={total}
+            target={target}
+            value={formatNumber(total.kcal)}
+            caption={target ? tr.ringView.of(formatNumber(target)) : tr.ringView.noTarget}
+            warn={!!target && total.kcal > target}
+            legend={level !== 'simple'}
             accessibilityLabel={target ? t.a11yOf(total.kcal, target) : `${total.kcal} kcal`}
           />
           <View style={styles.ringText}>
@@ -132,11 +135,6 @@ export function FoodLogView({ header }: { header: ReactNode }) {
         </View>
         {target !== null && burned > 0 && baseTarget !== null && (
           <Text style={styles.small}>{t.targetBreakdown(formatNumber(baseTarget), formatNumber(roundKcal(burned)))}</Text>
-        )}
-        {level !== 'simple' && (
-          <Text style={styles.small}>
-            {level === 'detailed' ? t.macros(total.proteinG, total.carbsG, total.fatG) : t.protein(total.proteinG)}
-          </Text>
         )}
         {minor && <Text style={styles.small}>{tr.youth.noTarget}</Text>}
         {target === null && !minor && (
