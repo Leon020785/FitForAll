@@ -47,6 +47,10 @@ export const EXERCISE_PHOTOS: Record<string, { m?: ExerciseMedia; f?: ExerciseMe
     m: { anim: require('../../../assets/images/exercise/inclineDbPress-m.webp') },
     f: { anim: require('../../../assets/images/exercise/inclineDbPress-f.webp') },
   },
+  // 7 Skulderpres med vægtstang
+  shoulderPress: {
+    m: { anim: require('../../../assets/images/exercise/shoulderPress-m.webp') },
+  },
   // Ekstra: dødløft med kettlebell (ikke på listen – bruges, når en plan har den)
   kbDeadlift: {
     f: { anim: require('../../../assets/images/exercise/kbDeadlift-f.webp') },
