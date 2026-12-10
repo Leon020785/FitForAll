@@ -1145,6 +1145,14 @@ export const en: Strings = {
     needProfile: 'Fill in your profile first so we can calculate your calorie target.',
     note: 'Kcal and macros are calculated from common nutrition values and are approximate.',
   },
+  aiProgress: {
+    send: 'Sending to your AI …',
+    read: { chat: 'Reading your message and your numbers …', plan: 'Looking at your profile, goal and diet …', training: 'Looking at your level, goal and time …', recipe: 'Finding easy recipes for the meal …', photo: 'Looking at the photo …', guide: 'Looking up the exercise …', review: 'Going through the reports …' },
+    think: 'Thinking …',
+    write: { chat: 'Writing the answer …', plan: 'Putting the meals together …', training: 'Putting the training days together …', recipe: 'Writing the recipes …', photo: 'Working it out …', guide: 'Writing the guide …', review: 'Writing the review …' },
+    slow: 'It is taking a little longer today – your AI is still working. Just stay here.',
+    seconds: (s: number) => `${s} s`,
+  },
   feedback: {
     title: 'Help and feedback',
     profileRow: 'Help and feedback',

@@ -1,6 +1,7 @@
 import { Link, router, useLocalSearchParams } from 'expo-router';
+import { AiProgress } from '@/components/AiProgress';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
 import { MotionFigure } from '@/components/figures/MotionFigure';
 import { useProfile } from '@/context/ProfileContext';
@@ -98,10 +99,7 @@ export default function ExerciseScreen() {
           {t.howTo}
         </Text>
         {state.status === 'loading' && (
-          <View style={styles.loading} accessibilityLiveRegion="polite">
-            <ActivityIndicator color={colors.accent} />
-            <Text style={styles.muted}>{t.loadingGuide}</Text>
-          </View>
+          <AiProgress task="guide" />
         )}
         {state.status === 'ready' && state.guide.steps.map((step, i) => <Step key={i} n={i + 1} text={step} />)}
         {state.status === 'no-ai' && (

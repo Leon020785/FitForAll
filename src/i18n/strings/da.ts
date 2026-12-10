@@ -1151,6 +1151,14 @@ export const da = {
     needProfile: 'Udfyld din profil først, så kan vi regne dit kalorietal ud.',
     note: 'Kcal og makroer er beregnet ud fra almindelige næringsværdier og er vejledende.',
   },
+  aiProgress: {
+    send: 'Sender til din AI …',
+    read: { chat: 'Læser din besked og dine tal …', plan: 'Ser på din profil, dit mål og din kostform …', training: 'Ser på dit niveau, dit mål og din tid …', recipe: 'Finder nemme opskrifter til måltidet …', photo: 'Ser på billedet …', guide: 'Slår øvelsen op …', review: 'Gennemgår rapporterne …' },
+    think: 'Tænker …',
+    write: { chat: 'Skriver svaret …', plan: 'Sætter måltiderne sammen …', training: 'Sætter træningsdagene sammen …', recipe: 'Skriver opskrifterne …', photo: 'Regner det ud …', guide: 'Skriver vejledningen …', review: 'Skriver vurderingen …' },
+    slow: 'Det tager lidt længere i dag – din AI arbejder stadig. Bliv bare her.',
+    seconds: (s: number) => `${s} sek.`,
+  },
   feedback: {
     title: 'Hjælp og feedback',
     profileRow: 'Hjælp og feedback',

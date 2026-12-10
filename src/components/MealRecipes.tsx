@@ -1,6 +1,7 @@
 import { Link } from 'expo-router';
+import { AiProgress } from '@/components/AiProgress';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, StyleSheet, TextInput, View } from 'react-native';
+import { Linking, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
@@ -133,10 +134,7 @@ export function MealRecipes({ option, slot, time }: { option: MealOption; slot: 
       {advice?.recipes.map((r, k) => <RecipeCard key={`${k}-${r.title}`} recipe={r} />)}
 
       {loading && (
-        <View style={styles.row} accessibilityLiveRegion="polite">
-          <ActivityIndicator color={colors.accent} />
-          <Text style={styles.small}>{(advice?.recipes.length ?? 0) + draft.length > 0 ? t.loadingMore : t.loading}</Text>
-        </View>
+        <AiProgress task="recipe" label={(advice?.recipes.length ?? 0) + draft.length > 0 ? t.loadingMore : undefined} />
       )}
       {error && (
         <View style={styles.errorBox}>

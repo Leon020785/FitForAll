@@ -19,7 +19,7 @@ import { LinkText } from '@/components/LinkText';
 import { AiAvatar } from '@/components/AiAvatar';
 import { isMinor } from '@/lib/age';
 import { useStepBurn } from '@/hooks/useSteps';
-import { ThinkingDots } from '@/components/ThinkingDots';
+import { AiProgress } from '@/components/AiProgress';
 import { mealSlotsSoFar, trainingDaysSoFar, visibleStreamText } from '@/lib/ai/stream-preview';
 import { Button } from '@/components/ui/Button';
 import { Pill } from '@/components/ui/Pill';
@@ -1069,7 +1069,11 @@ export default function CoachScreen() {
                   <Text style={styles.bubbleText}>{streamText}</Text>
                 </View>
               ) : sending ? (
-                <ThinkingDots label={streamProgress || t.thinking} />
+                <AiProgress
+                  bubble
+                  task={planMode || adjustMode || trainerMealMode ? 'plan' : trainingPlanMode || clientPlanMode ? 'training' : photo ? 'photo' : 'chat'}
+                  label={streamProgress || undefined}
+                />
               ) : null}
               {error && (
                 <Text style={styles.error} accessibilityLiveRegion="polite">

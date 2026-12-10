@@ -1145,6 +1145,14 @@ export const de: Strings = {
     needProfile: 'Fülle zuerst dein Profil aus, damit wir dein Kalorienziel berechnen können.',
     note: 'Kcal und Makros sind aus üblichen Nährwerten berechnet und ungefähr.',
   },
+  aiProgress: {
+    send: 'Wird an deine KI gesendet …',
+    read: { chat: 'Liest deine Nachricht und deine Zahlen …', plan: 'Sieht sich dein Profil, dein Ziel und deine Ernährung an …', training: 'Sieht sich dein Niveau, dein Ziel und deine Zeit an …', recipe: 'Sucht einfache Rezepte für die Mahlzeit …', photo: 'Sieht sich das Foto an …', guide: 'Schlägt die Übung nach …', review: 'Geht die Berichte durch …' },
+    think: 'Denkt nach …',
+    write: { chat: 'Schreibt die Antwort …', plan: 'Stellt die Mahlzeiten zusammen …', training: 'Stellt die Trainingstage zusammen …', recipe: 'Schreibt die Rezepte …', photo: 'Rechnet es aus …', guide: 'Schreibt die Anleitung …', review: 'Schreibt die Einschätzung …' },
+    slow: 'Heute dauert es etwas länger – deine KI arbeitet noch. Bleib einfach hier.',
+    seconds: (s: number) => `${s} Sek.`,
+  },
   feedback: {
     title: 'Hilfe und Feedback',
     profileRow: 'Hilfe und Feedback',

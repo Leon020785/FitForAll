@@ -1145,6 +1145,14 @@ export const sv: Strings = {
     needProfile: 'Fyll i din profil först, så kan vi räkna ut ditt kaloribehov.',
     note: 'Kcal och makron är beräknade utifrån vanliga näringsvärden och är ungefärliga.',
   },
+  aiProgress: {
+    send: 'Skickar till din AI …',
+    read: { chat: 'Läser ditt meddelande och dina siffror …', plan: 'Tittar på din profil, ditt mål och din kost …', training: 'Tittar på din nivå, ditt mål och din tid …', recipe: 'Hittar enkla recept till måltiden …', photo: 'Tittar på bilden …', guide: 'Slår upp övningen …', review: 'Går igenom rapporterna …' },
+    think: 'Tänker …',
+    write: { chat: 'Skriver svaret …', plan: 'Sätter ihop måltiderna …', training: 'Sätter ihop träningsdagarna …', recipe: 'Skriver recepten …', photo: 'Räknar ut det …', guide: 'Skriver instruktionen …', review: 'Skriver bedömningen …' },
+    slow: 'Det tar lite längre i dag – din AI arbetar fortfarande. Stanna gärna här.',
+    seconds: (s: number) => `${s} sek.`,
+  },
   feedback: {
     title: 'Hjälp och feedback',
     profileRow: 'Hjälp och feedback',
