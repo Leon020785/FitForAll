@@ -134,9 +134,9 @@ export function dayPhoto(
  * modsiger retten – fx laks ved havregrød. Skiftes på tur efter måltid.
  */
 export const FOOD_PHOTOS: Photo[] = [
-  { source: require('../../assets/images/food/mad-blandet.jpg'), position: { top: '45%', left: '50%' } },
-  { source: require('../../assets/images/food/mad-bowls.jpg'), position: center },
   { source: require('../../assets/images/food/mad-groent.jpg'), position: center },
+  { source: require('../../assets/images/food/mad-bowls.jpg'), position: center },
+  { source: require('../../assets/images/food/mad-blandet.jpg'), position: { top: '45%', left: '50%' } },
 ];
 
 export function foodPhoto(index: number): Photo {

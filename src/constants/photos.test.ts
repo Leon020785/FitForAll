@@ -2,7 +2,7 @@ jest.mock('expo-image', () => ({}));
 
 import { SPORTS } from '@/lib/sports';
 
-import { foodPhoto, sportPhoto, sportsPhotos, trainingPhoto } from './photos';
+import { FOOD_PHOTOS, foodPhoto, gpsPhotos, sportPhoto, sportsPhotos, trainingPhoto } from './photos';
 
 const TRAINING_PHOTOS_SET = new Set([0, 1, 2].map((i) => trainingPhoto(i)));
 
@@ -30,7 +30,14 @@ describe('photos', () => {
     expect(sportsPhotos([], 30)).toHaveLength(1);
   });
   it('mad-fotos skifter på tur og tåler negative tal', () => {
-    expect(foodPhoto(4)).toBe(foodPhoto(0));
-    expect(foodPhoto(-1)).toBe(foodPhoto(3));
+    const n = FOOD_PHOTOS.length;
+    expect(foodPhoto(n)).toBe(foodPhoto(0));
+    expect(foodPhoto(-1)).toBe(foodPhoto(n - 1));
+  });
+  it('GPS-fotos følger køn, og uden køn vises både kvinde og mand', () => {
+    expect(gpsPhotos('run', 'female')).toHaveLength(1);
+    expect(gpsPhotos('ride', 'male')).toHaveLength(1);
+    expect(gpsPhotos('walk', null)).toHaveLength(2);
+    expect(gpsPhotos('run', 'female')[0]).not.toBe(gpsPhotos('run', 'male')[0]);
   });
 });
