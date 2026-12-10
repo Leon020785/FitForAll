@@ -26,6 +26,14 @@ export const EXERCISE_PHOTOS: Record<string, { m?: ExerciseMedia; f?: ExerciseMe
     m: { anim: require('../../../assets/images/exercise/squat-m.webp') },
     f: { anim: require('../../../assets/images/exercise/squat-f.webp') },
   },
+  // 3 Front squat
+  frontSquat: {
+    m: { anim: require('../../../assets/images/exercise/frontSquat-m.webp') },
+  },
+  // 4 Goblet squat
+  gobletSquat: {
+    f: { anim: require('../../../assets/images/exercise/gobletSquat-f.webp') },
+  },
 };
 
 /** Billedparret til en øvelse: kvinde til kvinder, mand til mænd – ellers det, der findes. */
