@@ -13,7 +13,7 @@ import { colors, fonts, MIN_TOUCH, pastels, radius, shadow, spacing } from '@/co
 import { CompareBars } from '@/components/CompareBars';
 import { MotionFigure } from '@/components/figures/MotionFigure';
 import { useProfile } from '@/context/ProfileContext';
-import { exerciseMotion } from '@/lib/figures/exercise-motion';
+import { exerciseMotion, templateIdFor } from '@/lib/figures/exercise-motion';
 import { trend, volume } from '@/lib/status/compare';
 import { formatNumber } from '@/lib/format';
 import { useTraining } from '@/context/TrainingContext';
@@ -274,6 +274,7 @@ export default function WorkoutScreen() {
           <View style={styles.exerciseHead}>
             <MotionFigure
               motion={exerciseMotion(e, libraryFor(ei), mainSport)}
+              exercise={templateIdFor(e.name)}
               size={72}
               label={tr.figures.a11y(e.name)}
             />

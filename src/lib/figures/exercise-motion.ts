@@ -11,19 +11,24 @@ import type { LibraryExercise } from '@/lib/exercises/library';
 import { motionFor } from './motion-for';
 import type { MotionId } from './poses';
 
-let toEnglish: Map<string, string> | null = null;
+let toId: Map<string, string> | null = null;
 
-function englishName(name: string): string | undefined {
-  if (!toEnglish) {
-    toEnglish = new Map();
-    const english = en.templateText.exercises as Record<string, string>;
+/** Skabelonøvelsens id ud fra navnet på et af de fire sprog (fx "Dødløft" → "deadlift"). */
+export function templateIdFor(name: string): string | undefined {
+  if (!toId) {
+    toId = new Map();
     for (const lang of [da, sv, en, ar]) {
       for (const [id, text] of Object.entries(lang.templateText.exercises as Record<string, string>)) {
-        if (english[id]) toEnglish.set(text.trim().toLowerCase(), english[id]);
+        toId.set(text.trim().toLowerCase(), id);
       }
     }
   }
-  return toEnglish.get(name.trim().toLowerCase());
+  return toId.get(name.trim().toLowerCase());
+}
+
+function englishName(name: string): string | undefined {
+  const id = templateIdFor(name);
+  return id ? (en.templateText.exercises as Record<string, string>)[id] : undefined;
 }
 
 export function exerciseMotion(

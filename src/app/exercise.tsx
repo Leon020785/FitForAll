@@ -4,7 +4,7 @@ import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
 
 import { MotionFigure } from '@/components/figures/MotionFigure';
 import { useProfile } from '@/context/ProfileContext';
-import { exerciseMotion } from '@/lib/figures/exercise-motion';
+import { exerciseMotion, templateIdFor } from '@/lib/figures/exercise-motion';
 import { ExerciseImages } from '@/components/training/ExerciseImages';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
@@ -68,7 +68,7 @@ export default function ExerciseScreen() {
   return (
     <Screen back backFallback="/training" withTabBar={false} title={name}>
       <View style={styles.figure}>
-        <MotionFigure motion={exerciseMotion(planExercise, library, mainSport)} size={220} background={colors.lavender} label={tr.figures.a11y(name)} />
+        <MotionFigure motion={exerciseMotion(planExercise, library, mainSport)} exercise={templateIdFor(name)} size={220} background={colors.lavender} label={tr.figures.a11y(name)} />
         <Text style={styles.figureNote}>{tr.figures.note}</Text>
       </View>
       {library ? (

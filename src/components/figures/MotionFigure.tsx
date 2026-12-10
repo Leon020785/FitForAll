@@ -5,7 +5,9 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { colors } from '@/constants/theme';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { EXERCISE_PHOTOS } from './exercise-photos';
+import { useProfile } from '@/context/ProfileContext';
+
+import { photosFor } from './exercise-photos';
 import {
   between,
   equipmentPath,
@@ -97,8 +99,16 @@ function StickFigure({
 }
 
 /** Viser billeder (start ↔ slut med glidende overgang), når de findes – ellers streg-figuren. */
-export function MotionFigure(props: { motion: MotionId; size?: number; background?: string; label?: string }) {
-  const photos = EXERCISE_PHOTOS[props.motion];
+export function MotionFigure(props: {
+  motion: MotionId;
+  /** Skabelonøvelsens id (fx "frontSquat"), så den får sit eget billede frem for bevægelsens. */
+  exercise?: string | null;
+  size?: number;
+  background?: string;
+  label?: string;
+}) {
+  const { values } = useProfile();
+  const photos = photosFor([props.exercise, props.motion], values.sex);
   if (!photos) return <StickFigure {...props} />;
   return <PhotoLoop photos={photos} {...props} />;
 }
