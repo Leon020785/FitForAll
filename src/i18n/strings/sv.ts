@@ -393,6 +393,12 @@ export const sv: Strings = {
     otherSessions: 'Andra pass',
   },
   workout: {
+    sugWeight: (kg: string, reps: number) => `Idag: prova ${kg} kg × ${reps}. Du klarade alla repetitioner förra gången – dags för mer vikt!`,
+    sugReps: (kg: string, reps: number) => `Idag: ${kg} kg – sikta på ${reps} repetitioner. En mer än förra gången är framsteg!`,
+    sugRepeat: (kg: string, reps: number) => `Idag: ${kg} kg igen – sikta på ${reps} repetitioner i varje set. Då är du redo för mer nästa gång.`,
+    sugBodyweight: (reps: number) => `Idag: sikta på ${reps} repetitioner – en mer än förra gången!`,
+    setLast: (kg: string, reps: number) => (kg === '0' ? `Förra gången: ${reps} rep.` : `Förra gången: ${kg} kg × ${reps}`),
+    result: { better: 'Bättre än förra gången – starkt!', same: 'Samma som förra gången – bra jobbat.', lower: 'Lite under förra gången – helt ok, dagsformen varierar.' },
     clock: 'Tid',
     sets: (done: number, total: number) => `${done} av ${total} set`,
     last: (text: string) => `Senast: ${text}`,
@@ -890,6 +896,24 @@ export const sv: Strings = {
     button: 'Hämta sömn från Apple Hälsa',
     got: (hm: string) => `Hämtat: ${hm} sömn i natt.`,
     manage: 'Du kan alltid ändra åtkomsten i appen Hälsa → din profil → Appar → FitForAll.',
+  },
+  warmup: {
+    title: 'Uppvärmning – 5–10 minuter',
+    subtitle: 'Bättre träning och färre skador',
+    show: 'Visa',
+    hide: 'Dölj',
+    step1: 'Lätt kondition i cirka 5 minuter (cykel, rask promenad, roddmaskin eller lätt jogg) så att du blir varm och lite andfådd.',
+    step2: 'Rör de leder du ska använda idag: armcirklar, bensvingar, höftcirklar och några lugna knäböj eller armhävningar. Rörelse – inte långa stretchar.',
+    step3: (exercise: string, half: number | null, most: number | null) =>
+      half && most
+        ? `1–2 lätta uppvärmningsset i ${exercise}: t.ex. ${String(half).replace('.', ',')} kg × 8–10 och sedan ${String(most).replace('.', ',')} kg × 3–5. Då är kroppen redo för de riktiga seten.`
+        : `1–2 lätta uppvärmningsset i ${exercise} med en lätt vikt. Då är kroppen redo för de riktiga seten.`,
+    step3Generic: '1–2 lätta uppvärmningsset i dagens första övning med en lätt vikt.',
+    whyTitle: 'Varför?',
+    why: 'Varma muskler och leder fungerar bättre: i en stor genomgång av 32 studier gav uppvärmning bättre prestation i 79 % av mätningarna. Strukturerad uppvärmning före idrott har i studier gett omkring 25–30 % färre skador. Spara de långa, stilla stretcharna till efter träningen.',
+    source: 'Källor: Fradkin m.fl. 2010 (J Strength Cond Res), FIFA 11+ metaanalyser 2017',
+    start: 'Starta 5 min uppvärmning',
+    done: 'Bra uppvärmd – nu kör vi!',
   },
   feedback: {
     title: 'Hjälp och feedback',

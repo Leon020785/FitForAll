@@ -393,6 +393,12 @@ export const en: Strings = {
     otherSessions: 'Other sessions',
   },
   workout: {
+    sugWeight: (kg: string, reps: number) => `Today: try ${kg} kg × ${reps}. You hit every rep last time – time for more weight!`,
+    sugReps: (kg: string, reps: number) => `Today: ${kg} kg – aim for ${reps} reps. One more than last time is progress!`,
+    sugRepeat: (kg: string, reps: number) => `Today: ${kg} kg again – aim for ${reps} reps in every set. Then you are ready for more next time.`,
+    sugBodyweight: (reps: number) => `Today: aim for ${reps} reps – one more than last time!`,
+    setLast: (kg: string, reps: number) => (kg === '0' ? `Last time: ${reps} reps` : `Last time: ${kg} kg × ${reps}`),
+    result: { better: 'Better than last time – strong!', same: 'Same as last time – well held.', lower: 'A bit below last time – totally fine, form varies day to day.' },
     clock: 'Time',
     sets: (done: number, total: number) => `${done} of ${total} sets`,
     last: (text: string) => `Last time: ${text}`,
@@ -890,6 +896,24 @@ export const en: Strings = {
     button: 'Get sleep from Apple Health',
     got: (hm: string) => `Got it: ${hm} of sleep last night.`,
     manage: 'You can always change access in the Health app → your profile → Apps → FitForAll.',
+  },
+  warmup: {
+    title: 'Warm-up – 5–10 minutes',
+    subtitle: 'Better training and fewer injuries',
+    show: 'Show',
+    hide: 'Hide',
+    step1: 'Easy cardio for about 5 minutes (bike, brisk walk, rowing machine or an easy jog) until you are warm and a little out of breath.',
+    step2: 'Move the joints you will use today: arm circles, leg swings, hip circles and a few easy squats or push-ups. Movement – not long holds.',
+    step3: (exercise: string, half: number | null, most: number | null) =>
+      half && most
+        ? `1–2 light warm-up sets of ${exercise}: for example ${half} kg × 8–10, then ${most} kg × 3–5. Then your body is ready for the real sets.`
+        : `1–2 light warm-up sets of ${exercise} with a light weight. Then your body is ready for the real sets.`,
+    step3Generic: '1–2 light warm-up sets of your first exercise with a light weight.',
+    whyTitle: 'Why?',
+    why: 'Warm muscles and joints work better: in a large review of 32 studies, warming up improved performance in 79% of the measures. Structured warm-ups before sport have led to around 25–30% fewer injuries in trials. Save long, still stretches for after training.',
+    source: 'Sources: Fradkin et al. 2010 (J Strength Cond Res), FIFA 11+ meta-analyses 2017',
+    start: 'Start 5 min warm-up',
+    done: 'Nicely warmed up – let’s go!',
   },
   feedback: {
     title: 'Help and feedback',

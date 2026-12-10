@@ -30,12 +30,14 @@ describe('igangværende træning', () => {
   const push = planFromTemplate('ppl', da.templateText)!.days[0];
   const last = lastSetsByExercise([entry('2026-12-01', 50, 75), entry('2026-12-03', 55, 80)]);
 
-  it('foreslår kg fra sidste gang og viser "sidst"', () => {
+  it('foreslår mere vægt, når alle sæt ramte toppen af intervallet sidst, og viser "sidst"', () => {
     const active = startActive(push, last, 0);
     const bench = active.exercises[0];
     expect(bench.last).toBe('2×8 · 80 kg');
     expect(bench.sets).toHaveLength(4);
-    expect(bench.sets[0]).toEqual({ reps: '6', kg: '80', done: false });
+    // Sidst 2×8 med 80 kg i et 6–8-interval → ca. 5 % op (85 kg) og ned i bunden af intervallet.
+    expect(bench.sets[0]).toEqual({ reps: '6', kg: '85', done: false });
+    expect(bench.lastSets).toHaveLength(2);
     expect(active.exercises[1].last).toBeUndefined();
   });
 
@@ -46,7 +48,7 @@ describe('igangværende træning', () => {
     expect(doneSets(active)).toEqual({ done: 2, total: active.exercises.reduce((s, e) => s + e.sets.length, 0) });
     const workout = finishActive(active, 47 * 60000)!;
     expect(workout.minutes).toBe(47);
-    expect(workout.exercises).toEqual([{ name: 'Bænkpres', sets: [{ reps: 6, kg: 80 }, { reps: 6, kg: 82.5 }] }]);
+    expect(workout.exercises).toEqual([{ name: 'Bænkpres', sets: [{ reps: 6, kg: 85 }, { reps: 6, kg: 82.5 }] }]);
   });
 
   it('ingen afkrydsede sæt giver null', () => {
