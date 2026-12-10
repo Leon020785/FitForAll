@@ -1,5 +1,6 @@
 import { WarmupCard } from '@/components/training/WarmupCard';
-import { compareSet, suggestToday } from '@/lib/training/progression';
+import { compareSet, GOAL_RANGE, goalFromPlan, LIFT_GOALS, suggestForGoal, type LiftGoal } from '@/lib/training/progression';
+import { getValue, setValue } from '@/lib/db';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -44,6 +45,7 @@ import { alternativesFor } from '@/lib/exercises/alternatives';
 import { Icon } from '@/components/ui/Icon';
 
 const t = tr.workout;
+const GOAL_KEY = 'lift_goal_v1';
 
 /** Kg og gentagelser fra et sæt i tekstfelterne (komma eller punktum). */
 const toSet = (s: { reps: string; kg: string }) => ({ reps: Number(s.reps) || 0, kg: Number(s.kg.replace(',', '.')) || 0 });
@@ -76,6 +78,20 @@ export default function WorkoutScreen() {
   const [customError, setCustomError] = useState(false);
   // Når passet afbrydes, må det ikke startes igen, mens skærmen lukker.
   const stopped = useRef(false);
+  // Dagens mål (styrke, muskler, udholdenhed) – huskes til næste gang. 'auto' = følg planen.
+  const [goalChoice, setGoalChoice] = useState<LiftGoal | 'auto'>('auto');
+  useEffect(() => {
+    getValue(GOAL_KEY)
+      .then((v) => {
+        if (v === 'auto' || LIFT_GOALS.includes(v as LiftGoal)) setGoalChoice(v as LiftGoal | 'auto');
+      })
+      .catch(() => undefined);
+  }, []);
+  const chooseGoal = (g: LiftGoal | 'auto') => {
+    setGoalChoice(g);
+    setValue(GOAL_KEY, g).catch(() => undefined);
+  };
+  const liftGoal: LiftGoal | null = goalChoice === 'auto' ? goalFromPlan(plan?.goal) : goalChoice;
 
   // Start et nyt pas, hvis der ikke allerede er et i gang.
   useEffect(() => {
@@ -114,6 +130,19 @@ export default function WorkoutScreen() {
         ...a,
         exercises: a.exercises.map((e, ei) =>
           ei !== exerciseIndex ? e : { ...e, sets: e.sets.map((s, si) => (si === setIndex ? { ...s, ...change } : s)) },
+        ),
+      }),
+    );
+
+  /** "Brug forslaget": dagens kg og gentagelser i alle sæt, der ikke er færdige endnu. */
+  const applySuggestion = (exerciseIndex: number, kg: number | null, reps: number) =>
+    updateActive(
+      (a): ActiveWorkout => ({
+        ...a,
+        exercises: a.exercises.map((e, ei) =>
+          ei !== exerciseIndex
+            ? e
+            : { ...e, sets: e.sets.map((s) => (s.done ? s : { ...s, reps: String(reps), ...(kg !== null ? { kg: fmtKg(kg) } : {}) })) },
         ),
       }),
     );
@@ -286,6 +315,29 @@ export default function WorkoutScreen() {
         />
       )}
 
+      {active.exercises.some((x) => !x.timed) && (
+        <View style={styles.goalCard}>
+          <Text style={styles.goalTitle}>{t.goalTitle}</Text>
+          <View style={styles.goalChips}>
+            {(['auto', ...LIFT_GOALS] as const).map((g) => {
+              const on = goalChoice === g;
+              return (
+                <Pressable
+                  key={g}
+                  onPress={() => chooseGoal(g)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: on }}
+                  style={[styles.goalChip, on && styles.goalChipOn]}
+                >
+                  <Text style={[styles.goalChipText, on && styles.goalChipTextOn]}>{g === 'auto' ? t.goalAuto : t.goals[g]}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {liftGoal && <Text style={styles.muted}>{t.goalWhy[liftGoal]}</Text>}
+        </View>
+      )}
+
       {active.exercises.map((e, ei) => (
         <View key={`${e.name}-${ei}`} style={[styles.exercise, { backgroundColor: pastels[ei % pastels.length] }]}>
           <View style={styles.exerciseHead}>
@@ -323,30 +375,43 @@ export default function WorkoutScreen() {
               </View>
             </View>
           </View>
-          {(e.targetReps !== '' || e.last) && (
+          {(() => {
+            const target = liftGoal && !e.timed ? `${GOAL_RANGE[liftGoal].min}–${GOAL_RANGE[liftGoal].max}` : e.targetReps;
+            return (target !== '' || e.last) && (
             <Text style={styles.muted}>
-              {e.targetReps !== '' ? t.target(e.targetReps) : ''}
-              {e.targetReps !== '' && e.last ? ' · ' : ''}
+              {target !== '' ? t.target(target) : ''}
+              {target !== '' && e.last ? ' · ' : ''}
               {e.last ? t.last(e.last) : ''}
             </Text>
-          )}
+            );
+          })()}
           {e.note && <Text style={styles.note}>{e.note}</Text>}
           {!e.timed &&
             (() => {
-              const sug = suggestToday(e.lastSets, e.targetReps);
+              const sug = suggestForGoal(e.lastSets, e.targetReps, liftGoal);
               if (!sug) return null;
               const text =
-                sug.kind === 'addWeight'
+                sug.kind === 'switch' && liftGoal
+                  ? t.sugSwitch(fmtKg(sug.kg), sug.reps, t.goals[liftGoal])
+                  : sug.kind === 'addWeight'
                   ? t.sugWeight(fmtKg(sug.kg), sug.reps)
                   : sug.kind === 'addReps'
                     ? t.sugReps(fmtKg(sug.kg), sug.reps)
-                    : sug.kind === 'repeat'
+                    : sug.kind === 'repeat' || sug.kind === 'switch'
                       ? t.sugRepeat(fmtKg(sug.kg), sug.reps)
                       : t.sugBodyweight(sug.reps);
               return (
                 <View style={styles.sugBox}>
                   <Icon name="trophy" size={16} />
                   <Text style={styles.sugText}>{text}</Text>
+                  <Pressable
+                    onPress={() => applySuggestion(ei, 'kg' in sug ? sug.kg : null, sug.reps)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t.useSuggestionLabel(e.name)}
+                    style={styles.sugUse}
+                  >
+                    <Text style={styles.sugUseText}>{t.useSuggestion}</Text>
+                  </Pressable>
                 </View>
               );
             })()}
@@ -637,7 +702,16 @@ const styles = StyleSheet.create({
   setWrap: { gap: 2 },
   setLast: { fontSize: 12, color: colors.textMuted, marginLeft: 28 },
   setBetter: { color: colors.accentDark, fontWeight: '700' },
-  sugBox: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: colors.card, borderRadius: radius.sm, padding: 10 },
+  goalCard: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
+  goalTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
+  goalChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  goalChip: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.border },
+  goalChipOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+  goalChipText: { fontSize: 14, fontWeight: '600', color: colors.text },
+  goalChipTextOn: { color: '#FFFFFF' },
+  sugBox: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colors.card, borderRadius: radius.sm, padding: 10 },
+  sugUse: { minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.accent },
+  sugUseText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
   sugText: { flex: 1, fontSize: 14, lineHeight: 20, fontWeight: '600' },
   setLabel: { width: 20, fontSize: 15, fontWeight: '700', textAlign: 'center' },
   input: {

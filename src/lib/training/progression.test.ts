@@ -1,4 +1,4 @@
-import { compareSet, nextWeight, parseRepRange, suggestToday } from './progression';
+import { compareSet, nextWeight, parseRepRange, suggestToday, estimate1RM, goalFromPlan, suggestForGoal, weightForReps } from './progression';
 
 const sets = (...xs: [number, number][]) => xs.map(([kg, reps]) => ({ kg, reps }));
 
@@ -48,5 +48,34 @@ describe('compareSet', () => {
     expect(compareSet({ kg: 20, reps: 10 }, { kg: 20, reps: 10 })).toBe('same');
     expect(compareSet({ kg: 20, reps: 8 }, { kg: 20, reps: 10 })).toBe('lower');
     expect(compareSet({ kg: 20, reps: 8 }, undefined)).toBeNull();
+  });
+});
+
+describe('forslag efter mål', () => {
+  const sets = (kg: number, ...reps: number[]) => reps.map((r) => ({ kg, reps: r }));
+  it('uden mål: som før', () => {
+    expect(suggestForGoal(sets(60, 10, 10, 10), '8-10', null)).toEqual(suggestToday(sets(60, 10, 10, 10), '8-10'));
+  });
+  it('styrke efter 12 gentagelser: tungere og færre', () => {
+    const s = suggestForGoal(sets(60, 12, 12, 12), '', 'strength');
+    expect(s).toEqual({ kind: 'switch', kg: 70, reps: 6 });
+  });
+  it('udholdenhed efter 6 gentagelser: lettere og flere', () => {
+    const s = suggestForGoal(sets(80, 6, 6, 6), '', 'endurance');
+    expect(s?.kind).toBe('switch');
+    expect(s && 'kg' in s ? s.kg : 0).toBeLessThan(80);
+    expect(s?.reps).toBe(15);
+  });
+  it('muskler inden for 8–12: dobbelt progression', () => {
+    expect(suggestForGoal(sets(50, 12, 12, 12), '', 'muscle')).toEqual({ kind: 'addWeight', kg: 52.5, reps: 8 });
+    expect(suggestForGoal(sets(50, 9, 9, 8), '', 'muscle')).toEqual({ kind: 'addReps', kg: 50, reps: 9 });
+  });
+  it('kropsvægt: flere gentagelser', () => {
+    expect(suggestForGoal(sets(0, 10), '', 'strength')).toEqual({ kind: 'addRepsBodyweight', reps: 11 });
+  });
+  it('planens mål', () => {
+    expect(goalFromPlan('strength')).toBe('strength');
+    expect(goalFromPlan('health')).toBeNull();
+    expect(weightForReps(estimate1RM(100, 5), 5)).toBe(100);
   });
 });
