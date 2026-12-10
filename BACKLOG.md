@@ -14,6 +14,9 @@ Alt nyt skal passe til **alle sportsgrene**, ikke kun fitness/styrke. Hver ny fu
 
 ## Kalender og påmindelser (Leon, 10. dec. aften – VIGTIGT)
 
+- **Bygget 10. dec. i `test/samlet` (OTA):** egne aftaler i kalenderen (tilføj/se/slet, prik på dagen), coachen kan foreslå aftaler med knap ([[event:dato|tid|titel]], kender dagens dato), træneren kan sende træningstider med koden. Aftaler sendes ikke til AI'en (står ikke i samtykket).
+- **Til 1.1-build:** "Tilføj til iPhone-kalender"-knap via expo-calendar `createEventInCalendarAsync` (iPhones egen dialog, kræver ingen kalender-tilladelse ifølge Expo-docs SDK 58). Læse hele iPhone-kalenderen: fravalgt (privatliv).
+
 - Brugeren skriver selv aftaler i kalenderen, fx "15. dec: cykeltur med Ali". Tryk på dagen → se aftalen. AI'en (coach-chatten) kan også tilføje aftaler – altid med en knap, så brugeren godkender.
 - Påmindelser på iPhone: brugeren vælger selv hvordan (fx dagen før, om morgenen, 1 time før) og for hvad: aftaler, træning, mad, vand, alt andet. Kræver expo-notifications (lokale notifikationer, ingen server) → **ny build (1.1)**, ikke OTA.
 - Trænere: aftaler med klienter (dato og tid) og påmindelser om dem. Træneren kan sende træningstider til klienter (med koder, som planerne i dag – ingen server). Klienten kan også få påmindelse om træning med sin træner.
