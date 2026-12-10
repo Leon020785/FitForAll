@@ -1,113 +1,129 @@
-import { useEffect, useRef } from 'react';
+import { Image } from 'expo-image';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 
+import { colors } from '@/constants/theme';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { waterMood, type WaterMood } from '@/lib/water';
 
-interface Look {
-  body: string;
-  shine: string;
-  cheeks: string | null;
-  mouth: string;
-}
+const ROBOT = require('../../assets/images/splash-icon.png');
 
-/** Fra udtørret (bleg, revnet, hængende) til frisk og glad. */
-const LOOKS: Record<WaterMood, Look> = {
-  dry: { body: '#D8CDB8', shine: '#EEE6D8', cheeks: null, mouth: 'M30 47 Q36 42 42 47' },
-  low: { body: '#9CC6EA', shine: '#CFE4F6', cheeks: null, mouth: 'M30 46 L42 46' },
-  good: { body: '#4F9EDB', shine: '#A9D2F2', cheeks: '#F3A6B5', mouth: 'M30 45 Q36 50 42 45' },
-  full: { body: '#2F80C9', shine: '#8EC3EE', cheeks: '#F3A6B5', mouth: 'M28 44 Q36 54 44 44 Z' },
+/** Robottens holdning: hældning (grader), hvor meget den hænger (andel af størrelsen) og hvor tydelig den er. */
+const POSE: Record<WaterMood, { tilt: number; droop: number; opacity: number }> = {
+  dry: { tilt: -16, droop: 0.1, opacity: 0.6 },
+  low: { tilt: -7, droop: 0.05, opacity: 0.85 },
+  good: { tilt: 0, droop: 0, opacity: 1 },
+  full: { tilt: 0, droop: -0.02, opacity: 1 },
 };
 
 /**
- * Vand-figuren: en dråbe, der er tør og træt, når man har drukket for lidt,
- * og frisk og glad, når man når målet. Hopper lidt, når man drikker.
- * Er "Reducer bevægelse" slået til, står den stille.
+ * Vand-figuren: appens robot i et glas. Mangler man vand, er glasset tomt, og robotten hænger
+ * mat og træt. For hvert glas stiger vandet med en lille bølge, robotten hopper og retter sig op.
+ * Ved målet hopper den glad. Er "Reducer bevægelse" slået til, står alt stille.
  */
-export function WaterBuddy({ progress, size = 72 }: { progress: number; size?: number }) {
+export function WaterBuddy({ progress, size = 96 }: { progress: number; size?: number }) {
   const mood = waterMood(progress);
-  const look = LOOKS[mood];
+  const pose = POSE[mood];
   const reduced = useReducedMotion();
-  const bounce = useRef(new Animated.Value(0)).current;
-  const prev = useRef(progress);
+  const level = Math.max(0, Math.min(1, progress));
 
+  const [fill] = useState(() => new Animated.Value(level));
+  const [pose$] = useState(() => ({ tilt: new Animated.Value(pose.tilt), droop: new Animated.Value(pose.droop), opacity: new Animated.Value(pose.opacity) }));
+  const [jump] = useState(() => new Animated.Value(0));
+  const [loop] = useState(() => new Animated.Value(0));
+  const [wave] = useState(() => new Animated.Value(0));
+  const prev = useRef(level);
+
+  // Vandet stiger (eller falder) blødt, og robotten skifter holdning.
   useEffect(() => {
-    const drank = progress > prev.current;
-    prev.current = progress;
-    if (!drank || reduced) return;
-    bounce.setValue(0);
-    Animated.sequence([
-      Animated.timing(bounce, { toValue: 1, duration: 160, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-      Animated.spring(bounce, { toValue: 0, friction: 4, useNativeDriver: true }),
+    const duration = reduced ? 0 : 700;
+    Animated.parallel([
+      Animated.timing(fill, { toValue: level, duration, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      Animated.timing(pose$.tilt, { toValue: pose.tilt, duration, useNativeDriver: true }),
+      Animated.timing(pose$.droop, { toValue: pose.droop, duration, useNativeDriver: true }),
+      Animated.timing(pose$.opacity, { toValue: pose.opacity, duration, useNativeDriver: true }),
     ]).start();
-  }, [progress, reduced, bounce]);
+    const drank = level > prev.current;
+    prev.current = level;
+    if (!drank || reduced) return;
+    // Et lille hop for hvert glas.
+    jump.setValue(0);
+    Animated.sequence([
+      Animated.timing(jump, { toValue: 1, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      Animated.spring(jump, { toValue: 0, friction: 4, useNativeDriver: true }),
+    ]).start();
+  }, [level, pose, reduced, fill, pose$, jump]);
 
-  const translateY = bounce.interpolate({ inputRange: [0, 1], outputRange: [0, -10] });
-  const scaleY = bounce.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] });
-  // Den tørre dråbe hænger lidt sammen (fladere og bredere).
-  const squash = mood === 'dry' ? { transform: [{ scaleY: 0.9 }, { scaleX: 1.06 }] } : null;
+  // Hele tiden: tør = langsom træt vuggen, glad = let vippen. Bølgen på vandet glider frem og tilbage.
+  useEffect(() => {
+    if (reduced) return;
+    const slow = mood === 'dry' || mood === 'low';
+    const sway = Animated.loop(
+      Animated.sequence([
+        Animated.timing(loop, { toValue: 1, duration: slow ? 1800 : 700, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(loop, { toValue: 0, duration: slow ? 1800 : 700, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ]),
+    );
+    const waves = Animated.loop(Animated.timing(wave, { toValue: 1, duration: 2400, easing: Easing.linear, useNativeDriver: true }));
+    sway.start();
+    waves.start();
+    return () => {
+      sway.stop();
+      waves.stop();
+    };
+  }, [mood, reduced, loop, wave]);
+
+  const happy = mood === 'good' || mood === 'full';
+  const bobAmount = mood === 'full' ? size * 0.06 : happy ? size * 0.025 : 0;
+  const swayDeg = happy ? 3 : 4;
 
   return (
-    <View style={{ width: size, height: size }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateY }, { scaleY }] }]}>
-        <View style={[StyleSheet.absoluteFill, squash]}>
-          <Svg width={size} height={size} viewBox="0 0 72 72">
-            {/* Skygge */}
-            <Ellipse cx={36} cy={68} rx={mood === 'dry' ? 16 : 13} ry={3} fill="#000000" opacity={0.08} />
-            {/* Dråben */}
-            <Path d="M36 4 C36 4 12 30 12 45 A24 24 0 0 0 60 45 C60 30 36 4 36 4 Z" fill={look.body} />
-            <Path d="M24 36 Q22 44 25 50" stroke={look.shine} strokeWidth={4} strokeLinecap="round" fill="none" />
-            {mood === 'dry' && (
-              <G stroke="#B3A68C" strokeWidth={1.6} strokeLinecap="round" fill="none">
-                <Path d="M44 26 L47 31 L44 34" />
-                <Path d="M18 52 L22 54 L21 58" />
-                <Path d="M50 52 L53 50" />
-              </G>
-            )}
-            {/* Øjne */}
-            {mood === 'dry' ? (
-              <G stroke="#3B3328" strokeWidth={2.4} strokeLinecap="round">
-                <Path d="M25 38 L32 38" />
-                <Path d="M40 38 L47 38" />
-              </G>
-            ) : mood === 'low' ? (
-              <G fill="#15324D">
-                <Ellipse cx={29} cy={38} rx={3} ry={2.2} />
-                <Ellipse cx={43} cy={38} rx={3} ry={2.2} />
-              </G>
-            ) : (
-              <G>
-                <Circle cx={29} cy={37} r={3.6} fill="#0F2A44" />
-                <Circle cx={43} cy={37} r={3.6} fill="#0F2A44" />
-                <Circle cx={30.2} cy={35.8} r={1.2} fill="#FFFFFF" />
-                <Circle cx={44.2} cy={35.8} r={1.2} fill="#FFFFFF" />
-              </G>
-            )}
-            {look.cheeks && (
-              <G fill={look.cheeks} opacity={0.8}>
-                <Ellipse cx={22} cy={44} rx={3.4} ry={2.2} />
-                <Ellipse cx={50} cy={44} rx={3.4} ry={2.2} />
-              </G>
-            )}
-            {/* Mund (den tørre har tungen ude) */}
-            <Path
-              d={look.mouth}
-              stroke={mood === 'dry' ? '#3B3328' : '#0F2A44'}
-              strokeWidth={2.4}
-              strokeLinecap="round"
-              fill={mood === 'full' ? '#0F2A44' : 'none'}
-            />
-            {mood === 'dry' && <Path d="M35 46 Q36 52 39 51 Q40 48 38 46 Z" fill="#E58A9A" />}
-            {mood === 'full' && (
-              <G fill="#F0C36B">
-                <Path d="M62 10 L63.5 14 L67.5 15.5 L63.5 17 L62 21 L60.5 17 L56.5 15.5 L60.5 14 Z" />
-                <Path d="M10 18 L11 20.5 L13.5 21.5 L11 22.5 L10 25 L9 22.5 L6.5 21.5 L9 20.5 Z" />
-              </G>
-            )}
-          </Svg>
-        </View>
+    <View style={[styles.glass, { width: size, height: size, borderRadius: size * 0.26 }]} importantForAccessibility="no-hide-descendants">
+      {/* Vandet: en fuld flade, der skubbes op nedefra. */}
+      <Animated.View
+        style={[
+          styles.water,
+          { height: size, transform: [{ translateY: fill.interpolate({ inputRange: [0, 1], outputRange: [size, size * 0.08] }) }] },
+        ]}
+      >
+        {[0, 1].map((i) => (
+          <Animated.View
+            key={i}
+            style={[
+              styles.wave,
+              i === 1 && styles.waveBack,
+              {
+                width: size * 2,
+                height: size * 0.22,
+                borderRadius: size * 0.11,
+                top: -size * 0.08 - i * size * 0.03,
+                left: -size * (0.5 + i * 0.3),
+                transform: [{ translateX: wave.interpolate({ inputRange: [0, 0.5, 1], outputRange: i ? [size * 0.25, 0, size * 0.25] : [0, size * 0.25, 0] }) }],
+              },
+            ]}
+          />
+        ))}
+      </Animated.View>
+
+      <Animated.View
+        style={{
+          opacity: pose$.opacity,
+          transform: [
+            { translateY: Animated.add(Animated.multiply(pose$.droop, size), Animated.add(Animated.multiply(jump, -size * 0.18), Animated.multiply(loop, -bobAmount))) },
+            { rotate: Animated.add(pose$.tilt, Animated.multiply(loop, happy ? swayDeg : -swayDeg)).interpolate({ inputRange: [-90, 90], outputRange: ['-90deg', '90deg'] }) },
+            { scale: jump.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) },
+          ],
+        }}
+      >
+        <Image source={ROBOT} style={{ width: size * 0.86, height: size * 0.86 }} contentFit="contain" />
       </Animated.View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  glass: { overflow: 'hidden', backgroundColor: colors.waterTrack, alignItems: 'center', justifyContent: 'center' },
+  water: { position: 'absolute', left: 0, right: 0, top: 0, backgroundColor: colors.water },
+  wave: { position: 'absolute', backgroundColor: colors.water },
+  waveBack: { opacity: 0.45 },
+});
