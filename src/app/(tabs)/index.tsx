@@ -31,6 +31,7 @@ import { sleepRangeHours } from '@/lib/sleep';
 import { waterGoalMl } from '@/lib/water';
 import { useStepBurn } from '@/hooks/useSteps';
 import { Screen } from '@/components/ui/Screen';
+import { LiveLogo } from '@/components/LiveLogo';
 import { Text } from '@/components/ui/Text';
 import { LivePhoto } from '@/components/ui/LivePhoto';
 import { dayPhotos, sportPhoto, type Photo } from '@/constants/photos';
@@ -107,6 +108,7 @@ export default function HomeScreen() {
     <Screen
       subtitle={identity.name.trim() ? tr.identity.greetName(t.greeting(timeOfDay()), identity.name.trim()) : t.greeting(timeOfDay())}
       title={t.title}
+      leading={<LiveLogo size={52} />}
       right={streak > 0 ? <StreakChip days={streak} /> : undefined}
     >
       <MotivationCard streak={streak} trainedToday={workouts.length > 0} />
