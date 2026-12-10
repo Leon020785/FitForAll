@@ -9,6 +9,8 @@ Alt nyt skal passe til **alle sportsgrene**, ikke kun fitness/styrke. Hver ny fu
 - Ringe på I dag (kalorier, protein, vand, aktivitet), uge-streak, sidst-vs-i-dag-søjler, makro-donut.
 - Egne animerede streg-figurer (react-native-svg + reanimated) for alle øvelser og sportsaktiviteter, ved navnet i træningen og større i guiden. Ingen licensrisiko.
 - Ret sætrækken: "kg" vises to gange, og "×" står forkert.
+- **Bygget 10. dec. (draft PR'er, merges efter godkendelse):** #97 progression + opvarmning, #98 visuel status (animerede figurer for alle øvelser/sportsgrene, Din uge, Sidst/I dag-søjler, sætrække rettet), #99 madfoto-beskrivelse (tip + hurtigknapper, bedre AI-prompt).
+- Senere: figurerne er første udkast – finpudses efter Leons feedback. Sidst/I dag for boldspil sammenligner kun tid; puls/intensitet kan komme med ur-data.
 
 Ting, vi har besluttet at lave senere. Nyt kommer øverst i hver gruppe. Streg ud, når det er lavet.
 
