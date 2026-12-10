@@ -2,7 +2,9 @@ import { Link, router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Pressable, Share, StyleSheet, TextInput, View } from 'react-native';
 
+import { EventEditor, formatEventDate, shiftDate } from '@/components/EventEditor';
 import { SupplementEditor } from '@/components/SupplementEditor';
+import { Icon } from '@/components/ui/Icon';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -18,6 +20,7 @@ import { encodeShareCode } from '@/lib/share/code';
 import { loadLibrary, removeFromLibrary, saveLibrary, storeInLibrary, type PlanLibrary } from '@/lib/share/library';
 import { recordSent } from '@/lib/share/history';
 import { buildPlanPayload } from '@/lib/share/plan-payload';
+import type { EventInput } from '@/lib/events';
 import type { SupplementInput } from '@/lib/supplements';
 import type { TrainingPlan } from '@/lib/training/plan';
 
@@ -41,6 +44,8 @@ export default function SharePlanScreen() {
   const [mealChoice, setMealChoice] = useState<Choice>(params.meal ?? (params.training ? 'none' : ownMeal ? 'current' : 'none'));
   const [note, setNote] = useState('');
   const [supplements, setSupplements] = useState<SupplementInput[]>([]);
+  const [events, setEvents] = useState<EventInput[]>([]);
+  const [addingEvent, setAddingEvent] = useState(false);
 
   // Biblioteket genindlæses, når man kommer tilbage fra AI'en med en ny plan.
   useFocusEffect(
@@ -69,8 +74,10 @@ export default function SharePlanScreen() {
     // Det, der deles, huskes under "Mine planer", så det kan genbruges.
     if (training) await storeInLibrary('training', training, training.name, today, clientName ?? undefined).catch(() => undefined);
     if (meal) await storeInLibrary('meal', meal, `${t.includeMeal} ${meal.targetKcal} kcal`, today, clientName ?? undefined).catch(() => undefined);
-    const payload = buildPlanPayload(settings?.myName || '', note, training, meal, supplements);
-    const name = [training?.name, meal && t.includeMeal, supplements.length > 0 && tr.supplements.shareName].filter(Boolean).join(' + ');
+    const payload = buildPlanPayload(settings?.myName || '', note, training, meal, supplements, events);
+    const name = [training?.name, meal && t.includeMeal, supplements.length > 0 && tr.supplements.shareName, events.length > 0 && tr.events.shareName]
+      .filter(Boolean)
+      .join(' + ');
     const res = await Share.share({ message: t.planMessage(settings?.myName || t.unknownSender, name) + encodeShareCode('plan', payload) });
     if (res.action !== Share.dismissedAction)
       await recordSent({
@@ -79,6 +86,7 @@ export default function SharePlanScreen() {
           training?.name,
           meal && `${t.includeMeal} ${meal.targetKcal} kcal`,
           supplements.length > 0 && `${supplements.length} ${tr.supplements.shareName}`,
+          events.length > 0 && `${events.length} ${tr.events.shareName}`,
         ].filter((x): x is string => !!x),
         ...(clientName ? { to: clientName } : {}),
       });
@@ -168,6 +176,38 @@ export default function SharePlanScreen() {
       <Text style={styles.small}>{tr.supplements.trainerHint}</Text>
       <SupplementEditor value={supplements} onChange={setSupplements} />
 
+      <Text style={styles.section} accessibilityRole="header">
+        {tr.events.trainerSection}
+      </Text>
+      <Text style={styles.small}>{tr.events.trainerHint}</Text>
+      {events.map((e, i) => (
+        <View key={`${e.date}-${e.time}-${i}`} style={styles.eventRow}>
+          <Text style={styles.eventText}>
+            {formatEventDate(e.date)} · {e.time ?? tr.events.allDay} · {e.title}
+          </Text>
+          <Pressable
+            onPress={() => setEvents(events.filter((_, j) => j !== i))}
+            accessibilityRole="button"
+            accessibilityLabel={tr.events.remove(e.title)}
+            style={styles.eventRemove}
+          >
+            <Icon name="close" size={16} color={colors.textMuted} />
+          </Pressable>
+        </View>
+      ))}
+      {addingEvent ? (
+        <EventEditor
+          date={shiftDate(todayKey(), 1)}
+          onCancel={() => setAddingEvent(false)}
+          onSave={(e) => {
+            setEvents([...events, e].slice(0, 30));
+            setAddingEvent(false);
+          }}
+        />
+      ) : (
+        <Button label={tr.events.add} variant="outline" onPress={() => setAddingEvent(true)} />
+      )}
+
       {/* Besked og deling */}
       <TextInput
         value={note}
@@ -188,7 +228,7 @@ export default function SharePlanScreen() {
           <Text style={styles.chevron}>›</Text>
         </Pressable>
       )}
-      <Button label={t.shareButton} onPress={share} disabled={!training && !meal && supplements.length === 0} />
+      <Button label={t.shareButton} onPress={share} disabled={!training && !meal && supplements.length === 0 && events.length === 0} />
       <Text style={styles.small}>{t.privacy}</Text>
     </Screen>
   );
@@ -229,6 +269,9 @@ function Option({
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
   section: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: spacing.sm },
+  eventRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.card, borderRadius: radius.sm, paddingLeft: 14 },
+  eventText: { flex: 1, fontSize: 15, color: colors.text },
+  eventRemove: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   option: {
     flexDirection: 'row',
     alignItems: 'center',

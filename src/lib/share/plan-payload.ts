@@ -5,6 +5,7 @@
 import type { DietPreferences } from '../diet';
 import { parseMealPlan } from '../meal-plan/parse';
 import type { MealPlan } from '../meal-plan/types';
+import { parseEventInputs, type EventInput } from '../events';
 import { parseSupplementInputs, type SupplementInput } from '../supplements';
 import { parsePlan, type TrainingPlan } from '../training/plan';
 
@@ -15,6 +16,8 @@ export interface PlanPayload {
   meal?: MealPlan;
   /** Vitaminliste fra træneren. */
   supplements?: SupplementInput[];
+  /** Træningstider/aftaler fra træneren til klientens kalender. */
+  events?: EventInput[];
 }
 
 export interface ReceivedPlan {
@@ -23,6 +26,7 @@ export interface ReceivedPlan {
   training: TrainingPlan | null;
   meal: MealPlan | null;
   supplements: SupplementInput[];
+  events: EventInput[];
   /** Retter fjernet, fordi de ikke passer til modtagerens kost. */
   removedDishes: number;
 }
@@ -33,6 +37,7 @@ export function buildPlanPayload(
   training: TrainingPlan | null,
   meal: MealPlan | null,
   supplements: SupplementInput[] = [],
+  events: EventInput[] = [],
 ): PlanPayload {
   return {
     from: from.trim().slice(0, 40),
@@ -41,6 +46,7 @@ export function buildPlanPayload(
     ...(training ? { training: { ...training, createdAt: undefined as unknown as string } } : {}),
     ...(meal ? { meal } : {}),
     ...(supplements.length > 0 ? { supplements } : {}),
+    ...(events.length > 0 ? { events } : {}),
   };
 }
 
@@ -64,13 +70,15 @@ export function readPlanPayload(data: unknown, prefs: DietPreferences, now: Date
     }
   }
   const supplements = parseSupplementInputs(o.supplements);
-  if (!training && !meal && supplements.length === 0) return null;
+  const events = parseEventInputs(o.events);
+  if (!training && !meal && supplements.length === 0 && events.length === 0) return null;
   return {
     from: typeof o.from === 'string' ? o.from.slice(0, 40) : '',
     note: typeof o.note === 'string' ? o.note.slice(0, 400) : '',
     training,
     meal,
     supplements,
+    events,
     removedDishes,
   };
 }
