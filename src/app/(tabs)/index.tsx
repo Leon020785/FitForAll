@@ -17,6 +17,7 @@ import { StepsCard } from '@/components/StepsCard';
 import { SleepCard } from '@/components/SleepCard';
 import { MacroSummary } from '@/components/MacroSummary';
 import { KcalWeekCurve } from '@/components/KcalWeekCurve';
+import { TrainingRingCard } from '@/components/TrainingRingCard';
 import { MacroRing } from '@/components/ui/MacroRing';
 import { StatChips } from '@/components/ui/StatChips';
 import { VitaminsCard } from '@/components/VitaminsCard';
@@ -141,6 +142,7 @@ export default function HomeScreen() {
         </View>
       ) : null}
       {target !== null && <AdjustDayCard eaten={eaten} hasAi={hasAi} />}
+      <TrainingRingCard />
       {target !== null ? null : minor ? (
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{tr.youth.title}</Text>

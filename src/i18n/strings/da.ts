@@ -951,6 +951,16 @@ export const da = {
     plannedA11y: (name: string) => `${name} planlagt`,
     dayTitle: (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString("da-DK", { weekday: 'long', day: 'numeric', month: 'long' }),
   },
+  activityRing: {
+    goalMet: 'Dagens mål nået!',
+    title: 'Træning i dag',
+    card: 'Din træning i dag',
+    of: (goal: number) => `af ${goal} min`,
+    types: { strength: 'Styrke', cardio: 'Kondition', sport: 'Sport', other: 'Andet' },
+    steps: (s: string, g: string) => `Skridt ${s} af ${g}`,
+    a11y: (total: number, goal: number) => `${total} af ${goal} minutters aktivitet i dag`,
+    stepsA11y: (s: number, g: number) => `${s} af ${g} skridt`,
+  },
   feedback: {
     title: 'Hjælp og feedback',
     profileRow: 'Hjælp og feedback',

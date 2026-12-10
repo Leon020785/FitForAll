@@ -945,6 +945,16 @@ export const en: Strings = {
     plannedA11y: (name: string) => `${name} planned`,
     dayTitle: (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString("en-GB", { weekday: 'long', day: 'numeric', month: 'long' }),
   },
+  activityRing: {
+    goalMet: 'Goal reached today!',
+    title: 'Training today',
+    card: 'Your training today',
+    of: (goal: number) => `of ${goal} min`,
+    types: { strength: 'Strength', cardio: 'Cardio', sport: 'Sport', other: 'Other' },
+    steps: (s: string, g: string) => `Steps ${s} of ${g}`,
+    a11y: (total: number, goal: number) => `${total} of ${goal} active minutes today`,
+    stepsA11y: (s: number, g: number) => `${s} of ${g} steps`,
+  },
   feedback: {
     title: 'Help and feedback',
     profileRow: 'Help and feedback',

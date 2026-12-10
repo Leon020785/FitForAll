@@ -945,6 +945,16 @@ export const sv: Strings = {
     plannedA11y: (name: string) => `${name} planerat`,
     dayTitle: (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString("sv-SE", { weekday: 'long', day: 'numeric', month: 'long' }),
   },
+  activityRing: {
+    goalMet: 'Dagens mål nått!',
+    title: 'Träning idag',
+    card: 'Din träning idag',
+    of: (goal: number) => `av ${goal} min`,
+    types: { strength: 'Styrka', cardio: 'Kondition', sport: 'Sport', other: 'Annat' },
+    steps: (s: string, g: string) => `Steg ${s} av ${g}`,
+    a11y: (total: number, goal: number) => `${total} av ${goal} minuters aktivitet idag`,
+    stepsA11y: (s: number, g: number) => `${s} av ${g} steg`,
+  },
   feedback: {
     title: 'Hjälp och feedback',
     profileRow: 'Hjälp och feedback',

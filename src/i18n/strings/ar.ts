@@ -949,6 +949,16 @@ export const ar: Strings = {
     plannedA11y: (name: string) => `${name} مخطط`,
     dayTitle: (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString("ar", { weekday: 'long', day: 'numeric', month: 'long' }),
   },
+  activityRing: {
+    goalMet: 'تحقق هدف اليوم!',
+    title: 'تمرين اليوم',
+    card: 'تمرينك اليوم',
+    of: (goal: number) => `من ${goal} د`,
+    types: { strength: 'قوة', cardio: 'لياقة', sport: 'رياضة', other: 'أخرى' },
+    steps: (s: string, g: string) => `خطوات ${s} من ${g}`,
+    a11y: (total: number, goal: number) => `${total} من ${goal} دقيقة نشاط اليوم`,
+    stepsA11y: (s: number, g: number) => `${s} من ${g} خطوة`,
+  },
   feedback: {
     title: 'المساعدة والملاحظات',
     profileRow: 'المساعدة والملاحظات',
