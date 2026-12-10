@@ -4,6 +4,14 @@
 
 Alt nyt skal passe til **alle sportsgrene**, ikke kun fitness/styrke. Hver ny funktion tjekkes mod hele sportslisten (løb, cykling, svømning, padel, tennis, fodbold, basketball, håndbold, badminton, volleyball, golf, dans, vandring, styrke m.fl.).
 
+## Bygget 10. dec. aften (efter test-feedback)
+
+- `test/samlet` (OTA-klar, Leons testkanal `test`): farvetema skifter med automatisk genstart og åbner Profil igen; sprog som rulleliste; "Din sport" pakket ind (liste med afkrydsning, maks. 3); tysk sprog (de) + tyske navne i færdige kostplaner; vitaminer med klokkeslæt, ret vitamin, coach kan "Tilføj alle"/"Opdatér"/"Fjern", træner kan opdatere; ur-emoji fjernet.
+- **Vitamin-regler (verificeret):** Sundhedsstyrelsen anbefaler D-vitamin (okt.–apr., nogle hele året), B12 til veganere, folsyre ved graviditetsønske. Ingen officiel anbefaling af fiskeoliekapsler, heller ikke hvis man ikke spiser fisk (sundhed.dk, Lægehåndbogen). Coachen siger det ærligt, men hjælper hvis brugeren selv vil.
+- **#103 `feature/reminders` (base test/samlet) – kræver ny build (1.1):** påmindelser for vitaminer, vand (med antal glas i dag), træningsdage, måltider og egne påmindelser (tekst + tid + ugedage). expo-notifications ~58.1.11, kun lokale notifikationer. Må ikke OTA'es før en build med pakken er installeret.
+- **Sprog i gang:** tysk færdig. Mangler: tyrkisk, thai, norsk, finsk, polsk, spansk, fransk. Ved 1.1-build: tilføj de nye sprog i `supportedLocales` (expo-localization i app.json), så iPhone viser dem under appens sprogvalg. App Store-siden oversættes for sig.
+- Senere: ægte skift af farvetema uden genstart (theme context, ~97 filer).
+
 ## Kalender og påmindelser (Leon, 10. dec. aften – VIGTIGT)
 
 - Brugeren skriver selv aftaler i kalenderen, fx "15. dec: cykeltur med Ali". Tryk på dagen → se aftalen. AI'en (coach-chatten) kan også tilføje aftaler – altid med en knap, så brugeren godkender.
