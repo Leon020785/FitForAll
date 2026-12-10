@@ -21,7 +21,7 @@ import {
 } from '@/lib/figures/poses';
 
 /** Baggrundsfarven i øvelsesbillederne (#F1EEF6). */
-const PHOTO_BG = '#F1EEF6';
+const PHOTO_BG = '#ECE9F5';
 
 /** Ca. 30 billeder i sekundet er nok til en glat figur og sparer batteri. */
 const FRAME_MS = 33;
@@ -108,9 +108,24 @@ export function MotionFigure(props: {
   label?: string;
 }) {
   const { values } = useProfile();
+  const reduced = useReducedMotion();
   const photos = photosFor([props.exercise, props.motion], values.sex);
   if (!photos) return <StickFigure {...props} />;
-  return <PhotoLoop photos={photos} {...props} />;
+  if ('anim' in photos) {
+    const size = props.size ?? 72;
+    return (
+      <View
+        style={{ width: size, height: size, borderRadius: size / 4, backgroundColor: PHOTO_BG, overflow: 'hidden' }}
+        accessible={!!props.label}
+        accessibilityRole="image"
+        accessibilityLabel={props.label}
+        importantForAccessibility={props.label ? 'yes' : 'no-hide-descendants'}
+      >
+        <Image source={photos.anim as number} style={{ width: size, height: size }} contentFit="cover" autoplay={!reduced} />
+      </View>
+    );
+  }
+  return <PhotoLoop photos={photos.pair} {...props} />;
 }
 
 function PhotoLoop({

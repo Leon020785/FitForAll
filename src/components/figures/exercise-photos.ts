@@ -7,20 +7,29 @@ import type { ImageSourcePropType } from 'react-native';
 
 
 type Pair = readonly [ImageSourcePropType, ImageSourcePropType];
+/** Et animeret billede (WebP) med hele bevægelsen – eller et par: start og slut. */
+export type ExerciseMedia = { anim: ImageSourcePropType } | { pair: Pair };
 
 /**
  * Nøglen er skabelonøvelsens id (fx "frontSquat") eller en bevægelse (fx "squat") som reserve.
  * m = mand, f = kvinde. Numrene i kommentarerne følger dokumentet "FitForAll – billedprompts til øvelser".
  */
-export const EXERCISE_PHOTOS: Record<string, { m?: Pair; f?: Pair }> = {
+export const EXERCISE_PHOTOS: Record<string, { m?: ExerciseMedia; f?: ExerciseMedia }> = {
   // 1 Dødløft
   deadlift: {
-    m: [require('../../../assets/images/exercise/deadlift-a.webp'), require('../../../assets/images/exercise/deadlift-b.webp')],
+    m: {
+      pair: [require('../../../assets/images/exercise/deadlift-a.webp'), require('../../../assets/images/exercise/deadlift-b.webp')],
+    },
+  },
+  // 2 Squat
+  squat: {
+    m: { anim: require('../../../assets/images/exercise/squat-m.webp') },
+    f: { anim: require('../../../assets/images/exercise/squat-f.webp') },
   },
 };
 
 /** Billedparret til en øvelse: kvinde til kvinder, mand til mænd – ellers det, der findes. */
-export function photosFor(keys: (string | null | undefined)[], sex: string | null | undefined): Pair | null {
+export function photosFor(keys: (string | null | undefined)[], sex: string | null | undefined): ExerciseMedia | null {
   for (const key of keys) {
     const entry = key ? EXERCISE_PHOTOS[key] : undefined;
     if (!entry) continue;
