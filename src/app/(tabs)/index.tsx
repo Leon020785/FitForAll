@@ -27,7 +27,7 @@ import { useStepBurn } from '@/hooks/useSteps';
 import { CalorieRing } from '@/components/ui/CalorieRing';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import { trainingPhoto } from '@/constants/photos';
+import { sportPhoto, type Photo } from '@/constants/photos';
 import { colors, MIN_TOUCH, radius, shadow, spacing } from '@/constants/theme';
 import { useFoodLog } from '@/context/FoodLogContext';
 import { useMealPlan } from '@/context/MealPlanContext';
@@ -63,6 +63,7 @@ export default function HomeScreen() {
   const waterMl = useWater();
   const identity = useIdentity();
   const profile = validateProfile(values);
+  const ageYears = profile.ok ? profile.body.ageYears : null;
 
   const [hasAi, setHasAi] = useState(true);
   useFocusEffect(
@@ -163,7 +164,7 @@ export default function HomeScreen() {
       </Text>
       {active ? (
         <PhotoCard
-          photoIndex={0}
+          photo={sportPhoto(plan?.sport, ageYears, 0)}
           href="/workout"
           eyebrow={tr.trainingPlan.activeBanner(active.dayName).toUpperCase()}
           title={active.dayName}
@@ -172,8 +173,8 @@ export default function HomeScreen() {
         />
       ) : next ? (
         <PhotoCard
-          // +1, så Din dag ikke viser samme foto som kortet i Træning.
-          photoIndex={next.index + 1}
+          // Foto efter planens sport og brugerens alder. +1, så Din dag ikke viser samme foto som Træning.
+          photo={sportPhoto(plan?.sport, ageYears, next.index + 1)}
           href={{ pathname: '/workout', params: { day: next.day.id } }}
           eyebrow={t.nextSession}
           title={next.day.name}
@@ -182,7 +183,7 @@ export default function HomeScreen() {
         />
       ) : (
         <PhotoCard
-          photoIndex={1}
+          photo={sportPhoto(sports[0], ageYears, 1)}
           href={{ pathname: '/training', params: { view: 'plan' } }}
           eyebrow={tr.training.title.toUpperCase()}
           title={t.getPlanTitle}
@@ -275,8 +276,8 @@ function QuickAction({ href, label, icon }: { href: Href; label: string; icon: I
   );
 }
 
-function PhotoCard(props: { photoIndex: number; href: Href; eyebrow: string; title: string; meta: string; action: string }) {
-  const photo = trainingPhoto(props.photoIndex);
+function PhotoCard(props: { photo: Photo; href: Href; eyebrow: string; title: string; meta: string; action: string }) {
+  const { photo } = props;
   return (
     <Link href={props.href} asChild>
       <Pressable accessibilityRole="button" accessibilityLabel={`${props.title}. ${props.meta}`} style={styles.photoCard}>
