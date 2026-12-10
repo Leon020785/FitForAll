@@ -10,6 +10,8 @@ import { DiscoverToggle } from '@/components/DiscoverToggle';
 import { StepsToggle } from '@/components/StepsCard';
 import { DietPreferencesForm } from '@/components/DietPreferencesForm';
 import { LanguagePicker } from '@/components/LanguagePicker';
+import { parseAge } from '@/lib/age';
+import { ColorThemePicker } from '@/components/ColorThemePicker';
 import { ThemePicker } from '@/components/ThemePicker';
 import { SportPicker } from '@/components/SportPicker';
 import { Button } from '@/components/ui/Button';
@@ -151,6 +153,7 @@ export default function ProfileTab() {
       <SportPicker />
       <LanguagePicker />
       <ThemePicker />
+      <ColorThemePicker ageYears={parseAge(values.age)} />
       <DetailLevelPicker />
       <DietPreferencesForm value={diet} onChange={setDiet} />
       <EatingTimesPicker />

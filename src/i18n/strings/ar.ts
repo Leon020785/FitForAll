@@ -901,6 +901,13 @@ export const ar: Strings = {
     restartText: 'يظهر المظهر الجديد عند إعادة تشغيل التطبيق.',
     restartButton: 'أعد تشغيل التطبيق الآن',
   },
+  colorTheme: {
+    title: 'نمط الألوان',
+    names: { blue: 'أزرق صافٍ', petrol: 'بترولي منعش', indigo: 'نيلي ودود', sage: 'مريمية ورمل', rose: 'وردي وبرقوقي', ocean: 'بحر ومرجان' },
+    energyTitle: 'قوة الألوان',
+    energy: { auto: 'حسب العمر', calm: 'هادئ', standard: 'عادي', vivid: 'نشيط' },
+    autoHint: 'من عمر 60 تصبح الألوان أهدأ. يمكنك دائمًا الاختيار بنفسك.',
+  },
   feedback: {
     title: 'المساعدة والملاحظات',
     profileRow: 'المساعدة والملاحظات',
