@@ -5,13 +5,13 @@ import { I18nManager } from 'react-native';
 import { setReplyLanguage } from '@/lib/ai/language';
 import { setNumberLocale } from '@/lib/format';
 
-import { detectLanguage, RTL_LANGUAGES, type Language, type LanguageChoice } from './detect';
+import { detectLanguage, isLanguage, RTL_LANGUAGES, type Language, type LanguageChoice } from './detect';
 import { ar } from './strings/ar';
 import { da, type Strings } from './strings/da';
 import { en } from './strings/en';
 import { sv } from './strings/sv';
 
-export { LANGUAGES, type Language, type LanguageChoice } from './detect';
+export { LANGUAGE_NAMES, LANGUAGES, type Language, type LanguageChoice } from './detect';
 
 const STRINGS: Record<Language, Strings> = { da, sv, en, ar };
 const CHOICE_KEY = 'language_v1';
@@ -44,7 +44,7 @@ function assignInPlace(target: Plain, source: Plain): void {
 function readChoice(): LanguageChoice {
   try {
     const stored = SecureStore.getItem(CHOICE_KEY);
-    return stored === 'da' || stored === 'sv' || stored === 'en' || stored === 'ar' ? stored : 'auto';
+    return isLanguage(stored) ? stored : 'auto';
   } catch {
     return 'auto';
   }

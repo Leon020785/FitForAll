@@ -7,13 +7,32 @@ export type Language = (typeof LANGUAGES)[number];
 export type LanguageChoice = Language | 'auto';
 
 /** Sprog, der skrives fra højre mod venstre. */
-export const RTL_LANGUAGES: readonly Language[] = ['ar'];
+export const RTL_LANGUAGES: readonly string[] = ['ar'];
 
-/** Nært beslægtede sprog, som vi viser på et sprog, vi har. */
-const ALIASES: Record<string, Language> = {
-  nb: 'da',
-  nn: 'da',
-  no: 'da',
+/**
+ * Sprogenes navn på deres eget sprog (sådan står de i listen, uanset appens sprog),
+ * så man altid kan finde sit eget sprog.
+ */
+export const LANGUAGE_NAMES: Record<string, string> = {
+  da: 'Dansk',
+  sv: 'Svenska',
+  en: 'English',
+  ar: 'العربية',
+  de: 'Deutsch',
+  tr: 'Türkçe',
+  th: 'ไทย',
+  nb: 'Norsk',
+  fi: 'Suomi',
+  pl: 'Polski',
+  es: 'Español',
+  fr: 'Français',
+};
+
+/** Telefon-koder, der hører til et af vores sprog. Første sprog, appen har, bruges. */
+const ALIASES: Record<string, string[]> = {
+  nb: ['nb', 'da'],
+  nn: ['nb', 'da'],
+  no: ['nb', 'da'],
 };
 
 export function isLanguage(value: unknown): value is Language {
@@ -26,7 +45,8 @@ export function detectLanguage(choice: string | null, phoneLanguages: (string | 
   for (const code of phoneLanguages) {
     const c = (code ?? '').toLowerCase();
     if (isLanguage(c)) return c;
-    if (ALIASES[c]) return ALIASES[c];
+    const alias = (ALIASES[c] ?? []).find(isLanguage);
+    if (alias) return alias as Language;
   }
   return 'en';
 }
