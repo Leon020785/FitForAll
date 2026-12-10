@@ -74,3 +74,42 @@ describe('fra træner', () => {
     expect(parseSupplementInputs('x')).toEqual([]);
   });
 });
+
+describe('klokkeslæt og coachens koder', () => {
+  const { parseClock, slotForClock, extractSupplementTags, makeSupplement, findByName } =
+    jest.requireActual('./supplements') as typeof import('./supplements');
+
+  it('læser klokkeslæt i flere former', () => {
+    expect(parseClock('7:30')).toBe('07:30');
+    expect(parseClock('07.30')).toBe('07:30');
+    expect(parseClock('1730')).toBe('17:30');
+    expect(parseClock('25:00')).toBeNull();
+    expect(parseClock('')).toBeNull();
+  });
+
+  it('klokkeslæt bestemmer del af dagen', () => {
+    expect(slotForClock('08:00')).toBe('morning');
+    expect(slotForClock('12:30')).toBe('midday');
+    expect(slotForClock('21:00')).toBe('evening');
+    expect(makeSupplement({ name: 'Magnesium', amount: '', time: 'morning', clock: '22:00' }, 'x')).toMatchObject({ time: 'evening', clock: '22:00' });
+  });
+
+  it('coachen kan foreslå med klokkeslæt og fjerne', () => {
+    const r = extractSupplementTags('Godt valg.\n[[supplement:D-vitamin|10 µg|08:00]]\n[[supplement:Magnesium|200 mg|evening]]\n[[supplement-remove:Zink]]');
+    expect(r.text).toBe('Godt valg.');
+    expect(r.suggestions).toEqual([
+      { name: 'D-vitamin', amount: '10 µg', time: 'morning', clock: '08:00' },
+      { name: 'Magnesium', amount: '200 mg', time: 'evening' },
+    ]);
+    expect(r.removals).toEqual(['Zink']);
+  });
+
+  it('ugyldig tid springes over', () => {
+    expect(extractSupplementTags('[[supplement:X|1|noon]]').suggestions).toEqual([]);
+  });
+
+  it('finder vitamin uanset store/små bogstaver', () => {
+    const list = [makeSupplement({ name: 'D-vitamin', amount: '', time: 'morning' }, 'a')!];
+    expect(findByName(list, 'd-VITAMIN')?.id).toBe('a');
+  });
+});

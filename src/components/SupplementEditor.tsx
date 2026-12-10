@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { colors, MIN_TOUCH, radius, spacing } from '@/constants/theme';
 import { tr } from '@/i18n';
-import { cleanText, SUPPLEMENT_TIMES, type SupplementInput, type SupplementTime } from '@/lib/supplements';
+import { cleanText, parseClock, slotForClock, SUPPLEMENT_TIMES, type SupplementInput, type SupplementTime } from '@/lib/supplements';
 import { Icon } from '@/components/ui/Icon';
 
 /** Træner: skriv en vitaminliste, der sendes med i delekoden. */
@@ -14,13 +14,17 @@ export function SupplementEditor({ value, onChange }: { value: SupplementInput[]
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
   const [time, setTime] = useState<SupplementTime>('morning');
+  const [clockText, setClockText] = useState('');
+  const clock = parseClock(clockText);
+  const clockBad = clockText.trim() !== '' && !clock;
 
   const add = () => {
     const n = cleanText(name, 60);
-    if (!n || value.length >= 15) return;
-    onChange([...value, { name: n, amount: cleanText(amount, 40), time }]);
+    if (!n || value.length >= 15 || clockBad) return;
+    onChange([...value, { name: n, amount: cleanText(amount, 40), time: clock ? slotForClock(clock) : time, ...(clock ? { clock } : {}) }]);
     setName('');
     setAmount('');
+    setClockText('');
   };
 
   return (
@@ -29,7 +33,7 @@ export function SupplementEditor({ value, onChange }: { value: SupplementInput[]
         <View key={`${s.name}-${i}`} style={styles.item}>
           <Text style={styles.itemText}>
             {s.name}
-            {s.amount ? ` · ${s.amount}` : ''} · {t.times[s.time]}
+            {s.amount ? ` · ${s.amount}` : ''} · {s.clock ? t.atClock(s.clock) : t.times[s.time]}
           </Text>
           <Pressable
             onPress={() => onChange(value.filter((_, j) => j !== i))}
@@ -72,7 +76,18 @@ export function SupplementEditor({ value, onChange }: { value: SupplementInput[]
           </Pressable>
         ))}
       </View>
-      <Button label={`+ ${t.add}`} variant="outline" onPress={add} disabled={name.trim() === ''} />
+      <TextInput
+        value={clockText}
+        onChangeText={setClockText}
+        placeholder={t.clockPlaceholder}
+        placeholderTextColor={colors.textMuted}
+        accessibilityLabel={t.clock}
+        style={styles.input}
+        maxLength={5}
+        keyboardType="numbers-and-punctuation"
+      />
+      {clockBad && <Text style={styles.error}>{t.clockInvalid}</Text>}
+      <Button label={`+ ${t.add}`} variant="outline" onPress={add} disabled={name.trim() === '' || clockBad} />
     </View>
   );
 }
@@ -97,4 +112,5 @@ const styles = StyleSheet.create({
   chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   chipText: { fontSize: 14, fontWeight: '600', color: colors.text },
   chipTextOn: { color: '#FFFFFF' },
+  error: { fontSize: 13, color: colors.error },
 });

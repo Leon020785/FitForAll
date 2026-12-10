@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 import { getValue, setValue } from '@/lib/db';
 import { todayKey } from '@/lib/food-log/food-log';
 import {
+  findByName,
   makeSupplement,
-  newOnly,
   parseSupplements,
   parseTaken,
   SUPPLEMENTS_AI_KEY,
@@ -49,7 +49,7 @@ export async function loadSupplements(): Promise<State> {
 const saveList = (list: Supplement[]) => setValue(SUPPLEMENTS_KEY, JSON.stringify(list)).catch(() => {});
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-export async function addSupplement(input: { name: string; amount: string; time: SupplementTime; from?: SupplementSource }): Promise<boolean> {
+export async function addSupplement(input: { name: string; amount: string; time: SupplementTime; clock?: string | null; from?: SupplementSource }): Promise<boolean> {
   await loadSupplements();
   const s = makeSupplement(input, newId());
   if (!s) return false;
@@ -59,17 +59,54 @@ export async function addSupplement(input: { name: string; amount: string; time:
   return true;
 }
 
-/** Flere på én gang (fx fra en træner). Navne, der allerede står på listen, springes over. Giver antal tilføjede. */
-export async function addSupplements(inputs: SupplementInput[], from: SupplementSource): Promise<number> {
+/**
+ * Tilføjer – eller opdaterer, hvis navnet allerede står på listen (mængde og tid).
+ * Bruges af coachen og træneren, så de også kan ændre et vitamin.
+ */
+export async function upsertSupplement(
+  input: { name: string; amount: string; time: SupplementTime; clock?: string | null },
+  from: SupplementSource,
+): Promise<'added' | 'updated' | null> {
   await loadSupplements();
-  const fresh = newOnly(state.list, inputs)
-    .map((x) => makeSupplement({ ...x, from }, newId()))
-    .filter((x): x is Supplement => x !== null);
-  if (fresh.length === 0) return 0;
-  const list = [...state.list, ...fresh];
+  const existing = findByName(state.list, input.name);
+  const s = makeSupplement({ ...input, from: existing ? existing.from : from }, existing?.id ?? newId());
+  if (!s) return null;
+  const list = existing ? state.list.map((x) => (x.id === existing.id ? s : x)) : [...state.list, s];
   publish({ list });
   await saveList(list);
-  return fresh.length;
+  return existing ? 'updated' : 'added';
+}
+
+/** Flere på én gang (fx fra en træner eller "Tilføj alle"). Kendte navne opdateres. Giver antal ændrede. */
+export async function addSupplements(inputs: SupplementInput[], from: SupplementSource): Promise<number> {
+  let n = 0;
+  for (const x of inputs) if (await upsertSupplement(x, from)) n += 1;
+  return n;
+}
+
+/** Retter et bestemt vitamin (fra listen i appen). */
+export async function updateSupplement(
+  id: string,
+  input: { name: string; amount: string; time: SupplementTime; clock?: string | null },
+): Promise<boolean> {
+  await loadSupplements();
+  const old = state.list.find((x) => x.id === id);
+  if (!old) return false;
+  const s = makeSupplement({ ...input, from: old.from }, id);
+  if (!s) return false;
+  const list = state.list.map((x) => (x.id === id ? s : x));
+  publish({ list });
+  await saveList(list);
+  return true;
+}
+
+/** Fjerner ud fra navnet (coachen kender ikke id'et). */
+export async function removeSupplementByName(name: string): Promise<boolean> {
+  await loadSupplements();
+  const s = findByName(state.list, name);
+  if (!s) return false;
+  await removeSupplement(s.id);
+  return true;
 }
 
 export async function removeSupplement(id: string): Promise<void> {

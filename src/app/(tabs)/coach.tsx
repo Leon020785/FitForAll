@@ -50,8 +50,8 @@ import { Segmented } from '@/components/ui/Segmented';
 import { buildCoachSystemPrompt } from '@/lib/ai/coach-prompt';
 import { changeWater, getWaterToday } from '@/hooks/useWater';
 import { getSleepForCoach, saveSleep } from '@/hooks/useSleep';
-import { addSupplement, loadSupplements } from '@/hooks/useSupplements';
-import { describeSupplements, extractSupplementTags, SUPPLEMENT_PROMPT, type SupplementTime } from '@/lib/supplements';
+import { loadSupplements, removeSupplementByName, upsertSupplement, useSupplements } from '@/hooks/useSupplements';
+import { describeSupplements, extractSupplementTags, findByName, SUPPLEMENT_PROMPT, type SupplementSuggestion } from '@/lib/supplements';
 import { splitMinutes } from '@/lib/sleep';
 import { formatLiters, waterGoalMl } from '@/lib/water';
 import { extractFeatureTag, featurePromptLines, type FeatureId } from '@/lib/discover';
@@ -115,8 +115,11 @@ type UiMessage = ChatMessage & {
   /** Funktion i appen, som coachen foreslår at åbne ([[open:id]]). */
   feature?: FeatureId;
   /** Vitaminer, som coachen foreslår ([[supplement:…]]). */
-  supplementSuggestions?: { name: string; amount: string; time: SupplementTime }[];
+  supplementSuggestions?: SupplementSuggestion[];
   supplementsAdded?: string[];
+  /** Vitaminer, som coachen foreslår at fjerne ([[supplement-remove:…]]). */
+  supplementRemovals?: string[];
+  supplementsRemoved?: string[];
   /** Øvelser, coachen foreslår ([[exercise:…]]), og hvor de er tilføjet. */
   exerciseSuggestions?: ExerciseSuggestion[];
   exercisesAdded?: string[];
@@ -517,6 +520,7 @@ export default function CoachScreen() {
             exerciseSuggestions: exercises.suggestions.length > 0 ? exercises.suggestions : undefined,
             feature: result.feature ?? undefined,
             supplementSuggestions: !minor && supps.suggestions.length > 0 ? supps.suggestions : undefined,
+            supplementRemovals: supps.removals.length > 0 ? supps.removals : undefined,
           },
         ]);
       }
@@ -812,18 +816,31 @@ export default function CoachScreen() {
                 </View>
               )}
 
-              {item.supplementSuggestions?.map((sug) =>
-                item.supplementsAdded?.includes(sug.name) ? (
-                  <AddedNote key={sug.name} text={tr.supplements.added(sug.name)} />
+              {item.supplementSuggestions && (
+                <SupplementButtons
+                  suggestions={item.supplementSuggestions}
+                  done={item.supplementsAdded ?? []}
+                  onDone={(names) =>
+                    setMessages((prev) =>
+                      prev.map((m, i) => (i === index ? { ...m, supplementsAdded: [...(m.supplementsAdded ?? []), ...names] } : m)),
+                    )
+                  }
+                />
+              )}
+
+              {item.supplementRemovals?.map((name) =>
+                item.supplementsRemoved?.includes(name) ? (
+                  <AddedNote key={`rm-${name}`} text={tr.supplements.removed(name)} />
                 ) : (
                   <Button
-                    key={sug.name}
-                    label={tr.supplements.addSuggestion(sug.amount ? `${sug.name} (${sug.amount})` : sug.name)}
+                    key={`rm-${name}`}
+                    label={tr.supplements.removeSuggestion(name)}
+                    icon="close"
                     variant="outline"
                     onPress={async () => {
-                      if (await addSupplement({ ...sug, from: 'coach' })) {
+                      if (await removeSupplementByName(name)) {
                         setMessages((prev) =>
-                          prev.map((m, i) => (i === index ? { ...m, supplementsAdded: [...(m.supplementsAdded ?? []), sug.name] } : m)),
+                          prev.map((m, i) => (i === index ? { ...m, supplementsRemoved: [...(m.supplementsRemoved ?? []), name] } : m)),
                         );
                       }
                     }}
@@ -1389,6 +1406,47 @@ function AddedNote({ text }: { text: string }) {
     <View style={styles.addedRow}>
       <Icon name="check" size={15} color={colors.success} />
       <Text style={styles.addedText}>{text}</Text>
+    </View>
+  );
+}
+
+/** Coachens vitamin-forslag: "Tilføj"/"Opdatér" pr. vitamin og "Tilføj alle", når der er flere. */
+function SupplementButtons({
+  suggestions,
+  done,
+  onDone,
+}: {
+  suggestions: SupplementSuggestion[];
+  done: string[];
+  onDone: (names: string[]) => void;
+}) {
+  const t = tr.supplements;
+  const { list } = useSupplements();
+  const open = suggestions.filter((s) => !done.includes(s.name));
+  const describe = (s: SupplementSuggestion) =>
+    [s.name, [s.amount, s.clock ? t.atClock(s.clock) : t.times[s.time].toLowerCase()].filter(Boolean).join(', ')].join(' – ');
+
+  const apply = async (items: SupplementSuggestion[]) => {
+    const names: string[] = [];
+    for (const s of items) if (await upsertSupplement(s, 'coach')) names.push(s.name);
+    if (names.length > 0) onDone(names);
+  };
+
+  return (
+    <View style={{ gap: spacing.sm }}>
+      {suggestions.map((s) =>
+        done.includes(s.name) ? (
+          <AddedNote key={s.name} text={t.saved(s.name)} />
+        ) : (
+          <Button
+            key={s.name}
+            label={findByName(list, s.name) ? t.update(describe(s)) : t.addSuggestion(describe(s))}
+            variant="outline"
+            onPress={() => apply([s])}
+          />
+        ),
+      )}
+      {open.length >= 2 && <Button label={t.addAll(open.length)} icon="check" onPress={() => apply(open)} />}
     </View>
   );
 }

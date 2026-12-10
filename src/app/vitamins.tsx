@@ -13,6 +13,7 @@ import { useMarkFeature } from '@/hooks/useDiscover';
 import {
   addSupplement,
   removeSupplement,
+  updateSupplement,
   setShareSupplementsWithAi,
   toggleSupplement,
   useSupplements,
@@ -20,7 +21,7 @@ import {
 import { tr } from '@/i18n';
 import { isMinor } from '@/lib/age';
 import { validateProfile } from '@/lib/profile-validation';
-import { byTime, SUPPLEMENT_TIMES, type Supplement, type SupplementTime } from '@/lib/supplements';
+import { byTime, parseClock, SUPPLEMENT_TIMES, type Supplement, type SupplementTime } from '@/lib/supplements';
 import { Icon } from '@/components/ui/Icon';
 
 /** Mine vitaminer: egen liste, kryds af hver dag. */
@@ -36,13 +37,33 @@ export default function VitaminsScreen() {
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
   const [time, setTime] = useState<SupplementTime>('morning');
+  const [clockText, setClockText] = useState('');
+  /** Det vitamin, der rettes (null = nyt). */
+  const [editing, setEditing] = useState<string | null>(null);
+  const clockBad = clockText.trim() !== '' && !parseClock(clockText);
+
+  const close = () => {
+    setName('');
+    setAmount('');
+    setClockText('');
+    setEditing(null);
+    setAdding(false);
+  };
 
   const save = async () => {
-    if (await addSupplement({ name, amount, time })) {
-      setName('');
-      setAmount('');
-      setAdding(false);
-    }
+    if (clockBad) return;
+    const input = { name, amount, time, clock: parseClock(clockText) };
+    const ok = editing ? await updateSupplement(editing, input) : await addSupplement(input);
+    if (ok) close();
+  };
+
+  const startEdit = (s: Supplement) => {
+    setEditing(s.id);
+    setName(s.name);
+    setAmount(s.amount);
+    setTime(s.time);
+    setClockText(s.clock ?? '');
+    setAdding(true);
   };
 
   const confirmRemove = (s: Supplement) =>
@@ -81,11 +102,19 @@ export default function VitaminsScreen() {
                 <View style={styles.flex}>
                   <CheckRow
                     label={s.name}
-                    hint={[s.amount, s.from !== 'me' ? t.from[s.from] : ''].filter(Boolean).join(' · ') || undefined}
+                    hint={[s.clock ? t.atClock(s.clock) : '', s.amount, s.from !== 'me' ? t.from[s.from] : ''].filter(Boolean).join(' · ') || undefined}
                     on={taken.includes(s.id)}
                     onPress={() => toggleSupplement(s.id)}
                   />
                 </View>
+                <Pressable
+                  onPress={() => startEdit(s)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t.editTitle(s.name)}
+                  style={styles.remove}
+                >
+                  <Icon name="edit" size={18} color={colors.textMuted} />
+                </Pressable>
                 <Pressable
                   onPress={() => confirmRemove(s)}
                   accessibilityRole="button"
@@ -135,9 +164,20 @@ export default function VitaminsScreen() {
               </Pressable>
             ))}
           </View>
+          <Text style={styles.label}>{t.clock}</Text>
+          <TextInput
+            value={clockText}
+            onChangeText={setClockText}
+            placeholder={t.clockPlaceholder}
+            placeholderTextColor={colors.textMuted}
+            style={styles.input}
+            maxLength={5}
+            keyboardType="numbers-and-punctuation"
+          />
+          <Text style={clockBad ? styles.error : styles.muted}>{clockBad ? t.clockInvalid : t.clockHint}</Text>
           <View style={styles.formButtons}>
-            <Button label={t.cancel} variant="light" style={styles.flex} onPress={() => setAdding(false)} />
-            <Button label={t.save} variant="dark" style={styles.flex} onPress={save} disabled={name.trim() === ''} />
+            <Button label={t.cancel} variant="light" style={styles.flex} onPress={close} />
+            <Button label={t.save} variant="dark" style={styles.flex} onPress={save} disabled={name.trim() === '' || clockBad} />
           </View>
         </View>
       ) : (
@@ -189,5 +229,6 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   toggleTitle: { flex: 1, fontSize: 16, fontWeight: '600', color: colors.text },
+  error: { fontSize: 13, color: colors.error },
   note: { fontSize: 13, lineHeight: 19, color: colors.textMuted, fontStyle: 'italic' },
 });
