@@ -920,6 +920,7 @@ export const da = {
     ],
     levels: 'Der findes trænere til alle niveauer – fra dig, der lige er startet, til atleter, der træner mod en konkurrence. Er du i tvivl, så spørg en træner om en snak.',
   },
+  muscleGroups: { chest: 'Bryst', back: 'Ryg', legs: 'Ben', shoulders: 'Skuldre', arms: 'Arme', core: 'Mave', cardio: 'Kondi', mobility: 'Smidig', sport: 'Sport' },
   feedback: {
     title: 'Hjælp og feedback',
     profileRow: 'Hjælp og feedback',

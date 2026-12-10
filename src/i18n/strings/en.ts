@@ -914,6 +914,7 @@ export const en: Strings = {
     ],
     levels: 'There are trainers for every level – from beginners to athletes preparing for a competition. Not sure? Ask a trainer for a chat.',
   },
+  muscleGroups: { chest: 'Chest', back: 'Back', legs: 'Legs', shoulders: 'Shoulders', arms: 'Arms', core: 'Core', cardio: 'Cardio', mobility: 'Mobility', sport: 'Sport' },
   feedback: {
     title: 'Help and feedback',
     profileRow: 'Help and feedback',
