@@ -12,6 +12,9 @@ Alt nyt skal passe til **alle sportsgrene**, ikke kun fitness/styrke. Hver ny fu
 - **Sprog:** dansk, svensk, engelsk, arabisk og tysk. Leon (10. dec.): godt nok for nu – appen følger telefonens sprog. Tyrkisk, thai, norsk, finsk, polsk, spansk og fransk er sat på pause (rullelisten og systemet er klar, ét sprog = én oversat strings-fil + navne i ready-names.ts). Ved 1.1-build: tilføj de nye sprog i `supportedLocales` (expo-localization i app.json), så iPhone viser dem under appens sprogvalg. App Store-siden oversættes for sig.
 - Senere: ægte skift af farvetema uden genstart (theme context, ~97 filer).
 
+## App Store-status
+- 11. dec.: afvist under 2.3 (UIRequiredDeviceCapabilities = armv7 fra skabelonen → kunne ikke installeres på iPhone 17 Pro Max / iOS 27.2). Rettet til arm64 i app.json. Build 1.0.0 (7) indsendt – "Waiting for Review".
+
 ## Design-skills at prøve senere (Leon, 11. dec.)
 - **emilkowalski/skills → kun `animate-expo`** (MIT): til animationer i Expo/React Native (robotten, levende logo). Læs filerne igennem før installation.
 - **pbakaus/impeccable → kun `audit` og `critique`** (Apache 2.0): sæt `## Platform` til `adaptive` i PRODUCT.md. Sig nej til design-hooket, slå telemetri fra (`npx impeccable telemetry off`), brug ikke live mode (kan starte claude/codex uden godkendelser).
