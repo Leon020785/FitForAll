@@ -12,6 +12,10 @@ Alt nyt skal passe til **alle sportsgrene**, ikke kun fitness/styrke. Hver ny fu
 - **Sprog:** dansk, svensk, engelsk, arabisk og tysk. Leon (10. dec.): godt nok for nu – appen følger telefonens sprog. Tyrkisk, thai, norsk, finsk, polsk, spansk og fransk er sat på pause (rullelisten og systemet er klar, ét sprog = én oversat strings-fil + navne i ready-names.ts). Ved 1.1-build: tilføj de nye sprog i `supportedLocales` (expo-localization i app.json), så iPhone viser dem under appens sprogvalg. App Store-siden oversættes for sig.
 - Senere: ægte skift af farvetema uden genstart (theme context, ~97 filer).
 
+## Swipe mellem faner (Leon, 11. dec.)
+- Det skal være nemt at skifte side ved at swipe til højre/venstre på skærmen (mellem fanerne nederst).
+- Ikke bygget endnu. Pas på konflikter med vandrette lister/karruseller og kortet på GPS-skærmen.
+
 ## Vand-robot (Leon, 10. dec. aften)
 - **Bygget i `test/samlet` (OTA):** dråben er skiftet ud med appens robot i et glas. Vandet stiger med en bølge for hvert glas; robotten hænger mat og træt, når man mangler vand, retter sig op og hopper, når man drikker. Står stille ved "Reducer bevægelse".
 - Senere: nye tegninger af robotten med tørstigt og glad ansigt, hvis vi vil have ansigtsudtryk.
