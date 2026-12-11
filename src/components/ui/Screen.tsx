@@ -22,6 +22,8 @@ interface Props {
    * ellers ville hoppe til forsiden i stedet for den fane, man kom fra.
    */
   backTo?: Href;
+  /** Køres lige før tilbage-knappen navigerer, fx for at sætte en GPS-tur på pause. */
+  onBack?: () => void;
   /** Ekstra element til højre i toppen, fx et "via ChatGPT"-mærke. */
   right?: ReactNode;
   /** Vises til venstre for titlen, fx appens levende logo. */
@@ -44,6 +46,7 @@ export function Screen({
   subtitle,
   back,
   backFallback = '/',
+  onBack,
   backTo,
   right,
   leading,
@@ -61,6 +64,7 @@ export function Screen({
         {back && (
           <Pressable
             onPress={() => {
+              onBack?.();
               if (backTo) router.navigate(backTo);
               else if (router.canGoBack()) router.back();
               else router.replace(backFallback);

@@ -305,7 +305,16 @@ export default function RecordScreen() {
   const waiting = phase === 'recording' && pointCount === 0;
 
   return (
-    <Screen title={t.title} back={phase === 'idle'} backFallback="/training" withTabBar={false}>
+    <Screen
+      title={t.title}
+      back={phase !== 'saving'}
+      // Går man ud under en tur, sættes den på pause og gemmes. Den kan fortsættes, når man kommer tilbage.
+      onBack={() => {
+        if (phase === 'recording') pause();
+      }}
+      backFallback="/training"
+      withTabBar={false}
+    >
       {phase === 'idle' && (
         <View style={styles.kinds} accessibilityRole="tablist">
           {ACTIVITY_KINDS.map((k) => (
