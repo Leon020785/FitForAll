@@ -4,6 +4,53 @@
 
 Alt nyt skal passe til **alle sportsgrene**, ikke kun fitness/styrke. Hver ny funktion tjekkes mod hele sportslisten (løb, cykling, svømning, padel, tennis, fodbold, basketball, håndbold, badminton, volleyball, golf, dans, vandring, styrke m.fl.).
 
+## Bygget 10. dec. aften (efter test-feedback)
+
+- `test/samlet` (OTA-klar, Leons testkanal `test`): farvetema skifter med automatisk genstart og åbner Profil igen; sprog som rulleliste; "Din sport" pakket ind (liste med afkrydsning, maks. 3); tysk sprog (de) + tyske navne i færdige kostplaner; vitaminer med klokkeslæt, ret vitamin, coach kan "Tilføj alle"/"Opdatér"/"Fjern", træner kan opdatere; ur-emoji fjernet.
+- **Vitamin-regler (verificeret):** Sundhedsstyrelsen anbefaler D-vitamin (okt.–apr., nogle hele året), B12 til veganere, folsyre ved graviditetsønske. Ingen officiel anbefaling af fiskeoliekapsler, heller ikke hvis man ikke spiser fisk (sundhed.dk, Lægehåndbogen). Coachen siger det ærligt, men hjælper hvis brugeren selv vil.
+- **#103 `feature/reminders` (base test/samlet) – kræver ny build (1.1):** påmindelser for vitaminer, vand (med antal glas i dag), træningsdage, måltider og egne påmindelser (tekst + tid + ugedage). expo-notifications ~58.1.11, kun lokale notifikationer. Må ikke OTA'es før en build med pakken er installeret.
+- **Sprog:** dansk, svensk, engelsk, arabisk og tysk. Leon (10. dec.): godt nok for nu – appen følger telefonens sprog. Tyrkisk, thai, norsk, finsk, polsk, spansk og fransk er sat på pause (rullelisten og systemet er klar, ét sprog = én oversat strings-fil + navne i ready-names.ts). Ved 1.1-build: tilføj de nye sprog i `supportedLocales` (expo-localization i app.json), så iPhone viser dem under appens sprogvalg. App Store-siden oversættes for sig.
+- Senere: ægte skift af farvetema uden genstart (theme context, ~97 filer).
+
+## Design-skills at prøve senere (Leon, 11. dec.)
+- **emilkowalski/skills → kun `animate-expo`** (MIT): til animationer i Expo/React Native (robotten, levende logo). Læs filerne igennem før installation.
+- **pbakaus/impeccable → kun `audit` og `critique`** (Apache 2.0): sæt `## Platform` til `adaptive` i PRODUCT.md. Sig nej til design-hooket, slå telemetri fra (`npx impeccable telemetry off`), brug ikke live mode (kan starte claude/codex uden godkendelser).
+- **leonxlnx/taste-skill:** ikke til FitForAll (kun hjemmesider) – evt. til Klarkontor-siden.
+
+## Swipe mellem faner (Leon, 11. dec.)
+- Det skal være nemt at skifte side ved at swipe til højre/venstre på skærmen (mellem fanerne nederst).
+- Ikke bygget endnu. Pas på konflikter med vandrette lister/karruseller og kortet på GPS-skærmen.
+
+## Vand-robot (Leon, 10. dec. aften)
+- **Bygget i `test/samlet` (OTA):** dråben er skiftet ud med appens robot i et glas. Vandet stiger med en bølge for hvert glas; robotten hænger mat og træt, når man mangler vand, retter sig op og hopper, når man drikker. Står stille ved "Reducer bevægelse".
+- Senere: nye tegninger af robotten med tørstigt og glad ansigt, hvis vi vil have ansigtsudtryk.
+- Ikke testet på telefon endnu.
+
+## Træning efter mål (Leon, 10. dec. aften)
+- **Bygget i `test/samlet` (OTA):** "Mit mål i dag" i træningspasset: Følger planen / Styrke (4–6) / Muskler (8–12) / Udholdenhed (15–20). Forslaget regnes om fra sidste gang (anslået max, Epley), og "Brug" fylder sættene ud. Sidste gang pr. sæt vises som før.
+- Ikke testet på telefon endnu.
+
+## Levende logo (Leon, 10. dec. aften)
+- **Bygget i `test/samlet` (OTA):** robot-logoet med flydende farver (som Expos logo) øverst på Din dag, når AI'en tænker, og som kort intro ved start. Stiller sig stille ved "Reducer bevægelse". App-ikonet på hjemskærmen kan ikke animeres (Apple).
+- Ikke testet på telefon endnu.
+
+## Træner-oplevelsen (Leon, 10. dec. aften)
+- **Bygget 10. dec. i `test/samlet` (OTA):** Coach/træner-delen viser nu "Til dine klienter" øverst: Lav en plan til en klient → Mine klienter → Indsæt en kode fra en klient. Klient-funktionerne ligger under "Hvis du selv har en træner".
+- "Del en plan" spørger først "Hvordan vil du lave planen?": beskriv den til AI (tekst eller tale) eller skriv den selv. Begge har knapper til træning og kost.
+- Skriv selv: måltider med egne navne (Måltid 1, 2, 3 … eller Morgenmad/Frokost), tid, mad pr. linje og valgfri kcal/protein. Kcal fordeles automatisk. Træning: dage med øvelser som "Squat 3x8". "Lad AI'en gøre den færdig" sender udkastet til AI'en.
+- Tidligere planer: stjerne-favoritter (altid øverst, slettes aldrig automatisk) og "Ret" på hver plan.
+- Ikke testet på telefon endnu.
+
+## Kalender og påmindelser (Leon, 10. dec. aften – VIGTIGT)
+
+- **Bygget 10. dec. i `test/samlet` (OTA):** egne aftaler i kalenderen (tilføj/se/slet, prik på dagen), coachen kan foreslå aftaler med knap ([[event:dato|tid|titel]], kender dagens dato), træneren kan sende træningstider med koden. Aftaler sendes ikke til AI'en (står ikke i samtykket).
+- **Til 1.1-build:** "Tilføj til iPhone-kalender"-knap via expo-calendar `createEventInCalendarAsync` (iPhones egen dialog, kræver ingen kalender-tilladelse ifølge Expo-docs SDK 58). Læse hele iPhone-kalenderen: fravalgt (privatliv).
+
+- Brugeren skriver selv aftaler i kalenderen, fx "15. dec: cykeltur med Ali". Tryk på dagen → se aftalen. AI'en (coach-chatten) kan også tilføje aftaler – altid med en knap, så brugeren godkender.
+- Påmindelser på iPhone: brugeren vælger selv hvordan (fx dagen før, om morgenen, 1 time før) og for hvad: aftaler, træning, mad, vand, alt andet. Kræver expo-notifications (lokale notifikationer, ingen server) → **ny build (1.1)**, ikke OTA.
+- Trænere: aftaler med klienter (dato og tid) og påmindelser om dem. Træneren kan sende træningstider til klienter (med koder, som planerne i dag – ingen server). Klienten kan også få påmindelse om træning med sin træner.
+- Test-feedback 10. dec. rettet i `test/samlet`: Fortsæt-knap usynlig i mørkt tema, laks-foto ved havregrød (nu generelle madfotos), streg-figurer på GPS (nu fotos, kvinde/mand), Genstart-knap (nu reloadAppAsync), ▶-emoji fjernet. #89 færdige kostplaner er med i testen.
+
 ## Næste: visuel status og animerede øvelser
 
 - Ringe på I dag (kalorier, protein, vand, aktivitet), uge-streak, sidst-vs-i-dag-søjler, makro-donut.

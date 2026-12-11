@@ -14,7 +14,10 @@
       "supportsTablet": false,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "CFBundleAllowMixedLocalizations": true
+        "CFBundleAllowMixedLocalizations": true,
+        "UIRequiredDeviceCapabilities": [
+          "arm64"
+        ]
       }
     },
     "android": {
