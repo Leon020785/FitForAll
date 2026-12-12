@@ -12,6 +12,13 @@ Alt nyt skal passe til **alle sportsgrene**, ikke kun fitness/styrke. Hver ny fu
 - **Sprog:** dansk, svensk, engelsk, arabisk og tysk. Leon (10. dec.): godt nok for nu – appen følger telefonens sprog. Tyrkisk, thai, norsk, finsk, polsk, spansk og fransk er sat på pause (rullelisten og systemet er klar, ét sprog = én oversat strings-fil + navne i ready-names.ts). Ved 1.1-build: tilføj de nye sprog i `supportedLocales` (expo-localization i app.json), så iPhone viser dem under appens sprogvalg. App Store-siden oversættes for sig.
 - Senere: ægte skift af farvetema uden genstart (theme context, ~97 filer).
 
+## Find en træner (Leon, 12. dec.) – EFTER Apples godkendelse
+- Idé: klienter kan finde en personlig træner i deres område eller online; trænere kan få klienter via appen (online eller fysisk, begge bruger appen).
+- Kræver: server + brugerkonti (i dag er alt lokalt og deling sker med koder), lokation kun som by/område og kun hvis træneren vælger det (GDPR), anmeld/bloker-knapper og evt. tjek af trænere (Apple-krav ved bruger-til-bruger-kontakt). Apples betalingsregler skal undersøges før betaling i appen.
+- Trin 1: trænerprofil (navn, billede, speciale, by, online/fysisk/begge, kontaktknap). Ingen betaling.
+- Trin 2: søg "nær mig"/online → klienten sender forespørgsel → træneren godkender → kobles på eksisterende deling (planer, rapporter, beskeder).
+- Trin 3 (senere): anmeldelser, bookingtider, evt. betaling.
+
 ## AI kender hele appen (Leon, 12. dec.) – EFTER Apples godkendelse
 - **App-guide til AI'en:** kort beskrivelse af alle funktioner, hvor de ligger og hvordan de bruges (fx "Vitaminer: Profil → Vitaminer → + Tilføj"). Skrives ud fra koden, sendes med i coachens systemprompt, så den svarer rigtigt i stedet for at gætte.
 - **"Åbn"-knapper:** ny kode fx `[[open:vitamins]]` → knap "Åbn Vitaminer", der navigerer til skærmen. Kun skærme fra en fast liste (whitelist).
