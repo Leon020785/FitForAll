@@ -12,6 +12,11 @@ Alt nyt skal passe til **alle sportsgrene**, ikke kun fitness/styrke. Hver ny fu
 - **Sprog:** dansk, svensk, engelsk, arabisk og tysk. Leon (10. dec.): godt nok for nu – appen følger telefonens sprog. Tyrkisk, thai, norsk, finsk, polsk, spansk og fransk er sat på pause (rullelisten og systemet er klar, ét sprog = én oversat strings-fil + navne i ready-names.ts). Ved 1.1-build: tilføj de nye sprog i `supportedLocales` (expo-localization i app.json), så iPhone viser dem under appens sprogvalg. App Store-siden oversættes for sig.
 - Senere: ægte skift af farvetema uden genstart (theme context, ~97 filer).
 
+## Hybrid Training (Leon, 12. dec.) – EFTER Apples godkendelse
+- Ny sportsgren "Hybrid" med 3 × 12-ugers programmer (begynder/øvet/avanceret), seks kategorier, øvelsesbibliotek med forudsætninger og lettere/sværere varianter, rekorder for kropsvægt og tid, AI-personalisering.
+- Fuld analyse og plan: `docs/HYBRID_TRAINING_PLAN.md`.
+- Originalt program – intet navn/indhold fra Lucas Da Silva i appen.
+
 ## VIGTIGT – Indendørs cardio og tydelig historik (Leon, 12. dec.) – EFTER Apples godkendelse
 - **Start indendørs cardio:** vælg maskine (motionscykel, løbebånd, stepmaskine/StairMaster, crosstrainer, romaskine, spinning) og intensitet (let/moderat/hård) → ur med start/pause/stop → til sidst evt. distance/kcal fra displayet eller billede af displayet. Ellers kcal fra MET-tal (Compendium of Physical Activities – tjek tallene mod kilden før bygning).
 - **Hent fra uret:** i dag kun via skærmbillede, som AI'en læser. Ønske: hent træninger direkte fra Apple Sundhed (fx "Indendørs cykling" fra Apple Watch). Kræver nyt build (HealthKit-læsning af workouts).
