@@ -12,6 +12,13 @@ Alt nyt skal passe til **alle sportsgrene**, ikke kun fitness/styrke. Hver ny fu
 - **Sprog:** dansk, svensk, engelsk, arabisk og tysk. Leon (10. dec.): godt nok for nu – appen følger telefonens sprog. Tyrkisk, thai, norsk, finsk, polsk, spansk og fransk er sat på pause (rullelisten og systemet er klar, ét sprog = én oversat strings-fil + navne i ready-names.ts). Ved 1.1-build: tilføj de nye sprog i `supportedLocales` (expo-localization i app.json), så iPhone viser dem under appens sprogvalg. App Store-siden oversættes for sig.
 - Senere: ægte skift af farvetema uden genstart (theme context, ~97 filer).
 
+## AI kender hele appen (Leon, 12. dec.) – EFTER Apples godkendelse
+- **App-guide til AI'en:** kort beskrivelse af alle funktioner, hvor de ligger og hvordan de bruges (fx "Vitaminer: Profil → Vitaminer → + Tilføj"). Skrives ud fra koden, sendes med i coachens systemprompt, så den svarer rigtigt i stedet for at gætte.
+- **"Åbn"-knapper:** ny kode fx `[[open:vitamins]]` → knap "Åbn Vitaminer", der navigerer til skærmen. Kun skærme fra en fast liste (whitelist).
+- **Trin for trin:** AI'en forklarer i korte, nummererede trin, når brugeren spørger hvordan.
+- Regel: guiden opdateres hver gang vi laver en ny funktion.
+- Ingen nye pakker, intet nyt build (OTA).
+
 ## App Store-status
 - 11. dec.: afvist under 2.3 (UIRequiredDeviceCapabilities = armv7 fra skabelonen → kunne ikke installeres på iPhone 17 Pro Max / iOS 27.2). Rettet til arm64 i app.json. Build 1.0.0 (7) indsendt – "Waiting for Review".
 
