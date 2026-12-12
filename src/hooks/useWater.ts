@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { getValue, setValue } from '@/lib/db';
 import { todayKey } from '@/lib/food-log/food-log';
+import { requestReminderSync } from '@/lib/reminders/scheduler';
 import { addWater, parseWaterMl, waterKey } from '@/lib/water';
 
 /** Dagens vand (ml), delt mellem forsiden og coachen. Gemmes pr. dag på telefonen. */
@@ -30,6 +31,8 @@ export async function changeWater(deltaMl: number): Promise<void> {
   const ml = addWater(state.ml, deltaMl);
   publish({ day: state.day, ml });
   await setValue(waterKey(state.day), String(ml)).catch(() => {});
+  // Vand-påmindelsen i dag skal vise det rigtige antal glas.
+  requestReminderSync();
 }
 
 /** Efter "Slet alle mine data". */

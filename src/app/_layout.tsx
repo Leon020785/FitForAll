@@ -23,6 +23,7 @@ import { TrainingProvider } from '@/context/TrainingContext';
 import { ProfilePersistence } from '@/context/ProfilePersistence';
 import { ProfileProvider } from '@/context/ProfileContext';
 import { subscribeLanguage } from '@/i18n';
+import { useReminders } from '@/hooks/useReminders';
 import { resetShareSettings } from '@/hooks/useShareSettings';
 import { resetGuide } from '@/hooks/useGuide';
 import { resetDiscover } from '@/hooks/useDiscover';
@@ -46,6 +47,7 @@ export default function RootLayout() {
   // Tegn alle skærme forfra, når sproget skifter (data i providers bevares).
   const [languageVersion, setLanguageVersion] = useState(0);
   useEffect(() => subscribeLanguage(() => setLanguageVersion((v) => v + 1)), []);
+  useReminders();
   // Efter "Slet alle mine data" starter alle providers forfra med tomme data.
   const [dataVersion, setDataVersion] = useState(0);
   useEffect(
