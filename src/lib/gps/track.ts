@@ -21,6 +21,12 @@ export type Track = TrackPoint[][];
 /** Punkter med dårligere nøjagtighed end dette (meter) ignoreres. */
 export const MAX_ACCURACY_M = 30;
 
+/**
+ * Mindste flytning (meter), før et nyt punkt tæller. GPS'en "vandrer" nogle meter, når man står stille;
+ * uden denne grænse bliver de små hop lagt sammen til falske kilometer. Grænsen vokser med usikkerheden.
+ */
+export const MIN_STEP_M = 3;
+
 /** Hurtigere end dette (m/s) mellem to punkter er et GPS-hop, ikke bevægelse. */
 const MAX_SPEED: Record<ActivityKind, number> = { run: 12, ride: 30, walk: 5 };
 
@@ -44,7 +50,9 @@ export function acceptPoint(prev: TrackPoint | undefined, p: TrackPoint, kind: A
   if (!prev) return true;
   const dt = (p.t - prev.t) / 1000;
   if (dt <= 0) return false;
-  return distanceM(prev, p) / dt <= MAX_SPEED[kind];
+  const d = distanceM(prev, p);
+  if (d < Math.max(MIN_STEP_M, (p.acc ?? 0) * 0.5)) return false;
+  return d / dt <= MAX_SPEED[kind];
 }
 
 export interface Split {

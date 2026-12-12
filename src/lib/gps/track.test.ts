@@ -42,6 +42,24 @@ describe('GPS-tur', () => {
     expect(acceptPoint(a, north(15, 5000), 'run')).toBe(true);
   });
 
+  it('ignorerer GPS-vandren, når man står stille', () => {
+    const a = north(0, 0);
+    expect(acceptPoint(a, north(2, 2000), 'ride')).toBe(false); // under 3 m
+    expect(acceptPoint(a, { ...north(6, 2000), acc: 20 }, 'ride')).toBe(false); // under halvdelen af usikkerheden
+    expect(acceptPoint(a, { ...north(12, 2000), acc: 20 }, 'ride')).toBe(true);
+    // Står man stille i 10 min med små hop på 2 m, bliver det 0 m – ikke 600 m.
+    let last = a;
+    let meters = 0;
+    for (let i = 1; i <= 300; i++) {
+      const p = north(i % 2 ? 2 : 0, i * 2000);
+      if (acceptPoint(last, p, 'ride')) {
+        meters += distanceM(last, p);
+        last = p;
+      }
+    }
+    expect(meters).toBe(0);
+  });
+
   it('5 km løb i 5:00/km giver 5 splits og rigtigt tempo', () => {
     const s = summarize([run(5000, 1000 / 300)], 'run');
     expect(s.distanceM).toBeGreaterThan(4950);
