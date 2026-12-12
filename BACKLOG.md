@@ -14,7 +14,7 @@ Alt nyt skal passe til **alle sportsgrene**, ikke kun fitness/styrke. Hver ny fu
 
 ## Hybrid Training (Leon, 12. dec.) – EFTER Apples godkendelse
 - Ny sportsgren "Hybrid" med 3 × 12-ugers programmer (begynder/øvet/avanceret), seks kategorier, øvelsesbibliotek med forudsætninger og lettere/sværere varianter, rekorder for kropsvægt og tid, AI-personalisering.
-- Fuld analyse og plan: `docs/HYBRID_TRAINING_PLAN.md`.
+- Fuld analyse og plan: `planning/HYBRID_TRAINING_PLAN.md`.
 - Originalt program – intet navn/indhold fra Lucas Da Silva i appen.
 
 ## VIGTIGT – Indendørs cardio og tydelig historik (Leon, 12. dec.) – EFTER Apples godkendelse
