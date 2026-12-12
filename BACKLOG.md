@@ -12,6 +12,13 @@ Alt nyt skal passe til **alle sportsgrene**, ikke kun fitness/styrke. Hver ny fu
 - **Sprog:** dansk, svensk, engelsk, arabisk og tysk. Leon (10. dec.): godt nok for nu – appen følger telefonens sprog. Tyrkisk, thai, norsk, finsk, polsk, spansk og fransk er sat på pause (rullelisten og systemet er klar, ét sprog = én oversat strings-fil + navne i ready-names.ts). Ved 1.1-build: tilføj de nye sprog i `supportedLocales` (expo-localization i app.json), så iPhone viser dem under appens sprogvalg. App Store-siden oversættes for sig.
 - Senere: ægte skift af farvetema uden genstart (theme context, ~97 filer).
 
+## VIGTIGT – Indendørs cardio og tydelig historik (Leon, 12. dec.) – EFTER Apples godkendelse
+- **Start indendørs cardio:** vælg maskine (motionscykel, løbebånd, stepmaskine/StairMaster, crosstrainer, romaskine, spinning) og intensitet (let/moderat/hård) → ur med start/pause/stop → til sidst evt. distance/kcal fra displayet eller billede af displayet. Ellers kcal fra MET-tal (Compendium of Physical Activities – tjek tallene mod kilden før bygning).
+- **Hent fra uret:** i dag kun via skærmbillede, som AI'en læser. Ønske: hent træninger direkte fra Apple Sundhed (fx "Indendørs cykling" fra Apple Watch). Kræver nyt build (HealthKit-læsning af workouts).
+- **Mærkater i historikken:** hver træning viser slags og sted, fx "Styrke", "Boksning", "Cardio · inde · motionscykel", "Cardio · ude · cykel (GPS)" – både på "I dag" og i historikken.
+- **Fordeling pr. uge:** fx "3 t styrke · 1 t 20 min cardio inde · 45 min ude · 1 t boksning".
+- Note: GPS i baggrunden virker ikke i Expo Go (kun forgrund) – test rigtige ture i et rigtigt build. Falske km fra GPS-vandren er rettet 12. dec. (test/samlet).
+
 ## Idéer om træningsgrene (Leon, 12. dec.)
 - **A) Idéer til appen pr. sport (lille, kan laves før markedspladsen):** "Hjælp og feedback" har allerede typen "Idé" (sendes som mail til support). Udvid med valg af sport (alle 18), så forslag som "interval-træning til svømning" kommer sorteret pr. sport. OTA, intet nyt build. Efter Apples godkendelse.
 - **B) Fællesskab pr. sport (stort):** brugere deler tips og idéer om deres sport, andre kan læse og kommentere. Kræver samme server + konti som "Find en træner", plus moderering (anmeld/skjul/bloker – Apple-krav ved brugerindhold). Bygges sammen med eller efter "Find en træner".
