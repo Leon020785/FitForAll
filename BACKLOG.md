@@ -12,6 +12,10 @@ Alt nyt skal passe til **alle sportsgrene**, ikke kun fitness/styrke. Hver ny fu
 - **Sprog:** dansk, svensk, engelsk, arabisk og tysk. Leon (10. dec.): godt nok for nu – appen følger telefonens sprog. Tyrkisk, thai, norsk, finsk, polsk, spansk og fransk er sat på pause (rullelisten og systemet er klar, ét sprog = én oversat strings-fil + navne i ready-names.ts). Ved 1.1-build: tilføj de nye sprog i `supportedLocales` (expo-localization i app.json), så iPhone viser dem under appens sprogvalg. App Store-siden oversættes for sig.
 - Senere: ægte skift af farvetema uden genstart (theme context, ~97 filer).
 
+## Idéer om træningsgrene (Leon, 12. dec.)
+- **A) Idéer til appen pr. sport (lille, kan laves før markedspladsen):** "Hjælp og feedback" har allerede typen "Idé" (sendes som mail til support). Udvid med valg af sport (alle 18), så forslag som "interval-træning til svømning" kommer sorteret pr. sport. OTA, intet nyt build. Efter Apples godkendelse.
+- **B) Fællesskab pr. sport (stort):** brugere deler tips og idéer om deres sport, andre kan læse og kommentere. Kræver samme server + konti som "Find en træner", plus moderering (anmeld/skjul/bloker – Apple-krav ved brugerindhold). Bygges sammen med eller efter "Find en træner".
+
 ## Find en træner (Leon, 12. dec.) – EFTER Apples godkendelse
 - Idé: klienter kan finde en personlig træner i deres område eller online; trænere kan få klienter via appen (online eller fysisk, begge bruger appen).
 - Kræver: server + brugerkonti (i dag er alt lokalt og deling sker med koder), lokation kun som by/område og kun hvis træneren vælger det (GDPR), anmeld/bloker-knapper og evt. tjek af trænere (Apple-krav ved bruger-til-bruger-kontakt). Apples betalingsregler skal undersøges før betaling i appen.
